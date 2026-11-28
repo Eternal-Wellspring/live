@@ -192,6 +192,16 @@
       gap: 0.75rem;
       margin: 0 0 0.25rem;
     }
+    #s-l1 .ew-l1-heading {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+    #s-l1 #new-l1 {
+      margin-top: 0;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
     #s-l1 h2 {
       margin: 0;
       font: 400 1.15rem/1.3 Arial, Helvetica, sans-serif;
@@ -241,7 +251,8 @@
     }
     #s-l1 .ew-l1-live input { margin: 0; vertical-align: middle; }
     body.sn-live .ew-l1-live-head,
-    body.sn-live .ew-l1-live { display: none !important; }
+    body.sn-live .ew-l1-live,
+    body.sn-live #new-l1 { display: none !important; }
     #sn-l1-menu {
       position: fixed;
       z-index: 200;
@@ -472,7 +483,6 @@
 </script>
 </head>
 <body>
-  <canvas id="ew-sky" aria-hidden="true"></canvas>
   <div class="page-frame">
     <div class="stick-top">
       <div class="head-banners">
@@ -497,7 +507,10 @@
         <div class="l1-wrap">
           <div class="ew-l1-block">
             <div class="ew-l1-top">
-              <h2>Topics</h2>
+              <div class="ew-l1-heading">
+                <h2>Topics</h2>
+                <button type="button" class="ew-settings-x" id="new-l1" hidden>New Topic</button>
+              </div>
               <span class="ew-l1-live-head" id="l1-live-head" hidden>Live</span>
             </div>
             <div class="ew-l1-list" id="l1-list"></div>
@@ -832,6 +845,52 @@
         });
       }).catch(function () {});
     }
+    function addNewL1() {
+      if (isLive) return;
+      loadTopicsFile().then(function (rows) {
+        var count, row, child, from, lectureId;
+        rows = rows || [];
+        count = rows.filter(function (t) { return (t.level || 1) === 1; }).length;
+        if (count >= SIB_CAP) return;
+        from = rows.filter(function (t) { return (t.level || 1) === 1; })[0];
+        lectureId = from && from.lecture_id != null ? from.lecture_id : 1;
+        return allocTopicId().then(function (id) {
+          return allocTopicId().then(function (childId) {
+            row = {
+              id: id,
+              lecture_id: lectureId,
+              level: 1,
+              seq: 0,
+              kind: "period",
+              title: "New",
+              notes: "",
+              description: "",
+              duration: "",
+              live: false
+            };
+            child = {
+              id: childId,
+              lecture_id: lectureId,
+              level: 2,
+              seq: 0,
+              kind: "period",
+              title: "New",
+              notes: "",
+              description: "",
+              duration: "",
+              live: false
+            };
+            rows.push(row);
+            rows.push(child);
+            rows.forEach(function (x, n) { x.seq = n + 1; });
+            return postTopics(rows).then(function () {
+              refreshL1(rows);
+              startL1Edit(row);
+            });
+          });
+        });
+      }).catch(function () {});
+    }
     function deleteL1(from) {
       loadTopicsFile().then(function (rows) {
         var i = topicIndex(rows, from.id);
@@ -979,6 +1038,8 @@
         var onBuilder = port === "8775" || port === "8776" || port === "8777" || !!(env && env.builder) || String(location.hostname || "") === "builder.eternalwellspring.com";
         isLive = !onBuilder;
         document.body.classList.toggle("sn-live", isLive);
+        var newBtn = document.getElementById("new-l1");
+        if (newBtn) newBtn.hidden = isLive;
         paintTabs();
         return fetch("/dotl/topics?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); });
       })
@@ -995,6 +1056,12 @@
         paintL1();
         afterL1();
       });
+    document.getElementById("new-l1").addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      hideL1Menu();
+      addNewL1();
+    });
     document.getElementById("sn-l1-menu").addEventListener("click", function (ev) {
       var btn = ev.target.closest && ev.target.closest("button");
       var t = l1MenuTopic;
@@ -1048,7 +1115,6 @@
     bindWheel("s-verse", "verse-frame");
   })();
   </script>
-  <script src="/ew-sky.js?v=15"></script>
   <script>
   (function(){
     var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];

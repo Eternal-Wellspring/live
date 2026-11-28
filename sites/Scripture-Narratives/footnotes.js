@@ -14,6 +14,8 @@
     s.textContent =
       "a.ref,.col a.ref,.col-text a.ref,.para a.ref{color:var(--title,#005eb8)!important;font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;font-style:inherit!important;text-decoration:underline;text-underline-offset:0.15em;cursor:pointer;white-space:normal;overflow-wrap:anywhere}" +
       ".fn-keep{white-space:nowrap}" +
+      ".col-footnotes .fn.fn-off{display:none!important}" +
+      ".fn-keep.fn-join::before{content:'\\2060'}" +
       ".col-footnotes .fn-keep{display:block;white-space:nowrap}" +
       ".col-footnotes .bit .fn-keep+.fn-keep{margin-top:var(--para-gap,0px)}" +
       ".fn{font-size:1em;font-weight:700;line-height:inherit;vertical-align:baseline;cursor:pointer;color:var(--title,#005eb8);text-decoration:none!important;display:inline-block;position:relative;padding:0;white-space:pre}" +
@@ -21,9 +23,10 @@
       ".fn-tip{display:none;position:absolute;left:0;bottom:calc(100% + .28rem);z-index:80;padding:.15rem .45rem;border:1px solid var(--line,#c5d0d4);background:#fff;color:var(--title,#005eb8);font:400 .85em Arial,Helvetica,sans-serif;white-space:nowrap;pointer-events:none}" +
       ".fn:hover .fn-tip,.fn:focus .fn-tip{display:block}" +
       "a.ref .fn,.col-footnotes .fn{text-decoration:none!important;display:inline-block;position:relative;white-space:pre}" +
-      ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:42%!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
+      ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:none!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
       ".col.col-footnotes .col-text,.col.col-footnotes .bit{white-space:normal!important}" +
-      ".col.col-footnotes a.ref{white-space:nowrap}";
+      ".col.col-footnotes a.ref{white-space:nowrap}" +
+      ".col.col-footnotes .bit>a.ref:not(.fn+a.ref),.col.col-footnotes .col-text>a.ref:not(.fn+a.ref){display:block;width:max-content}";
     document.head.appendChild(s);
   }
 
@@ -43,10 +46,19 @@
   }
 
   function liftTypedFnsInPlain(text, allowed) {
+    // Never inside a footnote marker (25 Nov 2026): a marker's own number, padded with no-break spaces on
+    // screen, was wrapped again and saved as a marker inside a marker.
+    var spans = [];
     return String(text || "")
       .split(/(<[^>]+>)/)
       .map(function (part) {
-        if (!part || part.charAt(0) === "<") return part;
+        if (!part) return part;
+        if (part.charAt(0) === "<") {
+          if (/^<span\b/i.test(part)) spans.push(/\bclass\s*=\s*["'](?:[^"']*\s)?fn(?:\s[^"']*)?["']/i.test(part));
+          else if (/^<\/span\b/i.test(part)) spans.pop();
+          return part;
+        }
+        if (spans.indexOf(true) >= 0) return part;
         return part.replace(/(^|[\s.,;:!?])(\d{1,2})(?=\s)/g, function (m, pre, num) {
           var n = parseInt(num, 10);
           if (!allowed[n]) return m;
@@ -256,24 +268,216 @@
     if (n && n.nodeType === 1 && n.classList && n.classList.contains("ref")) keep.appendChild(n);
   }
 
+  function hasWordChar(s) {
+    return /[0-9A-Za-z]/.test(String(s || ""));
+  }
+
+  function keepHoldsWord(keep, fn) {
+    if (!keep) return false;
+    var t = "";
+    var n = keep.firstChild;
+    while (n) {
+      if (fn && (n === fn || (n.nodeType === 1 && n.contains && n.contains(fn)))) {
+        n = n.nextSibling;
+        continue;
+      }
+      if (n.nodeType === 1 && n.classList && (n.classList.contains("fn") || n.classList.contains("fn-tip"))) {
+        n = n.nextSibling;
+        continue;
+      }
+      t += n.textContent || "";
+      n = n.nextSibling;
+    }
+    return hasWordChar(t);
+  }
+
+  function isInlineGlueParent(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (!/^(SPAN|B|I|EM|STRONG|U|FONT|SMALL|SUB|SUP)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep") || el.classList.contains("fn-tip") || el.classList.contains("bit") || el.classList.contains("col-text") || el.classList.contains("ref"))) return false;
+    // A Text Popup link is one link: keep-together never splits it (25 Nov 2026).
+    if (el.classList && el.classList.contains("ew-term")) return false;
+    return true;
+  }
+
+  function isHardStop(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (/^(DIV|P|BR|IMG|TABLE|TD|TH|LI|UL|OL|SECTION|ARTICLE|MAIN|BODY|HTML)$/.test(el.tagName)) return true;
+    if (el.classList && (el.classList.contains("bit") || el.classList.contains("col") || el.classList.contains("col-text") || el.classList.contains("para") || el.classList.contains("subsec") || el.classList.contains("subsec-frame") || el.classList.contains("row-block") || el.classList.contains("tab-panel"))) return true;
+    return false;
+  }
+
+  function peelWordFromTextNode(textNode) {
+    var t = String(textNode.nodeValue || "").replace(/\s+$/, "");
+    var m = t.match(/^([\s\S]*?)(\S+)$/);
+    if (!m || !m[2]) {
+      if (!String(textNode.nodeValue || "").replace(/\s+/g, "") && textNode.parentNode) textNode.parentNode.removeChild(textNode);
+      return null;
+    }
+    textNode.nodeValue = m[1];
+    if (!textNode.nodeValue && textNode.parentNode) textNode.parentNode.removeChild(textNode);
+    return { text: m[2], hasWord: hasWordChar(m[2]) };
+  }
+
+  function lastTextNode(el, skipFn) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var last = null;
+    var n;
+    while ((n = walker.nextNode())) {
+      if (skipFn && skipFn.contains && skipFn.contains(n)) continue;
+      if (n.parentElement && n.parentElement.closest && n.parentElement.closest(".fn, .fn-tip")) continue;
+      if (String(n.nodeValue || "").replace(/\s/g, "").length) last = n;
+    }
+    return last;
+  }
+
+  function peelLastWordFromElement(el, fn) {
+    var tn = lastTextNode(el, fn);
+    if (!tn) return null;
+    var term = tn.parentNode && tn.parentNode.closest ? tn.parentNode.closest(".ew-term") : null;
+    if (term && (term === el || el.contains(term))) return null;
+    var peeled = peelWordFromTextNode(tn);
+    if (!peeled) return null;
+    var clone = el.cloneNode(false);
+    clone.appendChild(document.createTextNode(peeled.text));
+    if (!String(el.textContent || "").replace(/\s/g, "").length && !(el.querySelector && el.querySelector("img, br, .fn, .fn-keep"))) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }
+    return { node: clone, hasWord: peeled.hasWord };
+  }
+
+  function splitContentAfterKeep(keep) {
+    var p = keep.parentNode;
+    if (!p) return;
+    var after = keep.nextSibling;
+    var meaningful = false;
+    var n = after;
+    while (n) {
+      if (n.nodeType === 1 || (n.nodeType === 3 && String(n.nodeValue || "").replace(/\s/g, "").length)) {
+        meaningful = true;
+        break;
+      }
+      n = n.nextSibling;
+    }
+    if (!meaningful) return;
+    var tail = p.cloneNode(false);
+    while (keep.nextSibling) tail.appendChild(keep.nextSibling);
+    if (p.parentNode) p.parentNode.insertBefore(tail, p.nextSibling);
+  }
+
+  function wrapKeepContentsInStyleClone(keep, styleEl) {
+    if (!keep || !styleEl || !isInlineGlueParent(styleEl)) return;
+    var clone = styleEl.cloneNode(false);
+    while (keep.firstChild) clone.appendChild(keep.firstChild);
+    keep.appendChild(clone);
+  }
+
+  function liftKeepToPeelSource(keep, sourceNode) {
+    var p = keep.parentNode;
+    if (!p || !sourceNode) return;
+    if (p.contains(sourceNode)) return;
+    if (!isInlineGlueParent(p)) return;
+    splitContentAfterKeep(keep);
+    wrapKeepContentsInStyleClone(keep, p);
+    var host = p.parentNode;
+    if (!host) return;
+    host.insertBefore(keep, p.nextSibling);
+    if (!p.hasChildNodes() || (!String(p.textContent || "").replace(/\s/g, "").length && !(p.querySelector && p.querySelector("img, br, .fn, .fn-keep")))) {
+      host.removeChild(p);
+    }
+  }
+
+  // Keep the marker on the line of the word before it, even when a font-size
+  // (or other inline) span sits between them, and even when only punctuation
+  // is in the same span as the marker (24 Nov, job 81).
   function glueFnToPrevWord(fn) {
     if (!fn || !fn.parentNode) return;
     if (fn.closest && fn.closest(".col-footnotes")) return;
-    if (fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep")) return;
-    var prev = fn.previousSibling;
-    var wrap = document.createElement("span");
-    wrap.className = "fn-keep";
-    if (prev && prev.nodeType === 3) {
-      var t = String(prev.nodeValue || "").replace(/\s+$/, "");
-      var m = t.match(/^(.*?)(\S+)$/);
-      if (m && m[2]) {
-        prev.nodeValue = m[1];
-        if (!prev.nodeValue) prev.parentNode.removeChild(prev);
-        wrap.appendChild(document.createTextNode(m[2]));
-      }
+    if (!fnDigits(fn)) return;
+
+    var keep = fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep") ? fn.parentNode : null;
+    if (keep && keepHoldsWord(keep, fn)) return;
+
+    var lead = fn.previousSibling;
+    if (!keep && lead && lead.nodeType === 1 && lead.classList && lead.classList.contains("fn-keep")) {
+      lead.appendChild(fn);
+      return;
     }
-    fn.parentNode.insertBefore(wrap, fn);
-    wrap.appendChild(fn);
+
+    if (!keep) {
+      keep = document.createElement("span");
+      keep.className = "fn-keep";
+      fn.parentNode.insertBefore(keep, fn);
+      keep.appendChild(fn);
+    }
+
+    var steps = 0;
+    var from = keep;
+    while (steps++ < 16) {
+      var prev = from.previousSibling;
+      while (prev && prev.nodeType === 3 && !String(prev.nodeValue || "").replace(/\s+/g, "").length) {
+        var blank = prev;
+        prev = prev.previousSibling;
+        if (blank.parentNode) blank.parentNode.removeChild(blank);
+      }
+      if (!prev) {
+        if (from.parentNode && isInlineGlueParent(from.parentNode) && !isHardStop(from.parentNode)) {
+          from = from.parentNode;
+          continue;
+        }
+        break;
+      }
+      if (prev.nodeType === 3) {
+        var host = prev.parentNode;
+        var peeled = peelWordFromTextNode(prev);
+        if (!peeled) break;
+        liftKeepToPeelSource(keep, host);
+        keep.insertBefore(document.createTextNode(peeled.text), keep.firstChild);
+        if (peeled.hasWord) return;
+        from = keep;
+        continue;
+      }
+      if (prev.nodeType === 1 && prev.classList && prev.classList.contains("ew-term") && !fnGlueWhole(prev)) {
+        // A Text Popup link of several words is never split; a word joiner keeps the marker with it.
+        if (fnEndsInWord(prev)) keep.classList.add("fn-join");
+        break;
+      }
+      if (prev.nodeType === 1 && fnGlueWhole(prev)) {
+        var wholeWord = hasWordChar(prev.textContent || "");
+        liftKeepToPeelSource(keep, prev);
+        keep.insertBefore(prev, keep.firstChild);
+        if (wholeWord) return;
+        from = keep;
+        continue;
+      }
+      if (prev.nodeType === 1 && isInlineGlueParent(prev)) {
+        var part = peelLastWordFromElement(prev, fn);
+        if (!part) {
+          if (fnEndsInWord(prev)) keep.classList.add("fn-join");
+          break;
+        }
+        liftKeepToPeelSource(keep, prev);
+        keep.insertBefore(part.node, keep.firstChild);
+        if (part.hasWord) return;
+        from = keep;
+        continue;
+      }
+      if (prev.nodeType === 1 && fnEndsInWord(prev)) keep.classList.add("fn-join");
+      break;
+    }
+  }
+
+  function fnGlueWhole(el) {
+    if (!/^(SPAN|B|I|EM|STRONG|U|FONT|SMALL|SUB|SUP)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep") || el.classList.contains("fn-tip"))) return false;
+    if (el.querySelector && el.querySelector(".fn, .fn-keep, a, br, img")) return false;
+    var t = String(el.textContent || "");
+    return !!t && !/\s/.test(t);
+  }
+  function fnEndsInWord(el) {
+    if (/^(BR|IMG|DIV|P)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep"))) return false;
+    return /\S$/.test(String(el.textContent || ""));
   }
 
   function textAfterFnSkipRef(fn) {
@@ -481,7 +685,53 @@
     }
   }
 
-  function renumberRow(row, full) {
+  // The footnote numbers used in the row's text: its markers, and a number typed by hand as a marker
+  // (a whole number standing on its own, e.g. a coloured "1" after a sentence), which keeps its footnote numbered.
+  function storyNumbers(row, fnCol) {
+    var seen = {};
+    var cols = row.querySelectorAll(".col");
+    for (var c = 0; c < cols.length; c++) {
+      if (cols[c] === fnCol) continue;
+      var list = cols[c].querySelectorAll(".fn");
+      for (var j = 0; j < list.length; j++) {
+        var n = fnValue(list[j]);
+        if (n) seen[n] = true;
+      }
+      var walk = document.createTreeWalker(cols[c], NodeFilter.SHOW_TEXT, null);
+      var t;
+      var text = "";
+      while ((t = walk.nextNode())) {
+        if (t.parentNode && t.parentNode.closest && t.parentNode.closest(".fn, .fn-tip")) {
+          text += " ";
+          continue;
+        }
+        text += t.nodeValue || "";
+      }
+      var re = /(^|[\s\u00a0])(\d{1,2})(?=[\s\u00a0]|$)/g;
+      var m;
+      while ((m = re.exec(text))) seen[parseInt(m[2], 10)] = true;
+    }
+    return seen;
+  }
+
+  // Sir, 25 Nov 2026 (t288u): a footnote whose number has no marker in the row's text is shown without a
+  // number, in its place in the list. Only hides the number on screen; the text is not changed.
+  function hideUnmatchedNotes(row) {
+    var fnCol = row && row.querySelector && row.querySelector(".col-footnotes");
+    if (!fnCol) return;
+    var inStory = storyNumbers(row, fnCol);
+    var notes = fnCol.querySelectorAll(".fn");
+    for (var k = 0; k < notes.length; k++) {
+      var f = notes[k];
+      if (f.parentElement && f.parentElement.closest && f.parentElement.closest(".fn")) continue;
+      var v = fnValue(f);
+      f.classList.toggle("fn-off", !(v && inStory[v]));
+    }
+  }
+
+  // The numbering used before 28 Nov 2026 (pairs by number, counts in the footnotes column's order). Kept for an
+  // old row that uses a number typed by hand in the text as a footnote's marker.
+  function renumberRowByNumber(row, full) {
     if (!row || renumbering) return;
     var fnCol = row.querySelector(".col-footnotes");
     if (!fnCol) return;
@@ -490,18 +740,16 @@
     renumbering = true;
     var caret = saveCaret(row);
     try {
+      // Hide the numbers that have no marker while every number is still the old one (t288u).
+      hideUnmatchedNotes(row);
       var items = [];
       for (var i = 0; i < refs.length; i++) {
         var a = refs[i];
         var fn = fnNodeForRef(a);
         items.push({ a: a, fn: fn, old: fnValue(fn) });
       }
-      var oldToNew = {};
-      items.forEach(function (item, idx) {
-        item.next = idx + 1;
-        if (item.old) oldToNew[item.old] = item.next;
-      });
       var story = [];
+      var inStory = storyNumbers(row, fnCol);
       var cols = row.querySelectorAll(".col");
       for (var c = 0; c < cols.length; c++) {
         if (cols[c] === fnCol) continue;
@@ -511,12 +759,19 @@
           if (n) story.push({ el: list[j], old: n });
         }
       }
+      // Sir, 25 Nov 2026 (t288u): a ref with no footnote number, or whose number has no marker in the text,
+      // stays where it is without a number; it is not given one and does not shift the later numbers.
+      var oldToNew = {};
+      var count = 0;
+      items.forEach(function (item) {
+        item.numbered = !!(item.fn && item.old && inStory[item.old]);
+        if (!item.numbered) return;
+        item.next = ++count;
+        oldToNew[item.old] = item.next;
+      });
       var tok = "\uE000";
       items.forEach(function (item) {
-        if (!item.fn) {
-          prependFootnote(item.a, item.next);
-          return;
-        }
+        if (!item.numbered) return;
         if (item.old !== item.next || !item.fn.querySelector(".fn-mark")) item.fn.textContent = tok + fnLabel(item.next);
       });
       story.forEach(function (s) {
@@ -539,6 +794,607 @@
       }, 0);
     }
   }
+
+  // ---- Footnote menu (Sir, 28 Nov 2026, job 21) ----
+  // A marker in the text and its footnote share a data-fn pairing id. Older text without one pairs by number
+  // (and is given an id on screen). Numbers always follow the order of the markers in the row's text, so adding,
+  // deleting or moving a footnote renumbers the others. bible.js's right-click menu calls fnContext() when it
+  // opens and fnAct() for its Refs and Footnotes items.
+  var fnSeq = 0;
+  function fnId(el) {
+    var v = String((el && el.getAttribute && el.getAttribute("data-fn")) || "");
+    return /^[A-Za-z0-9_]{1,24}$/.test(v) ? v : "";
+  }
+  function newFnId() {
+    var id;
+    do {
+      fnSeq += 1;
+      id = "f" + Date.now().toString(36).slice(-4) + fnSeq.toString(36);
+    } while (document.querySelector('.fn[data-fn="' + id + '"]'));
+    return id;
+  }
+  function ownRow(el, row) {
+    return !!(el && el.closest && el.closest(".para") === row);
+  }
+  function isTopFn(f) {
+    return !(f.parentElement && f.parentElement.closest && f.parentElement.closest(".fn"));
+  }
+  function notesColOf(row) {
+    var cols = row && row.querySelectorAll ? row.querySelectorAll(".col-footnotes") : [];
+    for (var i = 0; i < cols.length; i++) if (ownRow(cols[i], row)) return cols[i];
+    return null;
+  }
+  function colTextOf(col) {
+    return (col && (col.querySelector(".col-text[data-field='text']") || col.querySelector(".col-text"))) || col;
+  }
+  function rowParts(row) {
+    var notes = notesColOf(row);
+    if (!notes) return null;
+    var markers = [];
+    var cols = row.querySelectorAll(".col");
+    for (var c = 0; c < cols.length; c++) {
+      if (cols[c] === notes || !ownRow(cols[c], row) || cols[c].classList.contains("col-footnotes")) continue;
+      var list = cols[c].querySelectorAll(".fn");
+      for (var j = 0; j < list.length; j++) {
+        var f = list[j];
+        if (!isTopFn(f) || !ownRow(f, row)) continue;
+        var old = fnValue(f);
+        if (!old && !fnId(f)) continue;
+        markers.push({ el: f, old: old, u: null });
+      }
+    }
+    var units = [];
+    var loose = [];
+    var refs = notes.querySelectorAll("a.ref");
+    for (var i = 0; i < refs.length; i++) {
+      var a = refs[i];
+      if (!ownRow(a, row)) continue;
+      var fn = fnNodeForRef(a);
+      if (fn && isTopFn(fn)) units.push({ a: a, fn: fn, old: fnValue(fn), mk: null });
+      else loose.push({ a: a, fn: null, old: 0, mk: null });
+    }
+    return { row: row, notes: notes, text: colTextOf(notes), markers: markers, units: units, loose: loose };
+  }
+  function pairRow(p) {
+    var byId = {};
+    var markerIds = {};
+    p.markers.forEach(function (m) {
+      var id = fnId(m.el);
+      if (id) markerIds[id] = true;
+    });
+    p.units.forEach(function (u) {
+      var id = fnId(u.fn);
+      if (id && !byId[id]) byId[id] = u;
+    });
+    p.markers.forEach(function (m) {
+      var id = fnId(m.el);
+      var u = id ? byId[id] : null;
+      if (u && !u.mk) {
+        u.mk = m;
+        m.u = u;
+      }
+    });
+    p.markers.forEach(function (m) {
+      if (m.u || !m.old) return;
+      for (var i = 0; i < p.units.length; i++) {
+        var u = p.units[i];
+        if (u.mk || u.old !== m.old) continue;
+        var uid = fnId(u.fn);
+        if (uid && markerIds[uid] && uid !== fnId(m.el)) continue;
+        u.mk = m;
+        m.u = u;
+        return;
+      }
+    });
+    // One id per pair, set on screen (saved with the next edit of each column).
+    var seen = {};
+    p.markers.forEach(function (m) {
+      if (!m.u) return;
+      var a = fnId(m.el);
+      var b = fnId(m.u.fn);
+      var id = a && a === b && !seen[a] ? a : newFnId();
+      seen[id] = true;
+      if (a !== id) m.el.setAttribute("data-fn", id);
+      if (b !== id) m.u.fn.setAttribute("data-fn", id);
+    });
+    return p;
+  }
+  // Numbers typed by hand in the text (not markers): an old row may use one as a footnote's marker.
+  function typedNumbers(row, fnCol) {
+    var seen = {};
+    var cols = row.querySelectorAll(".col");
+    for (var c = 0; c < cols.length; c++) {
+      if (cols[c] === fnCol || !ownRow(cols[c], row)) continue;
+      var walk = document.createTreeWalker(cols[c], NodeFilter.SHOW_TEXT, null);
+      var t;
+      var text = "";
+      while ((t = walk.nextNode())) {
+        if (t.parentNode && t.parentNode.closest && t.parentNode.closest(".fn, .fn-tip")) {
+          text += " ";
+          continue;
+        }
+        text += t.nodeValue || "";
+      }
+      var re = /(^|[\s\u00a0])(\d{1,2})(?=[\s\u00a0]|$)/g;
+      var m;
+      while ((m = re.exec(text))) seen[parseInt(m[2], 10)] = true;
+    }
+    return seen;
+  }
+  function rowStart(row, p) {
+    if (row._ewFnStart) return row._ewFnStart;
+    // Where the row's numbering starts now (some rows carry on from the row before), as the save's tidy does.
+    var olds = [];
+    p.markers.forEach(function (m) {
+      if (m.old && m.old < 100) olds.push(m.old);
+    });
+    p.units.forEach(function (u) {
+      if (u.old && u.old < 100) olds.push(u.old);
+    });
+    row._ewFnStart = olds.length ? Math.min.apply(null, olds) : 1;
+    return row._ewFnStart;
+  }
+  function renumberRow(row, full) {
+    if (!row || renumbering) return;
+    var p = rowParts(row);
+    if (!p || !(p.units.length || p.loose.length)) return;
+    pairRow(p);
+    var typed = typedNumbers(row, p.notes);
+    var byNumber = p.units.some(function (u) {
+      return !u.mk && u.old && typed[u.old];
+    });
+    if (byNumber) return renumberRowByNumber(row, full);
+    var start = rowStart(row, p);
+    renumbering = true;
+    var caret = saveCaret(row);
+    try {
+      var tok = "\uE000";
+      p.markers.forEach(function (m, i) {
+        var n = start + i;
+        if (m.old !== n || !m.el.querySelector(".fn-mark")) m.el.textContent = tok + fnLabel(n);
+        if (!m.u) return;
+        m.u.fn.classList.remove("fn-off");
+        if (m.u.old !== n || !m.u.fn.querySelector(".fn-mark")) m.u.fn.textContent = tok + fnLabel(n);
+      });
+      // A footnote with no marker in the text is shown without a number, in its place (t288u).
+      p.units.forEach(function (u) {
+        if (!u.mk) u.fn.classList.add("fn-off");
+      });
+      var rowFns = row.querySelectorAll(".fn");
+      var redo = [];
+      rowFns.forEach(function (fnEl) {
+        var t = String(fnEl.textContent || "");
+        if (t.charAt(0) === tok) fnEl.textContent = t.slice(1);
+        if (full || t.charAt(0) === tok || !fnEl.querySelector(".fn-mark")) redo.push(fnEl);
+      });
+      redo.forEach(paintFnHit);
+      if (redo.length && typeof api.titlePainter === "function") rowFns.forEach(api.titlePainter);
+      restoreCaret(caret);
+    } finally {
+      setTimeout(function () {
+        renumbering = false;
+      }, 0);
+    }
+  }
+
+  function refOf(a) {
+    return String((a && (a.getAttribute("data-ref") || a.textContent)) || "").replace(/\s+/g, " ").trim();
+  }
+  function caretAtPoint(ev) {
+    var r = null;
+    if (!ev || ev.clientX == null) return null;
+    try {
+      if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+      else if (document.caretPositionFromPoint) {
+        var cp = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+        if (cp) {
+          r = document.createRange();
+          r.setStart(cp.offsetNode, cp.offset);
+          r.collapse(true);
+        }
+      }
+    } catch (e) {
+      r = null;
+    }
+    return r;
+  }
+  // What a right-click is on: kind is "marker" (a number in the text), "note" (a numbered footnote),
+  // "noteplain" (a ref in the footnotes column with no number), "link" (a plain ref in the text),
+  // "text" (other text in an editable column) or "".
+  function fnContext(ev) {
+    var t = ev && ev.target;
+    if (t && t.nodeType === 3) t = t.parentNode;
+    var none = { kind: "" };
+    if (!t || !t.closest) return none;
+    var row = t.closest(".para");
+    var col = t.closest(".col");
+    if (!row || !col || !ownRow(col, row)) return none;
+    var editable = t.closest("[contenteditable='true']");
+    if (!editable) return none;
+    var p = rowParts(row);
+    var fn = t.closest(".fn");
+    var a = t.closest("a.ref");
+    if (col.classList.contains("col-footnotes")) {
+      if (!p) return none;
+      if (!a && fn) {
+        for (var i = 0; i < p.units.length; i++) if (p.units[i].fn === fn) a = p.units[i].a;
+      }
+      if (!a) {
+        var keep = t.closest(".fn-keep");
+        a = keep && keep.querySelector("a.ref");
+      }
+      if (!a) return none;
+      pairRow(p);
+      for (var k = 0; k < p.units.length; k++) {
+        var u = p.units[k];
+        if (u.a === a) return { kind: u.mk ? "note" : "noteplain", row: row, a: a, fn: u.fn, ref: refOf(a), hasNotes: true };
+      }
+      return { kind: "noteplain", row: row, a: a, fn: null, ref: refOf(a), hasNotes: true };
+    }
+    if (fn) {
+      var unit = null;
+      if (p) {
+        pairRow(p);
+        for (var j = 0; j < p.markers.length; j++) if (p.markers[j].el === fn) unit = p.markers[j].u;
+      }
+      return { kind: "marker", row: row, fn: fn, a: unit ? unit.a : null, ref: unit ? refOf(unit.a) : "", hasNotes: !!p };
+    }
+    if (a) return { kind: "link", row: row, a: a, ref: refOf(a), hasNotes: !!p };
+    var range = null;
+    var sel = global.getSelection && global.getSelection();
+    if (sel && sel.rangeCount && !sel.isCollapsed && col.contains(sel.getRangeAt(0).endContainer)) range = sel.getRangeAt(0).cloneRange();
+    if (!range) range = caretAtPoint(ev);
+    if (range && !col.contains(range.startContainer)) range = null;
+    return { kind: "text", row: row, range: range, hasNotes: !!p };
+  }
+  // Which Refs and Footnotes items fit a context.
+  function fnMenuState(ctx) {
+    var k = (ctx && ctx.kind) || "";
+    var paired = k === "note" || (k === "marker" && !!ctx.a);
+    return {
+      add: k === "text" && !!ctx.range,
+      change: k === "note" || k === "noteplain" || k === "link" || (k === "marker" && !!ctx.a),
+      plain: paired,
+      footnote: k === "link",
+      up: paired,
+      down: paired,
+      del: k === "marker" || k === "note" || k === "noteplain" || k === "link"
+    };
+  }
+  function fnBump(el) {
+    bumpHost(el);
+  }
+  function trimSpaceAfter(node) {
+    var n = node && node.nextSibling;
+    if (n && n.nodeType === 3) {
+      var v = String(n.nodeValue || "").replace(/^[ \u00a0]+/, "");
+      if (v) n.nodeValue = v;
+      else n.parentNode.removeChild(n);
+    }
+  }
+  function newRefLink(ref) {
+    var a = document.createElement("a");
+    a.className = "ref";
+    a.setAttribute("href", "#ref");
+    a.setAttribute("data-ref", ref);
+    return a;
+  }
+  function newFnSpan(id) {
+    var f = document.createElement("span");
+    f.className = "fn";
+    f.setAttribute("data-fn", id);
+    f.textContent = "1";
+    return f;
+  }
+  function insertMarkerAt(range, id, notWord) {
+    var r = range.cloneRange();
+    r.collapse(false);
+    var node = r.startContainer;
+    var off = r.startOffset;
+    if (node.nodeType === 3) {
+      var s = String(node.nodeValue || "");
+      // At the end of the word, after any full stop, comma or closing quote.
+      while (!notWord && off < s.length && /[0-9A-Za-z\u00C0-\u024F'\u2019-]/.test(s.charAt(off))) off++;
+      while (off < s.length && /[.,;:!?)\]"\u201d\u2019]/.test(s.charAt(off))) off++;
+      r.setStart(node, off);
+      r.collapse(true);
+    }
+    var f = newFnSpan(id);
+    r.insertNode(f);
+    return f;
+  }
+  function lineOf(el, host) {
+    var bit = el && el.closest && el.closest(".bit");
+    if (!bit || !host.contains(bit) || bit === host) return null;
+    return bit.querySelectorAll("a.ref").length === 1 ? bit : null;
+  }
+  function placeUnit(p, marker, ref) {
+    var host = p.text;
+    var f = newFnSpan(fnId(marker));
+    var a = newRefLink(ref);
+    a.textContent = ref;
+    var idx = -1;
+    for (var i = 0; i < p.markers.length; i++) if (p.markers[i].el === marker) idx = i;
+    var after = null;
+    var before = null;
+    for (var x = idx + 1; x < p.markers.length && !after; x++) if (p.markers[x].u) after = p.markers[x].u;
+    for (var y = idx - 1; y >= 0 && !before; y--) if (p.markers[y].u) before = p.markers[y].u;
+    var line = document.createElement("span");
+    line.className = "bit";
+    line.appendChild(f);
+    line.appendChild(a);
+    if (after) {
+      var ab = lineOf(after.a, host);
+      if (ab) ab.parentNode.insertBefore(line, ab);
+      else {
+        var head = after.fn.closest(".fn-keep") || after.fn;
+        head.parentNode.insertBefore(f, head);
+        head.parentNode.insertBefore(a, head);
+        head.parentNode.insertBefore(document.createTextNode(" "), head);
+      }
+    } else if (before) {
+      var bb = lineOf(before.a, host);
+      if (bb) bb.parentNode.insertBefore(line, bb.nextSibling);
+      else {
+        var tail = before.a.closest(".fn-keep") || before.a;
+        var nx = tail.nextSibling;
+        tail.parentNode.insertBefore(document.createTextNode(" "), nx);
+        tail.parentNode.insertBefore(f, nx);
+        tail.parentNode.insertBefore(a, nx);
+      }
+    } else {
+      var bits = host.querySelectorAll(".bit");
+      var last = bits.length ? bits[bits.length - 1] : null;
+      if (last && !String(last.textContent || "").replace(/[\s\u00a0\u200b]/g, "")) last.parentNode.replaceChild(line, last);
+      else if (last) last.parentNode.insertBefore(line, last.nextSibling);
+      else host.appendChild(line);
+    }
+    return f;
+  }
+  function removeNote(u, host) {
+    var bit = lineOf(u.a, host);
+    if (bit) {
+      bit.parentNode.removeChild(bit);
+      return;
+    }
+    var keep = u.fn && u.fn.closest(".fn-keep");
+    if (keep && keep.querySelectorAll("a.ref").length === 1) {
+      trimSpaceAfter(keep);
+      keep.parentNode.removeChild(keep);
+      return;
+    }
+    if (u.fn && u.fn.parentNode) u.fn.parentNode.removeChild(u.fn);
+    trimSpaceAfter(u.a);
+    if (u.a.parentNode) u.a.parentNode.removeChild(u.a);
+  }
+  function unwrapKeep(el) {
+    var keep = el && el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("fn-keep") ? el.parentNode : null;
+    if (!keep) return;
+    var par = keep.parentNode;
+    while (keep.firstChild) par.insertBefore(keep.firstChild, keep);
+    par.removeChild(keep);
+    par.normalize();
+  }
+  // A marker takes the space after its word on screen; when it goes, the two words keep a space between them.
+  function dropMarker(f) {
+    unwrapKeep(f);
+    var par = f.parentNode;
+    if (!par) return;
+    var box = (f.closest && f.closest(".col-text")) || par;
+    var before = "";
+    var after = "";
+    try {
+      var r1 = document.createRange();
+      r1.selectNodeContents(box);
+      r1.setEndBefore(f);
+      before = r1.toString();
+      var r2 = document.createRange();
+      r2.selectNodeContents(box);
+      r2.setStartAfter(f);
+      after = r2.toString();
+    } catch (e) {}
+    if (/[^\s\u00a0]$/.test(before) && /^[^\s\u00a0.,;:!?)\]"\u201d\u2019]/.test(after)) par.insertBefore(document.createTextNode(" "), f);
+    par.removeChild(f);
+  }
+  // Make plain ref: the word before the marker becomes the ref link, and the marker goes.
+  function linkWordBefore(marker, ref) {
+    unwrapKeep(marker);
+    var a = newRefLink(ref);
+    var prev = marker.previousSibling;
+    while (prev && prev.nodeType === 3 && !/\S/.test(String(prev.nodeValue || "").replace(/\u00a0/g, " "))) prev = prev.previousSibling;
+    if (prev && prev.nodeType === 3) {
+      var s = String(prev.nodeValue || "");
+      var m = s.match(/([^\s\u00a0]+)([\s\u00a0]*)$/);
+      if (m) {
+        var word = prev.splitText(s.length - m[0].length);
+        var w = m[1];
+        var punct = (w.match(/[.,;:!?)\]"\u201d\u2019]+$/) || [""])[0];
+        if (punct.length < w.length && (punct || m[2])) word.splitText(w.length - punct.length);
+        word.parentNode.insertBefore(a, word);
+        a.appendChild(word);
+      }
+    } else if (prev && prev.nodeType === 1 && !(prev.classList && (prev.classList.contains("fn") || prev.classList.contains("ref")))) {
+      prev.parentNode.insertBefore(a, prev);
+      a.appendChild(prev);
+    }
+    if (!a.parentNode) return null;
+    dropMarker(marker);
+    return a;
+  }
+  function fnDone(p, hosts) {
+    renumbering = false;
+    renumberRow(p.row, true);
+    var seen = [];
+    hosts.forEach(function (el) {
+      var h = el && el.closest && el.closest("[contenteditable='true']");
+      if (h && seen.indexOf(h) < 0) {
+        seen.push(h);
+        h.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    return { ok: true };
+  }
+  function fnPair(p, ctx) {
+    pairRow(p);
+    for (var i = 0; i < p.markers.length; i++) {
+      var m = p.markers[i];
+      if (ctx.kind === "marker" && m.el === ctx.fn) return m;
+      if (ctx.kind === "note" && m.u && m.u.a === ctx.a) return m;
+    }
+    return null;
+  }
+  function parseRefInput(raw) {
+    var s = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    if (typeof global.ewParseRef === "function") {
+      var r = global.ewParseRef(s);
+      if (!r) return "";
+      return String(r.label || cleanRefLabel(s));
+    }
+    return /\d/.test(s) && /[A-Za-z]/.test(s) ? cleanRefLabel(s) : "";
+  }
+  // The menu's Refs and Footnotes items. act: add, change, plain, footnote, up, down, delete.
+  function fnAct(act, ctx, raw) {
+    if (!ctx || !ctx.row || !ctx.row.isConnected) return { ok: false, msg: "Right-click the text again." };
+    var st = fnMenuState(ctx);
+    var p = rowParts(ctx.row);
+    var needRef = act === "add" || act === "change";
+    var ref = needRef ? parseRefInput(raw) : "";
+    if (needRef && !ref) return { ok: false, msg: "Type the ref first, e.g. Eph 1:4" };
+    if (act === "add") {
+      if (!st.add) return { ok: false, msg: "Right-click in the text where the footnote goes." };
+      if (!p) return { ok: false, msg: "This row has no Footnotes column." };
+      rowStart(ctx.row, p);
+      var mk = insertMarkerAt(ctx.range, newFnId());
+      p = rowParts(ctx.row);
+      pairRow(p);
+      placeUnit(p, mk, ref);
+      return fnDone(p, [mk, p.text]);
+    }
+    if (act === "change") {
+      if (!st.change || !ctx.a) return { ok: false, msg: "This marker has no footnote to change." };
+      ctx.a.setAttribute("data-ref", ref);
+      if (ctx.kind !== "link") {
+        var inner = ctx.a.querySelector(".fn");
+        if (inner) liftFnOutOfRef(ctx.a);
+        ctx.a.textContent = ref;
+      }
+      if (!p) {
+        fnBump(ctx.a);
+        return { ok: true };
+      }
+      return fnDone(p, [ctx.a]);
+    }
+    if (act === "delete") {
+      if (!st.del) return { ok: false, msg: "Right-click a footnote, its number or a ref." };
+      if (ctx.kind === "link") {
+        var lp = ctx.a.parentNode;
+        while (ctx.a.firstChild) lp.insertBefore(ctx.a.firstChild, ctx.a);
+        lp.removeChild(ctx.a);
+        bumpHost(lp);
+        return { ok: true };
+      }
+      if (!p) return { ok: false, msg: "This row has no Footnotes column." };
+      rowStart(ctx.row, p);
+      if (ctx.kind === "noteplain") {
+        removeNote({ a: ctx.a, fn: ctx.fn }, p.text);
+        return fnDone(p, [p.text]);
+      }
+      var dm = fnPair(p, ctx);
+      var hosts = [p.text];
+      if (ctx.kind === "marker") {
+        hosts.push(ctx.fn);
+        hosts.push(ctx.fn.closest("[contenteditable='true']"));
+        dropMarker(ctx.fn);
+      } else if (dm) {
+        hosts.push(dm.el.closest("[contenteditable='true']"));
+        dropMarker(dm.el);
+      }
+      var du = dm && dm.u ? dm.u : ctx.kind === "note" ? { a: ctx.a, fn: ctx.fn } : null;
+      if (du) removeNote(du, p.text);
+      return fnDone(p, hosts.filter(Boolean));
+    }
+    if (act === "up" || act === "down") {
+      if (!st.up || !p) return { ok: false, msg: "Right-click a footnote or its number." };
+      var me = fnPair(p, ctx);
+      var pairs = p.markers.filter(function (m) {
+        return !!m.u;
+      });
+      var at = pairs.indexOf(me);
+      var to = act === "up" ? at - 1 : at + 1;
+      if (at < 0 || to < 0 || to >= pairs.length) return { ok: false, msg: act === "up" ? "This is the first footnote." : "This is the last footnote." };
+      // The refs change places; the markers stay where they are, so the numbers stay in order.
+      var a1 = pairs[at].u.a;
+      var a2 = pairs[to].u.a;
+      var r1 = a1.getAttribute("data-ref");
+      var h1 = a1.innerHTML;
+      var o1 = a1.getAttribute("data-open");
+      a1.setAttribute("data-ref", a2.getAttribute("data-ref") || "");
+      a1.innerHTML = a2.innerHTML;
+      if (a2.getAttribute("data-open")) a1.setAttribute("data-open", a2.getAttribute("data-open"));
+      else a1.removeAttribute("data-open");
+      a2.setAttribute("data-ref", r1 || "");
+      a2.innerHTML = h1;
+      if (o1) a2.setAttribute("data-open", o1);
+      else a2.removeAttribute("data-open");
+      return fnDone(p, [p.text]);
+    }
+    if (act === "plain") {
+      if (!st.plain || !p) return { ok: false, msg: "Right-click a footnote or its number." };
+      var pm = fnPair(p, ctx);
+      if (!pm || !pm.u) return { ok: false, msg: "This marker has no footnote." };
+      rowStart(ctx.row, p);
+      var pref = refOf(pm.u.a);
+      var storyHost = pm.el.closest("[contenteditable='true']");
+      var made = linkWordBefore(pm.el, pref);
+      if (!made) return { ok: false, msg: "There is no word before the marker to link." };
+      removeNote(pm.u, p.text);
+      return fnDone(p, [storyHost, p.text]);
+    }
+    if (act === "footnote") {
+      if (!st.footnote) return { ok: false, msg: "Right-click a plain ref in the text." };
+      if (!p) return { ok: false, msg: "This row has no Footnotes column." };
+      rowStart(ctx.row, p);
+      var fref = refOf(ctx.a);
+      var link = ctx.a;
+      var par = link.parentNode;
+      var lastKid = link.lastChild;
+      while (link.firstChild) par.insertBefore(link.firstChild, link);
+      var r = document.createRange();
+      if (lastKid && lastKid.parentNode === par) r.setStartAfter(lastKid);
+      else r.setStartBefore(link);
+      r.collapse(true);
+      par.removeChild(link);
+      var nx = r.startContainer.childNodes[r.startOffset];
+      if (nx && nx.nodeType === 3) {
+        r.setStart(nx, 0);
+        r.collapse(true);
+      }
+      var fm = insertMarkerAt(r, newFnId(), true);
+      p = rowParts(ctx.row);
+      pairRow(p);
+      placeUnit(p, fm, fref);
+      return fnDone(p, [fm, p.text]);
+    }
+    return { ok: false, msg: "" };
+  }
+  // Typing over a ref in the footnotes column changes the ref it opens, not only the words shown.
+  document.addEventListener(
+    "input",
+    function () {
+      var sel = global.getSelection && global.getSelection();
+      var node = sel && sel.anchorNode;
+      var el = node && (node.nodeType === 1 ? node : node.parentNode);
+      var a = el && el.closest && el.closest(".col-footnotes a.ref");
+      if (!a) return;
+      var shown = String(a.textContent || "").replace(/\s+/g, " ").trim();
+      var tip = a.querySelector(".fn");
+      if (tip) return;
+      var ref = parseRefInput(shown);
+      if (ref && ref.toLowerCase() !== String(a.getAttribute("data-ref") || "").replace(/\s+/g, " ").trim().toLowerCase()) a.setAttribute("data-ref", ref);
+    },
+    true
+  );
 
   function touchesFootnote(list) {
     for (var i = 0; i < list.length; i++) {
@@ -596,6 +1452,7 @@
     dedupeFootnoteRefs(root);
     watchFootnoteOrder();
     root.querySelectorAll(".para").forEach(function (row) {
+      hideUnmatchedNotes(row);
       renumberRow(row, true);
     });
     if (typeof api.titlePainter === "function") {
@@ -615,6 +1472,9 @@
   api.applyFootnote = applyFootnote;
   api.prependFootnote = prependFootnote;
   api.renumberRow = renumberRow;
+  api.fnContext = fnContext;
+  api.fnMenuState = fnMenuState;
+  api.fnAct = fnAct;
   api.paintAll = paintAll;
   api.ensureFnStyle = ensureFnStyle;
   api.setTitlePainter = function (fn) {
@@ -624,3 +1484,61 @@
   ensureFnStyle();
   global.ewFootnotes = api;
 })(window);
+
+// 10 Minute Stories only (TMS order from John, 22 Nov 2026): the story's word count and reading time at the
+// foot of each story page. It is counted in the browser from the story text, so it stays right when the text
+// changes. Only the Story columns count: no footnotes, footnote markers or refs, pop-up notes (the hidden text
+// after an info mark), headings, row titles, Contents, Settings, pictures or captions.
+// Reading time = words / 150, rounded to the nearest minute, at least 1 min. Other sites and pages are untouched.
+(function () {
+  if (window.ewStoryLengthBound) return;
+  window.ewStoryLengthBound = true;
+  function storyPage() {
+    if (window.ewFolder !== "10-Minute-Stories") return false;
+    var last = String(location.pathname || "").split("/").pop() || "";
+    try {
+      last = decodeURIComponent(last);
+    } catch (e) {}
+    return /^\d+-/.test(last);
+  }
+  function storyWords() {
+    var n = 0;
+    var cols = document.querySelectorAll(".tab-panel .col:not(.col-footnotes):not(.col-photo) > .col-text");
+    Array.prototype.forEach.call(cols, function (src) {
+      if (src.closest(".describe-contents")) return;
+      var c = src.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll(".bit.ew-info"), function (b) {
+        var s = b.nextElementSibling;
+        while (s) {
+          var next = s.nextElementSibling;
+          if (s.classList.contains("bit")) s.remove();
+          s = next;
+        }
+      });
+      var drop = ".ew-info, .fn, a.ref, h1, h2, h3, h4, h5, h6, .row-title, img, picture, video, audio, iframe, figure, figcaption, .col-pic-alt, button, script, style, br";
+      Array.prototype.forEach.call(c.querySelectorAll(drop), function (e) {
+        if (c.contains(e)) e.replaceWith(" ");
+      });
+      Array.prototype.forEach.call(c.querySelectorAll(".bit, p, div, li"), function (e) {
+        e.appendChild(document.createTextNode(" "));
+      });
+      String(c.textContent || "").split(/\s+/).forEach(function (w) {
+        if (/[0-9A-Za-z\u00C0-\u024F]/.test(w)) n++;
+      });
+    });
+    return n;
+  }
+  function paint() {
+    if (!storyPage() || document.querySelector(".ew-story-length")) return;
+    var n = storyWords();
+    if (!n) return;
+    var el = document.createElement("footer");
+    el.className = "date-updated ew-story-length";
+    el.textContent = n.toLocaleString("en-GB") + " words \u00b7 " + Math.max(1, Math.round(n / 150)) + " min read";
+    var upd = document.querySelector("footer.date-updated");
+    if (upd && upd.parentNode) upd.parentNode.insertBefore(el, upd);
+    else document.body.appendChild(el);
+  }
+  if (document.querySelector("footer.date-updated")) paint();
+  else document.addEventListener("DOMContentLoaded", paint);
+})();

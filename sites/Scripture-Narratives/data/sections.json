@@ -40,5 +40,12 @@
     "ref": "Dan 4:8",
     "filter": true,
     "tr": "NKJV"
+  },
+  "835": {
+    "book": "Gen",
+    "chapter": 3,
+    "ref": "Gen 3:1-19",
+    "filter": false,
+    "tr": "NKJV"
   }
 }
