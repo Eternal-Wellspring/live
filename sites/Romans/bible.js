@@ -392,7 +392,7 @@
     var vs1 = Number(m[3]);
     var ch2 = m[4] ? Number(m[4]) : ch1;
     var vs2 = m[5] ? Number(m[5]) : vs1;
-    return {
+    var out = {
       label: book[0] + " " + ch1 + ":" + vs1 + (ch2 !== ch1 || vs2 !== vs1 ? "-" + (ch2 !== ch1 ? ch2 + ":" : "") + vs2 : ""),
       book: book[1],
       name: book[0],
@@ -401,6 +401,25 @@
       ch2: ch2,
       vs2: vs2,
     };
+    // Translation code typed after the ref ("Deu 32:8 ESV"; John, 22 Nov 2026): keep it in the label so the
+    // ref is looked up as its own scriptures.json entry and opens in that translation with that code shown.
+    var tr = trAfterRef(String(raw || "").slice(m.index + m[0].length));
+    if (tr) {
+      out.tr = tr;
+      out.label += " " + tr;
+    }
+    return out;
+  }
+  // A known translation id (TRANSLATIONS, upper case) straight after a ref, or "". Refs without one are unchanged.
+  function trAfterRef(rest) {
+    var m = /^\s+([A-Z]{2,4})(?![A-Za-z0-9])/.exec(String(rest || ""));
+    if (!m) return "";
+    return TRANSLATIONS.some(function (t) { return t.id === m[1]; }) ? m[1] : "";
+  }
+  // The ref as shown in a title: the label without its translation code (the code is shown in the NKJV slot).
+  function refShown(ref) {
+    var s = (ref && ref.label) || "";
+    return ref && ref.tr && s.slice(-(ref.tr.length + 1)) === " " + ref.tr ? s.slice(0, -(ref.tr.length + 1)) : s;
   }
   function parseChapter(raw) {
     var full = parseRef(raw);
@@ -632,7 +651,7 @@
     });
   }
   function refLabel(ref) {
-    return ref.name + " " + ref.ch1 + ":" + ref.vs1 + (ref.ch2 !== ref.ch1 || ref.vs2 !== ref.vs1 ? "-" + (ref.ch2 !== ref.ch1 ? ref.ch2 + ":" : "") + vs2Safe(ref) : "");
+    return ref.name + " " + ref.ch1 + ":" + ref.vs1 + (ref.ch2 !== ref.ch1 || ref.vs2 !== ref.vs1 ? "-" + (ref.ch2 !== ref.ch1 ? ref.ch2 + ":" : "") + vs2Safe(ref) : "") + (ref.tr ? " " + ref.tr : "");
   }
   function holdRef(ref, raw) {
     currentRef = ref;
@@ -1015,15 +1034,18 @@
     currentRef.ch2 = currentRef.ch1;
     currentRef.raw = "";
     currentRef.label = refLabel(currentRef);
-    if (title) setAbbrTitle(title, currentRef.label, "NKJV");
-    if (chTitle) chTitle.textContent = currentRef.label;
+    if (title) setAbbrTitle(title, refShown(currentRef), currentRef.tr || "NKJV");
+    if (chTitle) chTitle.textContent = refShown(currentRef);
   }
   function updateSavedLink() {
     if (!savedLink || !currentRef || !currentRef.vs1) return;
     savedLink.setAttribute("data-ref", currentRef.label);
+    // 28 Nov 2026 (job 21): in the footnotes column the link always shows the saved ref, and its number stays outside it.
+    var noteLink = inFootnotesCol(savedLink);
+    if (noteLink && savedLink.querySelector(".fn")) liftFnOutOfRef(savedLink);
     var shown = String(savedLink.textContent || "").replace(/\s+/g, " ").trim();
     var label = String(currentRef.label || "").replace(/\s+/g, " ").trim();
-    if (!shown || shown.toLowerCase() === label.toLowerCase() || parseChapter(shown)) savedLink.textContent = currentRef.label;
+    if (noteLink || !shown || shown.toLowerCase() === label.toLowerCase() || parseChapter(shown)) savedLink.textContent = currentRef.label;
     var host = savedLink.closest && savedLink.closest("[contenteditable='true']");
     if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
   }
@@ -1254,6 +1276,9 @@
       "#ew-ref-menu .ew-ref-title.ew-rhm-font{border-top:2px solid var(--title,#004d97);margin-top:0.08rem;padding-top:0.22rem}" +
       "#ew-ref-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:0.35rem 0.75rem;font:700 0.88rem Arial,Helvetica,sans-serif;color:#1b3a4b;cursor:pointer}" +
       "#ew-ref-menu button[data-act]{padding:0.1rem 0.75rem}" +
+      "#ew-ref-menu button[data-fn-act]{padding:0.1rem 0.75rem}" +
+      "#ew-ref-menu button[hidden],#ew-ref-menu div[hidden]{display:none!important}" +
+      "#ew-ref-menu .ew-fn-msg{padding:0.1rem 0.75rem 0.15rem;max-width:14rem;font:400 0.8rem Arial,Helvetica,sans-serif;color:#a33}" +
       "#ew-ref-menu .ew-rhm-ref-line{display:flex;align-items:center;gap:0.35rem;margin:0.1rem 0.75rem 0.15rem}" +
       "#ew-ref-menu .ew-rhm-ref-line button{display:inline-block;width:auto;flex:0 0 auto;padding:0.1rem 0.35rem;white-space:nowrap}" +
       "#ew-ref-menu .ew-rhm-ref-line input.ew-rhm-lookup{display:block;width:auto;flex:1 1 5.5rem;min-width:4.5rem;margin:0;height:1.55rem;padding:0 0.35rem;border:1px solid #c5d0d4;font:400 0.82rem Arial,Helvetica,sans-serif;box-sizing:border-box}" +
@@ -1280,6 +1305,12 @@
       "#ew-ref-menu .ew-rhm-indent button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 1rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
       "#ew-ref-menu .ew-rhm-indent button:hover{background:#e4eaec;border-color:#9aa8ae}" +
       "#ew-ref-menu .ew-rhm-indent button:active{background:#d5dde0}" +
+      "#ew-ref-menu [hidden]{display:none!important}" +
+      "#ew-ref-menu .ew-rhm-align{display:grid;grid-template-columns:repeat(3,1.6rem);gap:0.2rem;padding:0.1rem 0.75rem 0.3rem}" +
+      "#ew-ref-menu .ew-rhm-align button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 0.95rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
+      "#ew-ref-menu .ew-rhm-align button:hover{background:#e4eaec;border-color:#9aa8ae}" +
+      "#ew-ref-menu .ew-rhm-align button.on{background:#e8eef6;color:#005eb8;border-color:#005eb8}" +
+      "#ew-ref-menu button.ew-rhm-align-clear:disabled{opacity:.45;cursor:default}" +
       "#ew-ref-menu .ew-rhm-list{display:flex;align-items:center;gap:0.25rem;padding:0.1rem 0.75rem 0.3rem}" +
       "#ew-ref-menu .ew-rhm-list button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 1rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
       "#ew-ref-menu .ew-rhm-list button:hover{background:#e4eaec;border-color:#9aa8ae}" +
@@ -1310,6 +1341,7 @@
     if (!document.getElementById("ew-fn-style")) {
       s.textContent +=
         ".fn-keep{white-space:nowrap}" +
+        ".fn-keep.fn-join::before{content:'\\2060'}" +
         ".col-footnotes .fn-keep{display:block;white-space:nowrap}" +
         ".col-footnotes .bit .fn-keep+.fn-keep{margin-top:var(--para-gap,0px)}" +
         ".fn{font-size:1em;font-weight:700;line-height:inherit;vertical-align:baseline;cursor:pointer;color:var(--title,#005eb8);text-decoration:none!important;display:inline-block;position:relative;padding:0;white-space:pre}" +
@@ -1317,11 +1349,29 @@
         ".fn-tip{display:none;position:absolute;left:0;bottom:calc(100% + .28rem);z-index:80;padding:.15rem .45rem;border:1px solid var(--line,#c5d0d4);background:#fff;color:var(--title,#005eb8);font:400 .85em Arial,Helvetica,sans-serif;white-space:nowrap;pointer-events:none}" +
         ".fn:hover .fn-tip,.fn:focus .fn-tip{display:block}" +
         "a.ref .fn,.col-footnotes .fn{text-decoration:none!important;display:inline-block;position:relative;white-space:pre}" +
-        ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:42%!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
+        ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:none!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
         ".col.col-footnotes .col-text,.col.col-footnotes .bit{white-space:normal!important}" +
-        ".col.col-footnotes a.ref{white-space:nowrap}";
+        ".col.col-footnotes a.ref{white-space:nowrap}" +
+        ".col.col-footnotes .bit>a.ref:not(.fn+a.ref),.col.col-footnotes .col-text>a.ref:not(.fn+a.ref){display:block;width:max-content}";
     }
     document.head.appendChild(s);
+  }
+  // 24 Nov 2026 (John): Align shows only for a column in the editor's page view.
+  function paintRhmAlign(menu, ev) {
+    var colEl = ev && ev.target && ev.target.closest ? ev.target.closest(".col") : null;
+    var paraEl = colEl && colEl.closest ? colEl.closest(".para") : null;
+    var inFrame = window.parent && window.parent !== window;
+    var cid = colEl ? colEl.getAttribute("data-col") || "" : "";
+    menu._col = inFrame && paraEl && cid ? { para: paraEl.getAttribute("data-para") || "", col: cid } : null;
+    var cur = menu._col ? colEl.getAttribute("data-align") || "" : "";
+    var parts = menu.querySelectorAll(".ew-rhm-align-title, .ew-rhm-align, .ew-rhm-align-clear");
+    for (var i = 0; i < parts.length; i++) parts[i].hidden = !menu._col;
+    var btns = menu.querySelectorAll("[data-col-align]");
+    for (var j = 0; j < btns.length; j++) {
+      var v = btns[j].getAttribute("data-col-align");
+      if (btns[j].classList) btns[j].classList.toggle("on", !!cur && v === cur);
+      if (v === "clear") btns[j].disabled = !cur;
+    }
   }
   function hideRefMenu() {
     if (refMenu) refMenu.hidden = true;
@@ -1389,13 +1439,26 @@
     refMenu.hidden = true;
     refMenu.innerHTML =
       '<div class="ew-ref-title">Popups</div>' +
-      '<button type="button" data-act="new">New</button>' +
-      '<button type="button" data-act="remove">Remove</button>' +
-      '<button type="button" data-act="footnote">Foot note</button>' +
+      '<button type="button" data-rhm="text-popup">Text Popup</button>' +
+      // 28 Nov 2026 (Sir, job 21): one Refs and Footnotes block; only the items that fit what was right-clicked show.
+      '<div class="ew-ref-title">Refs and Footnotes</div>' +
       '<div class="ew-rhm-ref-line">' +
-      '<button type="button" data-act="lookup">Ref Lookup</button>' +
-      '<input id="ew-rhm-lookup" class="ew-rhm-lookup" type="text" placeholder="Eph 1:4" spellcheck="false" aria-label="Scripture" />' +
+      '<input id="ew-rhm-lookup" class="ew-rhm-lookup" type="text" placeholder="Ref, e.g. Eph 1:4" spellcheck="false" aria-label="Scripture ref" />' +
       "</div>" +
+      '<button type="button" data-fn-act="add" title="Adds a numbered marker here and its footnote with this ref">Add footnote here</button>' +
+      '<button type="button" data-act="lookup" data-fn-show="lookup" title="Links the selected words to this ref (no footnote)">Add plain ref</button>' +
+      '<button type="button" data-fn-act="change" title="Changes this ref; the number stays">Change ref</button>' +
+      '<button type="button" data-fn-act="plain" title="The word before the marker links to the ref; the footnote goes">Make plain ref</button>' +
+      '<button type="button" data-fn-act="footnote" title="The link goes; a marker and footnote with its ref take its place">Make footnote</button>' +
+      '<div class="ew-rhm-open-line ew-fn-move">' +
+      '<button type="button" data-fn-act="up" title="Swaps this footnote\'s ref with the one above">Move up</button>' +
+      '<button type="button" data-fn-act="down" title="Swaps this footnote\'s ref with the one below">Move down</button>' +
+      "</div>" +
+      '<button type="button" data-fn-act="delete">Delete</button>' +
+      '<div class="ew-fn-msg" hidden></div>' +
+      '<button type="button" data-act="new" hidden>New</button>' +
+      '<button type="button" data-act="remove" hidden>Remove</button>' +
+      '<button type="button" data-act="footnote" hidden>Foot note</button>' +
       '<div class="ew-rhm-open-line">' +
       '<button type="button" data-act="open-ref" title="Opens the Ref Box first">Ref Box</button>' +
       '<button type="button" data-act="open-chapter" title="Opens the Chapter Box first">Chapter Box</button>' +
@@ -1434,7 +1497,21 @@
       "</div>" +
       '<button type="button" data-rhm="details">Additional Details</button>' +
       '<button type="button" data-rhm="info">Information</button>' +
-      '<button type="button" data-rhm="hidden-sub">Hidden-Sub-Section</button>';
+      '<button type="button" data-rhm="hidden-sub">Hidden-Sub-Section</button>' +
+      // 24 Nov 2026 (John): the column's own alignment (a local override, not the shared format).
+      '<div class="ew-ref-title ew-rhm-align-title">Align</div>' +
+      '<div class="ew-rhm-align">' +
+      '<button type="button" data-col-align="top-left" title="Top left" aria-label="Top left">↖</button>' +
+      '<button type="button" data-col-align="top-centre" title="Top centre" aria-label="Top centre">↑</button>' +
+      '<button type="button" data-col-align="top-right" title="Top right" aria-label="Top right">↗</button>' +
+      '<button type="button" data-col-align="middle-left" title="Middle left" aria-label="Middle left">←</button>' +
+      '<button type="button" data-col-align="middle-centre" title="Middle centre" aria-label="Middle centre">•</button>' +
+      '<button type="button" data-col-align="middle-right" title="Middle right" aria-label="Middle right">→</button>' +
+      '<button type="button" data-col-align="bottom-left" title="Bottom left" aria-label="Bottom left">↙</button>' +
+      '<button type="button" data-col-align="bottom-centre" title="Bottom centre" aria-label="Bottom centre">↓</button>' +
+      '<button type="button" data-col-align="bottom-right" title="Bottom right" aria-label="Bottom right">↘</button>' +
+      "</div>" +
+      '<button type="button" class="ew-rhm-align-clear" data-col-align="clear" title="Back to the format\'s own alignment">Clear alignment</button>';
     document.body.appendChild(refMenu);
     refMenu.addEventListener("mousedown", function (ev) {
       ev.stopPropagation();
@@ -1447,6 +1524,11 @@
         ev.preventDefault();
         ev.stopPropagation();
         var rawLookup = String(lookupField.value || "").replace(/\s+/g, " ").trim();
+        var fnState = refMenu._fnState;
+        if (fnState && fnState.change) {
+          runFnAct("change");
+          return;
+        }
         var lookupRef = parseChapter(rawLookup);
         if (!lookupRef) return;
         if (!applyTextLookup(lookupRef)) return;
@@ -1463,6 +1545,18 @@
           var t = refMenu.querySelector("#ew-rhm-color-text");
           if (t) t.value = "";
         }
+        return;
+      }
+      var alignBtn = ev.target.closest && ev.target.closest("[data-col-align]");
+      if (alignBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (alignBtn.disabled) return;
+        var alignCol = refMenu._col;
+        if (alignCol && window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "col-align", id: alignCol.para, col: alignCol.col, align: alignBtn.getAttribute("data-col-align") }, "*");
+        }
+        hideRefMenu();
         return;
       }
       var sizeBtn = ev.target.closest && ev.target.closest("[data-size]");
@@ -1493,6 +1587,16 @@
         var startEl = refMenu.querySelector("#ew-rhm-list-start");
         var start = parseInt((startEl && startEl.value) || "1", 10);
         applyRhmList(listBtn.getAttribute("data-kind") || "none", start);
+        return;
+      }
+      // 25 Nov 2026 (John): Text Popup, first under Popups, same action as the edit-form menu.
+      var textPopBtn = ev.target.closest && ev.target.closest("[data-rhm='text-popup']");
+      if (textPopBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        refMenu.hidden = true;
+        if (typeof window.ewInsertTextPopup === "function") window.ewInsertTextPopup(true);
+        else if (window.parent && window.parent !== window) window.parent.postMessage({ type: "insert-text-popup" }, "*");
         return;
       }
       var hiddenSubBtn = ev.target.closest && ev.target.closest("[data-rhm='hidden-sub']");
@@ -1533,6 +1637,13 @@
         hideRefMenu();
         return;
       }
+      var fnBtn = ev.target.closest && ev.target.closest("[data-fn-act]");
+      if (fnBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        runFnAct(fnBtn.getAttribute("data-fn-act"));
+        return;
+      }
       var btn = ev.target.closest && ev.target.closest("[data-act]");
       if (!btn) return;
       ev.preventDefault();
@@ -1542,8 +1653,14 @@
         var field = refMenu.querySelector("#ew-rhm-lookup");
         var rawLookup = field ? String(field.value || "").replace(/\s+/g, " ").trim() : "";
         var lookupRef = parseChapter(rawLookup);
-        if (!lookupRef) return;
-        if (!applyTextLookup(lookupRef)) return;
+        if (!lookupRef) {
+          fnMsg("Type the ref first, e.g. Eph 1:4");
+          return;
+        }
+        if (!applyTextLookup(lookupRef)) {
+          fnMsg("Select the words to link first.");
+          return;
+        }
         hideRefMenu();
         return;
       }
@@ -2047,20 +2164,56 @@
     if (!fn || !fn.parentNode) return;
     if (fn.closest && fn.closest(".col-footnotes")) return;
     if (fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep")) return;
-    var prev = fn.previousSibling;
+    var lead = fn.previousSibling;
+    if (lead && lead.nodeType === 1 && lead.classList && lead.classList.contains("fn-keep")) {
+      lead.appendChild(fn);
+      return;
+    }
     var wrap = document.createElement("span");
     wrap.className = "fn-keep";
-    if (prev && prev.nodeType === 3) {
-      var t = String(prev.nodeValue || "").replace(/\s+$/, "");
-      var m = t.match(/^(.*?)(\S+)$/);
-      if (m && m[2]) {
+    // Keep the marker on the line of the word before it, even when the end of that word
+    // sits in its own styled span, e.g. Him<span style="font-size:...">.</span>, and keep
+    // markers that follow each other (1 2 3) together with that word (job 56).
+    var prev = fn.previousSibling;
+    var first = true;
+    var steps = 0;
+    while (prev && steps++ < 8) {
+      var back = prev.previousSibling;
+      if (prev.nodeType === 3) {
+        var t = String(prev.nodeValue || "");
+        if (first) t = t.replace(/\s+$/, "");
+        var m = t.match(/^([\s\S]*?)(\S+)$/);
+        if (!m || !m[2]) {
+          if (first && !t && prev.parentNode) prev.parentNode.removeChild(prev);
+          break;
+        }
         prev.nodeValue = m[1];
-        if (!prev.nodeValue) prev.parentNode.removeChild(prev);
-        wrap.appendChild(document.createTextNode(m[2]));
+        wrap.insertBefore(document.createTextNode(m[2]), wrap.firstChild);
+        if (!prev.nodeValue && prev.parentNode) prev.parentNode.removeChild(prev);
+        if (m[1]) break;
+      } else if (prev.nodeType === 1 && fnGlueWhole(prev)) {
+        wrap.insertBefore(prev, wrap.firstChild);
+      } else {
+        if (prev.nodeType === 1 && fnEndsInWord(prev)) wrap.className = "fn-keep fn-join";
+        break;
       }
+      first = false;
+      prev = back;
     }
     fn.parentNode.insertBefore(wrap, fn);
     wrap.appendChild(fn);
+  }
+  function fnGlueWhole(el) {
+    if (!/^(SPAN|B|I|EM|STRONG|U|FONT|SMALL|SUB|SUP)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep") || el.classList.contains("fn-tip"))) return false;
+    if (el.querySelector && el.querySelector(".fn, .fn-keep, a, br, img")) return false;
+    var t = String(el.textContent || "");
+    return !!t && !/\s/.test(t);
+  }
+  function fnEndsInWord(el) {
+    if (/^(BR|IMG|DIV|P)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep"))) return false;
+    return /\S$/.test(String(el.textContent || ""));
   }
   function fnNodeForRef(a) {
     if (!a) return null;
@@ -2258,14 +2411,60 @@
     }
     if (hit && hit.a && inFootnotesCol(hit.a)) prependFootnote(hit.a);
   }
+  // 28 Nov 2026 (Sir, job 21): the Refs and Footnotes items (footnotes.js does the work).
+  function fnMsg(text) {
+    var box = refMenu && refMenu.querySelector(".ew-fn-msg");
+    if (!box) return;
+    box.textContent = text || "";
+    box.hidden = !text;
+  }
+  function paintFnItems(menu, ev) {
+    var fx = window.ewFootnotes;
+    var ctx = fx && fx.fnContext ? fx.fnContext(ev) : null;
+    var st = fx && fx.fnMenuState ? fx.fnMenuState(ctx) : {};
+    menu._fnCtx = ctx;
+    menu._fnState = st;
+    var kind = (ctx && ctx.kind) || "";
+    var show = {
+      add: !!st.add,
+      lookup: kind === "text" || kind === "",
+      change: !!st.change,
+      plain: !!st.plain,
+      footnote: !!st.footnote,
+      up: !!st.up,
+      down: !!st.down,
+      "delete": !!st.del
+    };
+    Array.prototype.forEach.call(menu.querySelectorAll("[data-fn-act], [data-fn-show]"), function (b) {
+      var k = b.getAttribute("data-fn-act") || b.getAttribute("data-fn-show");
+      b.hidden = !show[k];
+    });
+    var move = menu.querySelector(".ew-fn-move");
+    if (move) move.hidden = !(show.up || show.down);
+    var del = menu.querySelector("[data-fn-act='delete']");
+    if (del) del.textContent = kind === "link" || kind === "noteplain" ? "Delete ref" : "Delete footnote";
+    var field = menu.querySelector("#ew-rhm-lookup");
+    if (field && ctx && ctx.ref) field.value = ctx.ref;
+    fnMsg("");
+  }
+  function runFnAct(act) {
+    var fx = window.ewFootnotes;
+    if (!fx || !fx.fnAct || !refMenu) return;
+    var field = refMenu.querySelector("#ew-rhm-lookup");
+    var res = fx.fnAct(act, refMenu._fnCtx, field ? field.value : "");
+    if (res && res.ok) hideRefMenu();
+    else fnMsg((res && res.msg) || "");
+  }
   function showRefMenu(ev, hit) {
     var menu = ensureRefMenu();
+    paintFnItems(menu, ev);
     menu._hit = hit || { text: selectedText(), a: null };
     var looked = (hit && hit.a) || linkAtEvent(ev);
     if (looked && !menu._hit.a) menu._hit.a = looked;
     menu._lookup = looked || menu._hit.a || null;
     markLookup(menu._lookup);
     menu._bits = rhmBits(ev);
+    paintRhmAlign(menu, ev);
     menu._range = null;
     var sel = window.getSelection();
     if (sel && sel.rangeCount) {
@@ -2965,7 +3164,7 @@
     if (!chBrowse || !chList) return;
     var tr = chView || "NKJV";
     var heading = chBrowse.name + " " + chBrowse.ch;
-    if (sameChapter() && currentRef.label) heading = currentRef.label;
+    if (sameChapter() && currentRef.label) heading = refShown(currentRef);
     if (chTitle) chTitle.textContent = heading;
     syncChNav();
     paintVersionsBtn();
@@ -3165,7 +3364,7 @@
       chNkjv.classList.toggle("on", !extra && !other);
     }
     var rbTr = chBox && chBox.querySelector(".ew-rb-tr");
-    if (rbTr) rbTr.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : "NKJV";
+    if (rbTr) rbTr.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : (currentRef && currentRef.tr) || "NKJV";
     if (chTrPick) chTrPick.hidden = extra;
     if (chTrNow) {
       chTrNow.hidden = extra;
@@ -3276,7 +3475,7 @@
     if (!refMode) return;
     setRefMode(false);
     sizeFootnoteList();
-    var want = currentRef && !isExtraBook(currentRef.book) ? chosen() : "NKJV";
+    var want = currentRef && currentRef.tr ? currentRef.tr : currentRef && !isExtraBook(currentRef.book) ? chosen() : "NKJV";
     if (want !== chView && !dirty) {
       chView = want;
       paintVersionsBtn();
@@ -3292,8 +3491,8 @@
     markExtraChrome();
     setAbbrTitle(
       title,
-      currentRef && currentRef.vs1 ? currentRef.label : currentRef.name + " " + currentRef.ch1,
-      currentRef && isExtraBook(currentRef.book) ? "" : "NKJV"
+      currentRef && currentRef.vs1 ? refShown(currentRef) : currentRef.name + " " + currentRef.ch1,
+      currentRef && isExtraBook(currentRef.book) ? "" : currentRef.tr || "NKJV"
     );
     syncTools();
     syncPref();
@@ -3306,7 +3505,7 @@
       fetchStored(currentRef.label).catch(function () {
         return null;
       }),
-      loadPassage(currentRef, "NKJV"),
+      loadPassage(currentRef, currentRef.tr || "NKJV"),
     ])
       .then(function (pair) {
         var stored = pair[0];
@@ -3351,7 +3550,7 @@
     chEnd = 0;
     var asRef = !!(currentRef && currentRef.vs1) && (first || openFirst(savedLink)) !== "chapter";
     setRefMode(asRef);
-    chView = currentRef && !isExtraBook(currentRef.book) && !asRef ? chosen() : "NKJV";
+    chView = currentRef && currentRef.tr ? currentRef.tr : currentRef && !isExtraBook(currentRef.book) && !asRef ? chosen() : "NKJV";
     chBrowse = currentRef
       ? { book: currentRef.book, name: currentRef.name, ch: currentRef.ch1 || 1 }
       : null;
@@ -3530,11 +3729,23 @@
     var hit = refFromAroundFn(fn);
     if (hit) return hit;
     var para = fn.closest && fn.closest(".para");
+    // 28 Nov 2026 (job 21): a marker and its footnote share a data-fn id; that pairs first.
+    var pid = String(fn.getAttribute("data-fn") || "");
+    if (para && /^[A-Za-z0-9_]{1,24}$/.test(pid)) {
+      var same = para.querySelectorAll('.col-footnotes .fn[data-fn="' + pid + '"]');
+      for (var s0 = 0; s0 < same.length; s0++) {
+        if (same[s0] === fn || (same[s0].classList && same[s0].classList.contains("fn-off"))) continue;
+        hit = refFromAroundFn(same[s0]);
+        if (hit) return hit;
+      }
+    }
     var num = fnNumber(fn);
     if (!para || !num) return null;
     var list = para.querySelectorAll(".fn");
     for (var i = 0; i < list.length; i++) {
       if (list[i] === fn) continue;
+      // A footnote with no marker in the text is shown without a number (Sir, 25 Nov 2026): never pair with it.
+      if (list[i].classList && list[i].classList.contains("fn-off")) continue;
       if (fnNumber(list[i]) !== num) continue;
       hit = refFromAroundFn(list[i]);
       if (hit) return hit;
@@ -3573,6 +3784,236 @@
       }
     }
   }
+
+
+  // Nested verse pop-ups (Sir, 25 Nov 2026). A scripture ref in a Text Popup's text shows as a link (same look
+  // as a Text Popup word). Clicking it opens that ref's verses in a new pop-up, placed just below the heading of
+  // the last pop-up opened and a little to the right, so every heading stays visible. Each pop-up keeps its own
+  // parent: its x closes it (and any pop-ups opened from it) and goes back to that parent. A click on any open
+  // pop-up brings it to the front, the others stay open. A click on the page outside them closes them all.
+  // Verse text comes from the site's saved scriptures (the same store the page refs use), with any missing
+  // verses filled from the Bible, NKJV with Yahweh unless the ref names a translation ("Deu 32:8 ESV").
+  // The links are display only: the Text Popup's saved text (data-body) is never changed.
+  var nestZ = 10;
+  var nestLast = null;
+  function nestLinkRefs(el) {
+    if (!el || !el.ownerDocument) return;
+    var doc = el.ownerDocument;
+    var walker = doc.createTreeWalker(el, 4, null);
+    var texts = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      var up = n.parentNode;
+      if (up && up.closest && up.closest(".ew-nest-ref")) continue;
+      texts.push(n);
+    }
+    texts.forEach(function (t) {
+      var s = t.nodeValue || "";
+      var re = new RegExp(REF_RE.source, "gi");
+      var m;
+      var last = 0;
+      var frag = null;
+      while ((m = re.exec(s))) {
+        if (!ALIAS[m[1].toLowerCase()]) continue;
+        var end = m.index + m[0].length;
+        if (trAfterRef(s.slice(end))) end += /^\s+[A-Z]{2,4}/.exec(s.slice(end))[0].length;
+        re.lastIndex = end;
+        frag = frag || doc.createDocumentFragment();
+        if (m.index > last) frag.appendChild(doc.createTextNode(s.slice(last, m.index)));
+        var link = doc.createElement("span");
+        link.className = "ew-term ew-nest-ref";
+        link.setAttribute("role", "button");
+        link.setAttribute("tabindex", "0");
+        link.setAttribute("data-ref", s.slice(m.index, end).replace(/\s+/g, " "));
+        link.textContent = s.slice(m.index, end);
+        frag.appendChild(link);
+        last = end;
+      }
+      if (!frag) return;
+      if (last < s.length) frag.appendChild(doc.createTextNode(s.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  function nestVersesHtml(raw) {
+    var ref = parseRef(raw);
+    if (!ref || !ref.vs1) return Promise.resolve("");
+    var label = refLabel(ref);
+    return fetchStored(label)
+      .catch(function () {
+        return { found: false };
+      })
+      .then(function (st) {
+        var map = st && st.found && st.text ? verseMapFromHtml(storedHtml(st.text)) : {};
+        var one = ref.ch1 === ref.ch2;
+        var need = !Object.keys(map).length;
+        if (one) for (var v = ref.vs1; v <= ref.vs2; v++) if (!map[v]) need = true;
+        var more = need ? loadPassage(ref, ref.tr || "NKJV").catch(function () { return []; }) : Promise.resolve([]);
+        return more.then(function (verses) {
+          var lines = [];
+          if (one) {
+            addMissingVerses(map, verses);
+            for (var k = ref.vs1; k <= ref.vs2; k++) if (map[k]) lines.push(k + " " + map[k]);
+          } else if (st && st.found && Object.keys(map).length) {
+            Object.keys(map).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+              lines.push(k + " " + map[k]);
+            });
+          } else {
+            (verses || []).forEach(function (x) {
+              lines.push(x.vs + " " + escTxt(x.text));
+            });
+          }
+          if (!lines.length) return "";
+          return (isExtraBook(ref.book) ? extraWarningHtml(ref) : "") + lines.join("\n\n");
+        });
+      });
+  }
+  function nestRaise(card) {
+    if (!card) return;
+    card.style.zIndex = String(++nestZ);
+    if (card.classList.contains("ew-nest-card")) nestLast = card;
+  }
+  function nestKids(card) {
+    return Array.prototype.filter.call(card.ownerDocument.querySelectorAll(".ew-nest-card"), function (c) {
+      return c._nestParent === card;
+    });
+  }
+  function nestClose(card) {
+    nestKids(card).forEach(nestClose);
+    if (card.parentNode) card.parentNode.removeChild(card);
+    if (nestLast === card) nestLast = null;
+  }
+  function nestCloseAll(doc) {
+    Array.prototype.forEach.call((doc || document).querySelectorAll(".ew-nest-card"), function (c) {
+      if (c.parentNode) c.parentNode.removeChild(c);
+    });
+    nestLast = null;
+  }
+  function nestPlace(card, anchor) {
+    var win = anchor.ownerDocument.defaultView || window;
+    var vw = win.innerWidth;
+    var vh = win.innerHeight;
+    var r = anchor.getBoundingClientRect();
+    var head = anchor.querySelector(".ew-text-title");
+    var hb = head ? head.getBoundingClientRect().bottom : r.top + 48;
+    var top = Math.round(hb + 6);
+    var left = Math.round(r.left + 24);
+    var width = Math.round(r.width);
+    if (left + width > vw - 6) width = Math.max(240, vw - 6 - left);
+    if (left + width > vw - 6) left = Math.max(6, vw - 6 - width);
+    if (top > vh - 140) top = Math.max(6, vh - 140);
+    card.style.position = "fixed";
+    card.style.margin = "0";
+    card.style.left = left + "px";
+    card.style.top = top + "px";
+    card.style.width = width + "px";
+    card.style.maxWidth = "none";
+    card.style.maxHeight = vh - top - 10 + "px";
+    card.style.display = "flex";
+    card.style.flexDirection = "column";
+    var body = card.querySelector(".ew-text-body");
+    if (body) {
+      body.style.maxHeight = "none";
+      body.style.minHeight = "0";
+      body.style.flex = "1 1 auto";
+      body.style.overflow = "auto";
+    }
+  }
+  function nestOpen(link) {
+    var doc = link.ownerDocument;
+    var modal = link.closest("#ew-text-modal");
+    var parentCard = link.closest(".ew-text-card");
+    if (!modal || !parentCard) return;
+    var raw = String(link.getAttribute("data-ref") || link.textContent || "").replace(/\s+/g, " ").trim();
+    var have = nestKids(parentCard).filter(function (c) {
+      return c._nestRef === raw;
+    })[0];
+    if (have) {
+      nestRaise(have);
+      return;
+    }
+    var anchor = nestLast && nestLast.parentNode === modal ? nestLast : parentCard;
+    var card = doc.createElement("div");
+    card.className = "ew-text-card ew-nest-card";
+    card.innerHTML =
+      '<button type="button" class="ew-text-x ew-nest-x" aria-label="Close">\u00d7</button><h2 class="ew-text-title"></h2><div class="ew-text-body"></div>';
+    card._nestParent = parentCard;
+    card._nestRef = raw;
+    card.querySelector(".ew-text-title").textContent = raw;
+    var body = card.querySelector(".ew-text-body");
+    body.textContent = "\u2026";
+    // Placed before it joins the pop-up layer, so the open pop-ups do not move while it is measured.
+    nestPlace(card, anchor);
+    modal.appendChild(card);
+    nestRaise(card);
+    nestVersesHtml(raw).then(function (html) {
+      if (!card.parentNode) return;
+      if (html) {
+        body.innerHTML = html;
+        nestLinkRefs(body);
+      } else body.textContent = "Could not open that passage.";
+    });
+  }
+  function nestBind(doc) {
+    if (!doc || doc.__ewNestBound) return;
+    doc.__ewNestBound = true;
+    doc.addEventListener(
+      "click",
+      function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var modal = t.closest("#ew-text-modal");
+        if (!modal) return;
+        if (t === modal) {
+          nestCloseAll(doc);
+          return;
+        }
+        var card = t.closest(".ew-text-card");
+        var link = t.closest(".ew-nest-ref");
+        if (link) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          nestOpen(link);
+          return;
+        }
+        if (card && card.classList.contains("ew-nest-card")) {
+          ev.stopImmediatePropagation();
+          if (t.closest(".ew-nest-x")) {
+            ev.preventDefault();
+            var p = card._nestParent;
+            nestClose(card);
+            if (p && p.parentNode) nestRaise(p);
+            return;
+          }
+          nestRaise(card);
+          return;
+        }
+        if (card && t.closest(".ew-text-x")) {
+          nestCloseAll(doc);
+          return;
+        }
+        if (card) nestRaise(card);
+      },
+      true
+    );
+    doc.addEventListener(
+      "keydown",
+      function (ev) {
+        if (ev.key === "Escape") {
+          nestCloseAll(doc);
+          return;
+        }
+        var t = ev.target;
+        if (!t || !t.classList || !t.classList.contains("ew-nest-ref")) return;
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        nestOpen(t);
+      },
+      true
+    );
+  }
+  window.ewNest = { bind: nestBind, link: nestLinkRefs, closeAll: nestCloseAll, verses: nestVersesHtml };
+  nestBind(document);
 
   window.ewSpaceRefVerses = spaceRefVerses;
   if (window.ewOwnChapter) return;
@@ -3656,9 +4097,11 @@
     function closeTextModal() {
       var box = document.getElementById("ew-text-modal");
       if (box) box.classList.remove("open");
+      nestCloseAll(document);
     }
     function openTextModal(term) {
       if (!term) return;
+      nestCloseAll(document);
       var box = document.getElementById("ew-text-modal");
       if (!box) {
         box = document.createElement("div");
@@ -3679,6 +4122,7 @@
         var rawBody = ownBody || (g && g.body) || "";
         if (/<(?:b|i|u)\b/i.test(rawBody)) body.innerHTML = String(rawBody).replace(/\n/g, "<br>");
         else body.textContent = rawBody;
+        nestLinkRefs(body);
       };
       var id = String(term.getAttribute("data-term") || "").trim().toLowerCase();
       paint(null);
@@ -3718,7 +4162,7 @@
       "click",
       function (ev) {
         var term = ev.target.closest && ev.target.closest(".ew-term");
-        if (!term) return;
+        if (!term || term.classList.contains("ew-nest-ref")) return;
         ev.preventDefault();
         ev.stopPropagation();
         openTextModal(term);
@@ -3728,7 +4172,7 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") closeTextModal();
       var term = ev.target && ev.target.classList && ev.target.classList.contains("ew-term") ? ev.target : null;
-      if (!term) return;
+      if (!term || term.classList.contains("ew-nest-ref")) return;
       if (ev.key !== "Enter" && ev.key !== " ") return;
       ev.preventDefault();
       openTextModal(term);

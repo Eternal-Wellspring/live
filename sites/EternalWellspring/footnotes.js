@@ -12,8 +12,9 @@
     var s = document.createElement("style");
     s.id = "ew-fn-style";
     s.textContent =
-      "a.ref,.col a.ref,.col-text a.ref,.para a.ref{color:var(--title,#005eb8)!important;font-weight:400!important;font-size:calc(1em - 2px)!important;text-decoration:underline;text-underline-offset:0.15em;cursor:pointer;white-space:normal;overflow-wrap:anywhere}" +
+      "a.ref,.col a.ref,.col-text a.ref,.para a.ref{color:var(--title,#005eb8)!important;font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;font-style:inherit!important;text-decoration:underline;text-underline-offset:0.15em;cursor:pointer;white-space:normal;overflow-wrap:anywhere}" +
       ".fn-keep{white-space:nowrap}" +
+      ".fn-keep.fn-join::before{content:'\\2060'}" +
       ".col-footnotes .fn-keep{display:block;white-space:nowrap}" +
       ".col-footnotes .bit .fn-keep+.fn-keep{margin-top:var(--para-gap,0px)}" +
       ".fn{font-size:1em;font-weight:700;line-height:inherit;vertical-align:baseline;cursor:pointer;color:var(--title,#005eb8);text-decoration:none!important;display:inline-block;position:relative;padding:0;white-space:pre}" +
@@ -43,10 +44,19 @@
   }
 
   function liftTypedFnsInPlain(text, allowed) {
+    // Never inside a footnote marker (25 Nov 2026): a marker's own number, padded with no-break spaces on
+    // screen, was wrapped again and saved as a marker inside a marker.
+    var spans = [];
     return String(text || "")
       .split(/(<[^>]+>)/)
       .map(function (part) {
-        if (!part || part.charAt(0) === "<") return part;
+        if (!part) return part;
+        if (part.charAt(0) === "<") {
+          if (/^<span\b/i.test(part)) spans.push(/\bclass\s*=\s*["'](?:[^"']*\s)?fn(?:\s[^"']*)?["']/i.test(part));
+          else if (/^<\/span\b/i.test(part)) spans.pop();
+          return part;
+        }
+        if (spans.indexOf(true) >= 0) return part;
         return part.replace(/(^|[\s.,;:!?])(\d{1,2})(?=\s)/g, function (m, pre, num) {
           var n = parseInt(num, 10);
           if (!allowed[n]) return m;
@@ -256,24 +266,216 @@
     if (n && n.nodeType === 1 && n.classList && n.classList.contains("ref")) keep.appendChild(n);
   }
 
+  function hasWordChar(s) {
+    return /[0-9A-Za-z]/.test(String(s || ""));
+  }
+
+  function keepHoldsWord(keep, fn) {
+    if (!keep) return false;
+    var t = "";
+    var n = keep.firstChild;
+    while (n) {
+      if (fn && (n === fn || (n.nodeType === 1 && n.contains && n.contains(fn)))) {
+        n = n.nextSibling;
+        continue;
+      }
+      if (n.nodeType === 1 && n.classList && (n.classList.contains("fn") || n.classList.contains("fn-tip"))) {
+        n = n.nextSibling;
+        continue;
+      }
+      t += n.textContent || "";
+      n = n.nextSibling;
+    }
+    return hasWordChar(t);
+  }
+
+  function isInlineGlueParent(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (!/^(SPAN|B|I|EM|STRONG|U|FONT|SMALL|SUB|SUP)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep") || el.classList.contains("fn-tip") || el.classList.contains("bit") || el.classList.contains("col-text") || el.classList.contains("ref"))) return false;
+    // A Text Popup link is one link: keep-together never splits it (25 Nov 2026).
+    if (el.classList && el.classList.contains("ew-term")) return false;
+    return true;
+  }
+
+  function isHardStop(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (/^(DIV|P|BR|IMG|TABLE|TD|TH|LI|UL|OL|SECTION|ARTICLE|MAIN|BODY|HTML)$/.test(el.tagName)) return true;
+    if (el.classList && (el.classList.contains("bit") || el.classList.contains("col") || el.classList.contains("col-text") || el.classList.contains("para") || el.classList.contains("subsec") || el.classList.contains("subsec-frame") || el.classList.contains("row-block") || el.classList.contains("tab-panel"))) return true;
+    return false;
+  }
+
+  function peelWordFromTextNode(textNode) {
+    var t = String(textNode.nodeValue || "").replace(/\s+$/, "");
+    var m = t.match(/^([\s\S]*?)(\S+)$/);
+    if (!m || !m[2]) {
+      if (!String(textNode.nodeValue || "").replace(/\s+/g, "") && textNode.parentNode) textNode.parentNode.removeChild(textNode);
+      return null;
+    }
+    textNode.nodeValue = m[1];
+    if (!textNode.nodeValue && textNode.parentNode) textNode.parentNode.removeChild(textNode);
+    return { text: m[2], hasWord: hasWordChar(m[2]) };
+  }
+
+  function lastTextNode(el, skipFn) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var last = null;
+    var n;
+    while ((n = walker.nextNode())) {
+      if (skipFn && skipFn.contains && skipFn.contains(n)) continue;
+      if (n.parentElement && n.parentElement.closest && n.parentElement.closest(".fn, .fn-tip")) continue;
+      if (String(n.nodeValue || "").replace(/\s/g, "").length) last = n;
+    }
+    return last;
+  }
+
+  function peelLastWordFromElement(el, fn) {
+    var tn = lastTextNode(el, fn);
+    if (!tn) return null;
+    var term = tn.parentNode && tn.parentNode.closest ? tn.parentNode.closest(".ew-term") : null;
+    if (term && (term === el || el.contains(term))) return null;
+    var peeled = peelWordFromTextNode(tn);
+    if (!peeled) return null;
+    var clone = el.cloneNode(false);
+    clone.appendChild(document.createTextNode(peeled.text));
+    if (!String(el.textContent || "").replace(/\s/g, "").length && !(el.querySelector && el.querySelector("img, br, .fn, .fn-keep"))) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }
+    return { node: clone, hasWord: peeled.hasWord };
+  }
+
+  function splitContentAfterKeep(keep) {
+    var p = keep.parentNode;
+    if (!p) return;
+    var after = keep.nextSibling;
+    var meaningful = false;
+    var n = after;
+    while (n) {
+      if (n.nodeType === 1 || (n.nodeType === 3 && String(n.nodeValue || "").replace(/\s/g, "").length)) {
+        meaningful = true;
+        break;
+      }
+      n = n.nextSibling;
+    }
+    if (!meaningful) return;
+    var tail = p.cloneNode(false);
+    while (keep.nextSibling) tail.appendChild(keep.nextSibling);
+    if (p.parentNode) p.parentNode.insertBefore(tail, p.nextSibling);
+  }
+
+  function wrapKeepContentsInStyleClone(keep, styleEl) {
+    if (!keep || !styleEl || !isInlineGlueParent(styleEl)) return;
+    var clone = styleEl.cloneNode(false);
+    while (keep.firstChild) clone.appendChild(keep.firstChild);
+    keep.appendChild(clone);
+  }
+
+  function liftKeepToPeelSource(keep, sourceNode) {
+    var p = keep.parentNode;
+    if (!p || !sourceNode) return;
+    if (p.contains(sourceNode)) return;
+    if (!isInlineGlueParent(p)) return;
+    splitContentAfterKeep(keep);
+    wrapKeepContentsInStyleClone(keep, p);
+    var host = p.parentNode;
+    if (!host) return;
+    host.insertBefore(keep, p.nextSibling);
+    if (!p.hasChildNodes() || (!String(p.textContent || "").replace(/\s/g, "").length && !(p.querySelector && p.querySelector("img, br, .fn, .fn-keep")))) {
+      host.removeChild(p);
+    }
+  }
+
+  // Keep the marker on the line of the word before it, even when a font-size
+  // (or other inline) span sits between them, and even when only punctuation
+  // is in the same span as the marker (24 Nov, job 81).
   function glueFnToPrevWord(fn) {
     if (!fn || !fn.parentNode) return;
     if (fn.closest && fn.closest(".col-footnotes")) return;
-    if (fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep")) return;
-    var prev = fn.previousSibling;
-    var wrap = document.createElement("span");
-    wrap.className = "fn-keep";
-    if (prev && prev.nodeType === 3) {
-      var t = String(prev.nodeValue || "").replace(/\s+$/, "");
-      var m = t.match(/^(.*?)(\S+)$/);
-      if (m && m[2]) {
-        prev.nodeValue = m[1];
-        if (!prev.nodeValue) prev.parentNode.removeChild(prev);
-        wrap.appendChild(document.createTextNode(m[2]));
-      }
+    if (!fnDigits(fn)) return;
+
+    var keep = fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep") ? fn.parentNode : null;
+    if (keep && keepHoldsWord(keep, fn)) return;
+
+    var lead = fn.previousSibling;
+    if (!keep && lead && lead.nodeType === 1 && lead.classList && lead.classList.contains("fn-keep")) {
+      lead.appendChild(fn);
+      return;
     }
-    fn.parentNode.insertBefore(wrap, fn);
-    wrap.appendChild(fn);
+
+    if (!keep) {
+      keep = document.createElement("span");
+      keep.className = "fn-keep";
+      fn.parentNode.insertBefore(keep, fn);
+      keep.appendChild(fn);
+    }
+
+    var steps = 0;
+    var from = keep;
+    while (steps++ < 16) {
+      var prev = from.previousSibling;
+      while (prev && prev.nodeType === 3 && !String(prev.nodeValue || "").replace(/\s+/g, "").length) {
+        var blank = prev;
+        prev = prev.previousSibling;
+        if (blank.parentNode) blank.parentNode.removeChild(blank);
+      }
+      if (!prev) {
+        if (from.parentNode && isInlineGlueParent(from.parentNode) && !isHardStop(from.parentNode)) {
+          from = from.parentNode;
+          continue;
+        }
+        break;
+      }
+      if (prev.nodeType === 3) {
+        var host = prev.parentNode;
+        var peeled = peelWordFromTextNode(prev);
+        if (!peeled) break;
+        liftKeepToPeelSource(keep, host);
+        keep.insertBefore(document.createTextNode(peeled.text), keep.firstChild);
+        if (peeled.hasWord) return;
+        from = keep;
+        continue;
+      }
+      if (prev.nodeType === 1 && prev.classList && prev.classList.contains("ew-term") && !fnGlueWhole(prev)) {
+        // A Text Popup link of several words is never split; a word joiner keeps the marker with it.
+        if (fnEndsInWord(prev)) keep.classList.add("fn-join");
+        break;
+      }
+      if (prev.nodeType === 1 && fnGlueWhole(prev)) {
+        var wholeWord = hasWordChar(prev.textContent || "");
+        liftKeepToPeelSource(keep, prev);
+        keep.insertBefore(prev, keep.firstChild);
+        if (wholeWord) return;
+        from = keep;
+        continue;
+      }
+      if (prev.nodeType === 1 && isInlineGlueParent(prev)) {
+        var part = peelLastWordFromElement(prev, fn);
+        if (!part) {
+          if (fnEndsInWord(prev)) keep.classList.add("fn-join");
+          break;
+        }
+        liftKeepToPeelSource(keep, prev);
+        keep.insertBefore(part.node, keep.firstChild);
+        if (part.hasWord) return;
+        from = keep;
+        continue;
+      }
+      if (prev.nodeType === 1 && fnEndsInWord(prev)) keep.classList.add("fn-join");
+      break;
+    }
+  }
+
+  function fnGlueWhole(el) {
+    if (!/^(SPAN|B|I|EM|STRONG|U|FONT|SMALL|SUB|SUP)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep") || el.classList.contains("fn-tip"))) return false;
+    if (el.querySelector && el.querySelector(".fn, .fn-keep, a, br, img")) return false;
+    var t = String(el.textContent || "");
+    return !!t && !/\s/.test(t);
+  }
+  function fnEndsInWord(el) {
+    if (/^(BR|IMG|DIV|P)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep"))) return false;
+    return /\S$/.test(String(el.textContent || ""));
   }
 
   function textAfterFnSkipRef(fn) {
@@ -624,3 +826,61 @@
   ensureFnStyle();
   global.ewFootnotes = api;
 })(window);
+
+// 10 Minute Stories only (TMS order from John, 22 Nov 2026): the story's word count and reading time at the
+// foot of each story page. It is counted in the browser from the story text, so it stays right when the text
+// changes. Only the Story columns count: no footnotes, footnote markers or refs, pop-up notes (the hidden text
+// after an info mark), headings, row titles, Contents, Settings, pictures or captions.
+// Reading time = words / 150, rounded to the nearest minute, at least 1 min. Other sites and pages are untouched.
+(function () {
+  if (window.ewStoryLengthBound) return;
+  window.ewStoryLengthBound = true;
+  function storyPage() {
+    if (window.ewFolder !== "10-Minute-Stories") return false;
+    var last = String(location.pathname || "").split("/").pop() || "";
+    try {
+      last = decodeURIComponent(last);
+    } catch (e) {}
+    return /^\d+-/.test(last);
+  }
+  function storyWords() {
+    var n = 0;
+    var cols = document.querySelectorAll(".tab-panel .col:not(.col-footnotes):not(.col-photo) > .col-text");
+    Array.prototype.forEach.call(cols, function (src) {
+      if (src.closest(".describe-contents")) return;
+      var c = src.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll(".bit.ew-info"), function (b) {
+        var s = b.nextElementSibling;
+        while (s) {
+          var next = s.nextElementSibling;
+          if (s.classList.contains("bit")) s.remove();
+          s = next;
+        }
+      });
+      var drop = ".ew-info, .fn, a.ref, h1, h2, h3, h4, h5, h6, .row-title, img, picture, video, audio, iframe, figure, figcaption, .col-pic-alt, button, script, style, br";
+      Array.prototype.forEach.call(c.querySelectorAll(drop), function (e) {
+        if (c.contains(e)) e.replaceWith(" ");
+      });
+      Array.prototype.forEach.call(c.querySelectorAll(".bit, p, div, li"), function (e) {
+        e.appendChild(document.createTextNode(" "));
+      });
+      String(c.textContent || "").split(/\s+/).forEach(function (w) {
+        if (/[0-9A-Za-z\u00C0-\u024F]/.test(w)) n++;
+      });
+    });
+    return n;
+  }
+  function paint() {
+    if (!storyPage() || document.querySelector(".ew-story-length")) return;
+    var n = storyWords();
+    if (!n) return;
+    var el = document.createElement("footer");
+    el.className = "date-updated ew-story-length";
+    el.textContent = n.toLocaleString("en-GB") + " words \u00b7 " + Math.max(1, Math.round(n / 150)) + " min read";
+    var upd = document.querySelector("footer.date-updated");
+    if (upd && upd.parentNode) upd.parentNode.insertBefore(el, upd);
+    else document.body.appendChild(el);
+  }
+  if (document.querySelector("footer.date-updated")) paint();
+  else document.addEventListener("DOMContentLoaded", paint);
+})();

@@ -15,5 +15,263 @@
   "showOnLive": true,
   "numberContents": true,
   "showOnWeb": true,
-  "editedAt": 1792710120859
+  "editedAt": 1792710120859,
+  "formatFonts": {
+    "website": {
+      "1": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2": {
+        "font": "Georgia, serif"
+      },
+      "3": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "book": {
+      "4": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "chapter": {
+      "5": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "prevChapter": {
+      "6": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "nextChapter": {
+      "7": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "information": {
+      "8": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "infoPopup": {
+      "9": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "popup": {
+      "10": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "textPopup": {
+      "11": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "pageTitle": {
+      "12": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "13": {
+        "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      }
+    },
+    "section": {
+      "14": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "15": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "16": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "subsection": {
+      "17": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "18": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "19": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "22": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "rowTitle": {
+      "27": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "28": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "29": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "30": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "31": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "32": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "33": {
+        "font": "Georgia, serif"
+      }
+    },
+    "paragraph": {
+      "34": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "35": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "36": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "37": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "38": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "39": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "40": {
+        "font": "Georgia, serif"
+      },
+      "41": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "42": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "columnTitle": {
+      "43": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "44": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "45": {
+        "font": "Georgia, serif"
+      }
+    },
+    "column": {
+      "46": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "47": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "48": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "49": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "50": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "51": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "52": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "53": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "54": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "55": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "56": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "57": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "58": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "59": {
+        "font": "Georgia, serif"
+      },
+      "60": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "61": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "chapterVerses": {
+      "67": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "columnText": {
+      "46": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "47": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "48": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "49": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "50": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "51": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "52": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "53": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "54": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "55": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "56": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "57": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "58": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "59": {
+        "font": "Georgia, serif"
+      },
+      "60": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "61": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    }
+  }
 }

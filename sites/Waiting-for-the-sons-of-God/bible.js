@@ -392,7 +392,7 @@
     var vs1 = Number(m[3]);
     var ch2 = m[4] ? Number(m[4]) : ch1;
     var vs2 = m[5] ? Number(m[5]) : vs1;
-    return {
+    var out = {
       label: book[0] + " " + ch1 + ":" + vs1 + (ch2 !== ch1 || vs2 !== vs1 ? "-" + (ch2 !== ch1 ? ch2 + ":" : "") + vs2 : ""),
       book: book[1],
       name: book[0],
@@ -401,6 +401,25 @@
       ch2: ch2,
       vs2: vs2,
     };
+    // Translation code typed after the ref ("Deu 32:8 ESV"; John, 22 Nov 2026): keep it in the label so the
+    // ref is looked up as its own scriptures.json entry and opens in that translation with that code shown.
+    var tr = trAfterRef(String(raw || "").slice(m.index + m[0].length));
+    if (tr) {
+      out.tr = tr;
+      out.label += " " + tr;
+    }
+    return out;
+  }
+  // A known translation id (TRANSLATIONS, upper case) straight after a ref, or "". Refs without one are unchanged.
+  function trAfterRef(rest) {
+    var m = /^\s+([A-Z]{2,4})(?![A-Za-z0-9])/.exec(String(rest || ""));
+    if (!m) return "";
+    return TRANSLATIONS.some(function (t) { return t.id === m[1]; }) ? m[1] : "";
+  }
+  // The ref as shown in a title: the label without its translation code (the code is shown in the NKJV slot).
+  function refShown(ref) {
+    var s = (ref && ref.label) || "";
+    return ref && ref.tr && s.slice(-(ref.tr.length + 1)) === " " + ref.tr ? s.slice(0, -(ref.tr.length + 1)) : s;
   }
   function parseChapter(raw) {
     var full = parseRef(raw);
@@ -460,6 +479,16 @@
       .trim();
     t = nkjvYahweh(t);
     return t;
+  }
+  // Romans only: fresh verse text from the Bible keeps the source's poetic line breaks (a <br> or a
+  // double space in the bolls.life text) where the next phrase starts with a capital letter.
+  function poemLines(html, tr) {
+    var s = String(html || "").replace(/<br\b[^>]*>\s*/gi, "\uE000").replace(/ {2,}/g, "\uE000");
+    s = s.replace(/\uE000(?=\s*(?:<[^>]+>\s*)*[\u201c\u2018"'(]?[A-Z])/g, " \uE001 ").replace(/\uE000/g, " ");
+    return escTxt(cleanVerse(s, tr))
+      .replace(/\s*\uE001\s*/g, "<br>")
+      .replace(/^(?:<br>)+|(?:<br>)+$/g, "")
+      .replace(/(?:<br>){2,}/g, "<br>");
   }
   function trById(id) {
     return TRANSLATIONS.filter(function (t) { return t.id === id; })[0];
@@ -622,7 +651,7 @@
     });
   }
   function refLabel(ref) {
-    return ref.name + " " + ref.ch1 + ":" + ref.vs1 + (ref.ch2 !== ref.ch1 || ref.vs2 !== ref.vs1 ? "-" + (ref.ch2 !== ref.ch1 ? ref.ch2 + ":" : "") + vs2Safe(ref) : "");
+    return ref.name + " " + ref.ch1 + ":" + ref.vs1 + (ref.ch2 !== ref.ch1 || ref.vs2 !== ref.vs1 ? "-" + (ref.ch2 !== ref.ch1 ? ref.ch2 + ":" : "") + vs2Safe(ref) : "") + (ref.tr ? " " + ref.tr : "");
   }
   function holdRef(ref, raw) {
     currentRef = ref;
@@ -989,7 +1018,8 @@
   var trNow, trList, chNkjv, chTrPick, chTrNow, chTrList, chView = "NKJV";
   var chBox, chList, chTitle, chHint, chPickBtn, chPrev, chNext, chPick = false, chBrowse;
   var currentRef, nkjvHtml, savedLink, linkSnap, inFile;
-  var chStart, chEnd, chRows;
+  var chStart, chEnd, chRows, chFreshRange = false;
+  var refMode = false, rbClose;
 
   function setRefRange(start, end) {
     var a = Number(start);
@@ -1004,13 +1034,18 @@
     currentRef.ch2 = currentRef.ch1;
     currentRef.raw = "";
     currentRef.label = refLabel(currentRef);
-    if (title) setAbbrTitle(title, currentRef.label, "NKJV");
-    if (chTitle) chTitle.textContent = currentRef.label;
+    if (title) setAbbrTitle(title, refShown(currentRef), currentRef.tr || "NKJV");
+    if (chTitle) chTitle.textContent = refShown(currentRef);
   }
   function updateSavedLink() {
     if (!savedLink || !currentRef || !currentRef.vs1) return;
     savedLink.setAttribute("data-ref", currentRef.label);
-    savedLink.textContent = currentRef.label;
+    // 28 Nov 2026 (job 21): in the footnotes column the link always shows the saved ref, and its number stays outside it.
+    var noteLink = inFootnotesCol(savedLink);
+    if (noteLink && savedLink.querySelector(".fn")) liftFnOutOfRef(savedLink);
+    var shown = String(savedLink.textContent || "").replace(/\s+/g, " ").trim();
+    var label = String(currentRef.label || "").replace(/\s+/g, " ").trim();
+    if (noteLink || !shown || shown.toLowerCase() === label.toLowerCase() || parseChapter(shown)) savedLink.textContent = currentRef.label;
     var host = savedLink.closest && savedLink.closest("[contenteditable='true']");
     if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
   }
@@ -1037,6 +1072,73 @@
     a.remove();
     if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
   }
+  function linkFromNode(node) {
+    var el = node && node.nodeType === 1 ? node : node && node.parentNode;
+    if (!el || !el.closest) return null;
+    var a = el.closest("a.ref");
+    if (a) return a;
+    var fn = el.closest(".fn");
+    if (!fn) return null;
+    var hit = noteRefForFn(fn);
+    return hit && hit.a ? hit.a : null;
+  }
+  function linkInRange(range) {
+    if (!range) return null;
+    var direct = linkFromNode(range.startContainer) || linkFromNode(range.endContainer);
+    if (direct) return direct;
+    var root = range.commonAncestorContainer;
+    var el = root && root.nodeType === 1 ? root : root && root.parentNode;
+    if (!el || !el.querySelectorAll) return null;
+    var list = el.querySelectorAll("a.ref");
+    for (var i = 0; i < list.length; i++) {
+      try {
+        if (range.intersectsNode(list[i])) return list[i];
+      } catch (err) {}
+    }
+    return null;
+  }
+  function linkAtEvent(ev) {
+    var found = ev ? linkFromNode(ev.target) : null;
+    if (found) return found;
+    if (ev && ev.clientX != null && document.caretRangeFromPoint) {
+      var caret = null;
+      try { caret = document.caretRangeFromPoint(ev.clientX, ev.clientY); } catch (err) {}
+      found = caret ? linkFromNode(caret.startContainer) : null;
+      if (found) return found;
+    }
+    var sel = window.getSelection();
+    if (sel && sel.rangeCount && !sel.isCollapsed) return linkInRange(sel.getRangeAt(0));
+    return null;
+  }
+  function markLookup(a) {
+    var old = document.querySelectorAll("a.ref[data-ew-hit]");
+    for (var i = 0; i < old.length; i++) {
+      if (old[i] !== a) old[i].removeAttribute("data-ew-hit");
+    }
+    if (a && a.setAttribute) a.setAttribute("data-ew-hit", "1");
+  }
+  function removeAnyLookup() {
+    var menu = refMenu || ensureRefMenu();
+    var link = menu._lookup || (menu._hit && menu._hit.a) || null;
+    if (link && (!link.isConnected || !link.classList || !link.classList.contains("ref"))) link = null;
+    if (!link) link = document.querySelector("a.ref[data-ew-hit]");
+    if (!link && selectLookupMark()) {
+      var sel = window.getSelection();
+      link = (sel && sel.rangeCount && linkInRange(sel.getRangeAt(0))) || refFromSelection();
+    }
+    if (!link && menu._range) link = linkInRange(menu._range);
+    if (!link) {
+      var live = window.getSelection();
+      if (live && live.rangeCount) link = linkInRange(live.getRangeAt(0)) || refFromSelection();
+    }
+    hideRefMenu();
+    if (!link) return false;
+    link.removeAttribute("data-ew-hit");
+    unwrapRef(link);
+    menu._lookup = null;
+    if (menu._hit) menu._hit.a = null;
+    return true;
+  }
   function wrapCurrentSelection(ref) {
     var existing = refFromSelection();
     if (existing) {
@@ -1059,6 +1161,85 @@
     savedLink = a;
     bumpHost(a);
     return a;
+  }
+  var lookupMark = null;
+  function lookupHostOf(node) {
+    var el = node && node.nodeType === 1 ? node : node && node.parentNode;
+    return el && el.closest ? el.closest("[contenteditable='true']") : null;
+  }
+  function offsetInHost(host, node, offset) {
+    var walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    var count = 0;
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n === node) return count + offset;
+      count += n.nodeValue.length;
+    }
+    return -1;
+  }
+  function rememberLookupRange() {
+    lookupMark = null;
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    var host = lookupHostOf(range.commonAncestorContainer);
+    if (!host || !host.contains(range.startContainer) || !host.contains(range.endContainer)) return;
+    var start = offsetInHost(host, range.startContainer, range.startOffset);
+    var end = offsetInHost(host, range.endContainer, range.endOffset);
+    if (start < 0 || end < 0 || end <= start) return;
+    lookupMark = { host: host, start: start, end: end };
+  }
+  function selectLookupMark() {
+    if (!lookupMark || !lookupMark.host || !lookupMark.host.isConnected) return false;
+    var host = lookupMark.host;
+    var walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    var n;
+    var count = 0;
+    var startNode = null;
+    var startOff = 0;
+    var endNode = null;
+    var endOff = 0;
+    while ((n = walker.nextNode())) {
+      var next = count + n.nodeValue.length;
+      if (!startNode && lookupMark.start < next) {
+        startNode = n;
+        startOff = lookupMark.start - count;
+      }
+      if (lookupMark.end <= next) {
+        endNode = n;
+        endOff = lookupMark.end - count;
+        break;
+      }
+      count = next;
+    }
+    if (!startNode || !endNode) return false;
+    var range = document.createRange();
+    try {
+      range.setStart(startNode, startOff);
+      range.setEnd(endNode, endOff);
+    } catch (err) {
+      return false;
+    }
+    var sel = window.getSelection();
+    if (!sel) return false;
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return !sel.isCollapsed;
+  }
+  function applyTextLookup(ref) {
+    if (!ref) return false;
+    if (!selectLookupMark()) restoreRhmRange();
+    var live = window.getSelection();
+    if (!live || !live.rangeCount || live.isCollapsed) return false;
+    var a = wrapCurrentSelection(ref);
+    if (!a) return false;
+    a.className = "ref";
+    a.href = "#ref";
+    a.setAttribute("data-ref", ref.label);
+    bumpHost(a);
+    if (savedLink === a) savedLink = null;
+    lookupMark = null;
+    return true;
   }
   function wrapNode(node, ref) {
     if (!node || !ref) return null;
@@ -1087,7 +1268,7 @@
     var s = document.createElement("style");
     s.id = "ew-ref-style";
     s.textContent =
-      "a.ref,.col a.ref,.col-text a.ref,.para a.ref{color:var(--title,#005eb8)!important;font-weight:400!important;font-size:calc(1em - 2px)!important;text-decoration:underline;text-underline-offset:0.15em;cursor:pointer;white-space:normal;overflow-wrap:anywhere}" +
+      "a.ref,.col a.ref,.col-text a.ref,.para a.ref{color:var(--title,#005eb8)!important;font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;font-style:inherit!important;text-decoration:underline;text-underline-offset:0.15em;cursor:pointer;white-space:normal;overflow-wrap:anywhere}" +
       "#ew-ref-menu{position:fixed;z-index:200;min-width:12rem;background:#fff;border:1px solid #c5d0d4;box-shadow:0 8px 22px rgba(0,0,0,.16);padding:0.15rem 0 0.35rem}" +
       "#ew-ref-menu[hidden]{display:none!important}" +
       "#ew-ref-menu .ew-ref-title{padding:0.3rem 0.75rem 0.15rem;font:800 0.82rem Arial,Helvetica,sans-serif;color:#1f6f78}" +
@@ -1095,6 +1276,16 @@
       "#ew-ref-menu .ew-ref-title.ew-rhm-font{border-top:2px solid var(--title,#004d97);margin-top:0.08rem;padding-top:0.22rem}" +
       "#ew-ref-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:0.35rem 0.75rem;font:700 0.88rem Arial,Helvetica,sans-serif;color:#1b3a4b;cursor:pointer}" +
       "#ew-ref-menu button[data-act]{padding:0.1rem 0.75rem}" +
+      "#ew-ref-menu button[data-fn-act]{padding:0.1rem 0.75rem}" +
+      "#ew-ref-menu button[hidden],#ew-ref-menu div[hidden]{display:none!important}" +
+      "#ew-ref-menu .ew-fn-msg{padding:0.1rem 0.75rem 0.15rem;max-width:14rem;font:400 0.8rem Arial,Helvetica,sans-serif;color:#a33}" +
+      "#ew-ref-menu .ew-rhm-ref-line{display:flex;align-items:center;gap:0.35rem;margin:0.1rem 0.75rem 0.15rem}" +
+      "#ew-ref-menu .ew-rhm-ref-line button{display:inline-block;width:auto;flex:0 0 auto;padding:0.1rem 0.35rem;white-space:nowrap}" +
+      "#ew-ref-menu .ew-rhm-ref-line input.ew-rhm-lookup{display:block;width:auto;flex:1 1 5.5rem;min-width:4.5rem;margin:0;height:1.55rem;padding:0 0.35rem;border:1px solid #c5d0d4;font:400 0.82rem Arial,Helvetica,sans-serif;box-sizing:border-box}" +
+      "#ew-ref-menu .ew-rhm-open-line{display:flex;align-items:center;gap:0.35rem;margin:0.1rem 0.75rem 0.15rem}" +
+      "#ew-ref-menu .ew-rhm-open-line button{display:inline-block;width:auto;flex:0 0 auto;padding:0.1rem 0.35rem;border:1px solid #c5d0d4;border-radius:3px;white-space:nowrap}" +
+      "#ew-ref-menu .ew-rhm-open-line button.on{background:#e8eef6;color:#005eb8;border-color:#005eb8}" +
+      "#ew-ref-menu .ew-rhm-open-line button:disabled{opacity:.45;cursor:default}" +
       "#ew-ref-menu button:hover{background:#eef3f4}" +
       "#ew-ref-menu .ew-rhm-size-pair{display:flex;align-items:stretch;gap:0.35rem;margin:0.08rem 0.75rem 0.3rem}" +
       "#ew-ref-menu .ew-rhm-size-row{display:flex;align-items:stretch;margin:0;width:4.7rem;height:1.55rem;border:1px solid #c5d0d4;background:#fff;box-sizing:border-box}" +
@@ -1114,6 +1305,12 @@
       "#ew-ref-menu .ew-rhm-indent button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 1rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
       "#ew-ref-menu .ew-rhm-indent button:hover{background:#e4eaec;border-color:#9aa8ae}" +
       "#ew-ref-menu .ew-rhm-indent button:active{background:#d5dde0}" +
+      "#ew-ref-menu [hidden]{display:none!important}" +
+      "#ew-ref-menu .ew-rhm-align{display:grid;grid-template-columns:repeat(3,1.6rem);gap:0.2rem;padding:0.1rem 0.75rem 0.3rem}" +
+      "#ew-ref-menu .ew-rhm-align button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 0.95rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
+      "#ew-ref-menu .ew-rhm-align button:hover{background:#e4eaec;border-color:#9aa8ae}" +
+      "#ew-ref-menu .ew-rhm-align button.on{background:#e8eef6;color:#005eb8;border-color:#005eb8}" +
+      "#ew-ref-menu button.ew-rhm-align-clear:disabled{opacity:.45;cursor:default}" +
       "#ew-ref-menu .ew-rhm-list{display:flex;align-items:center;gap:0.25rem;padding:0.1rem 0.75rem 0.3rem}" +
       "#ew-ref-menu .ew-rhm-list button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 1rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
       "#ew-ref-menu .ew-rhm-list button:hover{background:#e4eaec;border-color:#9aa8ae}" +
@@ -1144,6 +1341,7 @@
     if (!document.getElementById("ew-fn-style")) {
       s.textContent +=
         ".fn-keep{white-space:nowrap}" +
+        ".fn-keep.fn-join::before{content:'\\2060'}" +
         ".col-footnotes .fn-keep{display:block;white-space:nowrap}" +
         ".col-footnotes .bit .fn-keep+.fn-keep{margin-top:var(--para-gap,0px)}" +
         ".fn{font-size:1em;font-weight:700;line-height:inherit;vertical-align:baseline;cursor:pointer;color:var(--title,#005eb8);text-decoration:none!important;display:inline-block;position:relative;padding:0;white-space:pre}" +
@@ -1151,14 +1349,57 @@
         ".fn-tip{display:none;position:absolute;left:0;bottom:calc(100% + .28rem);z-index:80;padding:.15rem .45rem;border:1px solid var(--line,#c5d0d4);background:#fff;color:var(--title,#005eb8);font:400 .85em Arial,Helvetica,sans-serif;white-space:nowrap;pointer-events:none}" +
         ".fn:hover .fn-tip,.fn:focus .fn-tip{display:block}" +
         "a.ref .fn,.col-footnotes .fn{text-decoration:none!important;display:inline-block;position:relative;white-space:pre}" +
-        ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:42%!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
+        ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:none!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
         ".col.col-footnotes .col-text,.col.col-footnotes .bit{white-space:normal!important}" +
-        ".col.col-footnotes a.ref{white-space:nowrap}";
+        ".col.col-footnotes a.ref{white-space:nowrap}" +
+        ".col.col-footnotes .bit>a.ref:not(.fn+a.ref),.col.col-footnotes .col-text>a.ref:not(.fn+a.ref){display:block;width:max-content}";
     }
     document.head.appendChild(s);
   }
+  // 24 Nov 2026 (John): Align shows only for a column in the editor's page view.
+  function paintRhmAlign(menu, ev) {
+    var colEl = ev && ev.target && ev.target.closest ? ev.target.closest(".col") : null;
+    var paraEl = colEl && colEl.closest ? colEl.closest(".para") : null;
+    var inFrame = window.parent && window.parent !== window;
+    var cid = colEl ? colEl.getAttribute("data-col") || "" : "";
+    menu._col = inFrame && paraEl && cid ? { para: paraEl.getAttribute("data-para") || "", col: cid } : null;
+    var cur = menu._col ? colEl.getAttribute("data-align") || "" : "";
+    var parts = menu.querySelectorAll(".ew-rhm-align-title, .ew-rhm-align, .ew-rhm-align-clear");
+    for (var i = 0; i < parts.length; i++) parts[i].hidden = !menu._col;
+    var btns = menu.querySelectorAll("[data-col-align]");
+    for (var j = 0; j < btns.length; j++) {
+      var v = btns[j].getAttribute("data-col-align");
+      if (btns[j].classList) btns[j].classList.toggle("on", !!cur && v === cur);
+      if (v === "clear") btns[j].disabled = !cur;
+    }
+  }
   function hideRefMenu() {
     if (refMenu) refMenu.hidden = true;
+  }
+  function openFirst(a) {
+    return a && a.getAttribute && a.getAttribute("data-open") === "chapter" ? "chapter" : "ref";
+  }
+  function rhmLink() {
+    var a = refMenu && (refMenu._lookup || (refMenu._hit && refMenu._hit.a));
+    return a && a.isConnected && a.classList && a.classList.contains("ref") ? a : null;
+  }
+  function paintRhmOpen() {
+    if (!refMenu) return;
+    var a = rhmLink();
+    var first = openFirst(a);
+    Array.prototype.forEach.call(refMenu.querySelectorAll("[data-act='open-ref'], [data-act='open-chapter']"), function (btn) {
+      btn.disabled = !a;
+      btn.classList.toggle("on", !!a && btn.getAttribute("data-act") === "open-" + first);
+    });
+  }
+  function applyOpenFirst(act) {
+    var a = rhmLink();
+    if (!a) return false;
+    if (act === "open-chapter") a.setAttribute("data-open", "chapter");
+    else a.removeAttribute("data-open");
+    bumpHost(a);
+    paintRhmOpen();
+    return true;
   }
   function selectedText() {
     var sel = window.getSelection();
@@ -1198,9 +1439,30 @@
     refMenu.hidden = true;
     refMenu.innerHTML =
       '<div class="ew-ref-title">Popups</div>' +
-      '<button type="button" data-act="new">New</button>' +
-      '<button type="button" data-act="remove">Remove</button>' +
-      '<button type="button" data-act="footnote">Foot note</button>' +
+      '<button type="button" data-rhm="text-popup">Text Popup</button>' +
+      // 28 Nov 2026 (Sir, job 21): one Refs and Footnotes block; only the items that fit what was right-clicked show.
+      '<div class="ew-ref-title">Refs and Footnotes</div>' +
+      '<div class="ew-rhm-ref-line">' +
+      '<input id="ew-rhm-lookup" class="ew-rhm-lookup" type="text" placeholder="Ref, e.g. Eph 1:4" spellcheck="false" aria-label="Scripture ref" />' +
+      "</div>" +
+      '<button type="button" data-fn-act="add" title="Adds a numbered marker here and its footnote with this ref">Add footnote here</button>' +
+      '<button type="button" data-act="lookup" data-fn-show="lookup" title="Links the selected words to this ref (no footnote)">Add plain ref</button>' +
+      '<button type="button" data-fn-act="change" title="Changes this ref; the number stays">Change ref</button>' +
+      '<button type="button" data-fn-act="plain" title="The word before the marker links to the ref; the footnote goes">Make plain ref</button>' +
+      '<button type="button" data-fn-act="footnote" title="The link goes; a marker and footnote with its ref take its place">Make footnote</button>' +
+      '<div class="ew-rhm-open-line ew-fn-move">' +
+      '<button type="button" data-fn-act="up" title="Swaps this footnote\'s ref with the one above">Move up</button>' +
+      '<button type="button" data-fn-act="down" title="Swaps this footnote\'s ref with the one below">Move down</button>' +
+      "</div>" +
+      '<button type="button" data-fn-act="delete">Delete</button>' +
+      '<div class="ew-fn-msg" hidden></div>' +
+      '<button type="button" data-act="new" hidden>New</button>' +
+      '<button type="button" data-act="remove" hidden>Remove</button>' +
+      '<button type="button" data-act="footnote" hidden>Foot note</button>' +
+      '<div class="ew-rhm-open-line">' +
+      '<button type="button" data-act="open-ref" title="Opens the Ref Box first">Ref Box</button>' +
+      '<button type="button" data-act="open-chapter" title="Opens the Chapter Box first">Chapter Box</button>' +
+      "</div>" +
       '<div class="ew-ref-title ew-rhm-font">Font Size</div>' +
       '<div class="ew-rhm-size-pair">' +
       '<div class="ew-rhm-size-row">' +
@@ -1235,12 +1497,44 @@
       "</div>" +
       '<button type="button" data-rhm="details">Additional Details</button>' +
       '<button type="button" data-rhm="info">Information</button>' +
-      '<button type="button" data-rhm="hidden-sub">Hidden-Sub-Section</button>';
+      '<button type="button" data-rhm="hidden-sub">Hidden-Sub-Section</button>' +
+      // 24 Nov 2026 (John): the column's own alignment (a local override, not the shared format).
+      '<div class="ew-ref-title ew-rhm-align-title">Align</div>' +
+      '<div class="ew-rhm-align">' +
+      '<button type="button" data-col-align="top-left" title="Top left" aria-label="Top left">↖</button>' +
+      '<button type="button" data-col-align="top-centre" title="Top centre" aria-label="Top centre">↑</button>' +
+      '<button type="button" data-col-align="top-right" title="Top right" aria-label="Top right">↗</button>' +
+      '<button type="button" data-col-align="middle-left" title="Middle left" aria-label="Middle left">←</button>' +
+      '<button type="button" data-col-align="middle-centre" title="Middle centre" aria-label="Middle centre">•</button>' +
+      '<button type="button" data-col-align="middle-right" title="Middle right" aria-label="Middle right">→</button>' +
+      '<button type="button" data-col-align="bottom-left" title="Bottom left" aria-label="Bottom left">↙</button>' +
+      '<button type="button" data-col-align="bottom-centre" title="Bottom centre" aria-label="Bottom centre">↓</button>' +
+      '<button type="button" data-col-align="bottom-right" title="Bottom right" aria-label="Bottom right">↘</button>' +
+      "</div>" +
+      '<button type="button" class="ew-rhm-align-clear" data-col-align="clear" title="Back to the format\'s own alignment">Clear alignment</button>';
     document.body.appendChild(refMenu);
     refMenu.addEventListener("mousedown", function (ev) {
       ev.stopPropagation();
       if (ev.target.closest && ev.target.closest("[data-size], [data-para]")) ev.preventDefault();
     });
+    var lookupField = refMenu.querySelector("#ew-rhm-lookup");
+    if (lookupField) {
+      lookupField.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter") return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var rawLookup = String(lookupField.value || "").replace(/\s+/g, " ").trim();
+        var fnState = refMenu._fnState;
+        if (fnState && fnState.change) {
+          runFnAct("change");
+          return;
+        }
+        var lookupRef = parseChapter(rawLookup);
+        if (!lookupRef) return;
+        if (!applyTextLookup(lookupRef)) return;
+        hideRefMenu();
+      });
+    }
     refMenu.addEventListener("click", function (ev) {
       if (ev.target.closest && ev.target.closest("input, .ew-rhm-size-box, .ew-rhm-color-row")) {
         if (ev.target.id === "ew-rhm-color-clear" || (ev.target.closest && ev.target.closest("#ew-rhm-color-clear"))) {
@@ -1251,6 +1545,18 @@
           var t = refMenu.querySelector("#ew-rhm-color-text");
           if (t) t.value = "";
         }
+        return;
+      }
+      var alignBtn = ev.target.closest && ev.target.closest("[data-col-align]");
+      if (alignBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (alignBtn.disabled) return;
+        var alignCol = refMenu._col;
+        if (alignCol && window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "col-align", id: alignCol.para, col: alignCol.col, align: alignBtn.getAttribute("data-col-align") }, "*");
+        }
+        hideRefMenu();
         return;
       }
       var sizeBtn = ev.target.closest && ev.target.closest("[data-size]");
@@ -1281,6 +1587,16 @@
         var startEl = refMenu.querySelector("#ew-rhm-list-start");
         var start = parseInt((startEl && startEl.value) || "1", 10);
         applyRhmList(listBtn.getAttribute("data-kind") || "none", start);
+        return;
+      }
+      // 25 Nov 2026 (John): Text Popup, first under Popups, same action as the edit-form menu.
+      var textPopBtn = ev.target.closest && ev.target.closest("[data-rhm='text-popup']");
+      if (textPopBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        refMenu.hidden = true;
+        if (typeof window.ewInsertTextPopup === "function") window.ewInsertTextPopup(true);
+        else if (window.parent && window.parent !== window) window.parent.postMessage({ type: "insert-text-popup" }, "*");
         return;
       }
       var hiddenSubBtn = ev.target.closest && ev.target.closest("[data-rhm='hidden-sub']");
@@ -1321,18 +1637,45 @@
         hideRefMenu();
         return;
       }
+      var fnBtn = ev.target.closest && ev.target.closest("[data-fn-act]");
+      if (fnBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        runFnAct(fnBtn.getAttribute("data-fn-act"));
+        return;
+      }
       var btn = ev.target.closest && ev.target.closest("[data-act]");
       if (!btn) return;
       ev.preventDefault();
       ev.stopPropagation();
       var act = btn.getAttribute("data-act");
+      if (act === "lookup") {
+        var field = refMenu.querySelector("#ew-rhm-lookup");
+        var rawLookup = field ? String(field.value || "").replace(/\s+/g, " ").trim() : "";
+        var lookupRef = parseChapter(rawLookup);
+        if (!lookupRef) {
+          fnMsg("Type the ref first, e.g. Eph 1:4");
+          return;
+        }
+        if (!applyTextLookup(lookupRef)) {
+          fnMsg("Select the words to link first.");
+          return;
+        }
+        hideRefMenu();
+        return;
+      }
+      if (act === "remove") {
+        removeAnyLookup();
+        return;
+      }
+      if (act === "open-ref" || act === "open-chapter") {
+        if (!applyOpenFirst(act)) return;
+        hideRefMenu();
+        return;
+      }
       var hit = refMenu._hit;
       hideRefMenu();
       if (!hit) return;
-      if (act === "remove" && hit.a) {
-        unwrapRef(hit.a);
-        return;
-      }
       if (act === "edit" && hit.a) {
         var rawEdit = hit.a.getAttribute("data-ref") || hit.a.textContent;
         var er = parseChapter(rawEdit);
@@ -1821,20 +2164,56 @@
     if (!fn || !fn.parentNode) return;
     if (fn.closest && fn.closest(".col-footnotes")) return;
     if (fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep")) return;
-    var prev = fn.previousSibling;
+    var lead = fn.previousSibling;
+    if (lead && lead.nodeType === 1 && lead.classList && lead.classList.contains("fn-keep")) {
+      lead.appendChild(fn);
+      return;
+    }
     var wrap = document.createElement("span");
     wrap.className = "fn-keep";
-    if (prev && prev.nodeType === 3) {
-      var t = String(prev.nodeValue || "").replace(/\s+$/, "");
-      var m = t.match(/^(.*?)(\S+)$/);
-      if (m && m[2]) {
+    // Keep the marker on the line of the word before it, even when the end of that word
+    // sits in its own styled span, e.g. Him<span style="font-size:...">.</span>, and keep
+    // markers that follow each other (1 2 3) together with that word (job 56).
+    var prev = fn.previousSibling;
+    var first = true;
+    var steps = 0;
+    while (prev && steps++ < 8) {
+      var back = prev.previousSibling;
+      if (prev.nodeType === 3) {
+        var t = String(prev.nodeValue || "");
+        if (first) t = t.replace(/\s+$/, "");
+        var m = t.match(/^([\s\S]*?)(\S+)$/);
+        if (!m || !m[2]) {
+          if (first && !t && prev.parentNode) prev.parentNode.removeChild(prev);
+          break;
+        }
         prev.nodeValue = m[1];
-        if (!prev.nodeValue) prev.parentNode.removeChild(prev);
-        wrap.appendChild(document.createTextNode(m[2]));
+        wrap.insertBefore(document.createTextNode(m[2]), wrap.firstChild);
+        if (!prev.nodeValue && prev.parentNode) prev.parentNode.removeChild(prev);
+        if (m[1]) break;
+      } else if (prev.nodeType === 1 && fnGlueWhole(prev)) {
+        wrap.insertBefore(prev, wrap.firstChild);
+      } else {
+        if (prev.nodeType === 1 && fnEndsInWord(prev)) wrap.className = "fn-keep fn-join";
+        break;
       }
+      first = false;
+      prev = back;
     }
     fn.parentNode.insertBefore(wrap, fn);
     wrap.appendChild(fn);
+  }
+  function fnGlueWhole(el) {
+    if (!/^(SPAN|B|I|EM|STRONG|U|FONT|SMALL|SUB|SUP)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep") || el.classList.contains("fn-tip"))) return false;
+    if (el.querySelector && el.querySelector(".fn, .fn-keep, a, br, img")) return false;
+    var t = String(el.textContent || "");
+    return !!t && !/\s/.test(t);
+  }
+  function fnEndsInWord(el) {
+    if (/^(BR|IMG|DIV|P)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep"))) return false;
+    return /\S$/.test(String(el.textContent || ""));
   }
   function fnNodeForRef(a) {
     if (!a) return null;
@@ -2032,10 +2411,60 @@
     }
     if (hit && hit.a && inFootnotesCol(hit.a)) prependFootnote(hit.a);
   }
+  // 28 Nov 2026 (Sir, job 21): the Refs and Footnotes items (footnotes.js does the work).
+  function fnMsg(text) {
+    var box = refMenu && refMenu.querySelector(".ew-fn-msg");
+    if (!box) return;
+    box.textContent = text || "";
+    box.hidden = !text;
+  }
+  function paintFnItems(menu, ev) {
+    var fx = window.ewFootnotes;
+    var ctx = fx && fx.fnContext ? fx.fnContext(ev) : null;
+    var st = fx && fx.fnMenuState ? fx.fnMenuState(ctx) : {};
+    menu._fnCtx = ctx;
+    menu._fnState = st;
+    var kind = (ctx && ctx.kind) || "";
+    var show = {
+      add: !!st.add,
+      lookup: kind === "text" || kind === "",
+      change: !!st.change,
+      plain: !!st.plain,
+      footnote: !!st.footnote,
+      up: !!st.up,
+      down: !!st.down,
+      "delete": !!st.del
+    };
+    Array.prototype.forEach.call(menu.querySelectorAll("[data-fn-act], [data-fn-show]"), function (b) {
+      var k = b.getAttribute("data-fn-act") || b.getAttribute("data-fn-show");
+      b.hidden = !show[k];
+    });
+    var move = menu.querySelector(".ew-fn-move");
+    if (move) move.hidden = !(show.up || show.down);
+    var del = menu.querySelector("[data-fn-act='delete']");
+    if (del) del.textContent = kind === "link" || kind === "noteplain" ? "Delete ref" : "Delete footnote";
+    var field = menu.querySelector("#ew-rhm-lookup");
+    if (field && ctx && ctx.ref) field.value = ctx.ref;
+    fnMsg("");
+  }
+  function runFnAct(act) {
+    var fx = window.ewFootnotes;
+    if (!fx || !fx.fnAct || !refMenu) return;
+    var field = refMenu.querySelector("#ew-rhm-lookup");
+    var res = fx.fnAct(act, refMenu._fnCtx, field ? field.value : "");
+    if (res && res.ok) hideRefMenu();
+    else fnMsg((res && res.msg) || "");
+  }
   function showRefMenu(ev, hit) {
     var menu = ensureRefMenu();
+    paintFnItems(menu, ev);
     menu._hit = hit || { text: selectedText(), a: null };
+    var looked = (hit && hit.a) || linkAtEvent(ev);
+    if (looked && !menu._hit.a) menu._hit.a = looked;
+    menu._lookup = looked || menu._hit.a || null;
+    markLookup(menu._lookup);
     menu._bits = rhmBits(ev);
+    paintRhmAlign(menu, ev);
     menu._range = null;
     var sel = window.getSelection();
     if (sel && sel.rangeCount) {
@@ -2043,6 +2472,7 @@
         menu._range = sel.getRangeAt(0).cloneRange();
       } catch (e) {}
     }
+    rememberLookupRange();
     menu.hidden = false;
     menu.style.visibility = "hidden";
     menu.style.left = "0px";
@@ -2056,6 +2486,7 @@
     menu.style.visibility = "";
     fillRhmFields(ev && ev.target);
     fillRhmListStart(menu._bits);
+    paintRhmOpen();
     restoreRhmRange();
     return true;
   }
@@ -2100,6 +2531,7 @@
       '<div class="ew-verse-bar ew-fn-bar">' +
       '<button type="button" class="ew-ch-prev" aria-label="Previous chapter">&lt;</button>' +
       '<strong class="ew-chapter-title"></strong>' +
+      '<span class="ew-rb-tr">NKJV</span>' +
       '<button type="button" class="ew-ch-next" aria-label="Next chapter">&gt;</button>' +
       '<button type="button" class="ew-ch-nkjv">NKJV</button>' +
       '<div class="ew-tr-pick ew-ch-tr">' +
@@ -2114,8 +2546,13 @@
       '<button type="button" class="ew-save" hidden>Save</button>' +
       '<button type="button" class="ew-save-close" hidden>Save and Close</button>' +
       '<button type="button" class="ew-chapter-x">Close</button>' +
+      '<button type="button" class="ew-rb-x" aria-label="Close">×</button>' +
       "</div>" +
       '<div class="ew-chapter-list"></div>' +
+      '<div class="ew-rb-foot">' +
+      '<button type="button" class="ew-rb-context">Context</button>' +
+      '<button type="button" class="ew-rb-close">Close</button>' +
+      "</div>" +
       "</div>";
     ensureFootnoteStyle();
     document.body.appendChild(chBox);
@@ -2232,6 +2669,18 @@
       if (dirty || chPick) cancelFootnote();
       else hide();
     });
+    rbClose = chBox.querySelector(".ew-rb-close");
+    [chBox.querySelector(".ew-rb-x"), rbClose].forEach(function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (dirty || chPick) cancelFootnote();
+        else hide();
+      });
+    });
+    chBox.querySelector(".ew-rb-context").addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      expandRefBox();
+    });
     chapterBtn.addEventListener("click", function () {
       openChapter();
     });
@@ -2272,6 +2721,7 @@
       chPickBtn.addEventListener("click", function (ev) {
         ev.stopPropagation();
         if (!canEditVerses()) return;
+        if (refMode) expandRefBox();
         chPick = !chPick;
         if (chPick) {
           chStart = 0;
@@ -2398,6 +2848,7 @@
   }
   function hideChapter() {
     closeTrLists();
+    setRefMode(false);
     chPick = false;
     syncPickBtn();
     if (chBox) chBox.hidden = true;
@@ -2448,6 +2899,7 @@
     cancelBtn.hidden = false;
     cancelBtn.textContent = edit && (dirty || chPick) ? "Cancel" : "Close";
     cancelBtn.disabled = false;
+    if (rbClose) rbClose.textContent = cancelBtn.textContent;
     syncPref();
   }
   function syncTools() {
@@ -2641,6 +3093,9 @@
     chPick = false;
     syncPickBtn();
     markDirty();
+    // Romans only: a range picked with Modify takes every verse from the selected translation,
+    // not from the site's stored pieces, so gap dots are never shown or saved.
+    chFreshRange = saveFolder() === "Romans";
     loadChapter();
   }
   function openChapter() {
@@ -2709,13 +3164,15 @@
     if (!chBrowse || !chList) return;
     var tr = chView || "NKJV";
     var heading = chBrowse.name + " " + chBrowse.ch;
-    if (sameChapter() && currentRef.label) heading = currentRef.label;
+    if (sameChapter() && currentRef.label) heading = refShown(currentRef);
     if (chTitle) chTitle.textContent = heading;
     syncChNav();
     paintVersionsBtn();
     chList.textContent = "Opening…";
+    var freshRange = chFreshRange;
+    chFreshRange = false;
     var storedJob =
-      currentRef && currentRef.label
+      currentRef && currentRef.label && !freshRange
         ? fetchStored(currentRef.label).catch(function () {
             return null;
           })
@@ -2754,7 +3211,7 @@
           var n = Number(row.verse);
           var inHit = loose ? !!listed[n] : !!(hit && n >= hit.a && n <= hit.b);
           var plain = cleanVerse(row.text, tr);
-          var inner = escTxt(plain);
+          var inner = inHit && saveFolder() === "Romans" ? poemLines(row.text, tr) : escTxt(plain);
           if (inHit && tr !== "NKJV" && phrases.length) inner = formatWithPhrases(plain, phrases, storedMap[n]) || inner;
           else if (inHit && storedMap[n]) inner = storedMap[n];
           var el = document.createElement(inHit ? "p" : "div");
@@ -2832,6 +3289,22 @@
   }
   function sizeFootnoteList() {
     if (!chBox) return;
+    if (refMode) {
+      var rbWidth = "min(36rem, 92vw)";
+      chBox.style.setProperty("transform", "translateX(-50%)", "important");
+      chBox.style.setProperty("left", "50%", "important");
+      chBox.style.setProperty("top", "12vh", "important");
+      chBox.style.setProperty("width", rbWidth, "important");
+      chBox.style.setProperty("max-width", rbWidth, "important");
+      chBox.style.setProperty("height", "auto", "important");
+      chBox.style.setProperty("max-height", "76vh", "important");
+      if (chList) {
+        chList.style.setProperty("max-height", "none", "important");
+        chList.style.setProperty("height", "auto", "important");
+        chList.style.flex = "1 1 auto";
+      }
+      return;
+    }
     var portrait = window.matchMedia("(orientation: portrait)").matches;
     var width = portrait ? "80vw" : "60vw";
     chBox.style.setProperty("transform", "none", "important");
@@ -2890,6 +3363,8 @@
       chNkjv.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : "NKJV";
       chNkjv.classList.toggle("on", !extra && !other);
     }
+    var rbTr = chBox && chBox.querySelector(".ew-rb-tr");
+    if (rbTr) rbTr.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : (currentRef && currentRef.tr) || "NKJV";
     if (chTrPick) chTrPick.hidden = extra;
     if (chTrNow) {
       chTrNow.hidden = extra;
@@ -2922,7 +3397,7 @@
   function cancelFootnote() {
     if (savedLink && linkSnap) {
       if (linkSnap.ref) savedLink.setAttribute("data-ref", linkSnap.ref);
-      savedLink.textContent = linkSnap.text || "";
+      if (linkSnap.html != null) savedLink.innerHTML = linkSnap.html;
       var host = savedLink.closest && savedLink.closest("[contenteditable='true']");
       if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
     }
@@ -2964,7 +3439,21 @@
         "#ew-chapter.ew-fn-pop .ew-ch-row sup{color:#1f6f78;font-weight:700;padding-right:.25rem}" +
 
         "#ew-chapter.ew-fn-pop .ew-extra-note{color:#0a7a22;font-weight:700;margin:0 0 .6rem}" +
-        "#ew-verse{display:none!important}";
+        "#ew-verse{display:none!important}" +
+        "#ew-chapter.ew-fn-pop .ew-rb-tr,#ew-chapter.ew-fn-pop .ew-fn-bar .ew-rb-x,#ew-chapter.ew-fn-pop .ew-rb-foot{display:none!important}" +
+        "#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-prev,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-next,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-nkjv,#ew-chapter.ew-refbox .ew-ch-tr,#ew-chapter.ew-refbox .ew-fn-bar .ew-chapter-x{display:none!important}" +
+        "#ew-chapter.ew-refbox .ew-fn-card{height:auto!important;max-height:76vh!important}" +
+        "#ew-chapter.ew-refbox .ew-fn-bar{margin:0 0 .5rem}" +
+        "#ew-chapter.ew-refbox .ew-chapter-title{font-weight:700}" +
+        "#ew-chapter.ew-refbox .ew-rb-tr{display:inline-block!important;font:600 12px/1.2 Arial,Helvetica,sans-serif;color:#5a6d75;white-space:nowrap}" +
+        "#ew-chapter.ew-refbox .ew-fn-bar .ew-rb-x{display:inline-block!important;margin-left:auto!important;padding:0 .15rem!important;border:0!important;background:transparent!important;color:#1b3a4b;font:700 22px/1 Arial,Helvetica,sans-serif!important}" +
+        "#ew-chapter.ew-refbox .ew-fn-bar .ew-fn-mod{margin-left:auto}" +
+        "#ew-chapter.ew-refbox .ew-fn-bar .ew-fn-mod~.ew-rb-x{margin-left:.2rem!important}" +
+        "#ew-chapter.ew-refbox .ew-ch-row:not(.hit),#ew-chapter.ew-refbox .ew-ch-gap{display:none!important}" +
+        "#ew-chapter.ew-refbox .ew-ch-row.hit,#ew-chapter.ew-refbox .ew-ch-hits p:not(.ew-ch-gap){background:transparent!important}" +
+        "#ew-chapter.ew-refbox .ew-rb-foot{display:flex!important;justify-content:space-between;align-items:center;gap:.5rem;margin:.6rem 0 0;flex:0 0 auto}" +
+        "#ew-chapter.ew-refbox .ew-rb-foot button{width:auto!important;min-width:0!important;margin:0!important;padding:.22rem .8rem!important;font:600 13px/1.2 Arial,Helvetica,sans-serif!important;white-space:nowrap;border:1px solid #c5d0d4;background:#fff;color:#1b3a4b;border-radius:4px;cursor:pointer}" +
+        "#ew-chapter.ew-refbox .ew-rb-foot button:hover{background:#e8eef6;color:#005eb8;border-color:#005eb8}";
     }
     document.body.appendChild(el);
   }
@@ -2978,14 +3467,32 @@
       fn.classList.toggle("ew-extra", !!(hit && hit.ref && isExtraBook(hit.ref.book)));
     });
   }
+  function setRefMode(on) {
+    refMode = !!on;
+    if (chBox) chBox.classList.toggle("ew-refbox", refMode);
+  }
+  function expandRefBox() {
+    if (!refMode) return;
+    setRefMode(false);
+    sizeFootnoteList();
+    var want = currentRef && currentRef.tr ? currentRef.tr : currentRef && !isExtraBook(currentRef.book) ? chosen() : "NKJV";
+    if (want !== chView && !dirty) {
+      chView = want;
+      paintVersionsBtn();
+      loadChapter();
+      return;
+    }
+    paintVersionsBtn();
+    scrollHitToMiddle();
+  }
   function showPopup() {
     ensureBox();
     box.hidden = false;
     markExtraChrome();
     setAbbrTitle(
       title,
-      currentRef && currentRef.vs1 ? currentRef.label : currentRef.name + " " + currentRef.ch1,
-      currentRef && isExtraBook(currentRef.book) ? "" : "NKJV"
+      currentRef && currentRef.vs1 ? refShown(currentRef) : currentRef.name + " " + currentRef.ch1,
+      currentRef && isExtraBook(currentRef.book) ? "" : currentRef.tr || "NKJV"
     );
     syncTools();
     syncPref();
@@ -2998,7 +3505,7 @@
       fetchStored(currentRef.label).catch(function () {
         return null;
       }),
-      loadPassage(currentRef, "NKJV"),
+      loadPassage(currentRef, currentRef.tr || "NKJV"),
     ])
       .then(function (pair) {
         var stored = pair[0];
@@ -3032,20 +3539,23 @@
     nkjvHtml = "";
     markClean();
   }
-  function lookupThenShow() {
+  function lookupThenShow(first) {
     ensureBox();
     linkSnap = savedLink
-      ? { ref: savedLink.getAttribute("data-ref") || "", text: savedLink.textContent || "" }
+      ? { ref: savedLink.getAttribute("data-ref") || "", html: savedLink.innerHTML || "" }
       : null;
     if (box) box.hidden = true;
     chPick = false;
     chStart = 0;
     chEnd = 0;
-    chView = currentRef && !isExtraBook(currentRef.book) ? chosen() : "NKJV";
+    var asRef = !!(currentRef && currentRef.vs1) && (first || openFirst(savedLink)) !== "chapter";
+    setRefMode(asRef);
+    chView = currentRef && currentRef.tr ? currentRef.tr : currentRef && !isExtraBook(currentRef.book) && !asRef ? chosen() : "NKJV";
     chBrowse = currentRef
       ? { book: currentRef.book, name: currentRef.name, ch: currentRef.ch1 || 1 }
       : null;
     chBox.hidden = false;
+    sizeFootnoteList();
     markExtraChrome();
     paintVersionsBtn();
     syncPickBtn();
@@ -3135,7 +3645,7 @@
           savedCopy = html;
           snapshot = html;
           if (savedLink) {
-            linkSnap = { ref: savedLink.getAttribute("data-ref") || "", text: savedLink.textContent || "" };
+            linkSnap = { ref: savedLink.getAttribute("data-ref") || "", html: savedLink.innerHTML || "" };
           }
           rememberSaved(currentRef.label, html);
           updateSavedLink();
@@ -3219,11 +3729,23 @@
     var hit = refFromAroundFn(fn);
     if (hit) return hit;
     var para = fn.closest && fn.closest(".para");
+    // 28 Nov 2026 (job 21): a marker and its footnote share a data-fn id; that pairs first.
+    var pid = String(fn.getAttribute("data-fn") || "");
+    if (para && /^[A-Za-z0-9_]{1,24}$/.test(pid)) {
+      var same = para.querySelectorAll('.col-footnotes .fn[data-fn="' + pid + '"]');
+      for (var s0 = 0; s0 < same.length; s0++) {
+        if (same[s0] === fn || (same[s0].classList && same[s0].classList.contains("fn-off"))) continue;
+        hit = refFromAroundFn(same[s0]);
+        if (hit) return hit;
+      }
+    }
     var num = fnNumber(fn);
     if (!para || !num) return null;
     var list = para.querySelectorAll(".fn");
     for (var i = 0; i < list.length; i++) {
       if (list[i] === fn) continue;
+      // A footnote with no marker in the text is shown without a number (Sir, 25 Nov 2026): never pair with it.
+      if (list[i].classList && list[i].classList.contains("fn-off")) continue;
       if (fnNumber(list[i]) !== num) continue;
       hit = refFromAroundFn(list[i]);
       if (hit) return hit;
@@ -3262,6 +3784,236 @@
       }
     }
   }
+
+
+  // Nested verse pop-ups (Sir, 25 Nov 2026). A scripture ref in a Text Popup's text shows as a link (same look
+  // as a Text Popup word). Clicking it opens that ref's verses in a new pop-up, placed just below the heading of
+  // the last pop-up opened and a little to the right, so every heading stays visible. Each pop-up keeps its own
+  // parent: its x closes it (and any pop-ups opened from it) and goes back to that parent. A click on any open
+  // pop-up brings it to the front, the others stay open. A click on the page outside them closes them all.
+  // Verse text comes from the site's saved scriptures (the same store the page refs use), with any missing
+  // verses filled from the Bible, NKJV with Yahweh unless the ref names a translation ("Deu 32:8 ESV").
+  // The links are display only: the Text Popup's saved text (data-body) is never changed.
+  var nestZ = 10;
+  var nestLast = null;
+  function nestLinkRefs(el) {
+    if (!el || !el.ownerDocument) return;
+    var doc = el.ownerDocument;
+    var walker = doc.createTreeWalker(el, 4, null);
+    var texts = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      var up = n.parentNode;
+      if (up && up.closest && up.closest(".ew-nest-ref")) continue;
+      texts.push(n);
+    }
+    texts.forEach(function (t) {
+      var s = t.nodeValue || "";
+      var re = new RegExp(REF_RE.source, "gi");
+      var m;
+      var last = 0;
+      var frag = null;
+      while ((m = re.exec(s))) {
+        if (!ALIAS[m[1].toLowerCase()]) continue;
+        var end = m.index + m[0].length;
+        if (trAfterRef(s.slice(end))) end += /^\s+[A-Z]{2,4}/.exec(s.slice(end))[0].length;
+        re.lastIndex = end;
+        frag = frag || doc.createDocumentFragment();
+        if (m.index > last) frag.appendChild(doc.createTextNode(s.slice(last, m.index)));
+        var link = doc.createElement("span");
+        link.className = "ew-term ew-nest-ref";
+        link.setAttribute("role", "button");
+        link.setAttribute("tabindex", "0");
+        link.setAttribute("data-ref", s.slice(m.index, end).replace(/\s+/g, " "));
+        link.textContent = s.slice(m.index, end);
+        frag.appendChild(link);
+        last = end;
+      }
+      if (!frag) return;
+      if (last < s.length) frag.appendChild(doc.createTextNode(s.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  function nestVersesHtml(raw) {
+    var ref = parseRef(raw);
+    if (!ref || !ref.vs1) return Promise.resolve("");
+    var label = refLabel(ref);
+    return fetchStored(label)
+      .catch(function () {
+        return { found: false };
+      })
+      .then(function (st) {
+        var map = st && st.found && st.text ? verseMapFromHtml(storedHtml(st.text)) : {};
+        var one = ref.ch1 === ref.ch2;
+        var need = !Object.keys(map).length;
+        if (one) for (var v = ref.vs1; v <= ref.vs2; v++) if (!map[v]) need = true;
+        var more = need ? loadPassage(ref, ref.tr || "NKJV").catch(function () { return []; }) : Promise.resolve([]);
+        return more.then(function (verses) {
+          var lines = [];
+          if (one) {
+            addMissingVerses(map, verses);
+            for (var k = ref.vs1; k <= ref.vs2; k++) if (map[k]) lines.push(k + " " + map[k]);
+          } else if (st && st.found && Object.keys(map).length) {
+            Object.keys(map).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+              lines.push(k + " " + map[k]);
+            });
+          } else {
+            (verses || []).forEach(function (x) {
+              lines.push(x.vs + " " + escTxt(x.text));
+            });
+          }
+          if (!lines.length) return "";
+          return (isExtraBook(ref.book) ? extraWarningHtml(ref) : "") + lines.join("\n\n");
+        });
+      });
+  }
+  function nestRaise(card) {
+    if (!card) return;
+    card.style.zIndex = String(++nestZ);
+    if (card.classList.contains("ew-nest-card")) nestLast = card;
+  }
+  function nestKids(card) {
+    return Array.prototype.filter.call(card.ownerDocument.querySelectorAll(".ew-nest-card"), function (c) {
+      return c._nestParent === card;
+    });
+  }
+  function nestClose(card) {
+    nestKids(card).forEach(nestClose);
+    if (card.parentNode) card.parentNode.removeChild(card);
+    if (nestLast === card) nestLast = null;
+  }
+  function nestCloseAll(doc) {
+    Array.prototype.forEach.call((doc || document).querySelectorAll(".ew-nest-card"), function (c) {
+      if (c.parentNode) c.parentNode.removeChild(c);
+    });
+    nestLast = null;
+  }
+  function nestPlace(card, anchor) {
+    var win = anchor.ownerDocument.defaultView || window;
+    var vw = win.innerWidth;
+    var vh = win.innerHeight;
+    var r = anchor.getBoundingClientRect();
+    var head = anchor.querySelector(".ew-text-title");
+    var hb = head ? head.getBoundingClientRect().bottom : r.top + 48;
+    var top = Math.round(hb + 6);
+    var left = Math.round(r.left + 24);
+    var width = Math.round(r.width);
+    if (left + width > vw - 6) width = Math.max(240, vw - 6 - left);
+    if (left + width > vw - 6) left = Math.max(6, vw - 6 - width);
+    if (top > vh - 140) top = Math.max(6, vh - 140);
+    card.style.position = "fixed";
+    card.style.margin = "0";
+    card.style.left = left + "px";
+    card.style.top = top + "px";
+    card.style.width = width + "px";
+    card.style.maxWidth = "none";
+    card.style.maxHeight = vh - top - 10 + "px";
+    card.style.display = "flex";
+    card.style.flexDirection = "column";
+    var body = card.querySelector(".ew-text-body");
+    if (body) {
+      body.style.maxHeight = "none";
+      body.style.minHeight = "0";
+      body.style.flex = "1 1 auto";
+      body.style.overflow = "auto";
+    }
+  }
+  function nestOpen(link) {
+    var doc = link.ownerDocument;
+    var modal = link.closest("#ew-text-modal");
+    var parentCard = link.closest(".ew-text-card");
+    if (!modal || !parentCard) return;
+    var raw = String(link.getAttribute("data-ref") || link.textContent || "").replace(/\s+/g, " ").trim();
+    var have = nestKids(parentCard).filter(function (c) {
+      return c._nestRef === raw;
+    })[0];
+    if (have) {
+      nestRaise(have);
+      return;
+    }
+    var anchor = nestLast && nestLast.parentNode === modal ? nestLast : parentCard;
+    var card = doc.createElement("div");
+    card.className = "ew-text-card ew-nest-card";
+    card.innerHTML =
+      '<button type="button" class="ew-text-x ew-nest-x" aria-label="Close">\u00d7</button><h2 class="ew-text-title"></h2><div class="ew-text-body"></div>';
+    card._nestParent = parentCard;
+    card._nestRef = raw;
+    card.querySelector(".ew-text-title").textContent = raw;
+    var body = card.querySelector(".ew-text-body");
+    body.textContent = "\u2026";
+    // Placed before it joins the pop-up layer, so the open pop-ups do not move while it is measured.
+    nestPlace(card, anchor);
+    modal.appendChild(card);
+    nestRaise(card);
+    nestVersesHtml(raw).then(function (html) {
+      if (!card.parentNode) return;
+      if (html) {
+        body.innerHTML = html;
+        nestLinkRefs(body);
+      } else body.textContent = "Could not open that passage.";
+    });
+  }
+  function nestBind(doc) {
+    if (!doc || doc.__ewNestBound) return;
+    doc.__ewNestBound = true;
+    doc.addEventListener(
+      "click",
+      function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var modal = t.closest("#ew-text-modal");
+        if (!modal) return;
+        if (t === modal) {
+          nestCloseAll(doc);
+          return;
+        }
+        var card = t.closest(".ew-text-card");
+        var link = t.closest(".ew-nest-ref");
+        if (link) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          nestOpen(link);
+          return;
+        }
+        if (card && card.classList.contains("ew-nest-card")) {
+          ev.stopImmediatePropagation();
+          if (t.closest(".ew-nest-x")) {
+            ev.preventDefault();
+            var p = card._nestParent;
+            nestClose(card);
+            if (p && p.parentNode) nestRaise(p);
+            return;
+          }
+          nestRaise(card);
+          return;
+        }
+        if (card && t.closest(".ew-text-x")) {
+          nestCloseAll(doc);
+          return;
+        }
+        if (card) nestRaise(card);
+      },
+      true
+    );
+    doc.addEventListener(
+      "keydown",
+      function (ev) {
+        if (ev.key === "Escape") {
+          nestCloseAll(doc);
+          return;
+        }
+        var t = ev.target;
+        if (!t || !t.classList || !t.classList.contains("ew-nest-ref")) return;
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        nestOpen(t);
+      },
+      true
+    );
+  }
+  window.ewNest = { bind: nestBind, link: nestLinkRefs, closeAll: nestCloseAll, verses: nestVersesHtml };
+  nestBind(document);
 
   window.ewSpaceRefVerses = spaceRefVerses;
   if (window.ewOwnChapter) return;
@@ -3345,9 +4097,11 @@
     function closeTextModal() {
       var box = document.getElementById("ew-text-modal");
       if (box) box.classList.remove("open");
+      nestCloseAll(document);
     }
     function openTextModal(term) {
       if (!term) return;
+      nestCloseAll(document);
       var box = document.getElementById("ew-text-modal");
       if (!box) {
         box = document.createElement("div");
@@ -3365,7 +4119,10 @@
         var ownTitle = String(term.getAttribute("data-title") || "").trim();
         var ownBody = String(term.getAttribute("data-body") || "");
         title.textContent = ownTitle || (g && g.title) || String(term.textContent || "").trim();
-        body.textContent = ownBody || (g && g.body) || "";
+        var rawBody = ownBody || (g && g.body) || "";
+        if (/<(?:b|i|u)\b/i.test(rawBody)) body.innerHTML = String(rawBody).replace(/\n/g, "<br>");
+        else body.textContent = rawBody;
+        nestLinkRefs(body);
       };
       var id = String(term.getAttribute("data-term") || "").trim().toLowerCase();
       paint(null);
@@ -3405,7 +4162,7 @@
       "click",
       function (ev) {
         var term = ev.target.closest && ev.target.closest(".ew-term");
-        if (!term) return;
+        if (!term || term.classList.contains("ew-nest-ref")) return;
         ev.preventDefault();
         ev.stopPropagation();
         openTextModal(term);
@@ -3415,7 +4172,7 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") closeTextModal();
       var term = ev.target && ev.target.classList && ev.target.classList.contains("ew-term") ? ev.target : null;
-      if (!term) return;
+      if (!term || term.classList.contains("ew-nest-ref")) return;
       if (ev.key !== "Enter" && ev.key !== " ") return;
       ev.preventDefault();
       openTextModal(term);
@@ -3463,7 +4220,22 @@
       var inLong = ev.target.closest && ev.target.closest("#long-desc");
       if (!inIframe && !inLong) return;
       var col = ev.target.closest && ev.target.closest(".col");
-      if (col && (col.classList.contains("col-photo") || (col.querySelector && col.querySelector("img.col-pic")))) return;
+      if (col && (col.classList.contains("col-photo") || (col.querySelector && col.querySelector("img.col-pic")))) {
+        rememberLookupRange();
+        var photoMenu = ensureRefMenu();
+        var photoLink = linkAtEvent(ev);
+        photoMenu._hit = hitFromEvent(ev) || { text: selectedText(), a: null };
+        if (!photoMenu._hit.a && photoLink) photoMenu._hit.a = photoLink;
+        if (!photoLink) photoLink = photoMenu._hit.a || null;
+        photoMenu._lookup = photoLink;
+        markLookup(photoLink);
+        photoMenu._range = null;
+        var photoSel = window.getSelection();
+        if (photoSel && photoSel.rangeCount) {
+          try { photoMenu._range = photoSel.getRangeAt(0).cloneRange(); } catch (err) {}
+        }
+        return;
+      }
       ev.preventDefault();
       ev.stopPropagation();
       showRefMenu(ev, hitFromEvent(ev));
@@ -3494,9 +4266,32 @@
 
   window.ewRhmHit = function (ev) {
     var menu = ensureRefMenu();
+    var link = linkAtEvent(ev);
     menu._hit = hitFromEvent(ev) || { text: selectedText(), a: null };
+    if (!menu._hit.a && link) menu._hit.a = link;
+    menu._lookup = link || menu._hit.a || null;
+    markLookup(menu._lookup);
+  };
+  window.ewRhmOpenFirst = function () {
+    ensureRefMenu();
+    var a = rhmLink();
+    return a ? openFirst(a) : "";
+  };
+  window.ewRemoveLookup = function () {
+    return removeAnyLookup();
+  };
+  window.ewRememberLookup = rememberLookupRange;
+  window.ewTextLookup = function (raw) {
+    var ref = parseChapter(String(raw || "").replace(/\s+/g, " ").trim());
+    if (!ref) return false;
+    return applyTextLookup(ref);
   };
   window.ewRhmAct = function (act) {
+    if (act === "remove") return removeAnyLookup();
+    if (act === "open-ref" || act === "open-chapter") {
+      ensureRefMenu();
+      return applyOpenFirst(act);
+    }
     var menu = ensureRefMenu();
     var btn = menu.querySelector('[data-act="' + act + '"]');
     if (btn) btn.click();
