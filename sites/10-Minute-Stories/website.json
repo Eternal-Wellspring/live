@@ -15,7 +15,7 @@
   "showOnLive": true,
   "numberContents": true,
   "showOnWeb": true,
-  "editedAt": 1795617596188,
+  "editedAt": 1796203663824,
   "homeType": "describe",
   "tabsContentsLeft": true,
   "defaultFont": "Georgia, serif",
@@ -65,21 +65,21 @@
     "popup": {
       "10": {
         "font": "Georgia, serif",
-        "titleFont": "Georgia, serif"
+        "titleFont": "Arial, Helvetica, sans-serif"
       }
     },
     "textPopup": {
       "11": {
         "font": "Georgia, serif",
-        "titleFont": "Georgia, serif",
-        "bodyFont": "Georgia, serif"
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
       }
     },
     "pageTitle": {
-      "12": {
+      "13": {
         "font": "Georgia, serif"
       },
-      "13": {
+      "12": {
         "font": "Georgia, serif"
       }
     },

@@ -818,8 +818,8 @@
     },
     {
       "reference": "Mat 28:6",
-      "text": "Mat 28:6\n6 He is not here; for He is risen, as He said. Come, see the place where the Lord lay.",
-      "source": "nkjv"
+      "text": "Mat 28:6<br>6 He is not here; for <b>He is risen</b>, as He said. <br>Come, see the place where the Lord lay.",
+      "source": "edited"
     },
     {
       "reference": "Act 2:24",
@@ -828,8 +828,8 @@
     },
     {
       "reference": "1Jn 1:7",
-      "text": "1Jn 1:7\n7 But if we walk in the light as He is in the light, we have fellowship with one another, and the blood of Jesus Christ His Son cleanses us from all sin.",
-      "source": "nkjv"
+      "text": "1Jn 1:7<br>7 But if we walk in the light as He is in the light, <br>we have fellowship with one another, <br>and the <b>blood</b> of <b>Jesus</b> <b>Christ</b> His Son <b>cleanses</b> us from <b>all sin</b>.",
+      "source": "edited"
     },
     {
       "reference": "1Jn 1:9",
@@ -1063,7 +1063,7 @@
     },
     {
       "reference": "Mat 8:11",
-      "text": "Mat 8:11<br>11 And I say to you that <b>many</b> will come from east and west, <br>and <b>sit down </b>with <b>Abraham</b>, <b>Isaac</b>, and <b>Jacob</b> in the <b>kingdom of heaven</b>.",
+      "text": "Mat 8:11<br>11 And I say to you that <b>many</b> will come from east and west,<br>and <b>sit down </b>with <b>Abraham</b>, <b>Isaac</b>, and <b>Jacob<br></b>in the <b>kingdom of heaven (<i>God</i>)</b>.",
       "source": "edited"
     },
     {
@@ -1109,6 +1109,31 @@
     {
       "reference": "Gen 12:3",
       "text": "Gen 12:3<br>3 I will bless those who bless you, <br>And I will curse him who curses you; <br>And in you all the families of the earth shall be blessed.”",
+      "source": "edited"
+    },
+    {
+      "reference": "Luk 13:29",
+      "text": "Luk 13:29<br>29 They will come from the <b>east</b> and the <b>west</b>, <br>from the <b>north</b> and the <b>south</b>, <br>and sit down in the <b>kingdom of God</b>.",
+      "source": "edited"
+    },
+    {
+      "reference": "Luk 13:28-29",
+      "text": "Luk 13:28-29<br>28 There will be weeping and gnashing of teeth, <br>when you see <b>Abraham</b> and <b>Isaac</b> and <b>Jacob </b><br>and all the prophets in the <b>kingdom</b> <b>of</b> <b>God</b>, <br>and yourselves thrust out.<br>29 They will come from the <b>east</b> and the <b>west</b>, <br>from the <b>north</b> and the <b>south</b>, <br>and sit down in the <b>kingdom of God</b>.",
+      "source": "edited"
+    },
+    {
+      "reference": "Gen 17:8",
+      "text": "Gen 17:8<br>8 Also I give to <b>you</b> and <b>your descendants </b>after you <br>the <b>land</b> in which you are a stranger, <br>all the land of <b>Canaan</b>, as an <b>everlasting</b> <b>possession</b>; <br>and I will be their <b>God</b>.”",
+      "source": "edited"
+    },
+    {
+      "reference": "Isa 9:7",
+      "text": "Isa 9:7<br>7 Of the increase of His <b>government</b> and <b>peace</b> <br>There will be no end, <br>Upon the throne of David and over <b>His kingdom</b>, <br>To <b>order</b> it and <b>establish</b> it with <b>judgment</b> and <b>justice</b> <br>From that time forward, even <b>forever</b>. <br>The zeal of <b>Yahweh</b> of hosts will <b>perform</b> this.",
+      "source": "edited"
+    },
+    {
+      "reference": "Rev 5:12-13",
+      "text": "Rev 5:12-13<br>12 ...“<b>Worthy is the Lamb</b> who was slain<br>To receive <b>power</b> and <b>riches</b> and <b>wisdom</b>,<br>And <b>strength</b> and <b>honour</b> and <b>glory</b> and <b>blessing</b>!”<br>13 And <b>every creature</b> which is i<b>n heaven</b> and <b>on the earth</b><br>and <b>under the earth</b> and such as are<b> in the sea</b>,<br>and <b>all that are in them</b> <b>I heard saying</b>:<br>“<b>Blessing</b> and <b>honour</b> and <b>glory</b> and <b>power </b><br>Be to <b>Him who sits on the throne</b>,<br>And to the <b>Lamb</b>, forever and ever!”",
       "source": "edited"
     }
   ]

@@ -1040,9 +1040,12 @@
   function updateSavedLink() {
     if (!savedLink || !currentRef || !currentRef.vs1) return;
     savedLink.setAttribute("data-ref", currentRef.label);
+    // 28 Nov 2026 (job 21): in the footnotes column the link always shows the saved ref, and its number stays outside it.
+    var noteLink = inFootnotesCol(savedLink);
+    if (noteLink && savedLink.querySelector(".fn")) liftFnOutOfRef(savedLink);
     var shown = String(savedLink.textContent || "").replace(/\s+/g, " ").trim();
     var label = String(currentRef.label || "").replace(/\s+/g, " ").trim();
-    if (!shown || shown.toLowerCase() === label.toLowerCase() || parseChapter(shown)) savedLink.textContent = currentRef.label;
+    if (noteLink || !shown || shown.toLowerCase() === label.toLowerCase() || parseChapter(shown)) savedLink.textContent = currentRef.label;
     var host = savedLink.closest && savedLink.closest("[contenteditable='true']");
     if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
   }
@@ -1273,6 +1276,9 @@
       "#ew-ref-menu .ew-ref-title.ew-rhm-font{border-top:2px solid var(--title,#004d97);margin-top:0.08rem;padding-top:0.22rem}" +
       "#ew-ref-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:0.35rem 0.75rem;font:700 0.88rem Arial,Helvetica,sans-serif;color:#1b3a4b;cursor:pointer}" +
       "#ew-ref-menu button[data-act]{padding:0.1rem 0.75rem}" +
+      "#ew-ref-menu button[data-fn-act]{padding:0.1rem 0.75rem}" +
+      "#ew-ref-menu button[hidden],#ew-ref-menu div[hidden]{display:none!important}" +
+      "#ew-ref-menu .ew-fn-msg{padding:0.1rem 0.75rem 0.15rem;max-width:14rem;font:400 0.8rem Arial,Helvetica,sans-serif;color:#a33}" +
       "#ew-ref-menu .ew-rhm-ref-line{display:flex;align-items:center;gap:0.35rem;margin:0.1rem 0.75rem 0.15rem}" +
       "#ew-ref-menu .ew-rhm-ref-line button{display:inline-block;width:auto;flex:0 0 auto;padding:0.1rem 0.35rem;white-space:nowrap}" +
       "#ew-ref-menu .ew-rhm-ref-line input.ew-rhm-lookup{display:block;width:auto;flex:1 1 5.5rem;min-width:4.5rem;margin:0;height:1.55rem;padding:0 0.35rem;border:1px solid #c5d0d4;font:400 0.82rem Arial,Helvetica,sans-serif;box-sizing:border-box}" +
@@ -1343,9 +1349,10 @@
         ".fn-tip{display:none;position:absolute;left:0;bottom:calc(100% + .28rem);z-index:80;padding:.15rem .45rem;border:1px solid var(--line,#c5d0d4);background:#fff;color:var(--title,#005eb8);font:400 .85em Arial,Helvetica,sans-serif;white-space:nowrap;pointer-events:none}" +
         ".fn:hover .fn-tip,.fn:focus .fn-tip{display:block}" +
         "a.ref .fn,.col-footnotes .fn{text-decoration:none!important;display:inline-block;position:relative;white-space:pre}" +
-        ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:42%!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
+        ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:none!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
         ".col.col-footnotes .col-text,.col.col-footnotes .bit{white-space:normal!important}" +
-        ".col.col-footnotes a.ref{white-space:nowrap}";
+        ".col.col-footnotes a.ref{white-space:nowrap}" +
+        ".col.col-footnotes .bit>a.ref:not(.fn+a.ref),.col.col-footnotes .col-text>a.ref:not(.fn+a.ref){display:block;width:max-content}";
     }
     document.head.appendChild(s);
   }
@@ -1433,13 +1440,25 @@
     refMenu.innerHTML =
       '<div class="ew-ref-title">Popups</div>' +
       '<button type="button" data-rhm="text-popup">Text Popup</button>' +
-      '<button type="button" data-act="new">New</button>' +
-      '<button type="button" data-act="remove">Remove</button>' +
-      '<button type="button" data-act="footnote">Foot note</button>' +
+      // 28 Nov 2026 (Sir, job 21): one Refs and Footnotes block; only the items that fit what was right-clicked show.
+      '<div class="ew-ref-title">Refs and Footnotes</div>' +
       '<div class="ew-rhm-ref-line">' +
-      '<button type="button" data-act="lookup">Ref Lookup</button>' +
-      '<input id="ew-rhm-lookup" class="ew-rhm-lookup" type="text" placeholder="Eph 1:4" spellcheck="false" aria-label="Scripture" />' +
+      '<input id="ew-rhm-lookup" class="ew-rhm-lookup" type="text" placeholder="Ref, e.g. Eph 1:4" spellcheck="false" aria-label="Scripture ref" />' +
       "</div>" +
+      '<button type="button" data-fn-act="add" title="Adds a numbered marker here and its footnote with this ref">Add footnote here</button>' +
+      '<button type="button" data-act="lookup" data-fn-show="lookup" title="Links the selected words to this ref (no footnote)">Add plain ref</button>' +
+      '<button type="button" data-fn-act="change" title="Changes this ref; the number stays">Change ref</button>' +
+      '<button type="button" data-fn-act="plain" title="The word before the marker links to the ref; the footnote goes">Make plain ref</button>' +
+      '<button type="button" data-fn-act="footnote" title="The link goes; a marker and footnote with its ref take its place">Make footnote</button>' +
+      '<div class="ew-rhm-open-line ew-fn-move">' +
+      '<button type="button" data-fn-act="up" title="Swaps this footnote\'s ref with the one above">Move up</button>' +
+      '<button type="button" data-fn-act="down" title="Swaps this footnote\'s ref with the one below">Move down</button>' +
+      "</div>" +
+      '<button type="button" data-fn-act="delete">Delete</button>' +
+      '<div class="ew-fn-msg" hidden></div>' +
+      '<button type="button" data-act="new" hidden>New</button>' +
+      '<button type="button" data-act="remove" hidden>Remove</button>' +
+      '<button type="button" data-act="footnote" hidden>Foot note</button>' +
       '<div class="ew-rhm-open-line">' +
       '<button type="button" data-act="open-ref" title="Opens the Ref Box first">Ref Box</button>' +
       '<button type="button" data-act="open-chapter" title="Opens the Chapter Box first">Chapter Box</button>' +
@@ -1505,6 +1524,11 @@
         ev.preventDefault();
         ev.stopPropagation();
         var rawLookup = String(lookupField.value || "").replace(/\s+/g, " ").trim();
+        var fnState = refMenu._fnState;
+        if (fnState && fnState.change) {
+          runFnAct("change");
+          return;
+        }
         var lookupRef = parseChapter(rawLookup);
         if (!lookupRef) return;
         if (!applyTextLookup(lookupRef)) return;
@@ -1613,6 +1637,13 @@
         hideRefMenu();
         return;
       }
+      var fnBtn = ev.target.closest && ev.target.closest("[data-fn-act]");
+      if (fnBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        runFnAct(fnBtn.getAttribute("data-fn-act"));
+        return;
+      }
       var btn = ev.target.closest && ev.target.closest("[data-act]");
       if (!btn) return;
       ev.preventDefault();
@@ -1622,8 +1653,14 @@
         var field = refMenu.querySelector("#ew-rhm-lookup");
         var rawLookup = field ? String(field.value || "").replace(/\s+/g, " ").trim() : "";
         var lookupRef = parseChapter(rawLookup);
-        if (!lookupRef) return;
-        if (!applyTextLookup(lookupRef)) return;
+        if (!lookupRef) {
+          fnMsg("Type the ref first, e.g. Eph 1:4");
+          return;
+        }
+        if (!applyTextLookup(lookupRef)) {
+          fnMsg("Select the words to link first.");
+          return;
+        }
         hideRefMenu();
         return;
       }
@@ -2374,8 +2411,53 @@
     }
     if (hit && hit.a && inFootnotesCol(hit.a)) prependFootnote(hit.a);
   }
+  // 28 Nov 2026 (Sir, job 21): the Refs and Footnotes items (footnotes.js does the work).
+  function fnMsg(text) {
+    var box = refMenu && refMenu.querySelector(".ew-fn-msg");
+    if (!box) return;
+    box.textContent = text || "";
+    box.hidden = !text;
+  }
+  function paintFnItems(menu, ev) {
+    var fx = window.ewFootnotes;
+    var ctx = fx && fx.fnContext ? fx.fnContext(ev) : null;
+    var st = fx && fx.fnMenuState ? fx.fnMenuState(ctx) : {};
+    menu._fnCtx = ctx;
+    menu._fnState = st;
+    var kind = (ctx && ctx.kind) || "";
+    var show = {
+      add: !!st.add,
+      lookup: kind === "text" || kind === "",
+      change: !!st.change,
+      plain: !!st.plain,
+      footnote: !!st.footnote,
+      up: !!st.up,
+      down: !!st.down,
+      "delete": !!st.del
+    };
+    Array.prototype.forEach.call(menu.querySelectorAll("[data-fn-act], [data-fn-show]"), function (b) {
+      var k = b.getAttribute("data-fn-act") || b.getAttribute("data-fn-show");
+      b.hidden = !show[k];
+    });
+    var move = menu.querySelector(".ew-fn-move");
+    if (move) move.hidden = !(show.up || show.down);
+    var del = menu.querySelector("[data-fn-act='delete']");
+    if (del) del.textContent = kind === "link" || kind === "noteplain" ? "Delete ref" : "Delete footnote";
+    var field = menu.querySelector("#ew-rhm-lookup");
+    if (field && ctx && ctx.ref) field.value = ctx.ref;
+    fnMsg("");
+  }
+  function runFnAct(act) {
+    var fx = window.ewFootnotes;
+    if (!fx || !fx.fnAct || !refMenu) return;
+    var field = refMenu.querySelector("#ew-rhm-lookup");
+    var res = fx.fnAct(act, refMenu._fnCtx, field ? field.value : "");
+    if (res && res.ok) hideRefMenu();
+    else fnMsg((res && res.msg) || "");
+  }
   function showRefMenu(ev, hit) {
     var menu = ensureRefMenu();
+    paintFnItems(menu, ev);
     menu._hit = hit || { text: selectedText(), a: null };
     var looked = (hit && hit.a) || linkAtEvent(ev);
     if (looked && !menu._hit.a) menu._hit.a = looked;
@@ -3647,6 +3729,16 @@
     var hit = refFromAroundFn(fn);
     if (hit) return hit;
     var para = fn.closest && fn.closest(".para");
+    // 28 Nov 2026 (job 21): a marker and its footnote share a data-fn id; that pairs first.
+    var pid = String(fn.getAttribute("data-fn") || "");
+    if (para && /^[A-Za-z0-9_]{1,24}$/.test(pid)) {
+      var same = para.querySelectorAll('.col-footnotes .fn[data-fn="' + pid + '"]');
+      for (var s0 = 0; s0 < same.length; s0++) {
+        if (same[s0] === fn || (same[s0].classList && same[s0].classList.contains("fn-off"))) continue;
+        hit = refFromAroundFn(same[s0]);
+        if (hit) return hit;
+      }
+    }
     var num = fnNumber(fn);
     if (!para || !num) return null;
     var list = para.querySelectorAll(".fn");
