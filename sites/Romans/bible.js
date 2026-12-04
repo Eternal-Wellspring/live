@@ -1868,6 +1868,21 @@
       sel.addRange(refMenu._range);
     } catch (e) {}
   }
+  function tellTitleFontSize(titleEl, px) {
+    if (!(titleEl && window.parent && window.parent !== window)) return;
+    var colEl = titleEl.closest(".col");
+    var paraEl = titleEl.closest(".para") || titleEl.closest("[data-para]");
+    window.parent.postMessage({
+      type: "edit-col",
+      id: paraEl ? paraEl.getAttribute("data-para") : "",
+      col: colEl ? colEl.getAttribute("data-col") : "",
+      field: titleEl.classList.contains("row-title") ? "rowTitleFontSize" : "titleFontSize",
+      text: String(titleEl.innerText || "").replace(/\s+$/, ""),
+      size: px,
+      editedAt: Date.now(),
+      leave: true
+    }, "*");
+  }
   function applyRhmSize(px) {
     px = parseInt(px, 10);
     if (!(px > 0)) return;
@@ -1877,6 +1892,17 @@
     var range = sel.getRangeAt(0);
     var node = range.commonAncestorContainer;
     var el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    // 3 Dec 2026 (Sir, job 318): column/row titles are stored as plain text, so a size span would be
+    // stripped on save. Set the size on the title element and persist it as titleFontSize.
+    var titleEl = el && el.closest && el.closest(".col-title, .row-title");
+    if (titleEl) {
+      titleEl.style.fontSize = px + "px";
+      keepRhmRange();
+      tellTitleFontSize(titleEl, px);
+      bumpHost(titleEl);
+      restoreRhmRange();
+      return;
+    }
     var span = null;
     if (el && el.style && el.style.fontSize && el.classList && !el.classList.contains("bit") && !el.classList.contains("col-text") && el.textContent === range.toString()) {
       span = el;
@@ -4219,12 +4245,35 @@
     }
     var fn = ev.target.closest && ev.target.closest(".fn");
     if (!fn) return;
+    // 3 Dec 2026 (Sir, job 323): in the Builder, a click in the footnotes column that is not on the
+    // ref text itself must place the caret so the note can be edited. The popup still opens from a.ref.
+    // Superscript markers in the body text still open the popup, as on the published page.
+    var editingNotes = fn.closest && fn.closest(".col-footnotes") && fn.closest("[contenteditable='true'], [contenteditable=true]");
+    if (editingNotes) return;
     var hit = noteRefForFn(fn);
     if (!hit || !hit.ref) return;
     ev.preventDefault();
     ev.stopPropagation();
     openParsed(hit.ref, hit.a);
   });
+  // 3 Dec 2026 (Sir): in the full-screen slideshow only the full-screen element is drawn, so a verse pop-up or menu left on <body>
+  // is invisible. While something is full-screen, keep the pop-ups inside it; put them back on <body> afterwards.
+  (function () {
+    var IDS = ["ew-chapter", "ew-ref-menu", "ew-verse", "ew-text-modal", "ew-info-modal", "ew-pick", "ew-fn-tip"];
+    function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function home() {
+      var host = fsEl() || document.body;
+      IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.parentNode !== host && !(host.contains && host !== document.body && el.contains(host))) host.appendChild(el);
+      });
+    }
+    document.addEventListener("fullscreenchange", home);
+    document.addEventListener("webkitfullscreenchange", home);
+    if (window.MutationObserver && document.body) {
+      new MutationObserver(function () { if (fsEl()) home(); }).observe(document.body, { childList: true });
+    }
+  })();
   document.addEventListener(
     "mousedown",
     function (ev) {
@@ -4255,9 +4304,11 @@
       var inIframe = window.parent && window.parent !== window;
       var inLong = ev.target.closest && ev.target.closest("#long-desc");
       if (!inIframe && !inLong) return;
+      // 3 Dec 2026 19:18 (Sir, job 319): in play (full-screen) the Builder's font-size menu must appear
+      // on the selected slide text, inside the full-screen element (see the move of #ew-ref-menu).
       ev.preventDefault();
       ev.stopPropagation();
-      showRefMenu(ev, hitFromEvent(ev));
+      showRefMenu(ev, hitFromEvent(ev) || { text: selectedText(), a: null });
     },
     true
   );

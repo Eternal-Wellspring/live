@@ -170,12 +170,13 @@ html.ew-audio-tab .ew-audio-show.ew-audio-text-on .ew-audio-launch-slot{width:31
 .ew-audio-launch:hover{background:#005673;border-color:#005673}
 .ew-audio-launch:focus-visible,.ew-audio-btn:focus-visible,.ew-audio-mode:focus-visible,.ew-audio-prog:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .ew-audio-launch[hidden],.ew-audio-bar[hidden],.ew-audio-launch-wrap[hidden]{display:none!important}
-.ew-audio-textlabel{flex:0 0 auto;margin:0 0.35rem 0 0.45rem;color:var(--ink,#1b3a4b);font:inherit;font-size:0.82rem;line-height:2.1rem;white-space:nowrap}
-.ew-audio-textbtn{appearance:none;margin:0;border:1px solid #166534;background:#166534;color:#fff;font:inherit;font-size:0.82rem;line-height:1;height:2.1rem;padding:0 0.75rem;border-radius:6px;cursor:pointer;white-space:nowrap;box-sizing:border-box;flex:0 0 auto}
+.ew-audio-pair{display:inline-flex;align-items:center;flex:0 0 auto;gap:6px;margin-left:calc(20px - 0.55rem)}
+.ew-audio-textlabel{flex:0 0 auto;margin:0;color:var(--ink,#1b3a4b);font:inherit;font-size:0.82rem;line-height:2.1rem;white-space:nowrap}
+.ew-audio-textbtn,.ew-audio-fnbtn,.ew-audio-buildbtn{appearance:none;margin:0;border:1px solid #166534;background:#166534;color:#fff;font:inherit;font-size:0.82rem;line-height:1;height:2.1rem;padding:0 0.75rem;border-radius:6px;cursor:pointer;white-space:nowrap;box-sizing:border-box;flex:0 0 auto}
 .ew-audio-textbtn:disabled{background:#9ca3af;border-color:#9ca3af;color:#e5e7eb;cursor:not-allowed;opacity:0.75}
-.ew-audio-textbtn:hover:not(:disabled){background:#14532d;border-color:#14532d;color:#fff}
-.ew-audio-textbtn[aria-pressed="true"]{background:#166534;border-color:#166534;color:#fff}
-.ew-audio-textbtn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.ew-audio-textbtn:hover:not(:disabled),.ew-audio-fnbtn:hover,.ew-audio-buildbtn:hover{background:#14532d;border-color:#14532d;color:#fff}
+.ew-audio-textbtn[aria-pressed="true"],.ew-audio-fnbtn[aria-pressed="true"],.ew-audio-buildbtn[aria-pressed="true"]{background:#166534;border-color:#166534;color:#fff}
+.ew-audio-textbtn:focus-visible,.ew-audio-fnbtn:focus-visible,.ew-audio-buildbtn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .ew-audio-tcell[hidden]{display:none!important}
 html.ew-audio-tab .ew-audio-show .row-block.ew-vid-row{display:flex;align-items:center;justify-content:center;min-height:var(--ew-vid-area,0)}
 html.ew-audio-tab .ew-audio-show .row-block.ew-vid-row .para{display:block}
@@ -189,10 +190,13 @@ html.ew-audio-tab .ew-audio-show .ew-vid-row video.col-vid{display:block;width:a
 .ew-audio-show .ew-vid-wrap.ew-vid-on .ew-vid-pop{display:none}
 @media print{.ew-vid-pop{display:none!important}}
 html.ew-audio-tab .ew-audio-show .ew-audio-tcell{box-sizing:border-box;display:block;width:100%;width:var(--as-w);max-width:100%;margin:0.75rem auto 0;padding:0 0 6.5rem;border:0;outline:0;background:transparent;box-shadow:none;color:#1b3a4b;font:400 clamp(1rem,1.5vw,1.6rem)/1.45 Arial,Helvetica,sans-serif;white-space:pre-line;overflow:visible;max-height:none;align-self:center;text-align:left}
+html.ew-audio-tab .ew-audio-show .ew-audio-textbody[contenteditable="true"]{display:block;min-height:7.5rem;outline:none;cursor:text;white-space:pre-wrap}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside{display:grid;grid-template-columns:var(--as-w) minmax(0,1fr);justify-content:center;align-items:start;column-gap:1.2rem}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside>:not(.subsec):not(.ew-audio-tcell){grid-column:1/-1}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside .subsec{margin:0;grid-column:1;width:var(--as-w);max-width:100%}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside .ew-audio-tcell{grid-column:2;width:auto;max-width:none;min-width:0;margin:0;padding:0 0 6.5rem;align-self:start}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-under .ew-audio-tcell{width:100%;width:var(--as-w);max-width:1000px;margin:0.75rem auto 0;padding:0;overflow-x:hidden;overflow-y:auto;max-height:var(--as-ph,120px);min-height:120px;align-self:center}
+html.ew-audio-under-lock,html.ew-audio-under-lock body,html:has(.tab-panel.ew-audio-show.active.ew-audio-text-under),html:has(.tab-panel.ew-audio-show.active.ew-audio-text-under) body{overflow:hidden!important}
 .ew-audio-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:stretch;gap:0.4rem;margin:0;padding:0.5rem 1rem 0.6rem;border-top:1px solid var(--line,#c5d0d4);background:#f4f7f8;box-shadow:0 -3px 12px rgba(0,0,0,.16);box-sizing:border-box}
 .ew-audio-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.35rem 0.55rem}
 .ew-audio-progress{display:flex;align-items:center;gap:0.7rem}
@@ -220,6 +224,7 @@ html.ew-audio-tab .ew-audio-show .edit-heading,html.ew-audio-tab .ew-audio-show 
 html.ew-audio-tab .ew-audio-show .edit-heading,html.ew-audio-tab .ew-audio-show .row-title{white-space:nowrap;overflow:hidden;text-overflow:clip}
 html.ew-audio-tab .ew-audio-show .row-block{display:block}
 html.ew-audio-tab .ew-audio-show .row-block[hidden]{display:none!important}
+.ew-audio-show.ew-builds-hidden .row-block[data-build-step]{display:none!important}
 html.ew-audio-tab .ew-audio-show .para{display:grid;grid-template-columns:31.8% minmax(0,1fr) auto;grid-template-columns:var(--as-gr1,31.8%) minmax(0,1fr) auto;align-items:stretch;border:0;background:transparent;gap:1rem;width:100%;box-sizing:border-box}
 html.ew-audio-tab .ew-audio-show .col-split{display:none}
 html.ew-audio-tab .ew-audio-show .col.col-photo{grid-column:1;grid-row:1;width:100%!important;max-width:100%!important;min-width:0;padding:0;box-sizing:border-box;order:0}
@@ -246,23 +251,46 @@ html[data-has-audio] .tab-dock a.tab,html[data-has-audio] .tab-dock-end a.tab{fo
 html.ew-printing-show body>*:not(#ew-show-print){display:none!important}
 html.ew-printing-show body{background:#fff!important}
 html.ew-printing-show #ew-show-print{display:block!important;color:#000;font:9pt/1.3 Arial,Helvetica,sans-serif}
+#ew-show-print .ew-pf-page{break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
+html.ew-printing-show #ew-show-print,html.ew-printing-show #ew-show-print *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
 #ew-show-print .ew-ps-doc{font-size:17pt;margin:0 0 5mm;color:#006d8f}
-#ew-show-print .ew-ps-slide{display:grid;grid-template-columns:22.67mm minmax(0,1fr) 52mm;column-gap:5mm;break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm}
-#ew-show-print .ew-ps-slide>h2{grid-column:1/-1}
+#ew-show-print .ew-ps-slide{display:grid;grid-template-columns:15.11mm minmax(0,1fr) 52mm;column-gap:5mm;break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm}
+#ew-show-print .ew-ps-slide>h2,#ew-show-print .ew-ps-slide>.ew-ps-heads{grid-column:1/-1;grid-row:1}
 #ew-show-print .ew-ps-slide>img,#ew-show-print .ew-ps-slide>.ew-ps-media{grid-column:1;grid-row:2;align-self:start}
 #ew-show-print .ew-ps-slide>.ew-ps-words{grid-column:2;grid-row:2}
 #ew-show-print .ew-ps-slide>.ew-ps-notes{grid-column:3;grid-row:2;align-self:start}
 #ew-show-print .ew-ps-slide>.ew-ps-text{grid-column:1/-1;grid-row:3;margin-top:2mm}
-#ew-show-print .ew-ps-compact{grid-template-columns:12.67mm minmax(0,1fr) 52mm}
+#ew-show-print .ew-ps-compact{grid-template-columns:8.44mm minmax(0,1fr) 52mm}
 #ew-show-print h2{font-size:12pt;margin:0 0 1.5mm;color:#1b3a4b}
-#ew-show-print img{display:block;width:22.67mm;height:auto;max-height:22.67mm;object-fit:contain;margin:0}
-#ew-show-print .ew-ps-compact img{width:12.67mm;max-height:12.67mm}
-#ew-show-print .ew-ps-media{width:12.67mm;border:1px solid #888;padding:2mm 0;text-align:center;font-weight:700;font-size:8pt}
+#ew-show-print img{display:block;width:15.11mm;height:auto;max-height:15.11mm;object-fit:contain;margin:0}
+#ew-show-print .ew-ps-compact img{width:8.44mm;max-height:8.44mm}
+#ew-show-print .ew-ps-media{width:8.44mm;border:1px solid #888;padding:2mm 0;text-align:center;font-weight:700;font-size:8pt}
 #ew-show-print .ew-ps-words{font-style:italic;color:#006d8f;margin:0 0 1.5mm}
 #ew-show-print .ew-ps-text{white-space:pre-line;margin:0 0 1.5mm}
 #ew-show-print .ew-ps-notes{list-style:none;margin:0;padding:0 0 0 2.5mm;border-left:1px solid #999;font-size:7.5pt;color:#333}
 #ew-show-print .ew-ps-notes li{margin:0 0 1mm}
+#ew-show-print .ew-ps-al-center{text-align:center}
+#ew-show-print .ew-ps-al-right{text-align:right}
+#ew-show-print .ew-ps-al-left{text-align:left}
+#ew-show-print .ew-ps-slide.ew-ps-textonly{display:block}
 }
+#ew-show-choice{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#ew-show-choice .ew-show-choice-card{box-sizing:border-box;background:#f6f7eb;border:2px solid #0058B0;border-radius:5px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:1.2rem 1.5rem 1.3rem;min-width:16rem;max-width:90vw;color:#1b3a4b;font:400 16px/1.25 Arial,Helvetica,sans-serif}
+#ew-show-choice .ew-show-choice-title{margin:0 0 0.85rem;font:700 1.1rem/1.2 Arial,Helvetica,sans-serif;color:#1b3a4b}
+#ew-show-choice .ew-show-choice-opt{display:flex;align-items:center;gap:0.45rem;margin:0 0 0.55rem;white-space:nowrap;font:400 16px/1.2 Arial,Helvetica,sans-serif;cursor:pointer;color:#1b3a4b}
+#ew-show-choice .ew-show-choice-opt input{flex:0 0 auto;margin:0}
+#ew-show-choice .ew-show-choice-btns{display:flex;flex-wrap:nowrap;align-items:center;gap:0.6rem;margin-top:1rem}
+#ew-show-choice .ew-show-choice-cancel{appearance:none;-webkit-appearance:none;margin:0;border:1px solid #9aa8ae;background:#fff;color:#1b3a4b;font:400 16px/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.75rem;border-radius:5px;cursor:pointer;white-space:nowrap}
+#ew-show-choice .ew-show-choice-cancel:hover{background:#e8f2f3}
+#ew-show-choice .ew-show-act:disabled{opacity:0.4;cursor:default}
+@media print{#ew-show-choice{display:none!important}}
+html.ew-audio-tab .ew-audio-show h2.ew-audio-print-head{display:none!important}
+#ew-show-print .ew-ps-title{grid-column:1/-1;box-sizing:border-box;width:100%}
+#ew-show-print .ew-ps-title,#ew-show-print h2,#ew-show-print .ew-ps-doc{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid}
+#ew-show-print .ew-ps-header{margin:0 0 3mm}
+#ew-show-print .ew-ps-heads{break-after:avoid;page-break-after:avoid}
+#ew-show-print .ew-ps-unit{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;page-break-inside:avoid}
+#ew-show-print .ew-ps-text{orphans:2;widows:2}
 </style>
   <style id="ew-header">/* Header shared by the sites. Taken from Scripture Narratives.
    Site name in the middle. Page name under it.
@@ -595,7 +623,7 @@ html #ew-info-modal .ew-info-title, html #ew-info-modal .ew-info-x, html #ew-tex
     
   </div>
   <main data-page="635">
-    <div class="tab-panel active" id="s0" data-sec="1100"><div class="subsec" data-heading="1101"><div class="subsec-frame" data-heading="1101"><div class="row-block" data-para="1104"><h3 class="row-title" data-para="1104">Contents</h3><div class="para describe-para" data-para="1104"><div class="describe-contents contents-wrap"><div class="describe-line"><a href="1-chapter-2.html#s1" contenteditable="false">Chapter 2</a><div class="describe-note">Judgement: God&#x27;s and Man&#x27;s</div></div><div class="describe-line"><a href="3-chapter-4.html#s1" contenteditable="false">Chapter 4</a><div class="describe-note">The Promise of Life</div></div></div></div></div></div></div></div>
+    <div class="tab-panel active" id="s0" data-sec="1100"><div class="subsec" data-heading="1101"><div class="subsec-frame" data-heading="1101"><div class="row-block" data-para="1104"><h3 class="row-title" data-para="1104">Contents</h3><div class="para describe-para" data-para="1104"><div class="describe-contents contents-wrap"><div class="describe-line"><a href="1-chapter-2.html#s1" contenteditable="false">Chapter 2</a><div class="describe-note">Judgement: God&#x27;s and Man&#x27;s</div></div><div class="describe-line"><a href="2-chapter-4.html#s1" contenteditable="false">Chapter 4</a><div class="describe-note">The Promise of Life</div></div><div class="describe-line"><a href="3-chapter-5.html#s1" contenteditable="false">Chapter 5</a><div class="describe-note">Triumph of Grace over Death</div></div></div></div></div></div></div></div>
   </main>
   
   
@@ -1067,6 +1095,9 @@ html #ew-info-modal .ew-info-title, html #ew-info-modal .ew-info-x, html #ew-tex
       if (v === "1") return true;
       if (v === "0") return false;
     } catch (e) {}
+    var pageDef = document.documentElement.getAttribute("data-notes-default");
+    if (pageDef === "on") return true;
+    if (pageDef === "off") return false;
     return !!defaults.notes;
   }
   var pageZ = read(PAGE_KEY, 1);
@@ -1115,6 +1146,12 @@ html #ew-info-modal .ew-info-title, html #ew-info-modal .ew-info-x, html #ew-tex
     document.querySelectorAll(".tab-notes").forEach(function(b){
       b.classList.toggle("on", notesOn);
     });
+    document.querySelectorAll(".ew-audio-fnbtn").forEach(function(b){
+      b.textContent = "On/Off";
+      b.setAttribute("title", "On/Off");
+      b.setAttribute("aria-label", "Scripture References On/Off");
+      b.setAttribute("aria-pressed", notesOn ? "true" : "false");
+    });
   }
   function nudge(which, dir) {
     var cur = which === "page" ? pageZ : fontZ;
@@ -1159,7 +1196,7 @@ html #ew-info-modal .ew-info-title, html #ew-info-modal .ew-info-x, html #ew-tex
   });
   apply();
 })();
-</script><script>window.ewDefaults={"notes": true}</script><script>window.ewFolder="Romans"</script><script>
+</script><script>window.ewDefaults={"notes": false}</script><script>window.ewFolder="Romans"</script><script>
 (function(){
   if (window.ewDetailsBound) return;
   window.ewDetailsBound = true;
@@ -1200,7 +1237,7 @@ html #ew-info-modal .ew-info-title, html #ew-info-modal .ew-info-x, html #ew-tex
     setOpen(btn, !btn.classList.contains("open"));
   });
 })();
-</script><script>window.EW_GLOSSARY_SRC="glossary.json?v=52ae54a5";</script><script src="footnotes.js?v=df2afeef"></script><script defer src="bible.js?v=f33a23a3"></script><script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script><script defer src="/_vercel/speed-insights/script.js"></script><script>
+</script><script>window.EW_GLOSSARY_SRC="glossary.json?v=52ae54a5";</script><script src="footnotes.js?v=df2afeef"></script><script defer src="bible.js?v=3f0a200b"></script><script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script><script defer src="/_vercel/speed-insights/script.js"></script><script>
 (function(){
   var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var last = "";

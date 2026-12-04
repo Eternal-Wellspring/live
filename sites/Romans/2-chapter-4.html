@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-page="1105" data-footnotes-fixed="on" data-has-audio="1">
+<html lang="en-GB" data-page="1105" data-notes-default="on" data-has-audio="1">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Chapter 4 — Romans</title>
   <meta name="description" content="The Promise of Life" />
-  <link rel="canonical" href="https://www.eternalwellspring.com/Romans/3-chapter-4.html" />
+  <link rel="canonical" href="https://www.eternalwellspring.com/Romans/2-chapter-4.html" />
   <link rel="icon" href="images/icon.jpg">
   <link rel="stylesheet" href="site.css?v=tools80" />
   <style id="ew-format">
@@ -1754,12 +1754,13 @@ html.ew-audio-tab .ew-audio-show.ew-audio-text-on .ew-audio-launch-slot{width:31
 .ew-audio-launch:hover{background:#005673;border-color:#005673}
 .ew-audio-launch:focus-visible,.ew-audio-btn:focus-visible,.ew-audio-mode:focus-visible,.ew-audio-prog:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .ew-audio-launch[hidden],.ew-audio-bar[hidden],.ew-audio-launch-wrap[hidden]{display:none!important}
-.ew-audio-textlabel{flex:0 0 auto;margin:0 0.35rem 0 0.45rem;color:var(--ink,#1b3a4b);font:inherit;font-size:0.82rem;line-height:2.1rem;white-space:nowrap}
-.ew-audio-textbtn{appearance:none;margin:0;border:1px solid #166534;background:#166534;color:#fff;font:inherit;font-size:0.82rem;line-height:1;height:2.1rem;padding:0 0.75rem;border-radius:6px;cursor:pointer;white-space:nowrap;box-sizing:border-box;flex:0 0 auto}
+.ew-audio-pair{display:inline-flex;align-items:center;flex:0 0 auto;gap:6px;margin-left:calc(20px - 0.55rem)}
+.ew-audio-textlabel{flex:0 0 auto;margin:0;color:var(--ink,#1b3a4b);font:inherit;font-size:0.82rem;line-height:2.1rem;white-space:nowrap}
+.ew-audio-textbtn,.ew-audio-fnbtn,.ew-audio-buildbtn{appearance:none;margin:0;border:1px solid #166534;background:#166534;color:#fff;font:inherit;font-size:0.82rem;line-height:1;height:2.1rem;padding:0 0.75rem;border-radius:6px;cursor:pointer;white-space:nowrap;box-sizing:border-box;flex:0 0 auto}
 .ew-audio-textbtn:disabled{background:#9ca3af;border-color:#9ca3af;color:#e5e7eb;cursor:not-allowed;opacity:0.75}
-.ew-audio-textbtn:hover:not(:disabled){background:#14532d;border-color:#14532d;color:#fff}
-.ew-audio-textbtn[aria-pressed="true"]{background:#166534;border-color:#166534;color:#fff}
-.ew-audio-textbtn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.ew-audio-textbtn:hover:not(:disabled),.ew-audio-fnbtn:hover,.ew-audio-buildbtn:hover{background:#14532d;border-color:#14532d;color:#fff}
+.ew-audio-textbtn[aria-pressed="true"],.ew-audio-fnbtn[aria-pressed="true"],.ew-audio-buildbtn[aria-pressed="true"]{background:#166534;border-color:#166534;color:#fff}
+.ew-audio-textbtn:focus-visible,.ew-audio-fnbtn:focus-visible,.ew-audio-buildbtn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .ew-audio-tcell[hidden]{display:none!important}
 html.ew-audio-tab .ew-audio-show .row-block.ew-vid-row{display:flex;align-items:center;justify-content:center;min-height:var(--ew-vid-area,0)}
 html.ew-audio-tab .ew-audio-show .row-block.ew-vid-row .para{display:block}
@@ -1773,10 +1774,13 @@ html.ew-audio-tab .ew-audio-show .ew-vid-row video.col-vid{display:block;width:a
 .ew-audio-show .ew-vid-wrap.ew-vid-on .ew-vid-pop{display:none}
 @media print{.ew-vid-pop{display:none!important}}
 html.ew-audio-tab .ew-audio-show .ew-audio-tcell{box-sizing:border-box;display:block;width:100%;width:var(--as-w);max-width:100%;margin:0.75rem auto 0;padding:0 0 6.5rem;border:0;outline:0;background:transparent;box-shadow:none;color:#1b3a4b;font:400 clamp(1rem,1.5vw,1.6rem)/1.45 Arial,Helvetica,sans-serif;white-space:pre-line;overflow:visible;max-height:none;align-self:center;text-align:left}
+html.ew-audio-tab .ew-audio-show .ew-audio-textbody[contenteditable="true"]{display:block;min-height:7.5rem;outline:none;cursor:text;white-space:pre-wrap}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside{display:grid;grid-template-columns:var(--as-w) minmax(0,1fr);justify-content:center;align-items:start;column-gap:1.2rem}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside>:not(.subsec):not(.ew-audio-tcell){grid-column:1/-1}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside .subsec{margin:0;grid-column:1;width:var(--as-w);max-width:100%}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside .ew-audio-tcell{grid-column:2;width:auto;max-width:none;min-width:0;margin:0;padding:0 0 6.5rem;align-self:start}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-under .ew-audio-tcell{width:100%;width:var(--as-w);max-width:1000px;margin:0.75rem auto 0;padding:0;overflow-x:hidden;overflow-y:auto;max-height:var(--as-ph,120px);min-height:120px;align-self:center}
+html.ew-audio-under-lock,html.ew-audio-under-lock body,html:has(.tab-panel.ew-audio-show.active.ew-audio-text-under),html:has(.tab-panel.ew-audio-show.active.ew-audio-text-under) body{overflow:hidden!important}
 .ew-audio-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:stretch;gap:0.4rem;margin:0;padding:0.5rem 1rem 0.6rem;border-top:1px solid var(--line,#c5d0d4);background:#f4f7f8;box-shadow:0 -3px 12px rgba(0,0,0,.16);box-sizing:border-box}
 .ew-audio-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.35rem 0.55rem}
 .ew-audio-progress{display:flex;align-items:center;gap:0.7rem}
@@ -1804,6 +1808,7 @@ html.ew-audio-tab .ew-audio-show .edit-heading,html.ew-audio-tab .ew-audio-show 
 html.ew-audio-tab .ew-audio-show .edit-heading,html.ew-audio-tab .ew-audio-show .row-title{white-space:nowrap;overflow:hidden;text-overflow:clip}
 html.ew-audio-tab .ew-audio-show .row-block{display:block}
 html.ew-audio-tab .ew-audio-show .row-block[hidden]{display:none!important}
+.ew-audio-show.ew-builds-hidden .row-block[data-build-step]{display:none!important}
 html.ew-audio-tab .ew-audio-show .para{display:grid;grid-template-columns:31.8% minmax(0,1fr) auto;grid-template-columns:var(--as-gr1,31.8%) minmax(0,1fr) auto;align-items:stretch;border:0;background:transparent;gap:1rem;width:100%;box-sizing:border-box}
 html.ew-audio-tab .ew-audio-show .col-split{display:none}
 html.ew-audio-tab .ew-audio-show .col.col-photo{grid-column:1;grid-row:1;width:100%!important;max-width:100%!important;min-width:0;padding:0;box-sizing:border-box;order:0}
@@ -1830,23 +1835,46 @@ html[data-has-audio] .tab-dock a.tab,html[data-has-audio] .tab-dock-end a.tab{fo
 html.ew-printing-show body>*:not(#ew-show-print){display:none!important}
 html.ew-printing-show body{background:#fff!important}
 html.ew-printing-show #ew-show-print{display:block!important;color:#000;font:9pt/1.3 Arial,Helvetica,sans-serif}
+#ew-show-print .ew-pf-page{break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
+html.ew-printing-show #ew-show-print,html.ew-printing-show #ew-show-print *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
 #ew-show-print .ew-ps-doc{font-size:17pt;margin:0 0 5mm;color:#006d8f}
-#ew-show-print .ew-ps-slide{display:grid;grid-template-columns:22.67mm minmax(0,1fr) 52mm;column-gap:5mm;break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm}
-#ew-show-print .ew-ps-slide>h2{grid-column:1/-1}
+#ew-show-print .ew-ps-slide{display:grid;grid-template-columns:15.11mm minmax(0,1fr) 52mm;column-gap:5mm;break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm}
+#ew-show-print .ew-ps-slide>h2,#ew-show-print .ew-ps-slide>.ew-ps-heads{grid-column:1/-1;grid-row:1}
 #ew-show-print .ew-ps-slide>img,#ew-show-print .ew-ps-slide>.ew-ps-media{grid-column:1;grid-row:2;align-self:start}
 #ew-show-print .ew-ps-slide>.ew-ps-words{grid-column:2;grid-row:2}
 #ew-show-print .ew-ps-slide>.ew-ps-notes{grid-column:3;grid-row:2;align-self:start}
 #ew-show-print .ew-ps-slide>.ew-ps-text{grid-column:1/-1;grid-row:3;margin-top:2mm}
-#ew-show-print .ew-ps-compact{grid-template-columns:12.67mm minmax(0,1fr) 52mm}
+#ew-show-print .ew-ps-compact{grid-template-columns:8.44mm minmax(0,1fr) 52mm}
 #ew-show-print h2{font-size:12pt;margin:0 0 1.5mm;color:#1b3a4b}
-#ew-show-print img{display:block;width:22.67mm;height:auto;max-height:22.67mm;object-fit:contain;margin:0}
-#ew-show-print .ew-ps-compact img{width:12.67mm;max-height:12.67mm}
-#ew-show-print .ew-ps-media{width:12.67mm;border:1px solid #888;padding:2mm 0;text-align:center;font-weight:700;font-size:8pt}
+#ew-show-print img{display:block;width:15.11mm;height:auto;max-height:15.11mm;object-fit:contain;margin:0}
+#ew-show-print .ew-ps-compact img{width:8.44mm;max-height:8.44mm}
+#ew-show-print .ew-ps-media{width:8.44mm;border:1px solid #888;padding:2mm 0;text-align:center;font-weight:700;font-size:8pt}
 #ew-show-print .ew-ps-words{font-style:italic;color:#006d8f;margin:0 0 1.5mm}
 #ew-show-print .ew-ps-text{white-space:pre-line;margin:0 0 1.5mm}
 #ew-show-print .ew-ps-notes{list-style:none;margin:0;padding:0 0 0 2.5mm;border-left:1px solid #999;font-size:7.5pt;color:#333}
 #ew-show-print .ew-ps-notes li{margin:0 0 1mm}
+#ew-show-print .ew-ps-al-center{text-align:center}
+#ew-show-print .ew-ps-al-right{text-align:right}
+#ew-show-print .ew-ps-al-left{text-align:left}
+#ew-show-print .ew-ps-slide.ew-ps-textonly{display:block}
 }
+#ew-show-choice{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#ew-show-choice .ew-show-choice-card{box-sizing:border-box;background:#f6f7eb;border:2px solid #0058B0;border-radius:5px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:1.2rem 1.5rem 1.3rem;min-width:16rem;max-width:90vw;color:#1b3a4b;font:400 16px/1.25 Arial,Helvetica,sans-serif}
+#ew-show-choice .ew-show-choice-title{margin:0 0 0.85rem;font:700 1.1rem/1.2 Arial,Helvetica,sans-serif;color:#1b3a4b}
+#ew-show-choice .ew-show-choice-opt{display:flex;align-items:center;gap:0.45rem;margin:0 0 0.55rem;white-space:nowrap;font:400 16px/1.2 Arial,Helvetica,sans-serif;cursor:pointer;color:#1b3a4b}
+#ew-show-choice .ew-show-choice-opt input{flex:0 0 auto;margin:0}
+#ew-show-choice .ew-show-choice-btns{display:flex;flex-wrap:nowrap;align-items:center;gap:0.6rem;margin-top:1rem}
+#ew-show-choice .ew-show-choice-cancel{appearance:none;-webkit-appearance:none;margin:0;border:1px solid #9aa8ae;background:#fff;color:#1b3a4b;font:400 16px/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.75rem;border-radius:5px;cursor:pointer;white-space:nowrap}
+#ew-show-choice .ew-show-choice-cancel:hover{background:#e8f2f3}
+#ew-show-choice .ew-show-act:disabled{opacity:0.4;cursor:default}
+@media print{#ew-show-choice{display:none!important}}
+html.ew-audio-tab .ew-audio-show h2.ew-audio-print-head{display:none!important}
+#ew-show-print .ew-ps-title{grid-column:1/-1;box-sizing:border-box;width:100%}
+#ew-show-print .ew-ps-title,#ew-show-print h2,#ew-show-print .ew-ps-doc{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid}
+#ew-show-print .ew-ps-header{margin:0 0 3mm}
+#ew-show-print .ew-ps-heads{break-after:avoid;page-break-after:avoid}
+#ew-show-print .ew-ps-unit{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;page-break-inside:avoid}
+#ew-show-print .ew-ps-text{orphans:2;widows:2}
 </style>
   <style id="ew-header">/* Header shared by the sites. Taken from Scripture Narratives.
    Site name in the middle. Page name under it.
@@ -2171,19 +2199,19 @@ html #ew-info-modal .ew-info-title, html #ew-info-modal .ew-info-x, html #ew-tex
         <div class="brand-row">
           <div class="who">
             <a class="site" data-id="website" href="index.html">Romans</a>
-            <div class="page-title-line"><a class="page-nav prev title-sign" href="1-chapter-2.html#s1" aria-label="Chapter 2"><span class="page-nav-tip">Chapter 2</span></a><h1 id="page-title" data-id="1105"><a class="page-title-link" href="#s1">Chapter 4</a></h1><span class="page-nav next title-sign"></span></div>
+            <div class="page-title-line"><a class="page-nav prev title-sign" href="1-chapter-2.html#s1" aria-label="Chapter 2"><span class="page-nav-tip">Chapter 2</span></a><h1 id="page-title" data-id="1105"><a class="page-title-link" href="#s1">Chapter 4</a></h1><a class="page-nav next title-sign" href="3-chapter-5.html#s1" aria-label="Chapter 5"><span class="page-nav-tip">Chapter 5</span></a></div>
           </div>
         </div>
       </header>
     </div>
-    <div class="tab-dock"><div class="tabs"><a class="tab" href="index.html">Contents</a><button type="button" class="tab active" data-tab="s1" data-sec="1108">The Promise of Life</button><button type="button" class="tab" data-tab="s2" data-sec="1587">Audio Slideshow</button><button type="button" class="tab tab-notes" data-tab="s-fn">Footnotes</button></div></div>
+    <div class="tab-dock"><div class="tabs"><a class="tab" href="index.html">Contents</a><button type="button" class="tab active" data-tab="s1" data-sec="1108">The Promise of Life</button><button type="button" class="tab" data-tab="s2" data-sec="1587">Audio Slideshow</button><button type="button" class="tab tab-notes" data-notes-toggle="1">Scripture References</button></div></div>
   </div>
   <main data-page="1105">
-    <div class="tab-panel" id="s0" data-sec="1106"><div class="describe-contents contents-wrap"><div class="describe-line"><a href="index.html#s0">Home</a><div class="describe-note"></div></div><div class="describe-line"><a href="1-chapter-2.html#s1">Chapter 2</a><div class="describe-note">Judgement: God&#x27;s and Man&#x27;s</div></div><div class="describe-line"><a href="3-chapter-4.html#s1" class="here">Chapter 4</a><div class="describe-note">The Promise of Life</div></div></div></div><div class="tab-panel active" id="s1" data-sec="1108"><div class="subsec" data-heading="1109"><h2 class="edit-heading" data-heading="1109">God&#x27;s promise to Abraham and his descendants</h2><div class="subsec-frame" data-heading="1109"><div class="row-block" data-para="1111"><h3 class="row-title" data-para="1111">Lesson 8 Romans 4</h3><div class="para" data-para="1111"><div class="col col-photo" data-photo-pct="31.8" data-col="1112" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/10-why-we-can-be-sure.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1113" style="flex:3.0 1 0"><div class="col-text"><span class="bit"><span style="font-size:30px">The Promise of </span><span style="font-size:30px">Life</span><span class="fn" data-fn="fmn081"> 1 </span></span><span class="bit"><br></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1114" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn" data-fn="fmn081">1 </span><a class="ref" href="#ref" data-ref="2Ti 1:1">2Ti 1:1</a></span><span class="bit"><br></span></div></div></div></div><div class="row-block" data-para="1115"><h3 class="row-title" data-para="1115">The Promise of Life</h3><div class="para" data-para="1115"><div class="col col-photo" data-photo-pct="31.8" data-col="1116" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/4-heir-of-the-world.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1117" style="flex:3.0 1 0"><div class="col-text"><span class="bit">... to Abraham and his offspring<span class="fn"> 1 </span><br><u></u><u></u></span><span class="bit"><u>Heir of the world</u></span><span class="bit">by Righteousness of Faith<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1118" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gal 3:16">Gal 3:16</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rom 4:13">Rom 4:13</a></span></div></div></div></div><div class="row-block" data-para="1119"><h3 class="row-title" data-para="1119">The Promise of Land</h3><div class="para" data-para="1119"><div class="col col-photo" data-photo-pct="31.8" data-col="1120" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/1-the-land-forever.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1121" style="flex:3.0 1 0"><div class="col-text"><span class="bit">All that you see<span class="fn"> 1 </span></span><span class="bit">Egypt to the Euphrates<span class="fn"> 2 </span></span><span class="bit">I give this for you to inherit<span class="fn"> 3 </span></span><span class="bit">Forever<span class="fn"> 4 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1122" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 13:15-17">Gen 13:15-17</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 15:18">Gen 15:18</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 15:7">Gen 15:7</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Gen 17:8">Gen 17:8</a></span></div></div></div></div><div class="row-block" data-para="1123"><h3 class="row-title" data-para="1123">Father of Nations</h3><div class="para" data-para="1123"><div class="col col-photo" data-photo-pct="31.8" data-col="1124" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/4-heir-of-the-world.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1125" style="flex:3.0 1 0"><div class="col-text"><span class="bit">I will make nations from you<br>Kings shall come from you<span class="fn"> 1 </span></span><span class="bit">Sarah, mother of many nations<span class="fn"> 2 </span></span><span class="bit">In you, all the families of the nations</span><span class="bit">will be blessed<span class="fn"> 3 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1126" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 17:4-6">Gen 17:4-6</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 17:15-16">Gen 17:15-16</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 12:3">Gen 12:3</a></span></div></div></div></div><div class="row-block" data-para="1127"><h3 class="row-title" data-para="1127">This Promise is to …</h3><div class="para" data-para="1127"><div class="col col-photo" data-photo-pct="31.8" data-col="1128" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/3-a-king-for-the-nations.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1129" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… those who are of</span><span class="bit">the faith of Abraham,</span><span class="bit">who is the father of us all<span class="fn"> 1 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1130" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rom 4:16">Rom 4:16</a></span></div></div></div></div><div class="row-block" data-para="1131"><h3 class="row-title" data-para="1131">The Promise of Life</h3><div class="para" data-para="1131"><div class="col col-photo" data-photo-pct="31.8" data-col="1132" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/10-why-we-can-be-sure.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1133" style="flex:3.0 1 0"><div class="col-text"><span class="bit">When will it be fulfilled?<span class="fn"> 1 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1134" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Heb 11:13">Heb 11:13</a></span></div></div></div></div></div></div><div class="subsec" data-heading="1135"><h2 class="edit-heading" data-heading="1135">Jesus returns as King of Kings</h2><div class="subsec-frame" data-heading="1135"><div class="row-block" data-para="1136"><h3 class="row-title" data-para="1136">The short answer is …</h3><div class="para" data-para="1136"><div class="col col-photo" data-photo-pct="31.8" data-col="1137" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.33.05.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1138" style="flex:3.0 1 0"><div class="col-text"><span class="bit">When Jesus returns as</span><span class="bit">King of kings</span><span class="bit">and</span><span class="bit">Lord of lords<span class="fn"> 1 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1139" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 19:11-16">Rev 19:11-16</a></span></div></div></div></div><div class="row-block" data-para="1140"><h3 class="row-title" data-para="1140">But before that …</h3><div class="para" data-para="1140"><div class="col col-photo" data-photo-pct="31.8" data-col="1141" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.33.51.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1142" style="flex:3.0 1 0"><div class="col-text"><span class="bit">Great tribulation of<br>Israel and the Saints<span class="fn"> 1 </span></span><span class="bit">by the Beast<br>and his followers<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1143" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Dan 12:1">Dan 12:1</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 13:4-7">Rev 13:4-7</a></span></div></div></div></div><div class="row-block" data-para="1144"><h3 class="row-title" data-para="1144">Then Jesus returns</h3><div class="para" data-para="1144"><div class="col col-photo" data-photo-pct="31.8" data-col="1145" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.34.54.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1146" style="flex:3.0 1 0"><div class="col-text"><span class="bit">With His army<span class="fn"> 1 </span></span><span class="bit">in order to …</span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1147" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 19:14">Rev 19:14</a></span></div></div></div></div><div class="row-block" data-para="1148"><h3 class="row-title" data-para="1148">Gather those …</h3><div class="para" data-para="1148"><div class="col col-photo" data-photo-pct="31.8" data-col="1149" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.35.42.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1150" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… with the faith of Abraham<span class="fn"> 1 </span></span><span class="bit">First those from the grave<br>and then the living<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1151" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Mat 24:31">Mat 24:31</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="1Th 4:16-17">1Th 4:16-17</a></span></div></div></div></div><div class="row-block" data-para="1152"><h3 class="row-title" data-para="1152">Then judgement on …</h3><div class="para" data-para="1152"><div class="col col-photo" data-photo-pct="31.8" data-col="1153" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.36.20.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1154" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… the beast<span class="fn"> 1 </span></span><span class="bit">and the wicked who<br>persecuted those of faith<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1155" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 19:20">Rev 19:20</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="2Th 1:6-8">2Th 1:6-8</a></span></div></div></div></div><div class="row-block" data-para="1156"><h3 class="row-title" data-para="1156">Then Jesus reigns …</h3><div class="para" data-para="1156"><div class="col col-photo" data-photo-pct="31.8" data-col="1157" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.37.43.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1158" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… from Jerusalem<br>over the nations<span class="fn"> 1 </span></span><span class="bit">who then choose<br>to worship Yahweh<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1159" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Isa 2:3-4">Isa 2:3-4</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Zec 14:16">Zec 14:16</a></span></div></div></div></div><div class="row-block" data-para="1160"><h3 class="row-title" data-para="1160">Jesus reigns with …</h3><div class="para" data-para="1160"><div class="col col-photo" data-photo-pct="31.8" data-col="1161" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.38.36.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1162" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… His saints<br>over the nations<span class="fn"> 1 </span></span><span class="bit">for 1,000 years<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1163" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 2:26">Rev 2:26</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 20:6">Rev 20:6</a></span></div></div></div></div><div class="row-block" data-para="1164"><h3 class="row-title" data-para="1164">After 1,000 years …</h3><div class="para" data-para="1164"><div class="col col-photo" data-photo-pct="31.8" data-col="1165" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.40.26.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1166" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… Jesus delivers His kingdom<br>to God the Father<span class="fn"> 1 </span></span><span class="bit">who…</span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1167" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="1Co 15:24">1Co 15:24</a></span></div></div></div></div><div class="row-block" data-para="1168"><h3 class="row-title" data-para="1168">Descends from heaven…</h3><div class="para" data-para="1168"><div class="col col-photo" data-photo-pct="31.8" data-col="1169" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.41.22.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1170" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… and dwells with mankind<span class="fn"> 1 </span></span><span class="bit">on a new heaven and earth<span class="fn"> 2 </span></span><span class="bit">with the people of faith<span class="fn"> 3 </span></span><span class="bit">forever and ever<span class="fn"> 4 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1171" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 21:2-3">Rev 21:2-3</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 21:1">Rev 21:1</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Rev 21:7">Rev 21:7</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Rev 22:5">Rev 22:5</a></span></div></div></div></div><div class="row-block" data-para="1176"><div class="para" data-para="1176"><div class="col" data-col="1177" style="flex:1.0 1 0"><div class="col-text"><span class="bit"><video class="col-vid" src="/sites/Romans/images/king-of-kings-web.mp4" data-speed="100" controls playsinline preload="metadata" contenteditable="false"></video></span></div></div></div></div><div class="row-block" data-para="1172"><h3 class="row-title" data-para="1172">God’s Promise of Life</h3><div class="para" data-para="1172"><div class="col col-photo" data-photo-pct="31.8" data-col="1173" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-19%20at%2009.07.28.jpeg" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 185px; max-height: 185px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1174" style="flex:3.0 1 0"><div class="col-text"><span class="bit">To those with the faith of Abraham<span class="fn"> 1 </span></span><span class="bit">Eternal Life dwelling with</span><span class="bit">God on earth.<span class="fn"> 2 </span></span><span class="bit">”The path of life;<br>in Your presence is fullness of joy”<span class="fn"> 3 </span></span><span class="bit"><br></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1175" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gal 3:29">Gal 3:29</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 21:3-4">Rev 21:3-4</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Psa 16:11">Psa 16:11</a></span></div></div></div></div></div></div></div><div class="tab-panel ew-audio-show" id="s2" data-sec="1587" data-audio-show="{&quot;base&quot;: &quot;/sites/Romans/images/Chapter 4 - The Promise of Life/&quot;, &quot;slides&quot;: [{&quot;id&quot;: &quot;1590&quot;, &quot;start&quot;: 0.0, &quot;end&quot;: 31.44, &quot;clip&quot;: &quot;Slide 01 Lesson 8 Romans 4.m4a&quot;, &quot;text&quot;: &quot;The title of today&#x27;s lesson, The Promise of Life. So I was looking forward to finding out what this life was about. But the study didn&#x27;t go down that route, but the promise of life was there. So I thought I&#x27;d share a few thoughts on what I think the promise of life is going to be and how it will come about. Because if today is the life that was promised, I&#x27;m a bit disappointed in the results. But there is more to come.&quot;}, {&quot;id&quot;: &quot;1716&quot;, &quot;start&quot;: 31.44, &quot;end&quot;: 45.32, &quot;clip&quot;: &quot;Slide 02 The Promise of Life.m4a&quot;, &quot;text&quot;: &quot;The promise was made to Abraham and his offspring. He said he would be heir of the world. I don&#x27;t think that&#x27;s happened today. And it will be by righteousness of faith.&quot;}, {&quot;id&quot;: &quot;1820&quot;, &quot;start&quot;: 45.32, &quot;end&quot;: 62.84, &quot;clip&quot;: &quot;Slide 03 The Promise of Land.m4a&quot;, &quot;text&quot;: &quot;There&#x27;s a promise of the land, all that you see, from Egypt to the Euphrates. I give this for you to inherit forever. And that&#x27;s repeated a number of times throughout Genesis. That promise is made again and again.&quot;}, {&quot;id&quot;: &quot;1824&quot;, &quot;start&quot;: 62.84, &quot;end&quot;: 76.94, &quot;clip&quot;: &quot;Slide 04 Father of Nations.m4a&quot;, &quot;text&quot;: &quot;He is the father of nations. I will make nations from you. Kings shall come from you. Sarah will be mother of many nations. In you all the families of the earth will be blessed.&quot;}, {&quot;id&quot;: &quot;1828&quot;, &quot;start&quot;: 76.94, &quot;end&quot;: 86.3, &quot;clip&quot;: &quot;Slide 05 This Promise is to ….m4a&quot;, &quot;text&quot;: &quot;This promise is to those who are of the faith of Abraham, who is the father of us all.&quot;}, {&quot;id&quot;: &quot;1832&quot;, &quot;start&quot;: 86.3, &quot;end&quot;: 93.56, &quot;clip&quot;: &quot;Slide 06 The Promise of Life.m4a&quot;, &quot;text&quot;: &quot;The promise of life, when will it be fulfilled?&quot;}, {&quot;id&quot;: &quot;1836&quot;, &quot;start&quot;: 93.56, &quot;end&quot;: 102.92, &quot;clip&quot;: &quot;Slide 07 The short answer is ….m4a&quot;, &quot;text&quot;: &quot;The short answer is when Jesus returns as King of Kings and Lord of Lords.&quot;}, {&quot;id&quot;: &quot;1840&quot;, &quot;start&quot;: 102.92, &quot;end&quot;: 113.1, &quot;clip&quot;: &quot;Slide 08 But before that ….m4a&quot;, &quot;text&quot;: &quot;But before that there&#x27;s going to be great tribulation of Israel and of the saints by the beast and his followers.&quot;}, {&quot;id&quot;: &quot;1844&quot;, &quot;start&quot;: 113.1, &quot;end&quot;: 118.64, &quot;clip&quot;: &quot;Slide 09 Then Jesus returns.m4a&quot;, &quot;text&quot;: &quot;Then Jesus returns with his army in order to...&quot;}, {&quot;id&quot;: &quot;1848&quot;, &quot;start&quot;: 118.64, &quot;end&quot;: 127.16, &quot;clip&quot;: &quot;Slide 10 Gather those ….m4a&quot;, &quot;text&quot;: &quot;Gather those who have the faith of Abraham, first those from the grave and then the living.&quot;}, {&quot;id&quot;: &quot;1852&quot;, &quot;start&quot;: 127.16, &quot;end&quot;: 134.48, &quot;clip&quot;: &quot;Slide 11 Then judgement on ….m4a&quot;, &quot;text&quot;: &quot;Then there will be judgment on the beast and the wicked who persecuted those of faith.&quot;}, {&quot;id&quot;: &quot;1856&quot;, &quot;start&quot;: 134.48, &quot;end&quot;: 144.06, &quot;clip&quot;: &quot;Slide 12 Then Jesus reigns ….m4a&quot;, &quot;text&quot;: &quot;Then Jesus will reign on earth from Jerusalem over the nations who then choose to worship Yahweh.&quot;}, {&quot;id&quot;: &quot;1860&quot;, &quot;start&quot;: 144.06, &quot;end&quot;: 151.92, &quot;clip&quot;: &quot;Slide 13 Jesus reigns with ….m4a&quot;, &quot;text&quot;: &quot;Jesus will reign with his saints over the nations for a thousand years, is what it says.&quot;}, {&quot;id&quot;: &quot;1864&quot;, &quot;start&quot;: 151.92, &quot;end&quot;: 158.86, &quot;clip&quot;: &quot;Slide 14 After 1,000 years ….m4a&quot;, &quot;text&quot;: &quot;After a thousand years, Jesus will deliver his kingdom to God the Father,&quot;}, {&quot;id&quot;: &quot;1868&quot;, &quot;start&quot;: 158.86, &quot;end&quot;: 169.5, &quot;clip&quot;: &quot;Slide 15 Descends from heaven….m4a&quot;, &quot;text&quot;: &quot;Who descends from heaven and dwells with mankind on a new heaven and earth with people of faith forever and ever.&quot;}, {&quot;id&quot;: &quot;1872&quot;, &quot;start&quot;: 169.5, &quot;end&quot;: 182.58, &quot;clip&quot;: &quot;Slide 16 King of Kings.m4a&quot;, &quot;text&quot;: &quot;It is done! I am the Alpha, and the Omega. He who overcomes shall inherit all things, and I will be his God, and he shall be my Son.&quot;}, {&quot;id&quot;: &quot;1874&quot;, &quot;start&quot;: 182.58, &quot;end&quot;: 199.85, &quot;clip&quot;: &quot;Slide 17 God&#x27;s Promise of Life.m4a&quot;, &quot;text&quot;: &quot;And that&#x27;s God&#x27;s promise of life that all of us who believe the faith of Abraham will have one day, eternal life, dwelling with God on earth. The path of life; in your presence is fullness of joy.&quot;}], &quot;proposedClips&quot;: [{&quot;file&quot;: &quot;Slide 01 Lesson 8 Romans 4.m4a&quot;, &quot;start&quot;: 0.0, &quot;end&quot;: 31.44, &quot;duration&quot;: 31.44, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 02 The Promise of Life.m4a&quot;, &quot;start&quot;: 31.44, &quot;end&quot;: 45.32, &quot;duration&quot;: 13.88, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 03 The Promise of Land.m4a&quot;, &quot;start&quot;: 45.32, &quot;end&quot;: 62.84, &quot;duration&quot;: 17.52, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 04 Father of Nations.m4a&quot;, &quot;start&quot;: 62.84, &quot;end&quot;: 76.94, &quot;duration&quot;: 14.1, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 05 This Promise is to ….m4a&quot;, &quot;start&quot;: 76.94, &quot;end&quot;: 86.3, &quot;duration&quot;: 9.36, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 06 The Promise of Life.m4a&quot;, &quot;start&quot;: 86.3, &quot;end&quot;: 93.56, &quot;duration&quot;: 7.26, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 07 The short answer is ….m4a&quot;, &quot;start&quot;: 93.56, &quot;end&quot;: 102.92, &quot;duration&quot;: 9.36, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 08 But before that ….m4a&quot;, &quot;start&quot;: 102.92, &quot;end&quot;: 113.1, &quot;duration&quot;: 10.18, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 09 Then Jesus returns.m4a&quot;, &quot;start&quot;: 113.1, &quot;end&quot;: 118.64, &quot;duration&quot;: 5.54, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 10 Gather those ….m4a&quot;, &quot;start&quot;: 118.64, &quot;end&quot;: 127.16, &quot;duration&quot;: 8.52, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 11 Then judgement on ….m4a&quot;, &quot;start&quot;: 127.16, &quot;end&quot;: 134.48, &quot;duration&quot;: 7.32, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 12 Then Jesus reigns ….m4a&quot;, &quot;start&quot;: 134.48, &quot;end&quot;: 144.06, &quot;duration&quot;: 9.58, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 13 Jesus reigns with ….m4a&quot;, &quot;start&quot;: 144.06, &quot;end&quot;: 151.92, &quot;duration&quot;: 7.86, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 14 After 1,000 years ….m4a&quot;, &quot;start&quot;: 151.92, &quot;end&quot;: 158.86, &quot;duration&quot;: 6.94, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 15 Descends from heaven….m4a&quot;, &quot;start&quot;: 158.86, &quot;end&quot;: 169.5, &quot;duration&quot;: 10.64, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 16 King of Kings.m4a&quot;, &quot;start&quot;: 169.5, &quot;end&quot;: 182.58, &quot;duration&quot;: 13.08, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 17 God&#x27;s Promise of Life.m4a&quot;, &quot;start&quot;: 182.58, &quot;end&quot;: 199.85, &quot;duration&quot;: 17.27, &quot;reviewed&quot;: false}], &quot;track&quot;: &quot;Romans Lesson 08 The Promise of Life voiceover-no-song.m4a&quot;, &quot;photoPct&quot;: 31.8}"><div class="subsec" data-heading="1589"><div class="subsec-frame" data-heading="1589"><div class="row-block" data-para="1590"><h3 class="row-title" data-para="1590">Lesson 8 Romans 4</h3><div class="para" data-para="1590"><div class="col col-photo" data-photo-pct="31.8" data-col="1591" style="flex:0.618 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/10-why-we-can-be-sure.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1592" style="flex:1.618 1 0"><div class="col-text"><span class="bit"><span style="font-size:30px">The Promise of </span><span style="font-size:30px">Life</span><span class="fn" data-fn="fuy241"> 1 </span></span><span class="bit"><br></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1593" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn" data-fn="fuy241">1 </span><a class="ref" href="#ref" data-ref="2Ti 1:1">2Ti 1:1</a></span><span class="bit"><br></span></div></div></div></div><div class="row-block" data-para="1716"><h3 class="row-title" data-para="1716">The Promise of Life</h3><div class="para" data-para="1716"><div class="col col-photo" data-photo-pct="31.8" data-col="1717" style="flex:0.618 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/4-heir-of-the-world.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1718" style="flex:1.618 1 0"><div class="col-text"><span class="bit">... to Abraham and his offspring<br><u></u><u></u></span><span class="bit"><u>Heir of the world</u></span><span class="bit">by Righteousness of Faith</span></div></div></div></div><div class="row-block" data-para="1820"><h3 class="row-title" data-para="1820">The Promise of Land</h3><div class="para" data-para="1820"><div class="col col-photo" data-photo-pct="31.8" data-col="1821" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/1-the-land-forever.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1822" style="flex:3.0 1 0"><div class="col-text"><span class="bit">All that you see</span><span class="bit">Egypt to the Euphrates</span><span class="bit">I give this for you to inherit</span><span class="bit">Forever</span></div></div></div></div><div class="row-block" data-para="1824"><h3 class="row-title" data-para="1824">Father of Nations</h3><div class="para" data-para="1824"><div class="col col-photo" data-photo-pct="31.8" data-col="1825" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/4-heir-of-the-world.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1826" style="flex:3.0 1 0"><div class="col-text"><span class="bit">I will make nations from you<br>Kings shall come from you</span><span class="bit">Sarah, mother of many nations</span><span class="bit">In you, all the families of the nations</span><span class="bit">will be blessed</span></div></div></div></div><div class="row-block" data-para="1828"><h3 class="row-title" data-para="1828">This Promise is to …</h3><div class="para" data-para="1828"><div class="col col-photo" data-photo-pct="31.8" data-col="1829" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/3-a-king-for-the-nations.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1830" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… those who are of</span><span class="bit">the faith of Abraham,</span><span class="bit">who is the father of us all</span></div></div></div></div><div class="row-block" data-para="1832"><h3 class="row-title" data-para="1832">The Promise of Life</h3><div class="para" data-para="1832"><div class="col col-photo" data-photo-pct="31.8" data-col="1833" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/10-why-we-can-be-sure.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1834" style="flex:3.0 1 0"><div class="col-text"><span class="bit">When will it be fulfilled?</span></div></div></div></div><div class="row-block" data-para="1836"><h3 class="row-title" data-para="1836">The short answer is …</h3><div class="para" data-para="1836"><div class="col col-photo" data-photo-pct="31.8" data-col="1837" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.33.05.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1838" style="flex:3.0 1 0"><div class="col-text"><span class="bit">When Jesus returns as</span><span class="bit">King of kings</span><span class="bit">and</span><span class="bit">Lord of lords</span></div></div></div></div><div class="row-block" data-para="1840"><h3 class="row-title" data-para="1840">But before that …</h3><div class="para" data-para="1840"><div class="col col-photo" data-photo-pct="31.8" data-col="1841" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.33.51.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1842" style="flex:3.0 1 0"><div class="col-text"><span class="bit">Great tribulation of<br>Israel and the Saints</span><span class="bit">by the Beast<br>and his followers</span></div></div></div></div><div class="row-block" data-para="1844"><h3 class="row-title" data-para="1844">Then Jesus returns</h3><div class="para" data-para="1844"><div class="col col-photo" data-photo-pct="31.8" data-col="1845" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.34.54.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1846" style="flex:3.0 1 0"><div class="col-text"><span class="bit">With His army</span><span class="bit">in order to …</span></div></div></div></div><div class="row-block" data-para="1848"><h3 class="row-title" data-para="1848">Gather those …</h3><div class="para" data-para="1848"><div class="col col-photo" data-photo-pct="31.8" data-col="1849" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.35.42.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1850" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… with the faith of Abraham</span><span class="bit">First those from the grave<br>and then the living</span></div></div></div></div><div class="row-block" data-para="1852"><h3 class="row-title" data-para="1852">Then judgement on …</h3><div class="para" data-para="1852"><div class="col col-photo" data-photo-pct="31.8" data-col="1853" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.36.20.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1854" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… the beast</span><span class="bit">and the wicked who<br>persecuted those of faith</span></div></div></div></div><div class="row-block" data-para="1856"><h3 class="row-title" data-para="1856">Then Jesus reigns …</h3><div class="para" data-para="1856"><div class="col col-photo" data-photo-pct="31.8" data-col="1857" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.37.43.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1858" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… from Jerusalem<br>over the nations</span><span class="bit">who then choose<br>to worship Yahweh</span></div></div></div></div><div class="row-block" data-para="1860"><h3 class="row-title" data-para="1860">Jesus reigns with …</h3><div class="para" data-para="1860"><div class="col col-photo" data-photo-pct="31.8" data-col="1861" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.38.36.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1862" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… His saints<br>over the nations</span><span class="bit">for 1,000 years</span></div></div></div></div><div class="row-block" data-para="1864"><h3 class="row-title" data-para="1864">After 1,000 years …</h3><div class="para" data-para="1864"><div class="col col-photo" data-photo-pct="31.8" data-col="1865" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.40.26.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1866" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… Jesus delivers His kingdom<br>to God the Father</span><span class="bit">who…</span></div></div></div></div><div class="row-block" data-para="1868"><h3 class="row-title" data-para="1868">Descends from heaven…</h3><div class="para" data-para="1868"><div class="col col-photo" data-photo-pct="31.8" data-col="1869" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-18%20at%2018.41.22.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1870" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… and dwells with mankind</span><span class="bit">on a new heaven and earth</span><span class="bit">with the people of faith</span><span class="bit">forever and ever</span></div></div></div></div><div class="row-block" data-para="1872"><div class="para" data-para="1872"><div class="col" data-col="1873" style="flex:1.0 1 0"><div class="col-text"><span class="bit"><video class="col-vid" src="/sites/Romans/images/king-of-kings-web.mp4" data-speed="100" controls playsinline preload="metadata" contenteditable="false"></video></span></div></div></div></div><div class="row-block" data-para="1874"><h3 class="row-title" data-para="1874">God’s Promise of Life</h3><div class="para" data-para="1874"><div class="col col-photo" data-photo-pct="31.8" data-col="1875" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Screenshot%202026-11-19%20at%2009.07.28.jpeg" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1876" style="flex:3.0 1 0"><div class="col-text"><span class="bit">To those with the faith of Abraham</span><span class="bit">Eternal Life dwelling with</span><span class="bit">God on earth.</span><span class="bit">”The path of life;<br>in Your presence is fullness of joy”</span><span class="bit"><br></span></div></div></div></div></div></div></div><div class="tab-panel" id="s-fn"><div class="ew-fn-tab"><div class="ew-fn-entry"><div class="ew-fn-ref">2Ti 1:1</div><p class="ew-fn-v">1 Paul, an apostle of Jesus Christ by the will of God,<br>according to the <b>promise of life</b> which is in Christ Jesus,</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gal 3:16</div><p class="ew-fn-v">16 Now to <b>Abraham and his Seed</b> were the promises made.<br>He does not say, “And to seeds,” as of many, but as of one,<br>“And to your Seed,” who is Christ.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rom 4:13</div><p class="ew-fn-v">13 For the promise that he would be the<b> heir of the world</b><br><i>was</i> not to <b>Abraham</b> or to his seed <b>through the law</b>,<br>but <b>through the righteousness of faith</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gen 13:15-17</div><p class="ew-fn-v">15 for <b>all the land which you see<br>I give to you and your descendants forever.</b></p><p class="ew-fn-v">16 And I will make <b>your descendants as the dust of the earth</b>;<br>so that if a man could number the dust of the earth,<br><i>then</i> your descendants also could be numbered.</p><p class="ew-fn-v">17 Arise, walk in the land through its length and its width,<br>for <b>I give it to you</b>.”</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gen 15:18</div><p class="ew-fn-v">18 On the same day Yahweh made a covenant with Abram, saying:<br>“<b>To your descendants I have given this land</b>,<br>from the river of Egypt to the great river, the River Euphrates—</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gen 15:7</div><p class="ew-fn-v">7 Then He said to him,<br>“I <i>am</i> Yahweh, who brought you out of Ur of the Chaldeans,<br><b>to give you this land to inherit it.</b>”</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gen 17:8</div><p class="ew-fn-v">8 Also <b>I give to you and your descendants after you</b><br>the land in which you are a stranger,<br><b>all the land of Canaan, as an everlasting possession;<br></b><br>and <b>I will be their God</b>.”</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gen 17:4-6</div><p class="ew-fn-v">4 “As for Me, behold, My covenant is with you,<br>and <b>you shall be a father of many nations</b>.</p><p class="ew-fn-v">5 No longer shall your name be called Abram,<br>but your name shall be Abraham;<br>for <b>I have made you a father of many nations</b>.</p><p class="ew-fn-v">6 I will make you exceedingly fruitful;<br>and <b>I will make nations of you,<br>and kings</b> shall come from you.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gen 17:15-16</div><p class="ew-fn-v">15 Then God said to Abraham,<br>“As for Sarai your wife,<br>you shall not call her name Sarai, but Sarah shall be her name.</p><p class="ew-fn-v">16 And I will bless her and also give you a son by her;<br>then I will bless her,<br>and she shall be a <b>mother of nations</b>;<br><b>kings of peoples</b> shall be from her.”</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gen 12:3</div><p class="ew-fn-v">3 I will bless those who bless you,<br>And I will curse him who curses you;<br>And in you <b>all the families of the earth</b> shall be blessed.”</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rom 4:16</div><p class="ew-fn-v">16 Therefore <i>it</i> <i>is</i> of faith that <i>it</i> <i>might</i> <i>be</i> according to grace,<br>so that the <b>promise </b>might be sure to <b>all the seed</b>,<br>not only to those who are of the law,<br>but also to those who are of the<b> faith of Abraham</b>,<br>who is the <b>father of us all.</b></p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Heb 11:13</div><p class="ew-fn-v">13 These all died in faith, <b>not having received the promises</b>,<br>but having seen them afar off were assured of them,<br>embraced <i>them</i> and confessed<br>that they were <b>strangers and pilgrims on the earth</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 19:11-16</div><p class="ew-fn-v">11 Now I saw heaven opened, and behold, a <b>white horse</b>.<br>And He who sat on him was called <b>Faithful and True</b>,<br>and <b>in righteousness He judges and makes war</b>.</p><p class="ew-fn-v">12 His eyes were like a flame of fire,<br>and <b>on His head were many crowns</b>.<br>He had a name written that <b><u>no one knew except Himself</u></b>.</p><p class="ew-fn-v">13 He was clothed with a robe dipped in blood, and<br><b>His name is called The Word of God</b>.</p><p class="ew-fn-v">14 And <b>the armies in heaven</b>, clothed in fine linen, white and clean,<br>followed Him on <b>white horses</b>.</p><p class="ew-fn-v">15 Now <b>out of His mouth goes a sharp sword,<br>that with it He should strike the nations</b>.<br>And He Himself will <b>rule them with a rod of iron</b>.<br>He Himself <b>treads the winepress<br>of the fierceness and wrath of Almighty God</b>.</p><p class="ew-fn-v">16 And He has on <i>His</i> robe and on His thigh a name written:<br><b>KING OF KINGS AND LORD OF LORDS</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Dan 12:1</div><p class="ew-fn-v">1 “At that time Michael shall stand up,<br>The great prince who stands <i>watch</i> over the sons of your people;<br>And there shall be a<b> time of trouble</b>,<br><b>Such as never was since there was a nation</b>, <i>Even</i> to that time.<br>And at that time your people shall be delivered,<br>Every one who is found written in the book.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 13:4-7</div><p class="ew-fn-v">4 So they worshiped the dragon who gave authority to the <b>beast</b>;<br>and they worshiped the <b>beast</b>, saying, “Who is like the <b>beast</b>?<br><b>Who is able to make war with him?</b>”</p><p class="ew-fn-v">5 And he was given a mouth speaking great things and <b>blasphemies</b>,<br>and he was given authority to continue for forty-two months.</p><p class="ew-fn-v">6 Then he opened his mouth in <b>blasphemy against God</b>,<br>to blaspheme His name, His tabernacle, and those who dwell in heaven.</p><p class="ew-fn-v">7 It was granted to him to make <b>war with the saints</b> and to <b>overcome</b> them.<br>And authority was given him over every tribe, tongue, and nation.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 19:14</div><p class="ew-fn-v">14 And the <b>armies</b> in heaven,<br>clothed in <b>fine linen, white</b> and clean,<br>followed Him on<b> white horses</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Mat 24:31</div><p class="ew-fn-v">31 And He will send His angels with a great sound of a trumpet,<br>and they will <b>gather together His elect</b><br>from the <b>four winds</b>,<br>from one end of <b>heaven</b> to the other.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">1Th 4:16-17</div><p class="ew-fn-v">16 For the <b>Lord Himself will descend</b> from heaven with a shout,<br>with the voice of an archangel,<br>and with the trumpet of God.<br><b>And the dead in Christ will rise first</b>.</p><p class="ew-fn-v">17 Then we who are <b>alive</b> <i>and</i> remain<br>shall be <b>caught up together </b>with them in the clouds<br>to <b>meet the Lord </b>in the air.<br>And thus we <b>shall always be with the Lord</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 19:20</div><p class="ew-fn-v">20 Then the <b>beast</b> was captured,<br>and with him the false prophet who worked signs in his presence,<br>by which he <b>deceived</b> those who received the <b>mark of the</b> <b>beast</b><br>and those who <b>worshiped his image</b>.<br>These two were <b>cast alive into the lake of fire</b> burning with brimstone.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">2Th 1:6-8</div><p class="ew-fn-v">6 since <i>it</i> <i>is</i> a righteous thing with God<br>to <b>repay</b> with <b>tribulation</b> those <u><b>who</b> <b>trouble</b> <b>you</b></u>,</p><p class="ew-fn-v">7 and to <i>give</i> you who are troubled rest with us<br>when the Lord Jesus is revealed from heaven<br><b>with His mighty angels</b>,</p><p class="ew-fn-v">8 in <b>flaming fire taking vengeance</b><br>on those who do not know God,<br>and on those who <b>do not obey</b> <b>the</b> <b>gospel</b><br>of our Lord Jesus Christ.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Isa 2:3-4</div><p class="ew-fn-v">3 <b>Many</b> <b>people</b> shall come and say,<br>“<b>Come, and let us go up to the mountain of Yahweh</b>,<br>To the house of the God of Jacob;<br><b>He will teach us His ways</b>,<br>And we shall walk in His paths.”<br><b>For out of Zion shall go forth the law</b>,<br>And the word of Yahweh from Jerusalem.</p><p class="ew-fn-v">4 <b>He shall judge between the nations</b>,<br>And <b>rebuke many people</b>;<br>They shall beat their swords into plowshares,<br>And their spears into pruning hooks;<br>Nation shall not <b>lift up sword</b> against nation,<br>Neither shall they <b>learn war </b>anymore.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Zec 14:16</div><p class="ew-fn-v">16 And it shall come to pass <i>that</i> <b>everyone </b><br>who is left of <b>all the nations </b><br>which came against Jerusalem<br>shall<b> go up</b> from year to year <b>to worship the King</b>,<br><b>Yahweh</b> <b>of</b> <b>hosts</b>,<br>and to keep the Feast of Tabernacles.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 2:26</div><p class="ew-fn-v">26 And he who <b>overcomes</b>,<br>and keeps <b>My works </b>until the end,<br>to him I will<b> give power over the nations</b>—</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 20:6</div><p class="ew-fn-v">6 Blessed and holy <i>is</i> he who has part in the first resurrection.<br>Over such the second death has no power,<br>but they shall be <b>priests of God </b>and of Christ,<br>and shall <b>reign with Him a thousand years</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">1Co 15:24</div><p class="ew-fn-v">24 Then <i>comes</i> the <b>end</b>,<br>when He delivers the <b>kingdom to God the Father</b>,<br>when He puts an end to <b>all rule and all authority and power</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 21:2-3</div><p class="ew-fn-v">2 Then I, John, saw <b>the holy city, New Jerusalem,<br>coming down out of heaven from God</b>,<br>prepared as a bride adorned for her husband.</p><p class="ew-fn-v">3 And I heard a loud voice from heaven saying,<br>"Behold,<b> the tabernacle of God is with men,<br>and He will dwell with them,<br>and they shall be His people</b>.<br>God Himself will be with them and <b>be their God.</b></p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 21:1</div><p class="ew-fn-v">1 Now I saw a <b>new heaven and a new earth</b>,<br>for the first heaven and the first earth had passed away.<br>Also there was no more sea.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 21:7</div><p class="ew-fn-v">7 He who <b>overcomes</b> <b>shall inherit all things</b>,<br>and <b>I will be his God and he shall be My son</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 22:5</div><p class="ew-fn-v">5 There shall be no night there:<br>They need no lamp nor light of the sun,<br>for the Lord God gives them light.<br>And <b>they shall reign forever and ever</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Gal 3:29</div><p class="ew-fn-v">29 And if you <i>are</i> <b>Christ’s</b>,<br>then you are <b>Abraham’s seed</b>,<br>and <b>heirs according to the promise</b>.</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Rev 21:3-4</div><p class="ew-fn-v">3 And I heard a loud voice from heaven saying,<br>“<b>Behold, the tabernacle of God is with men,<br>and He will dwell with them,</b><br>and they shall be His people.<br><b>God Himself will be with them and be their God</b>.</p><p class="ew-fn-v">4 And God will wipe away <b>every tear</b> from their eyes;<br>there shall be <b>no more death</b>, nor <b>sorrow</b>, nor <b>crying</b>.<br>There shall be no more <b>pain</b>,<br>for the former things have passed away.”</p></div><div class="ew-fn-entry"><div class="ew-fn-ref">Psa 16:11</div><p class="ew-fn-v">11 You will show me the path of life;<br><b>In Your presence <i>is</i> fullness of joy</b>;<br>At Your right hand <i>are</i> pleasures forevermore.</p></div></div></div>
+    <div class="tab-panel" id="s0" data-sec="1106"><div class="describe-contents contents-wrap"><div class="describe-line"><a href="index.html#s0">Home</a><div class="describe-note"></div></div><div class="describe-line"><a href="1-chapter-2.html#s1">Chapter 2</a><div class="describe-note">Judgement: God&#x27;s and Man&#x27;s</div></div><div class="describe-line"><a href="2-chapter-4.html#s1" class="here">Chapter 4</a><div class="describe-note">The Promise of Life</div></div><div class="describe-line"><a href="3-chapter-5.html#s1">Chapter 5</a><div class="describe-note">Triumph of Grace over Death</div></div></div></div><div class="tab-panel active" id="s1" data-sec="1108"><div class="subsec" data-heading="1109"><h2 class="edit-heading" data-heading="1109">God&#x27;s promise to Abraham and his descendants</h2><div class="subsec-frame" data-heading="1109"><div class="row-block" data-para="1111"><h3 class="row-title" data-para="1111">Lesson 8 Romans 4</h3><div class="para" data-para="1111"><div class="col col-photo" data-photo-pct="31.8" data-col="1112" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/10-why-we-can-be-sure.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1113" style="flex:3.0 1 0"><div class="col-text"><span class="bit"><span style="font-size:30px">The Promise of </span><span style="font-size:30px">Life</span><span class="fn" data-fn="fmn081"> 1 </span></span><span class="bit"><br></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1114" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn" data-fn="fmn081">1 </span><a class="ref" href="#ref" data-ref="2Ti 1:1">2Ti 1:1</a></span><span class="bit"><br></span></div></div></div></div><div class="row-block" data-para="1115"><h3 class="row-title" data-para="1115">The Promise of Life</h3><div class="para" data-para="1115"><div class="col col-photo" data-photo-pct="31.8" data-col="1116" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/4-heir-of-the-world.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1117" style="flex:3.0 1 0"><div class="col-text"><span class="bit">... to Abraham and his offspring<span class="fn"> 1 </span><br><u></u><u></u></span><span class="bit"><u>Heir of the world</u></span><span class="bit">by Righteousness of Faith<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1118" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gal 3:16">Gal 3:16</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rom 4:13">Rom 4:13</a></span></div></div></div></div><div class="row-block" data-para="1119"><h3 class="row-title" data-para="1119">The Promise of Land</h3><div class="para" data-para="1119"><div class="col col-photo" data-photo-pct="31.8" data-col="1120" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/1-the-land-forever.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1121" style="flex:3.0 1 0"><div class="col-text"><span class="bit">All that you see<span class="fn"> 1 </span></span><span class="bit">Egypt to the Euphrates<span class="fn"> 2 </span></span><span class="bit">I give this for you to inherit<span class="fn"> 3 </span></span><span class="bit">Forever<span class="fn"> 4 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1122" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 13:15-17">Gen 13:15-17</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 15:18">Gen 15:18</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 15:7">Gen 15:7</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Gen 17:8">Gen 17:8</a></span></div></div></div></div><div class="row-block" data-para="1123"><h3 class="row-title" data-para="1123">Father of Nations</h3><div class="para" data-para="1123"><div class="col col-photo" data-photo-pct="31.8" data-col="1124" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/4-heir-of-the-world.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1125" style="flex:3.0 1 0"><div class="col-text"><span class="bit">I will make nations from you<br>Kings shall come from you<span class="fn"> 1 </span></span><span class="bit">Sarah, mother of many nations<span class="fn"> 2 </span></span><span class="bit">In you, all the families of the nations</span><span class="bit">will be blessed<span class="fn"> 3 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1126" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 17:4-6">Gen 17:4-6</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 17:15-16">Gen 17:15-16</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 12:3">Gen 12:3</a></span></div></div></div></div><div class="row-block" data-para="1127"><h3 class="row-title" data-para="1127">This Promise is to …</h3><div class="para" data-para="1127"><div class="col col-photo" data-photo-pct="31.8" data-col="1128" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/3-a-king-for-the-nations.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1129" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… those who are of</span><span class="bit">the faith of Abraham,</span><span class="bit">who is the father of us all<span class="fn"> 1 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1130" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rom 4:16">Rom 4:16</a></span></div></div></div></div><div class="row-block" data-para="1131"><h3 class="row-title" data-para="1131">The Promise of Life</h3><div class="para" data-para="1131"><div class="col col-photo" data-photo-pct="31.8" data-col="1132" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/10-why-we-can-be-sure.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1133" style="flex:3.0 1 0"><div class="col-text"><span class="bit">When will it be fulfilled?<span class="fn"> 1 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1134" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Heb 11:13">Heb 11:13</a></span></div></div></div></div></div></div><div class="subsec" data-heading="1135"><h2 class="edit-heading" data-heading="1135">Jesus returns as King of Kings</h2><div class="subsec-frame" data-heading="1135"><div class="row-block" data-para="1136"><h3 class="row-title" data-para="1136">The short answer is …</h3><div class="para" data-para="1136"><div class="col col-photo" data-photo-pct="31.8" data-col="1137" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.33.05.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1138" style="flex:3.0 1 0"><div class="col-text"><span class="bit">When Jesus returns as</span><span class="bit">King of kings</span><span class="bit">and</span><span class="bit">Lord of lords<span class="fn"> 1 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1139" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 19:11-16">Rev 19:11-16</a></span></div></div></div></div><div class="row-block" data-para="1140"><h3 class="row-title" data-para="1140">But before that …</h3><div class="para" data-para="1140"><div class="col col-photo" data-photo-pct="31.8" data-col="1141" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.33.51.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1142" style="flex:3.0 1 0"><div class="col-text"><span class="bit">Great tribulation of<br>Israel and the Saints<span class="fn"> 1 </span></span><span class="bit">by the Beast<br>and his followers<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1143" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Dan 12:1">Dan 12:1</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 13:4-7">Rev 13:4-7</a></span></div></div></div></div><div class="row-block" data-para="1144"><h3 class="row-title" data-para="1144">Then Jesus returns</h3><div class="para" data-para="1144"><div class="col col-photo" data-photo-pct="31.8" data-col="1145" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.34.54.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1146" style="flex:3.0 1 0"><div class="col-text"><span class="bit">With His army<span class="fn"> 1 </span></span><span class="bit">in order to …</span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1147" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 19:14">Rev 19:14</a></span></div></div></div></div><div class="row-block" data-para="1148"><h3 class="row-title" data-para="1148">Gather those …</h3><div class="para" data-para="1148"><div class="col col-photo" data-photo-pct="31.8" data-col="1149" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.35.42.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1150" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… with the faith of Abraham<span class="fn"> 1 </span></span><span class="bit">First those from the grave<br>and then the living<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1151" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Mat 24:31">Mat 24:31</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="1Th 4:16-17">1Th 4:16-17</a></span></div></div></div></div><div class="row-block" data-para="1152"><h3 class="row-title" data-para="1152">Then judgement on …</h3><div class="para" data-para="1152"><div class="col col-photo" data-photo-pct="31.8" data-col="1153" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.36.20.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1154" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… the beast<span class="fn"> 1 </span></span><span class="bit">and the wicked who<br>persecuted those of faith<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1155" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 19:20">Rev 19:20</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="2Th 1:6-8">2Th 1:6-8</a></span></div></div></div></div><div class="row-block" data-para="1156"><h3 class="row-title" data-para="1156">Then Jesus reigns …</h3><div class="para" data-para="1156"><div class="col col-photo" data-photo-pct="31.8" data-col="1157" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.37.43.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1158" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… from Jerusalem<br>over the nations<span class="fn"> 1 </span></span><span class="bit">who then choose<br>to worship Yahweh<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1159" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Isa 2:3-4">Isa 2:3-4</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Zec 14:16">Zec 14:16</a></span></div></div></div></div><div class="row-block" data-para="1160"><h3 class="row-title" data-para="1160">Jesus reigns with …</h3><div class="para" data-para="1160"><div class="col col-photo" data-photo-pct="31.8" data-col="1161" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.38.36.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1162" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… His saints<br>over the nations<span class="fn"> 1 </span></span><span class="bit">for 1,000 years<span class="fn"> 2 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1163" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 2:26">Rev 2:26</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 20:6">Rev 20:6</a></span></div></div></div></div><div class="row-block" data-para="1164"><h3 class="row-title" data-para="1164">After 1,000 years …</h3><div class="para" data-para="1164"><div class="col col-photo" data-photo-pct="31.8" data-col="1165" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.40.26.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1166" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… Jesus delivers His kingdom<br>to God the Father<span class="fn"> 1 </span></span><span class="bit">who…</span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1167" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="1Co 15:24">1Co 15:24</a></span></div></div></div></div><div class="row-block" data-para="1168"><h3 class="row-title" data-para="1168">Descends from heaven…</h3><div class="para" data-para="1168"><div class="col col-photo" data-photo-pct="31.8" data-col="1169" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.41.22.webp" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 277px; max-height: 277px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1170" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… and dwells with mankind<span class="fn"> 1 </span></span><span class="bit">on a new heaven and earth<span class="fn"> 2 </span></span><span class="bit">with the people of faith<span class="fn"> 3 </span></span><span class="bit">forever and ever<span class="fn"> 4 </span></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1171" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Rev 21:2-3">Rev 21:2-3</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 21:1">Rev 21:1</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Rev 21:7">Rev 21:7</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Rev 22:5">Rev 22:5</a></span></div></div></div></div><div class="row-block" data-para="1176"><div class="para" data-para="1176"><div class="col" data-col="1177" style="flex:1.0 1 0"><div class="col-text"><span class="bit"><video class="col-vid" src="/sites/Romans/images/Chapter 4 - The Promise of Life/king-of-kings-web.mp4" data-speed="100" controls playsinline preload="metadata" contenteditable="false"></video></span></div></div></div></div><div class="row-block" data-para="1172"><h3 class="row-title" data-para="1172">God’s Promise of Life</h3><div class="para" data-para="1172"><div class="col col-photo" data-photo-pct="31.8" data-col="1173" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-19%20at%2009.07.28.jpeg" alt="" style="box-sizing: border-box; width: 277px; max-width: 277px; height: 185px; max-height: 185px; object-fit: fill; object-position: center center;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1174" style="flex:3.0 1 0"><div class="col-text"><span class="bit">To those with the faith of Abraham<span class="fn"> 1 </span></span><span class="bit">Eternal Life dwelling with</span><span class="bit">God on earth.<span class="fn"> 2 </span></span><span class="bit">”The path of life;<br>in Your presence is fullness of joy”<span class="fn"> 3 </span></span><span class="bit"><br></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1175" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gal 3:29">Gal 3:29</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 21:3-4">Rev 21:3-4</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Psa 16:11">Psa 16:11</a></span></div></div></div></div></div></div></div><div class="tab-panel ew-audio-show" id="s2" data-sec="1587" data-audio-show="{&quot;base&quot;: &quot;/sites/Romans/images/Chapter 4 - The Promise of Life/&quot;, &quot;slides&quot;: [{&quot;id&quot;: &quot;1590&quot;, &quot;start&quot;: 0, &quot;end&quot;: 31.44, &quot;clip&quot;: &quot;Slide 01 Lesson 8 Romans 4.m4a&quot;, &quot;text&quot;: &quot;The title of today&#x27;s lesson, The Promise of Life. So I was looking forward to finding out what this life was about. But the study didn&#x27;t go down that route, but the promise of life was there. So I thought I&#x27;d share a few thoughts on what I think the promise of life is going to be and how it will come about. Because if today is the life that was promised, I&#x27;m a bit disappointed in the results. But there is more to come.&quot;}, {&quot;id&quot;: &quot;1716&quot;, &quot;start&quot;: 31.44, &quot;end&quot;: 45.32, &quot;clip&quot;: &quot;Slide 02 The Promise of Life.m4a&quot;, &quot;text&quot;: &quot;The promise was made to Abraham and his offspring. He said he would be heir of the world. I don&#x27;t think that&#x27;s happened today. And it will be by righteousness of faith.&quot;}, {&quot;id&quot;: &quot;1820&quot;, &quot;start&quot;: 45.32, &quot;end&quot;: 62.84, &quot;clip&quot;: &quot;Slide 03 The Promise of Land.m4a&quot;, &quot;text&quot;: &quot;There&#x27;s a promise of the land, all that you see, from Egypt to the Euphrates. I give this for you to inherit forever. And that&#x27;s repeated a number of times throughout Genesis. That promise is made again and again.&quot;}, {&quot;id&quot;: &quot;1824&quot;, &quot;start&quot;: 62.84, &quot;end&quot;: 76.94, &quot;clip&quot;: &quot;Slide 04 Father of Nations.m4a&quot;, &quot;text&quot;: &quot;He is the father of nations. I will make nations from you. Kings shall come from you. Sarah will be mother of many nations. In you all the families of the earth will be blessed.&quot;}, {&quot;id&quot;: &quot;1828&quot;, &quot;start&quot;: 76.94, &quot;end&quot;: 86.3, &quot;clip&quot;: &quot;Slide 05 This Promise is to ….m4a&quot;, &quot;text&quot;: &quot;This promise is to those who are of the faith of Abraham, who is the father of us all.&quot;}, {&quot;id&quot;: &quot;1832&quot;, &quot;start&quot;: 86.3, &quot;end&quot;: 93.56, &quot;clip&quot;: &quot;Slide 06 The Promise of Life.m4a&quot;, &quot;text&quot;: &quot;The promise of life, when will it be fulfilled?&quot;}, {&quot;id&quot;: &quot;1836&quot;, &quot;start&quot;: 93.56, &quot;end&quot;: 102.92, &quot;clip&quot;: &quot;Slide 07 The short answer is ….m4a&quot;, &quot;text&quot;: &quot;The short answer is when Jesus returns as King of Kings and Lord of Lords.&quot;}, {&quot;id&quot;: &quot;1840&quot;, &quot;start&quot;: 102.92, &quot;end&quot;: 113.1, &quot;clip&quot;: &quot;Slide 08 But before that ….m4a&quot;, &quot;text&quot;: &quot;But before that there&#x27;s going to be great tribulation of Israel and of the saints by the beast and his followers.&quot;}, {&quot;id&quot;: &quot;1844&quot;, &quot;start&quot;: 113.1, &quot;end&quot;: 118.64, &quot;clip&quot;: &quot;Slide 09 Then Jesus returns.m4a&quot;, &quot;text&quot;: &quot;Then Jesus returns with his army in order to...&quot;}, {&quot;id&quot;: &quot;1848&quot;, &quot;start&quot;: 118.64, &quot;end&quot;: 127.16, &quot;clip&quot;: &quot;Slide 10 Gather those ….m4a&quot;, &quot;text&quot;: &quot;Gather those who have the faith of Abraham, first those from the grave and then the living.&quot;}, {&quot;id&quot;: &quot;1852&quot;, &quot;start&quot;: 127.16, &quot;end&quot;: 134.48, &quot;clip&quot;: &quot;Slide 11 Then judgement on ….m4a&quot;, &quot;text&quot;: &quot;Then there will be judgment on the beast and the wicked who persecuted those of faith.&quot;}, {&quot;id&quot;: &quot;1856&quot;, &quot;start&quot;: 134.48, &quot;end&quot;: 144.06, &quot;clip&quot;: &quot;Slide 12 Then Jesus reigns ….m4a&quot;, &quot;text&quot;: &quot;Then Jesus will reign on earth from Jerusalem over the nations who then choose to worship Yahweh.&quot;}, {&quot;id&quot;: &quot;1860&quot;, &quot;start&quot;: 144.06, &quot;end&quot;: 151.92, &quot;clip&quot;: &quot;Slide 13 Jesus reigns with ….m4a&quot;, &quot;text&quot;: &quot;Jesus will reign with his saints over the nations for a thousand years, is what it says.&quot;}, {&quot;id&quot;: &quot;1864&quot;, &quot;start&quot;: 151.92, &quot;end&quot;: 158.86, &quot;clip&quot;: &quot;Slide 14 After 1,000 years ….m4a&quot;, &quot;text&quot;: &quot;After a thousand years, Jesus will deliver his kingdom to God the Father,&quot;}, {&quot;id&quot;: &quot;1868&quot;, &quot;start&quot;: 158.86, &quot;end&quot;: 169.5, &quot;clip&quot;: &quot;Slide 15 Descends from heaven….m4a&quot;, &quot;text&quot;: &quot;Who descends from heaven and dwells with mankind on a new heaven and earth with people of faith forever and ever.&quot;}, {&quot;id&quot;: &quot;1872&quot;, &quot;start&quot;: 169.5, &quot;end&quot;: 169.5, &quot;clip&quot;: &quot;&quot;, &quot;text&quot;: &quot;&quot;}, {&quot;id&quot;: &quot;1874&quot;, &quot;start&quot;: 169.8, &quot;end&quot;: 187.07, &quot;clip&quot;: &quot;Slide 17 God&#x27;s Promise of Life.m4a&quot;, &quot;text&quot;: &quot;And that&#x27;s God&#x27;s promise of life that all of us who believe the faith of Abraham will have one day, eternal life, dwelling with God on earth. The path of life; in your presence is fullness of joy.&quot;}], &quot;proposedClips&quot;: [{&quot;file&quot;: &quot;Slide 01 Lesson 8 Romans 4.m4a&quot;, &quot;start&quot;: 0, &quot;end&quot;: 31.44, &quot;duration&quot;: 31.44, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 02 The Promise of Life.m4a&quot;, &quot;start&quot;: 31.44, &quot;end&quot;: 45.32, &quot;duration&quot;: 13.88, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 03 The Promise of Land.m4a&quot;, &quot;start&quot;: 45.32, &quot;end&quot;: 62.84, &quot;duration&quot;: 17.52, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 04 Father of Nations.m4a&quot;, &quot;start&quot;: 62.84, &quot;end&quot;: 76.94, &quot;duration&quot;: 14.1, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 05 This Promise is to ….m4a&quot;, &quot;start&quot;: 76.94, &quot;end&quot;: 86.3, &quot;duration&quot;: 9.36, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 06 The Promise of Life.m4a&quot;, &quot;start&quot;: 86.3, &quot;end&quot;: 93.56, &quot;duration&quot;: 7.26, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 07 The short answer is ….m4a&quot;, &quot;start&quot;: 93.56, &quot;end&quot;: 102.92, &quot;duration&quot;: 9.36, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 08 But before that ….m4a&quot;, &quot;start&quot;: 102.92, &quot;end&quot;: 113.1, &quot;duration&quot;: 10.18, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 09 Then Jesus returns.m4a&quot;, &quot;start&quot;: 113.1, &quot;end&quot;: 118.64, &quot;duration&quot;: 5.54, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 10 Gather those ….m4a&quot;, &quot;start&quot;: 118.64, &quot;end&quot;: 127.16, &quot;duration&quot;: 8.52, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 11 Then judgement on ….m4a&quot;, &quot;start&quot;: 127.16, &quot;end&quot;: 134.48, &quot;duration&quot;: 7.32, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 12 Then Jesus reigns ….m4a&quot;, &quot;start&quot;: 134.48, &quot;end&quot;: 144.06, &quot;duration&quot;: 9.58, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 13 Jesus reigns with ….m4a&quot;, &quot;start&quot;: 144.06, &quot;end&quot;: 151.92, &quot;duration&quot;: 7.86, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 14 After 1,000 years ….m4a&quot;, &quot;start&quot;: 151.92, &quot;end&quot;: 158.86, &quot;duration&quot;: 6.94, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 15 Descends from heaven….m4a&quot;, &quot;start&quot;: 158.86, &quot;end&quot;: 169.5, &quot;duration&quot;: 10.64, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;&quot;, &quot;start&quot;: 169.5, &quot;end&quot;: 169.5, &quot;duration&quot;: 0, &quot;reviewed&quot;: false}, {&quot;file&quot;: &quot;Slide 17 God&#x27;s Promise of Life.m4a&quot;, &quot;start&quot;: 169.8, &quot;end&quot;: 187.07, &quot;duration&quot;: 17.27, &quot;reviewed&quot;: false}], &quot;track&quot;: &quot;Romans Lesson 08 The Promise of Life voiceover-no-song.m4a&quot;, &quot;photoPct&quot;: 31.8}"><div class="subsec" data-heading="1589"><h2 class="edit-heading ew-audio-print-head" data-heading="1589">God&#x27;s promise to Abraham and his descendants</h2><div class="subsec-frame" data-heading="1589"><div class="row-block" data-para="1590"><h3 class="row-title" data-para="1590">Lesson 8 Romans 4</h3><div class="para" data-para="1590"><div class="col col-photo" data-photo-pct="31.8" data-col="1591" style="flex:0.618 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/10-why-we-can-be-sure.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1592" style="flex:1.618 1 0"><div class="col-text"><span class="bit"><span style="font-size:30px">The Promise of </span><span style="font-size:30px">Life</span><span class="fn" data-fn="fuy241"> 1 </span></span><span class="bit"><br></span></div></div><div class="col-split col-footnotes-split" data-split="1"></div><div class="col col-footnotes" data-col="1593" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn" data-fn="fuy241">1 </span><a class="ref" href="#ref" data-ref="2Ti 1:1">2Ti 1:1</a></span><span class="bit"><br></span></div></div></div></div><div class="row-block" data-para="1716"><h3 class="row-title" data-para="1716">The Promise of Life</h3><div class="para" data-para="1716"><div class="col col-photo" data-photo-pct="31.8" data-col="1717" style="flex:0.618 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/4-heir-of-the-world.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1718" style="flex:1.618 1 0"><div class="col-text"><span class="bit">... to Abraham and his offspring<br><u></u><u></u></span><span class="bit"><u>Heir of the world</u></span><span class="bit">by Righteousness of Faith</span></div></div></div></div><div class="row-block" data-para="1820"><h3 class="row-title" data-para="1820">The Promise of Land</h3><div class="para" data-para="1820"><div class="col col-photo" data-photo-pct="31.8" data-col="1821" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/1-the-land-forever.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1822" style="flex:3.0 1 0"><div class="col-text"><span class="bit">All that you see</span><span class="bit">Egypt to the Euphrates</span><span class="bit">I give this for you to inherit</span><span class="bit">Forever</span></div></div></div></div><div class="row-block" data-para="1824"><h3 class="row-title" data-para="1824">Father of Nations</h3><div class="para" data-para="1824"><div class="col col-photo" data-photo-pct="31.8" data-col="1825" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/4-heir-of-the-world.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1826" style="flex:3.0 1 0"><div class="col-text"><span class="bit">I will make nations from you<br>Kings shall come from you</span><span class="bit">Sarah, mother of many nations</span><span class="bit">In you, all the families of the nations</span><span class="bit">will be blessed</span></div></div></div></div><div class="row-block" data-para="1828"><h3 class="row-title" data-para="1828">This Promise is to …</h3><div class="para" data-para="1828"><div class="col col-photo" data-photo-pct="31.8" data-col="1829" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/3-a-king-for-the-nations.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1830" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… those who are of</span><span class="bit">the faith of Abraham,</span><span class="bit">who is the father of us all</span></div></div></div></div><div class="row-block" data-para="1832"><h3 class="row-title" data-para="1832">The Promise of Life</h3><div class="para" data-para="1832"><div class="col col-photo" data-photo-pct="31.8" data-col="1833" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter 4 - The Promise of Life/10-why-we-can-be-sure.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1834" style="flex:3.0 1 0"><div class="col-text"><span class="bit">When will it be fulfilled?</span></div></div></div></div><div class="row-block" data-para="1836"><h3 class="row-title" data-para="1836">The short answer is …</h3><div class="para" data-para="1836"><div class="col col-photo" data-photo-pct="31.8" data-col="1837" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.33.05.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1838" style="flex:3.0 1 0"><div class="col-text"><span class="bit">When Jesus returns as</span><span class="bit">King of kings</span><span class="bit">and</span><span class="bit">Lord of lords</span></div></div></div></div><div class="row-block" data-para="1840"><h3 class="row-title" data-para="1840">But before that …</h3><div class="para" data-para="1840"><div class="col col-photo" data-photo-pct="31.8" data-col="1841" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.33.51.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1842" style="flex:3.0 1 0"><div class="col-text"><span class="bit">Great tribulation of<br>Israel and the Saints</span><span class="bit">by the Beast<br>and his followers</span></div></div></div></div><div class="row-block" data-para="1844"><h3 class="row-title" data-para="1844">Then Jesus returns</h3><div class="para" data-para="1844"><div class="col col-photo" data-photo-pct="31.8" data-col="1845" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.34.54.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1846" style="flex:3.0 1 0"><div class="col-text"><span class="bit">With His army</span><span class="bit">in order to …</span></div></div></div></div><div class="row-block" data-para="1848"><h3 class="row-title" data-para="1848">Gather those …</h3><div class="para" data-para="1848"><div class="col col-photo" data-photo-pct="31.8" data-col="1849" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.35.42.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1850" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… with the faith of Abraham</span><span class="bit">First those from the grave<br>and then the living</span></div></div></div></div><div class="row-block" data-para="1852"><h3 class="row-title" data-para="1852">Then judgement on …</h3><div class="para" data-para="1852"><div class="col col-photo" data-photo-pct="31.8" data-col="1853" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.36.20.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1854" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… the beast</span><span class="bit">and the wicked who<br>persecuted those of faith</span></div></div></div></div><div class="row-block" data-para="1856"><h3 class="row-title" data-para="1856">Then Jesus reigns …</h3><div class="para" data-para="1856"><div class="col col-photo" data-photo-pct="31.8" data-col="1857" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.37.43.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1858" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… from Jerusalem<br>over the nations</span><span class="bit">who then choose<br>to worship Yahweh</span></div></div></div></div><div class="row-block" data-para="1860"><h3 class="row-title" data-para="1860">Jesus reigns with …</h3><div class="para" data-para="1860"><div class="col col-photo" data-photo-pct="31.8" data-col="1861" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.38.36.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1862" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… His saints<br>over the nations</span><span class="bit">for 1,000 years</span></div></div></div></div><div class="row-block" data-para="1864"><h3 class="row-title" data-para="1864">After 1,000 years …</h3><div class="para" data-para="1864"><div class="col col-photo" data-photo-pct="31.8" data-col="1865" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.40.26.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1866" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… Jesus delivers His kingdom<br>to God the Father</span><span class="bit">who…</span></div></div></div></div><div class="row-block" data-para="1868"><h3 class="row-title" data-para="1868">Descends from heaven…</h3><div class="para" data-para="1868"><div class="col col-photo" data-photo-pct="31.8" data-col="1869" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-18%20at%2018.41.22.webp" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1870" style="flex:3.0 1 0"><div class="col-text"><span class="bit">… and dwells with mankind</span><span class="bit">on a new heaven and earth</span><span class="bit">with the people of faith</span><span class="bit">forever and ever</span></div></div></div></div><div class="row-block" data-para="1872"><div class="para" data-para="1872"><div class="col" data-col="1873" style="flex:1.0 1 0"><div class="col-text"><span class="bit"><video class="col-vid" src="/sites/Romans/images/Chapter 4 - The Promise of Life/king-of-kings-web.mp4" data-speed="100" controls playsinline preload="metadata" contenteditable="false"></video></span></div></div></div></div><div class="row-block" data-para="1874"><h3 class="row-title" data-para="1874">God’s Promise of Life</h3><div class="para" data-para="1874"><div class="col col-photo" data-photo-pct="31.8" data-col="1875" style="flex:0.35 1 0"><div class="col-text"><span class="bit"><img class="col-pic" src="/sites/Romans/images/Chapter%204%20-%20The%20Promise%20of%20Life/Screenshot%202026-11-19%20at%2009.07.28.jpeg" alt="" style="box-sizing: border-box;" /></span></div></div><div class="col-split" data-split="0"></div><div class="col" data-col="1876" style="flex:3.0 1 0"><div class="col-text"><span class="bit">To those with the faith of Abraham</span><span class="bit">Eternal Life dwelling with</span><span class="bit">God on earth.</span><span class="bit">”The path of life;<br>in Your presence is fullness of joy”</span><span class="bit"><br></span></div></div></div></div></div></div></div>
   </main>
-  <div class="tab-dock-end"><div class="tabs"><a class="tab" href="index.html">Contents</a><button type="button" class="tab active" data-tab="s1" data-sec="1108">The Promise of Life</button><button type="button" class="tab" data-tab="s2" data-sec="1587">Audio Slideshow</button><button type="button" class="tab tab-notes" data-tab="s-fn">Footnotes</button></div></div>
+  <div class="tab-dock-end"><div class="tabs"><a class="tab" href="index.html">Contents</a><button type="button" class="tab active" data-tab="s1" data-sec="1108">The Promise of Life</button><button type="button" class="tab" data-tab="s2" data-sec="1587">Audio Slideshow</button><button type="button" class="tab tab-notes" data-notes-toggle="1">Scripture References</button></div></div>
   
-  <div class="page-nav-bar page-nav-bar-bottom"><a class="page-nav prev" href="1-chapter-2.html#s1" aria-label="Chapter 2"><span class="page-nav-word">Prev Page</span><span class="page-nav-tip">Chapter 2</span></a><span class="page-nav-name">Chapter 4</span><span class="page-nav next"></span></div>
+  <div class="page-nav-bar page-nav-bar-bottom"><a class="page-nav prev" href="1-chapter-2.html#s1" aria-label="Chapter 2"><span class="page-nav-word">Prev Page</span><span class="page-nav-tip">Chapter 2</span></a><span class="page-nav-name">Chapter 4</span><a class="page-nav next" href="3-chapter-5.html#s1" aria-label="Chapter 5"><span class="page-nav-word">Next Page</span><span class="page-nav-tip">Chapter 5</span></a></div>
   <footer class="date-updated">Updated: <span class="ew-date-updated"></span></footer>
   
   </div>
@@ -2767,6 +2795,9 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
       if (v === "1") return true;
       if (v === "0") return false;
     } catch (e) {}
+    var pageDef = document.documentElement.getAttribute("data-notes-default");
+    if (pageDef === "on") return true;
+    if (pageDef === "off") return false;
     return !!defaults.notes;
   }
   var pageZ = read(PAGE_KEY, 1);
@@ -2815,6 +2846,12 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     document.querySelectorAll(".tab-notes").forEach(function(b){
       b.classList.toggle("on", notesOn);
     });
+    document.querySelectorAll(".ew-audio-fnbtn").forEach(function(b){
+      b.textContent = "On/Off";
+      b.setAttribute("title", "On/Off");
+      b.setAttribute("aria-label", "Scripture References On/Off");
+      b.setAttribute("aria-pressed", notesOn ? "true" : "false");
+    });
   }
   function nudge(which, dir) {
     var cur = which === "page" ? pageZ : fontZ;
@@ -2859,7 +2896,7 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
   });
   apply();
 })();
-</script><script>window.ewDefaults={"notes": true}</script><script>window.ewFolder="Romans"</script><script>
+</script><script>window.ewDefaults={"notes": false}</script><script>window.ewFolder="Romans"</script><script>
 (function(){
   if (window.ewDetailsBound) return;
   window.ewDetailsBound = true;
@@ -2900,7 +2937,7 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     setOpen(btn, !btn.classList.contains("open"));
   });
 })();
-</script><script>window.EW_GLOSSARY_SRC="glossary.json?v=52ae54a5";</script><script src="footnotes.js?v=df2afeef"></script><script defer src="bible.js?v=f33a23a3"></script><script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script><script defer src="/_vercel/speed-insights/script.js"></script><script>
+</script><script>window.EW_GLOSSARY_SRC="glossary.json?v=52ae54a5";</script><script src="footnotes.js?v=df2afeef"></script><script defer src="bible.js?v=3f0a200b"></script><script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script><script defer src="/_vercel/speed-insights/script.js"></script><script>
 (function(){
   var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var last = "";
@@ -3051,7 +3088,7 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     catch (e) { return {}; }
   }
   function rows(p){
-    return p.querySelectorAll(".row-block");
+    return p.querySelectorAll(p.classList && p.classList.contains("ew-builds-hidden") ? ".row-block:not([data-build-step])" : ".row-block");
   }
   function $(p, sel){ return p.querySelector(sel); }
   function joinUrl(base, file){
@@ -3088,7 +3125,8 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     tcell.hidden = true;
     tcell.setAttribute("role", "region");
     tcell.setAttribute("aria-label", "Slide text");
-    tcell.innerHTML = '<div class="ew-audio-textbody"></div>';
+    var canEdit = !!document.querySelector("[contenteditable='true']");
+    tcell.innerHTML = '<div class="ew-audio-textbody"' + (canEdit ? ' contenteditable="true"' : '') + '></div>';
     var sub0 = p.querySelector(".subsec");
     if (sub0 && sub0.parentNode === p) p.insertBefore(tcell, sub0.nextSibling);
     else p.appendChild(tcell);
@@ -3097,6 +3135,7 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     bar.hidden = true;
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Slideshow controls");
+    var notesOn = !document.documentElement.classList.contains("ew-notes-off");
     bar.innerHTML =
       '<div class="ew-audio-controls">' +
       '<div class="ew-audio-modes" role="group" aria-label="Mode" title="Mode">' +
@@ -3108,8 +3147,11 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
       '<button type="button" class="ew-audio-btn" data-act="next" title="Next slide" aria-label="Next slide">'+icon("next")+"</button>" +
       '<button type="button" class="ew-audio-btn" data-act="sound" title="Mute" aria-label="Mute">'+icon("sound")+"</button>" +
       '<label class="ew-audio-vol" title="Volume"><span class="ew-audio-vol-lbl">Volume</span><input type="range" min="0" max="1" step="0.01" value="1" title="Volume" aria-label="Volume"></label>' +
-      '<span class="ew-audio-textlabel">Audio text</span>' +
-      '<button type="button" class="ew-audio-textbtn" aria-pressed="false" title="At the side" aria-label="At the side">At the side</button>' +
+      '<span class="ew-audio-pair"><span class="ew-audio-textlabel">Audio text</span>' +
+      '<button type="button" class="ew-audio-textbtn" aria-pressed="false" title="On/Off" aria-label="Audio text On/Off">On/Off</button></span>' +
+      '<span class="ew-audio-pair"><span class="ew-audio-textlabel">Scripture References</span>' +
+      '<button type="button" class="ew-audio-fnbtn" data-notes-toggle="1" aria-pressed="'+(notesOn?"true":"false")+'" title="On/Off" aria-label="Scripture References On/Off">On/Off</button></span>' +
+      (hasBuilds(p) ? '<span class="ew-audio-pair"><span class="ew-audio-textlabel">Build-ups</span><button type="button" class="ew-audio-buildbtn" aria-pressed="'+(p.classList.contains("ew-builds-hidden")?"false":"true")+'" title="On/Off" aria-label="Build-ups On/Off">On/Off</button></span>' : "") +
       '<button type="button" class="ew-audio-btn" data-act="full" title="Full screen" aria-label="Full screen">'+icon("full")+"</button>" +
       "</div>" +
       '<div class="ew-audio-progress">' +
@@ -3166,27 +3208,149 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
   function showFileName(){
     return showDocTitle().replace(/[\\\/:*?"<>|\u2014\u2013]+/g, " ").replace(/\s+/g, " ").trim() + " - Slideshow.pdf";
   }
+  function textAlignOf(el){
+    if (!el) return "left";
+    var a = "";
+    try { a = String((window.getComputedStyle(el).textAlign || "")).toLowerCase(); } catch (e) {}
+    if (a === "center" || a === "-webkit-center") return "center";
+    if (a === "right" || a === "end" || a === "-webkit-right") return "right";
+    return "left";
+  }
+  function wordText(w){ return w && typeof w === "object" ? String(w.t || "") : String(w == null ? "" : w); }
+  function wordAlign(w, fallback){ return (w && typeof w === "object" && w.align) ? w.align : (fallback || "left"); }
+  function cssColor(c){
+    var m = String(c || "").match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?/);
+    if (!m) return null;
+    var a = m[4] == null ? 1 : parseFloat(m[4]);
+    if (!(a > 0)) return null;
+    return { r: +m[1], g: +m[2], b: +m[3], a: a };
+  }
+  function colorHex(c){
+    if (!c) return "";
+    return "#" + [c.r, c.g, c.b].map(function(n){ return ("0" + Math.round(n).toString(16)).slice(-2); }).join("");
+  }
+  function colorPdf(c){
+    if (!c) return "0 0 0";
+    return (c.r / 255).toFixed(3) + " " + (c.g / 255).toFixed(3) + " " + (c.b / 255).toFixed(3);
+  }
+  function titleStyle(el, kind){
+    if (!el) return null;
+    var text = el.textContent.replace(/\s+/g, " ").trim();
+    if (!text) return null;
+    var cs;
+    try { cs = window.getComputedStyle(el); } catch (e) { cs = null; }
+    if (!cs) return { kind: kind || "title", text: text, fontSize: 16, fontWeight: "700", fontStyle: "normal", align: "left", color: null, bg: null, padT: 0, padR: 0, padB: 0, padL: 0, borderTop: 0, borderTopColor: null, marginTop: 0, marginBottom: 0 };
+    var bg = cssColor(cs.backgroundColor);
+    if (bg && (bg.a < 0.05 || (bg.r > 250 && bg.g > 250 && bg.b > 250))) bg = null;
+    return {
+      kind: kind || "title",
+      text: text,
+      fontSize: parseFloat(cs.fontSize) || 16,
+      fontWeight: cs.fontWeight,
+      fontStyle: cs.fontStyle,
+      align: textAlignOf(el),
+      underline: /underline/.test(String(cs.textDecorationLine || cs.textDecoration || "")),
+      color: cssColor(cs.color),
+      bg: bg,
+      padT: parseFloat(cs.paddingTop) || 0,
+      padR: parseFloat(cs.paddingRight) || 0,
+      padB: parseFloat(cs.paddingBottom) || 0,
+      padL: parseFloat(cs.paddingLeft) || 0,
+      borderTop: parseFloat(cs.borderTopWidth) || 0,
+      borderTopColor: cssColor(cs.borderTopColor),
+      marginTop: parseFloat(cs.marginTop) || 0,
+      marginBottom: parseFloat(cs.marginBottom) || 0
+    };
+  }
+  function styleAttr(st){
+    if (!st) return "";
+    var parts = ["font-family:Arial,Helvetica,sans-serif", "font-size:" + st.fontSize + "px", "font-weight:" + (st.fontWeight || "700"), "font-style:" + (st.fontStyle || "normal"), "text-align:" + (st.align || "left"), "box-sizing:border-box"];
+    if (st.underline) parts.push("text-decoration:underline");
+    if (st.color) parts.push("color:" + colorHex(st.color));
+    if (st.bg) parts.push("background:" + colorHex(st.bg));
+    parts.push("padding:" + [st.padT, st.padR, st.padB, st.padL].map(function(n){ return n + "px"; }).join(" "));
+    if (st.borderTop) parts.push("border-top:" + st.borderTop + "px solid " + (st.borderTopColor ? colorHex(st.borderTopColor) : "#aaaaaa"));
+    parts.push("margin:" + (st.marginTop || 0) + "px 0 " + (st.marginBottom || 0) + "px 0");
+    return parts.join(";");
+  }
+  function titleHtml(st, tag){
+    if (!st || !st.text) return "";
+    tag = tag || "div";
+    var cls = "ew-ps-title ew-ps-al-" + (st.align || "left") + (st.kind ? " ew-ps-title-" + st.kind : "");
+    return "<" + tag + ' class="' + cls + '" style="' + styleAttr(st) + '">' + escH(st.text) + "</" + tag + ">";
+  }
+  function firstHeadingOf(sub){
+    if (!sub) return null;
+    for (var ch = sub.firstElementChild; ch; ch = ch.nextElementSibling) {
+      if (ch.tagName === "H2") return ch;
+    }
+    return null;
+  }
+  function chooseShowData(data, opts){
+    opts = opts || { slides: true, text: true };
+    var res = (data || []).map(function(s){
+      return {
+        n: s.n, title: s.title, titleAlign: s.titleAlign || "left", textAlign: s.textAlign || "left",
+        titleStyle: s.titleStyle || null, preTitles: s.preTitles || [],
+        colTitles: opts.slides ? (s.colTitles || {}) : {},
+        alt: s.alt, kind: s.kind,
+        img: opts.slides ? s.img : "",
+        words: opts.slides ? (s.words || []) : [],
+        text: opts.text ? s.text : "",
+        notes: opts.slides ? (s.notes || []) : [],
+        compact: !!(opts.slides && s.compact)
+      };
+    }).filter(function(s){
+      if (opts.slides) return true;
+      return !!s.text;
+    });
+    res.header = (data && data.header) || null;
+    return res;
+  }
   function showSlidesData(p){
     var cf = cfg(p), out = [];
     var blocks = rows(p);
+    var tcell = document.querySelector(".ew-audio-tcell");
+    var audioAlign = textAlignOf(tcell);
     for (var i = 0; i < blocks.length; i++) {
       var rb = blocks[i];
       var para = rb.querySelector(".para");
       var t = rb.querySelector(".row-title");
+      var preTitles = [];
+      var sub = rb.closest ? rb.closest(".subsec") : null;
+      var h2 = firstHeadingOf(sub);
+      if (h2 && sub && sub.querySelector(".row-block") === rb) {
+        var subSt = titleStyle(h2, "sub");
+        // Job 333: the first (teal) subsection header is printed once at the very top of the document, not with slide 1.
+        if (subSt && !out.header && i === 0) out.header = subSt;
+        else if (subSt) preTitles.push(subSt);
+      }
+      var colTitles = {};
+      if (para) {
+        para.querySelectorAll(".col").forEach(function(c){
+          var st = titleStyle(c.querySelector(".col-title"), "col");
+          if (!st) return;
+          if (c.classList.contains("col-photo")) colTitles.photo = st;
+          else if (c.classList.contains("col-footnotes")) colTitles.notes = st;
+          else if (!colTitles.words) colTitles.words = st;
+        });
+      }
       var img = rb.querySelector("img.col-pic") || rb.querySelector("img");
       var media = rb.querySelector("video, iframe, audio");
-      var sd = (cf.slides || [])[i] || {};
+      var sd = slides(p)[i] || {};
       var title = t ? t.textContent.replace(/\s+/g, " ").trim() : "";
       var words = [];
       if (para) {
         para.querySelectorAll(".col:not(.col-photo):not(.col-footnotes)").forEach(function(c){
+          var colAlign = textAlignOf(c);
           var cl = c.cloneNode(true);
+          cl.querySelectorAll(".col-title").forEach(function(f){ if (f.parentNode) f.parentNode.removeChild(f); });
           cl.querySelectorAll(".fn").forEach(function(f){ if (f.parentNode) f.parentNode.removeChild(f); });
           cl.querySelectorAll("br").forEach(function(br){ br.parentNode.replaceChild(document.createTextNode("\n"), br); });
           cl.querySelectorAll(".bit").forEach(function(b){ b.appendChild(document.createTextNode("\n")); });
           cl.textContent.split("\n").forEach(function(line){
             line = line.replace(/\s+/g, " ").trim();
-            if (line) words.push(line);
+            if (line) words.push({ t: line, align: colAlign });
           });
         });
       }
@@ -3203,28 +3367,535 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
       var poster = (media && media.tagName === "VIDEO") ? (media.getAttribute("poster") || "") : "";
       var compact = !!media || !!sd.video || !!sd.song || /^(video|song)\b/i.test(title);
       var src = img ? (img.currentSrc || img.src || "") : (poster ? new URL(poster, location.href).href : "");
-      out.push({ n: i + 1, title: title, img: src, alt: img ? (img.getAttribute("alt") || "") : "", words: words,
-        text: String(sd.text || "").trim(), notes: notes, compact: compact, kind: /song/i.test(title) || sd.song ? "Song" : "Video" });
+      out.push({ n: i + 1, title: title, titleAlign: textAlignOf(t), titleStyle: titleStyle(t, "row"), preTitles: preTitles, colTitles: colTitles,
+        img: src, alt: img ? (img.getAttribute("alt") || "") : "", words: words,
+        text: String(sd.text || "").trim(), textAlign: audioAlign, notes: notes, compact: compact, kind: /song/i.test(title) || sd.song ? "Song" : "Video" });
     }
     return out;
   }
 
-  function printShow(p, btn){
+  function showExportChoice(kind, done){
+    var old = document.getElementById("ew-show-choice");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement("div");
+    box.id = "ew-show-choice";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-labelledby", "ew-show-choice-title");
+    var goLab = kind === "download" ? "Download" : "Print";
+    box.innerHTML = '<div class="ew-show-choice-card">' +
+      '<p id="ew-show-choice-title" class="ew-show-choice-title">' + goLab + "</p>" +
+      '<label class="ew-show-choice-opt"><input type="checkbox" data-choice="slides" checked> Slides</label>' +
+      '<label class="ew-show-choice-opt"><input type="checkbox" data-choice="text" checked> Audio text</label>' +
+      '<div class="ew-show-choice-btns">' +
+        '<button type="button" class="ew-show-act" data-choice="go">' + goLab + "</button>" +
+        '<button type="button" class="ew-show-choice-cancel" data-choice="cancel">Cancel</button>' +
+      "</div></div>";
+    // Job 331: while the slideshow is full-screen (Play) only the full-screen element is drawn, so the pop-up goes inside it.
+    var hostEl = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+    hostEl.appendChild(box);
+    function rehome(){
+      var fe = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+      if (box.parentNode && box.parentNode !== fe) fe.appendChild(box);
+    }
+    document.addEventListener("fullscreenchange", rehome);
+    document.addEventListener("webkitfullscreenchange", rehome);
+    var slidesEl = box.querySelector("[data-choice='slides']");
+    var textEl = box.querySelector("[data-choice='text']");
+    var go = box.querySelector("[data-choice='go']");
+    function sync(){
+      var ok = !!(slidesEl.checked || textEl.checked);
+      go.disabled = !ok;
+      go.setAttribute("aria-disabled", ok ? "false" : "true");
+    }
+    function close(){
+      window.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("fullscreenchange", rehome);
+      document.removeEventListener("webkitfullscreenchange", rehome);
+      if (box.parentNode) box.parentNode.removeChild(box);
+    }
+    function onKey(ev){
+      if (ev.key === "Escape") { ev.preventDefault(); close(); }
+      else if (ev.key === "Enter" && !go.disabled) { ev.preventDefault(); confirm(); }
+    }
+    function confirm(){
+      if (go.disabled) return;
+      var opts = { slides: !!slidesEl.checked, text: !!textEl.checked };
+      close();
+      done(opts);
+    }
+    ["mousedown", "mouseup", "pointerdown", "pointerup", "dblclick", "contextmenu"].forEach(function(t){
+      box.addEventListener(t, function(ev){ ev.stopPropagation(); });
+    });
+    box.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (ev.target === box) { close(); return; }
+      var b = ev.target.closest("[data-choice='go'], [data-choice='cancel']");
+      if (!b) return;
+      if (b.getAttribute("data-choice") === "cancel") close();
+      else confirm();
+    });
+    box.addEventListener("change", sync);
+    sync();
+    window.addEventListener("keydown", onKey, true);
+    try { go.focus(); } catch (e) {}
+  }
+  // Job 336 (Sir, 3 Dec 2026 22:19-22:20): Print and Download are a faithful copy of the slides as the slideshow draws them.
+  // Each slide is shown in turn and copied exactly as drawn: positions, colours, backgrounds, borders, shadows, text sizes and spacing,
+  // so every heading sits beside its picture as on screen. The copy is scaled as one piece (same picture-to-text proportions as on screen)
+  // so five slides fit on each A4 page; a slide is never split. The teal subsection header is copied once at the very top.
+  // Job 337: a small "Slide N" label sits just above each slide, on the same page; slides shrink slightly if needed so five still fit.
+  var PF = { W: 680, H: 1009, GAP: 12, PT: 0.75, M: 28.35 };
+  function pfVisible(el, cs){
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+    if (el.closest && el.closest(".fn-tip, [hidden], .ew-audio-bar, .ew-show-actions, .ew-audio-launch-wrap, .ew-audio-launch, script, style, audio, #ew-show-choice")) return false;
+    return true;
+  }
+  function pfShadow(cs){
+    var s = cs.boxShadow;
+    if (!s || s === "none" || /inset/.test(s)) return null;
+    var m = s.match(/(rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?(?:\s+(-?[\d.]+)px)?/);
+    if (!m) return null;
+    var c = cssColor(m[1]);
+    if (!c) return null;
+    return { c: c, dx: +m[2], dy: +m[3], blur: +(m[4] || 0), spread: +(m[5] || 0) };
+  }
+  function pfUnder(el, stop){
+    for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+      var cs = window.getComputedStyle(e);
+      if (/underline/.test(String(cs.textDecorationLine || cs.textDecoration || ""))) return cssColor(cs.textDecorationColor) || cssColor(cs.color);
+      if (e === stop) break;
+    }
+    return null;
+  }
+  function pfBaseBg(el){
+    for (var e = el.parentElement; e; e = e.parentElement) {
+      var c = cssColor(window.getComputedStyle(e).backgroundColor);
+      if (c && c.a > 0.5) return c;
+    }
+    return { r: 255, g: 255, b: 255, a: 1 };
+  }
+  function pfMeasure(t, cs, fs){
+    if (!MEASURE) MEASURE = document.createElement("canvas").getContext("2d");
+    MEASURE.font = (cs.fontStyle !== "normal" ? "italic " : "") + (cs.fontWeight || "400") + " " + fs + "px " + (cs.fontFamily || "Arial");
+    return MEASURE.measureText(t).width;
+  }
+  function pfSnap(root, base){
+    var R = root.getBoundingClientRect();
+    var items = [], x0 = 0, y0 = 0, x1 = R.width, y1 = R.height;
+    function grow(x, y, w, h){ x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h); }
+    var els = [root].concat(Array.prototype.slice.call(root.querySelectorAll("*")));
+    els.forEach(function(el){
+      var cs = window.getComputedStyle(el);
+      if (!pfVisible(el, cs)) return;
+      var r = el.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) return;
+      var b = { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height };
+      var sh = pfShadow(cs);
+      if (sh) {
+        items.push({ t: "shadow", x: b.x, y: b.y, w: b.w, h: b.h, dx: sh.dx, dy: sh.dy, blur: sh.blur, spread: sh.spread, c: sh.c });
+        var ext = sh.blur + Math.max(0, sh.spread);
+        grow(b.x + sh.dx - ext, b.y + sh.dy - ext, b.w + 2 * ext, b.h + 2 * ext);
+      }
+      // the slide's own background is the slideshow panel colour showing through it
+      if (el === root && base) items.push({ t: "rect", x: 0, y: 0, w: R.width, h: R.height, c: pfBaseBg(root) });
+      var bg = cssColor(cs.backgroundColor);
+      if (bg) items.push({ t: "rect", x: b.x, y: b.y, w: b.w, h: b.h, c: bg });
+      [["Top", b.x, b.y, b.x + b.w, b.y], ["Bottom", b.x, b.y + b.h, b.x + b.w, b.y + b.h], ["Left", b.x, b.y, b.x, b.y + b.h], ["Right", b.x + b.w, b.y, b.x + b.w, b.y + b.h]].forEach(function(s){
+        var w = parseFloat(cs["border" + s[0] + "Width"]) || 0, st = cs["border" + s[0] + "Style"], c = cssColor(cs["border" + s[0] + "Color"]);
+        if (!(w > 0) || st === "none" || st === "hidden" || !c) return;
+        var o = w / 2, horiz = s[0] === "Top" || s[0] === "Bottom", sign = (s[0] === "Top" || s[0] === "Left") ? 1 : -1;
+        items.push({ t: "line", x1: s[1] + (horiz ? 0 : sign * o), y1: s[2] + (horiz ? sign * o : 0), x2: s[3] + (horiz ? 0 : sign * o), y2: s[4] + (horiz ? sign * o : 0), w: w, c: c });
+      });
+      if (el.tagName === "IMG") {
+        var ix = b.x, iy = b.y, iw = b.w, ih = b.h, nw = el.naturalWidth, nh = el.naturalHeight, fit = cs.objectFit;
+        if (nw > 0 && nh > 0 && (fit === "contain" || fit === "scale-down")) {
+          var kk = Math.min(b.w / nw, b.h / nh);
+          if (fit === "scale-down") kk = Math.min(1, kk);
+          iw = nw * kk; ih = nh * kk; ix = b.x + (b.w - iw) / 2; iy = b.y + (b.h - ih) / 2;
+        }
+        items.push({ t: "img", x: ix, y: iy, w: iw, h: ih, src: el.currentSrc || el.src || "" });
+      } else if (el.tagName === "VIDEO" || el.tagName === "IFRAME") {
+        var pst = el.getAttribute("poster");
+        items.push({ t: "media", x: b.x, y: b.y, w: b.w, h: b.h, src: pst ? new URL(pst, location.href).href : "", kind: el.tagName === "VIDEO" ? "Video" : "Media" });
+      }
+    });
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), tn;
+    while ((tn = walker.nextNode())) {
+      var pe = tn.parentElement;
+      if (!pe) continue;
+      var cs = window.getComputedStyle(pe);
+      if (!pfVisible(pe, cs)) continue;
+      var s = tn.nodeValue, re = /\S+/g, m, words = [];
+      while ((m = re.exec(s))) {
+        var rg = document.createRange();
+        rg.setStart(tn, m.index);
+        rg.setEnd(tn, m.index + m[0].length);
+        var rs = rg.getClientRects();
+        if (!rs.length || !(rs[0].width > 0)) continue;
+        words.push({ s: m.index, e: m.index + m[0].length, l: rs[0].left, t: rs[0].top, r: rs[0].right, b: rs[0].bottom });
+      }
+      if (!words.length) continue;
+      var col = cssColor(cs.color) || { r: 0, g: 0, b: 0, a: 1 }, ul = pfUnder(pe, root);
+      var fw = parseInt(cs.fontWeight, 10) || (/bold/.test(cs.fontWeight) ? 700 : 400), fs = parseFloat(cs.fontSize) || 16;
+      var runs = [], cur = null;
+      words.forEach(function(w){
+        if (cur && Math.abs(w.t - cur.t) < 2 && w.l >= cur.r - 1) { cur.e = w.e; cur.r = w.r; cur.b = Math.max(cur.b, w.b); }
+        else { cur = { s: w.s, e: w.e, l: w.l, t: w.t, r: w.r, b: w.b }; runs.push(cur); }
+      });
+      runs.forEach(function(u){
+        var txt = s.slice(u.s, u.e).replace(/\s+/g, " ");
+        var mw = pfMeasure(txt, cs, fs), z = mw > 0 ? (u.r - u.l) / mw : 1;
+        if (!(z > 0.2 && z < 5)) z = 1;
+        items.push({ t: "text", s: txt, x: u.l - R.left, y: u.t - R.top, w: u.r - u.l, h: u.b - u.t, fs: fs * z, bold: fw >= 600, it: cs.fontStyle !== "normal", c: col, ul: ul });
+      });
+    }
+    return { w: R.width, h: R.height, bx: x0, by: y0, bw: x1 - x0, bh: y1 - y0, items: items };
+  }
+  // A header that is not drawn at this moment (e.g. hidden in full screen) is copied from its own style instead.
+  function pfHeader(h2, w){
+    if (!h2) return null;
+    var r = h2.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) return pfSnap(h2, false);
+    var st = titleStyle(h2, "sub");
+    if (!st) return null;
+    var fs = st.fontSize, lh = fs * 1.15, h = st.padT + st.padB + Math.max(lh, fs * 1.4), items = [];
+    if (st.bg) items.push({ t: "rect", x: 0, y: 0, w: w, h: h, c: st.bg });
+    var bold = parseInt(st.fontWeight, 10) >= 600 || /bold/i.test(String(st.fontWeight || ""));
+    var tw = textW(st.text, bold ? "B" : "R", fs), tx = st.padL;
+    if (st.align === "center") tx = (w - tw) / 2; else if (st.align === "right") tx = w - st.padR - tw;
+    items.push({ t: "text", s: st.text, x: tx, y: (h - lh) / 2, w: tw, h: lh, fs: fs, bold: bold, it: st.fontStyle !== "normal", c: st.color || { r: 0, g: 0, b: 0, a: 1 }, ul: st.underline ? (st.color || { r: 0, g: 0, b: 0, a: 1 }) : null });
+    return { w: w, h: h, bx: 0, by: 0, bw: w, bh: h, items: items };
+  }
+  function pfCollect(p, cb){
+    var blocks = Array.prototype.slice.call(rows(p)), saved = state.idx || 0, out = [], sd = slides(p), header = null, firstSub = null;
+    if (state.playing) { try { pause(p); } catch (e) {} }
+    var tAlign = textAlignOf(document.querySelector(".ew-audio-tcell"));
+    var i = 0;
+    function step(){
+      if (i >= blocks.length) {
+        showVisual(p, saved);
+        var w = 0;
+        out.forEach(function(s){ w = Math.max(w, s.w); });
+        if (header && header.fallback) header = pfHeader(header.fallback, w || 800);
+        out.forEach(function(s){ if (s.preEl) { s.pre = pfHeader(s.preEl, w || 800); delete s.preEl; } });
+        cb({ header: header, slides: out, textAlign: tAlign });
+        return;
+      }
+      showVisual(p, i);
+      requestAnimationFrame(function(){
+        setTimeout(function(){
+          var rb = blocks[i], sub = rb.closest ? rb.closest(".subsec") : null, h2 = firstHeadingOf(sub);
+          var s = pfSnap(rb, true);
+          s.text = String((sd[i] || {}).text || "").trim();
+          if (h2 && sub.querySelector(".row-block") === rb) {
+            var hr = h2.getBoundingClientRect(), vis = hr.width > 0 && hr.height > 0;
+            if (!firstSub) { firstSub = sub; header = vis ? pfSnap(h2, false) : { fallback: h2 }; }
+            else if (vis) s.pre = pfSnap(h2, false);
+            else s.preEl = h2;
+          }
+          out.push(s);
+          i++;
+          step();
+        }, 180);
+      });
+    }
+    step();
+  }
+  // Pages in CSS pixels (A4, 10 mm margins). Slides only: exactly five per page, never split across pages. With the audio text: as many as fit, each slide kept on the same page as all its text; if the text is longer than one page, the slide stays with the start of the text.
+  function pfLayout(d, withText){
+    var maxW = 1, list = d.slides;
+    list.forEach(function(s){ maxW = Math.max(maxW, s.bw); if (s.pre) maxW = Math.max(maxW, s.pre.bw); });
+    if (d.header) maxW = Math.max(maxW, d.header.bw);
+    var LS = 9, LH = 12, LG = 3;
+    var k = (0.62 * PF.W) / maxW;
+    for (var a = 0; a < list.length; a += 5) {
+      var sum = a === 0 && d.header ? d.header.bh : 0, n = a === 0 && d.header ? 1 : 0, labs = 0;
+      for (var j = a; j < Math.min(a + 5, list.length); j++) { sum += list[j].bh + (list[j].pre ? list[j].pre.bh : 0); n += list[j].pre ? 2 : 1; labs++; }
+      if (sum > 0) k = Math.min(k, (PF.H - (n - 1) * PF.GAP - labs * (LH + LG)) / sum);
+    }
+    var slideW = maxW * k, left = (PF.W - slideW) / 2, pages = [], pg = null, y = 0, onPage = 0;
+    function newPage(){ pg = { els: [] }; pages.push(pg); y = 0; onPage = 0; }
+    function place(s){
+      pg.els.push({ snap: s, x: left - s.bx * k, y: y - s.by * k, k: k });
+      y += s.bh * k + PF.GAP;
+    }
+    newPage();
+    if (d.header) place(d.header);
+    var TS = 12, TL = 15, TW = maxW * k, textW = PF.W, textLeft = 0;
+    list.forEach(function(s, si){
+      var lines = withText && s.text ? wrapText(s.text, "R", TS, textW) : [];
+      var slideNeed = (LH + LG) + s.bh * k + (s.pre ? s.pre.bh * k + PF.GAP : 0);
+      var textNeed = lines.length ? 4 + lines.length * TL + PF.GAP : 0;
+      var need = slideNeed + textNeed;
+      if (withText) {
+        var startNeed = slideNeed + (lines.length ? 4 + TL : 0);
+        if (y + need > PF.H) {
+          if (onPage > 0) newPage();
+          else if (y > 0 && y + startNeed > PF.H) newPage();
+        } else if (y > 0 && y + startNeed > PF.H) {
+          newPage();
+        }
+      } else {
+        if (onPage >= 5) newPage();
+        if (y > 0 && y + slideNeed > PF.H) newPage();
+      }
+      onPage++;
+      if (s.pre) place(s.pre);
+      pg.els.push({ label: "Slide " + (si + 1), x: left, y: y, w: TW, size: LS });
+      y += LH + LG;
+      place(s);
+      if (lines.length) {
+        y -= PF.GAP - 4;
+        lines.forEach(function(l){
+          if (y + TL > PF.H) newPage();
+          pg.els.push({ line: l, x: textLeft, y: y, w: textW, size: TS, lead: TL, align: d.textAlign || "left" });
+          y += TL;
+        });
+        y += PF.GAP;
+      }
+    });
+    pages.k = k;
+    window.ewShowPdfPerPage = pages.map(function(p){ return p.els.filter(function(e){ return e.snap && list.indexOf(e.snap) >= 0; }).length; });
+    window.ewShowPdfScale = k;
+    return pages;
+  }
+  function pfRgba(c){ return c ? "rgba(" + Math.round(c.r) + "," + Math.round(c.g) + "," + Math.round(c.b) + "," + (c.a == null ? 1 : c.a) + ")" : "#000"; }
+  function pfN(n){ return (Math.round(n * 100) / 100) + "px"; }
+  function pfPageHtml(pg){
+    var h = "";
+    pg.els.forEach(function(e){
+      if (e.label) {
+        h += '<div style="position:absolute;left:' + pfN(e.x) + ";top:" + pfN(e.y) + ";width:" + pfN(e.w) + ";font:" + e.size + "px/" + e.size + 'px Arial,Helvetica,sans-serif;color:#666;white-space:pre">' + escH(e.label) + "</div>";
+        return;
+      }
+      if (e.line != null) {
+        h += '<div style="position:absolute;left:' + pfN(e.x) + ";top:" + pfN(e.y) + ";width:" + pfN(e.w) + ";font:" + e.size + "px/" + e.lead + "px Arial,Helvetica,sans-serif;color:#000;white-space:pre;text-align:" + e.align + '">' + escH(e.line) + "</div>";
+        return;
+      }
+      var k = e.k, ox = e.x, oy = e.y;
+      e.snap.items.forEach(function(it){
+        var pos = "position:absolute;left:" + pfN(ox + (it.x || 0) * k) + ";top:" + pfN(oy + (it.y || 0) * k) + ";";
+        if (it.t === "shadow") h += '<div style="' + pos + "width:" + pfN(it.w * k) + ";height:" + pfN(it.h * k) + ";box-shadow:" + pfN(it.dx * k) + " " + pfN(it.dy * k) + " " + pfN(it.blur * k) + " " + pfN(it.spread * k) + " " + pfRgba(it.c) + '"></div>';
+        else if (it.t === "rect") h += '<div style="' + pos + "width:" + pfN(it.w * k) + ";height:" + pfN(it.h * k) + ";background:" + pfRgba(it.c) + '"></div>';
+        else if (it.t === "line") {
+          var lx = Math.min(it.x1, it.x2), ly = Math.min(it.y1, it.y2), lw = Math.abs(it.x2 - it.x1), lh = Math.abs(it.y2 - it.y1);
+          if (lw < lh) { lx -= it.w / 2; lw = it.w; } else { ly -= it.w / 2; lh = it.w; }
+          h += '<div style="position:absolute;left:' + pfN(ox + lx * k) + ";top:" + pfN(oy + ly * k) + ";width:" + pfN(Math.max(0.5, lw * k)) + ";height:" + pfN(Math.max(0.5, lh * k)) + ";background:" + pfRgba(it.c) + '"></div>';
+        }
+        else if (it.t === "img") h += '<img src="' + escH(it.src) + '" alt="" style="' + pos + "display:block;margin:0;width:" + pfN(it.w * k) + ";height:" + pfN(it.h * k) + ';max-width:none;max-height:none;object-fit:fill">';
+        else if (it.t === "media") h += '<div style="' + pos + "width:" + pfN(it.w * k) + ";height:" + pfN(it.h * k) + ";background:#222;color:#fff;display:flex;align-items:center;justify-content:center;font:700 " + pfN(Math.max(8, 14 * k)) + ' Arial,Helvetica,sans-serif">' + escH(it.kind || "Video") + "</div>";
+        else if (it.t === "text") h += '<span style="' + pos + "white-space:pre;font-family:Arial,Helvetica,sans-serif;font-size:" + pfN(it.fs * k) + ";line-height:" + pfN(it.h * k) + ";font-weight:" + (it.bold ? 700 : 400) + ";font-style:" + (it.it ? "italic" : "normal") + ";color:" + pfRgba(it.c) + (it.ul ? ";text-decoration:underline;text-decoration-color:" + pfRgba(it.ul) : ";text-decoration:none") + '">' + escH(it.s) + "</span>";
+      });
+    });
+    return h;
+  }
+  function pfPrint(p, btn, opts){
+    if (btn) btn.setAttribute("aria-busy", "true");
+    pfCollect(p, function(d){
+      var pages = pfLayout(d, !!opts.text);
+      var old = document.getElementById("ew-show-print");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var box = document.createElement("div");
+      box.id = "ew-show-print";
+      box.className = "ew-pf";
+      box.innerHTML = pages.map(function(pg, i){
+        return '<div class="ew-pf-page" style="position:relative;overflow:hidden;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;width:' + PF.W + "px;height:" + PF.H + "px;margin:0;padding:0" + (i < pages.length - 1 ? ";break-after:page;page-break-after:always" : "") + '">' + pfPageHtml(pg) + "</div>";
+      }).join("");
+      document.body.appendChild(box);
+      var st = document.getElementById("ew-show-print-page");
+      if (st && st.parentNode) st.parentNode.removeChild(st);
+      st = document.createElement("style");
+      st.id = "ew-show-print-page";
+      st.textContent = "@page{size:A4 portrait;margin:10mm}";
+      document.head.appendChild(st);
+      document.documentElement.classList.add("ew-printing-show");
+      var cleaned = false;
+      function cleanup(){
+        if (cleaned) return;
+        cleaned = true;
+        window.removeEventListener("afterprint", cleanup);
+        document.documentElement.classList.remove("ew-printing-show");
+        if (box.parentNode) box.parentNode.removeChild(box);
+        if (st.parentNode) st.parentNode.removeChild(st);
+        if (btn) btn.removeAttribute("aria-busy");
+      }
+      window.addEventListener("afterprint", cleanup);
+      var imgs = [].slice.call(box.querySelectorAll("img"));
+      Promise.all(imgs.map(function(im){
+        return im.complete ? Promise.resolve() : new Promise(function(r){ im.onload = r; im.onerror = r; });
+      })).then(function(){
+        setTimeout(function(){
+          try { window.print(); } catch (e) {}
+          if (btn) btn.removeAttribute("aria-busy");
+        }, 60);
+      });
+    });
+  }
+  function pfPdf(pages, jpgs, docTitle){
+    var PW = 595.28, PH = 841.89, M = PF.M, T = PF.PT;
+    var FN = function(it){ return it.bold && it.it ? "F4" : (it.bold ? "F2" : (it.it ? "F3" : "F1")); };
+    function X(px){ return (M + px * T).toFixed(2); }
+    function Y(px){ return (PH - M - px * T).toFixed(2); }
+    function rgb(c){ return colorPdf(c); }
+    var gsNames = {}, gsList = [];
+    function gs(a){
+      var key = a.toFixed(2);
+      if (!gsNames[key]) { gsNames[key] = "GS" + (gsList.length + 1); gsList.push({ name: gsNames[key], a: key }); }
+      return gsNames[key];
+    }
+    var out = [], imgN = 0, imgName = {};
+    pages.forEach(function(pg){
+      var ops = [], used = {};
+      pg.els.forEach(function(e){
+        if (e.label) {
+          var lsz = e.size * T, lby = e.y + e.size * 0.8;
+          ops.push("BT /F1 " + lsz.toFixed(2) + " Tf 0.4 0.4 0.4 rg " + X(e.x) + " " + Y(lby) + " Td " + pdfStr(e.label) + " Tj ET");
+          return;
+        }
+        if (e.line != null) {
+          var sz = e.size * T, tw = textW(e.line, "R", e.size), lx = e.x;
+          if (e.align === "center") lx += Math.max(0, (e.w - tw) / 2); else if (e.align === "right") lx += Math.max(0, e.w - tw);
+          var by = e.y + (e.lead - e.size * 1.117) / 2 + e.size * 0.905;
+          if (e.line) ops.push("BT /F1 " + sz.toFixed(2) + " Tf 0 0 0 rg " + X(lx) + " " + Y(by) + " Td " + pdfStr(e.line) + " Tj ET");
+          return;
+        }
+        var k = e.k, ox = e.x, oy = e.y;
+        e.snap.items.forEach(function(it){
+          if (it.t === "shadow") {
+            var n = 5, a = Math.min(0.85, it.c.a == null ? 1 : it.c.a), al = 1 - Math.pow(1 - a, 1 / n), bl = it.blur;
+            // the shadow shows only outside its box, as on screen
+            var ebx = ox + it.x * k, eby = oy + it.y * k, ebw = it.w * k, ebh = it.h * k;
+            ops.push("q 0 0 " + PW + " " + PH + " re " + X(ebx) + " " + Y(eby + ebh) + " " + (ebw * T).toFixed(2) + " " + (ebh * T).toFixed(2) + " re W* n /" + gs(al) + " gs " + rgb(it.c) + " rg");
+            for (var q = 0; q < n; q++) {
+              var ex = it.spread + bl / 2 - (q + 0.5) * bl / n;
+              var sx = ox + (it.x + it.dx - ex) * k, sy = oy + (it.y + it.dy - ex) * k, sw = (it.w + 2 * ex) * k, sh = (it.h + 2 * ex) * k;
+              if (sw > 0 && sh > 0) ops.push(X(sx) + " " + Y(sy + sh) + " " + (sw * T).toFixed(2) + " " + (sh * T).toFixed(2) + " re f");
+            }
+            ops.push("Q");
+          } else if (it.t === "rect") {
+            var rx = ox + it.x * k, ry = oy + it.y * k, rw = it.w * k, rh = it.h * k;
+            var ra = it.c.a == null ? 1 : it.c.a;
+            ops.push((ra < 0.99 ? "q /" + gs(ra) + " gs " : "") + rgb(it.c) + " rg " + X(rx) + " " + Y(ry + rh) + " " + (rw * T).toFixed(2) + " " + (rh * T).toFixed(2) + " re f" + (ra < 0.99 ? " Q" : ""));
+          } else if (it.t === "line") {
+            ops.push(rgb(it.c) + " RG " + Math.max(0.3, it.w * k * T).toFixed(2) + " w " + X(ox + it.x1 * k) + " " + Y(oy + it.y1 * k) + " m " + X(ox + it.x2 * k) + " " + Y(oy + it.y2 * k) + " l S");
+          } else if (it.t === "img" || it.t === "media") {
+            var ix = ox + it.x * k, iy = oy + it.y * k, iw = it.w * k, ih = it.h * k, im = jpgs[it.src];
+            if (im) {
+              if (!imgName[it.src]) imgName[it.src] = "Im" + (++imgN);
+              used[imgName[it.src]] = im;
+              ops.push("q " + (iw * T).toFixed(2) + " 0 0 " + (ih * T).toFixed(2) + " " + X(ix) + " " + Y(iy + ih) + " cm /" + imgName[it.src] + " Do Q");
+            } else if (it.t === "media") {
+              ops.push("0.133 0.133 0.133 rg " + X(ix) + " " + Y(iy + ih) + " " + (iw * T).toFixed(2) + " " + (ih * T).toFixed(2) + " re f");
+              var ms = Math.max(8, 14 * k) * T, mt = it.kind || "Video";
+              ops.push("BT /F2 " + ms.toFixed(2) + " Tf 1 1 1 rg " + X(ix + iw / 2 - textW(mt, "B", ms / T) / 2) + " " + Y(iy + ih / 2 + ms / T * 0.35) + " Td " + pdfStr(mt) + " Tj ET");
+            }
+          } else if (it.t === "text") {
+            var fs = it.fs * k, tx = ox + it.x * k, ty = oy + it.y * k, th = it.h * k;
+            var base = ty + (th - fs * 1.117) / 2 + fs * 0.905;
+            ops.push("BT /" + FN(it) + " " + (fs * T).toFixed(2) + " Tf " + rgb(it.c) + " rg " + X(tx) + " " + Y(base) + " Td " + pdfStr(it.s) + " Tj ET");
+            if (it.ul) {
+              var uy = base + fs * 0.106;
+              ops.push(rgb(it.ul) + " RG " + Math.max(0.3, fs * 0.073 * T).toFixed(2) + " w " + X(tx) + " " + Y(uy) + " m " + X(tx + it.w * k) + " " + Y(uy) + " l S");
+            }
+          }
+        });
+      });
+      out.push({ ops: ops, used: used });
+    });
+    var objs = [];
+    function add(b){ objs.push(b); return objs.length; }
+    var catalogId = add(""), pagesId = add("");
+    var fonts = { F1: "Helvetica", F2: "Helvetica-Bold", F3: "Helvetica-Oblique", F4: "Helvetica-BoldOblique" }, fontRes = "";
+    Object.keys(fonts).forEach(function(f){ fontRes += "/" + f + " " + add("<< /Type /Font /Subtype /Type1 /BaseFont /" + fonts[f] + " /Encoding /WinAnsiEncoding >>") + " 0 R "; });
+    var imgIds = {};
+    var kids = [];
+    out.forEach(function(pg, pi){
+      var foot = "Page " + (pi + 1) + " of " + out.length;
+      pg.ops.push("BT /F1 7 Tf 0.4 0.4 0.4 rg " + (PW - M - textW(foot, "R", 7)).toFixed(2) + " 12 Td " + pdfStr(foot) + " Tj ET");
+      var xo = "";
+      Object.keys(pg.used).forEach(function(nm){
+        var im = pg.used[nm];
+        if (!imgIds[nm]) imgIds[nm] = add("<< /Type /XObject /Subtype /Image /Width " + im.w + " /Height " + im.h +
+          " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + im.data.length + " >>\nstream\n" + im.data + "\nendstream");
+        xo += "/" + nm + " " + imgIds[nm] + " 0 R ";
+      });
+      var gsRes = "";
+      gsList.forEach(function(g){ gsRes += "/" + g.name + " << /Type /ExtGState /ca " + g.a + " /CA " + g.a + " >> "; });
+      var content = pg.ops.join("\n");
+      var cid = add("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+      var pid = add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << " + fontRes + ">> /XObject << " + xo + ">> /ExtGState << " + gsRes + ">> >> /Contents " + cid + " 0 R >>");
+      kids.push(pid + " 0 R");
+    });
+    objs[catalogId - 1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
+    objs[pagesId - 1] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + kids.length + " >>";
+    var infoId = add("<< /Title " + pdfStr(docTitle + " - Slideshow") + " /Producer (Eternal Wellspring) >>");
+    var s = "%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n", offs = [];
+    objs.forEach(function(o, i){ offs.push(s.length); s += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });
+    var xref = s.length;
+    s += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n";
+    offs.forEach(function(o){ s += ("0000000000" + o).slice(-10) + " 00000 n \n"; });
+    s += "trailer\n<< /Size " + (objs.length + 1) + " /Root " + catalogId + " 0 R /Info " + infoId + " 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+    var bytes = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i) & 255;
+    return bytes;
+  }
+  function pfDownload(p, btn, opts){
+    if (btn) btn.setAttribute("aria-busy", "true");
+    pfCollect(p, function(d){
+      var pages = pfLayout(d, !!opts.text), srcs = {};
+      pages.forEach(function(pg){ pg.els.forEach(function(e){ if (e.snap) e.snap.items.forEach(function(it){ if ((it.t === "img" || it.t === "media") && it.src) srcs[it.src] = 1; }); }); });
+      var list = Object.keys(srcs);
+      Promise.all(list.map(function(src){ return jpegOf(src, 900); })).then(function(ims){
+        var jpgs = {};
+        list.forEach(function(src, i){ if (ims[i]) jpgs[src] = ims[i]; });
+        var bytes = pfPdf(pages, jpgs, showDocTitle());
+        var blob = new Blob([bytes], { type: "application/pdf" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = showFileName();
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 5000);
+      }).catch(function(){}).then(function(){ if (btn) btn.removeAttribute("aria-busy"); });
+    });
+  }
+  function printShow(p, btn, opts){
     if (!p) return;
-    var data = showSlidesData(p);
+    if (opts && opts.slides) { pfPrint(p, btn, opts); return; }
+    var data = chooseShowData(showSlidesData(p), opts);
     var old = document.getElementById("ew-show-print");
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var box = document.createElement("div");
     box.id = "ew-show-print";
-    var h = '<h1 class="ew-ps-doc">' + escH(showDocTitle()) + " \u2013 Slideshow</h1>";
+    var h = (data.header ? titleHtml(data.header, "div").replace('class="ew-ps-title ', 'class="ew-ps-title ew-ps-header ') : "") + '<h1 class="ew-ps-doc">' + escH(showDocTitle()) + " \u2013 Slideshow</h1>";
     data.forEach(function(s){
-      h += '<section class="ew-ps-slide' + (s.compact ? " ew-ps-compact" : "") + '">' +
-        '<h2>' + escH(s.title || ("Slide " + s.n)) + "</h2>" +
+      var headingStyle = s.titleStyle || (s.title ? { kind: "row", text: s.title, fontSize: 16, fontWeight: "700", fontStyle: "normal", align: s.titleAlign || "left", color: { r: 27, g: 58, b: 75, a: 1 }, bg: null, padT: 0, padR: 0, padB: 0, padL: 0, borderTop: 0, borderTopColor: null, marginTop: 0, marginBottom: 0 } : null);
+      if (!headingStyle && (s.img || s.words.length || s.compact)) headingStyle = { kind: "row", text: "Slide " + s.n, fontSize: 16, fontWeight: "700", fontStyle: "normal", align: "left", color: { r: 27, g: 58, b: 75, a: 1 }, bg: null, padT: 0, padR: 0, padB: 0, padL: 0, borderTop: 0, borderTopColor: null, marginTop: 0, marginBottom: 0 };
+      var onlyText = !(s.img || s.words.length || s.notes.length || s.compact);
+      var wordBits = (s.words || []).map(function(w){ return escH(wordText(w)); });
+      var wordAligns = (s.words || []).map(function(w){ return wordAlign(w, "left"); });
+      var sameW = !wordAligns.length || wordAligns.every(function(a){ return a === wordAligns[0]; });
+      var wordsHtml = !s.words.length ? "" : (sameW
+        ? '<div class="ew-ps-words ew-ps-al-' + wordAligns[0] + '">' + wordBits.join("<br>") + "</div>"
+        : '<div class="ew-ps-words">' + (s.words || []).map(function(w){ return '<div class="ew-ps-al-' + wordAlign(w, "left") + '">' + escH(wordText(w)) + "</div>"; }).join("") + "</div>");
+      var cols = s.colTitles || {};
+      // Job 334: every heading of the slide sits in one full-width block directly above its own picture/words row.
+      h += '<div class="ew-ps-unit"><section class="ew-ps-slide' + (s.compact ? " ew-ps-compact" : "") + (onlyText ? " ew-ps-textonly" : "") + '">' +
+        '<div class="ew-ps-heads">' +
+        (s.preTitles || []).map(function(st){ return titleHtml(st, "div"); }).join("") +
+        (headingStyle ? titleHtml(headingStyle, "h2") : "") +
+        (cols.photo ? titleHtml(cols.photo, "div") : "") +
+        (cols.words ? titleHtml(cols.words, "div") : "") +
+        (cols.notes ? titleHtml(cols.notes, "div") : "") +
+        "</div>" +
         (s.img ? '<img src="' + escH(s.img) + '" alt="' + escH(s.alt) + '">' : (s.compact ? '<div class="ew-ps-media">' + escH(s.kind) + "</div>" : "")) +
-        (s.words.length ? '<div class="ew-ps-words">' + s.words.map(escH).join("<br>") + "</div>" : "") +
-        (s.text ? '<div class="ew-ps-text">' + escH(s.text) + "</div>" : "") +
+        wordsHtml +
+        (s.text ? '<div class="ew-ps-text ew-ps-al-' + (s.textAlign || "left") + '">' + escH(s.text) + "</div>" : "") +
         (s.notes.length ? '<ul class="ew-ps-notes">' + s.notes.map(function(n){ return "<li>" + escH(n) + "</li>"; }).join("") + "</ul>" : "") +
-        "</section>";
+        "</section></div>";
     });
     box.innerHTML = h;
     document.body.appendChild(box);
@@ -3350,31 +4021,107 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     // does not fit; a slide is never split across pages (unless it alone is taller than a page).
     // Job 27: picture at two-thirds of its former size (84 -> 56, 50 -> 33.3); slide content beside the picture, footnotes/scriptures in
     // their own column on the same line level as the content; audio text underneath at full page width. Print/PDF only.
-    var PIC = 56, PICC = 33.3, GAP = 14, NW = 150;
-    function lineSet(t, f, size, lead, w, col){ return wrapText(t, f, size, w).map(function(l){ return { t: l, f: f, size: size, lead: lead, col: col }; }); }
+    // Job 335: pictures at two-thirds of their former printed size (56 -> 37.33, 33.3 -> 22.2).
+    var PIC = 37.33, PICC = 22.2, GAP = 14, NW = 150;
+    function lineSet(t, f, size, lead, w, col, align){ return wrapText(t, f, size, w).map(function(l){ return { t: l, f: f, size: size, lead: lead, col: col, align: align || "left" }; }); }
+    function putLine(l, left, width, baseline){
+      var tw = l.t ? textW(l.t, l.f, l.size) : 0;
+      var x = left;
+      if (l.align === "center") x = left + Math.max(0, (width - tw) / 2);
+      else if (l.align === "right") x = left + Math.max(0, width - tw);
+      if (l.t) put(l.t, l.f, l.size, x, baseline, l.col);
+    }
+    function pxPt(n){ return (n || 0) * 0.75; }
+    function styledTitleHeight(st){
+      if (!st || !st.text) return 0;
+      var size = pxPt(st.fontSize || 16), lead = size * 1.25;
+      var w = Math.max(20, CW - pxPt(st.padL) - pxPt(st.padR));
+      var lines = wrapText(st.text, (parseInt(st.fontWeight, 10) >= 600 || /bold/i.test(String(st.fontWeight || ""))) ? "B" : "R", size, w);
+      var h = lines.length * lead + pxPt(st.padT) + pxPt(st.padB);
+      return pxPt(st.marginTop) + pxPt(st.borderTop) + h + pxPt(st.marginBottom);
+    }
+    function drawStyledTitle(st, y){
+      if (!st || !st.text) return y;
+      var size = pxPt(st.fontSize || 16), lead = size * 1.25;
+      var bold = parseInt(st.fontWeight, 10) >= 600 || /bold/i.test(String(st.fontWeight || ""));
+      var col = st.color ? colorPdf(st.color) : "0.106 0.227 0.294";
+      var padT = pxPt(st.padT), padB = pxPt(st.padB), padL = pxPt(st.padL), padR = pxPt(st.padR);
+      var bTop = pxPt(st.borderTop), mTop = pxPt(st.marginTop), mBot = pxPt(st.marginBottom);
+      var innerW = Math.max(20, CW - padL - padR);
+      var lines = lineSet(st.text, bold ? "B" : "R", size, lead, innerW, col, st.align || "left");
+      var boxH = 0;
+      lines.forEach(function(l){ boxH += l.lead; });
+      boxH += padT + padB;
+      var need = mTop + bTop + boxH + mBot;
+      if (y - need < M) newPage();
+      y -= mTop;
+      if (bTop) {
+        var bc = st.borderTopColor ? colorPdf(st.borderTopColor) : "0.667 0.667 0.667";
+        y -= bTop;
+        cur.ops.push(bc + " RG " + bTop.toFixed(2) + " w " + M.toFixed(2) + " " + y.toFixed(2) + " m " + (M + CW).toFixed(2) + " " + y.toFixed(2) + " l S");
+      }
+      y -= boxH;
+      if (st.bg) cur.ops.push(colorPdf(st.bg) + " rg " + M.toFixed(2) + " " + y.toFixed(2) + " " + CW.toFixed(2) + " " + boxH.toFixed(2) + " re f");
+      var yy = y + boxH - padT;
+      lines.forEach(function(l){
+        yy -= l.lead;
+        putLine(l, M + padL, innerW, yy + (l.lead - l.size) * 0.35);
+        if (st.underline && l.t) {
+          var utw = textW(l.t, l.f, l.size), ux = M + padL;
+          if (l.align === "center") ux += Math.max(0, (innerW - utw) / 2); else if (l.align === "right") ux += Math.max(0, innerW - utw);
+          var uy = yy + (l.lead - l.size) * 0.35 - l.size * 0.12;
+          cur.ops.push(l.col + " RG " + Math.max(0.5, l.size * 0.05).toFixed(2) + " w " + ux.toFixed(2) + " " + uy.toFixed(2) + " m " + (ux + utw).toFixed(2) + " " + uy.toFixed(2) + " l S");
+        }
+      });
+      return y - mBot;
+    }
     function slideBlock(s, im){
-      var pw = s.compact ? PICC : PIC, mw = CW - pw - 2 * GAP - NW;
-      var head = lineSet(s.title || ("Slide " + s.n), "B", s.compact ? 10.5 : 12, s.compact ? 14 : 16, CW, "0.106 0.227 0.294");
+      var hasPic = !!(im || s.compact);
+      var pw = s.compact ? PICC : PIC, mw = hasPic ? (CW - pw - 2 * GAP - NW) : CW;
+      var headTitle = s.title || (hasPic || (s.words && s.words.length) ? ("Slide " + s.n) : "");
+      var useStyledHead = !!(s.titleStyle && s.titleStyle.text);
+      var head = (useStyledHead || !headTitle) ? [] : lineSet(headTitle, "B", s.compact ? 10.5 : 12, s.compact ? 14 : 16, CW, "0.106 0.227 0.294", s.titleAlign || "left");
+      var styledHeadH = useStyledHead ? styledTitleHeight(s.titleStyle) : 0;
+      var colHeadH = 0;
+      var cols = s.colTitles || {};
+      if (cols.photo) colHeadH += styledTitleHeight(cols.photo);
+      if (cols.words) colHeadH += styledTitleHeight(cols.words);
+      if (cols.notes) colHeadH += styledTitleHeight(cols.notes);
       var words = [], notes = [], text = [];
-      s.words.forEach(function(wd){ words = words.concat(lineSet(wd, "I", 9, 10.8, mw, "0 0.427 0.561")); });
+      (s.words || []).forEach(function(wd){ words = words.concat(lineSet(wordText(wd), "I", 9, 10.8, mw, "0 0.427 0.561", wordAlign(wd, "left"))); });
       s.notes.forEach(function(n, k){ var ls = lineSet(n, "R", 7.5, 10, NW, "0.3 0.3 0.3"); if (ls.length) ls[ls.length - 1].after = 3; notes = notes.concat(ls); });
-      if (s.text) text = lineSet(s.text, "R", 8.8, 10.8, CW);
-      var picH = pw, picW = pw;
+      if (s.text) text = lineSet(s.text, "R", 8.8, 10.8, CW, null, s.textAlign || "left");
+      var picH = hasPic ? pw : 0, picW = hasPic ? pw : 0;
       if (im) { var kk = Math.min(pw / im.w, pw / im.h); picW = im.w * kk; picH = im.h * kk; }
       function hOf(a){ var t = 0; a.forEach(function(l){ t += l.lead + (l.after || 0); }); return t; }
       var rowH = Math.max(picH, hOf(words), hOf(notes));
-      return { head: head, words: words, notes: notes, text: text, pw: pw, mw: mw, picW: picW, picH: picH, rowH: rowH, h: hOf(head) + 3 + rowH + (text.length ? 6 + hOf(text) : 0) + 8 };
+      if (!hasPic && !words.length && !notes.length) rowH = 0;
+      return { head: head, words: words, notes: notes, text: text, pw: hasPic ? pw : 0, mw: mw, picW: picW, picH: picH, rowH: rowH, styledHeadH: styledHeadH, colTitles: cols, h: styledHeadH + hOf(head) + (head.length || styledHeadH ? 3 : 0) + colHeadH + rowH + (text.length ? 6 + hOf(text) : 0) + 8 };
     }
     newPage();
+    if (data.header) y = drawStyledTitle(data.header, y);
     para(showDocTitle() + " \u2013 Slideshow", "B", 16, 22, "0 0.427 0.561");
     y -= 6;
     var perPage = [0];
     data.forEach(function(s, i){
       var im = imgs[i], b = slideBlock(s, im);
-      if (y - b.h < M && y < PH - M - 1) { newPage(); perPage.push(0); }
+      var preH = 0;
+      (s.preTitles || []).forEach(function(st){ preH += styledTitleHeight(st); });
+      var textH = 0; b.text.forEach(function(l){ textH += l.lead; });
+      var keepH = b.h - textH + (b.text.length ? 6 + Math.min(2, b.text.length) * b.text[0].lead : 0);
+      if ((y - preH - b.h < M || y - preH - keepH < M) && y < PH - M - 1) { newPage(); perPage.push(0); }
       perPage[perPage.length - 1]++;
-      b.head.forEach(function(l){ y -= l.lead; put(l.t, l.f, l.size, M, y + (l.lead - l.size) * 0.35, l.col); });
-      y -= 3;
+      (s.preTitles || []).forEach(function(st){ y = drawStyledTitle(st, y); });
+      if (s.titleStyle && s.titleStyle.text) y = drawStyledTitle(s.titleStyle, y);
+      else {
+        b.head.forEach(function(l){ y -= l.lead; putLine(l, M, CW, y + (l.lead - l.size) * 0.35); });
+        if (b.head.length) y -= 3;
+      }
+      var cols = b.colTitles || {};
+      if (cols.photo) y = drawStyledTitle(cols.photo, y);
+      if (cols.words && !cols.photo) { /* drawn with the words row after the picture, as a full-width title above the row */ }
+      if (cols.words) y = drawStyledTitle(cols.words, y);
+      if (cols.notes) y = drawStyledTitle(cols.notes, y);
       var top = y;
       if (im) {
         var name = "Im" + (++imgN);
@@ -3384,10 +4131,10 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
         cur.ops.push("0.5 0.5 0.5 RG 0.8 w " + M.toFixed(2) + " " + (top - 30).toFixed(2) + " " + b.pw + " 30 re S");
         put(s.kind, "B", 9, M + b.pw / 2 - textW(s.kind, "B", 9) / 2, top - 18);
       }
-      var x = M + b.pw + GAP, yy = top;
+      var x = M + (b.pw ? b.pw + GAP : 0), yy = top;
       b.words.forEach(function(l){
         yy -= l.lead;
-        if (l.t) put(l.t, l.f, l.size, x, yy + (l.lead - l.size) * 0.35, l.col);
+        putLine(l, x, b.mw, yy + (l.lead - l.size) * 0.35);
       });
       var nx = x + b.mw + GAP, ny = top;
       if (b.notes.length) cur.ops.push("0.6 0.6 0.6 RG 0.5 w " + (nx - GAP / 2).toFixed(2) + " " + top.toFixed(2) + " m " + (nx - GAP / 2).toFixed(2) + " " + (top - Math.max(b.rowH, 12)).toFixed(2) + " l S");
@@ -3402,7 +4149,7 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
         b.text.forEach(function(l){
           if (y - l.lead < M) { newPage(); perPage.push(0); }
           y -= l.lead;
-          if (l.t) put(l.t, l.f, l.size, M, y + (l.lead - l.size) * 0.35, l.col);
+          putLine(l, M, CW, y + (l.lead - l.size) * 0.35);
         });
       }
       y -= 8;
@@ -3443,10 +4190,11 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     for (var j = 0; j < out.length; j++) bytes[j] = out.charCodeAt(j) & 255;
     return bytes;
   }
-  function downloadShow(p, btn){
+  function downloadShow(p, btn, opts){
     if (!p) return;
+    if (opts && opts.slides) { pfDownload(p, btn, opts); return; }
     if (btn) btn.setAttribute("aria-busy", "true");
-    var data = showSlidesData(p);
+    var data = chooseShowData(showSlidesData(p), opts);
     Promise.all(data.map(function(s){ return jpegOf(s.img, s.compact ? 240 : 420); })).then(function(imgs){
       var bytes = buildShowPdf(data, imgs, showDocTitle());
       var blob = new Blob([bytes], { type: "application/pdf" });
@@ -3468,8 +4216,25 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     if (wrap) wrap.hidden = true;
     if (bar) bar.hidden = false;
     p.classList.add("ew-audio-playing");
+    // Job 367 (Sir, 4 Dec 15:16): pressing Play starts with the slide text shown (Audio text On, Underneath).
+    state.textMode = "under"; state.text = true;
+    p.classList.add("ew-audio-text-on");
+    updateText(p);
+    setButtons(p);
     if (bar) { bar.setAttribute("tabindex", "-1"); try { bar.focus({ preventScroll: true }); } catch (e) {} }
     updateProg(p);
+    refit(p);
+  }
+  function closeBar(p){
+    clearHold(p);
+    if (state.playing || state.want) pause(p);
+    var launch = $(p, ".ew-audio-launch");
+    var wrap = $(p, ".ew-audio-launch-wrap");
+    var bar = $(p, ".ew-audio-bar");
+    if (bar) bar.hidden = true;
+    if (launch) launch.hidden = false;
+    if (wrap) wrap.hidden = false;
+    p.classList.remove("ew-audio-playing");
     refit(p);
   }
   function fmt(s){
@@ -3529,7 +4294,24 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
   }
 
   function slideCount(p){ return rows(p).length; }
-  function slides(p){ return (cfg(p).slides || []); }
+  function slides(p){
+    var s = (cfg(p).slides || []);
+    return p.classList.contains("ew-builds-hidden") ? s.filter(function(x){ return !(x && x.buildStep); }) : s;
+  }
+  function hasBuilds(p){ return (cfg(p).slides || []).some(function(x){ return x && x.buildStep; }); }
+  // Build-ups On/Off: show or hide the build-up slides; stay on the same slide, or on the complete slide its build ends in.
+  function toggleBuilds(p){
+    var cur = rows(p)[state.idx] || null;
+    p.classList.toggle("ew-builds-hidden");
+    var all = p.querySelectorAll(".row-block"), vis = Array.prototype.slice.call(rows(p)), j = 0, after = false;
+    for (var k = 0; cur && k < all.length; k++) {
+      if (all[k] === cur) after = true;
+      if (after && vis.indexOf(all[k]) >= 0) { j = vis.indexOf(all[k]); break; }
+    }
+    var b = $(p, ".ew-audio-buildbtn");
+    if (b) b.setAttribute("aria-pressed", p.classList.contains("ew-builds-hidden") ? "false" : "true");
+    showVisual(p, j);
+  }
   function slideAt(p, i){ return slides(p)[i] || {}; }
   // A group is the run of slides that came from one original web slide (slides[i].group). A slide with no group is its own group.
   function groupOf(p, i){
@@ -3601,11 +4383,11 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     });
     var tbtn = $(p, ".ew-audio-textbtn");
     if (tbtn) {
-      // Job 25 correction: the button names the next placement, not the current one. Open hidden (At the side), then Underneath, then None.
-      var tl = state.textMode === "beside" ? "Underneath" : (state.textMode === "under" ? "None" : "At the side");
-      tbtn.textContent = tl;
-      tbtn.setAttribute("title", tl);
-      tbtn.setAttribute("aria-label", tl);
+      // 3 Dec 2026 (Sir, jobs 329 and 330): On/Off, matching Footnotes. On = Underneath, Off = None. A leftover At the side is treated as On.
+      if (state.textMode === "beside" || state.textMode === "side") { state.textMode = "under"; state.text = true; }
+      tbtn.textContent = "On/Off";
+      tbtn.setAttribute("title", "On/Off");
+      tbtn.setAttribute("aria-label", "Audio text On/Off");
       tbtn.setAttribute("aria-pressed", state.text ? "true" : "false");
       // Job 7: on the video slide the Audio text button is disabled and greyed; it does nothing.
       var vidOn = isVidRow(p, state.idx);
@@ -3662,7 +4444,7 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     return audio;
   }
 
-  // Display text: shows the transcript of the slide on view. Default is hidden, with the button reading At the side. Plain text from audioShow.slides[i].text.
+  // Display text: shows the transcript of the slide on view. Default is hidden (Off / None). On shows it Underneath. Plain text from audioShow.slides[i].text.
   function updateText(p){
     var tp = $(p, ".ew-audio-tcell");
     if (!tp) return;
@@ -3670,18 +4452,21 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     if (subV && subV.parentNode === p) {
       if (tp.parentNode !== p || tp.previousSibling !== subV) p.insertBefore(tp, subV.nextSibling);
     }
-    var body = tp.firstChild;
+    var body = tp.querySelector(".ew-audio-textbody") || tp.firstChild;
     var t = String(slideAt(p, state.idx).text || "");
-    if (body) body.textContent = t;
+    var same = tp.getAttribute("data-slide") === String(state.idx + 1);
+    if (body && document.activeElement === body && !same) {
+      try { body.blur(); } catch (e) {}
+    }
+    if (body && !(same && document.activeElement === body)) body.textContent = t;
     tp.setAttribute("data-slide", String(state.idx + 1));
     tp.hidden = !state.text || isVidRow(p, state.idx);
   }
   function toggleText(p){
     if (isVidRow(p, state.idx)) return;
-    // Job 25: At the side -> Underneath -> None -> At the side.
-    if (state.textMode === "beside") { state.textMode = "under"; state.text = true; }
-    else if (state.textMode === "under") { state.textMode = "off"; state.text = false; }
-    else { state.textMode = "beside"; state.text = true; }
+    // 3 Dec 2026 (Sir, jobs 329 and 330): On (Underneath) <-> Off (None).
+    if (state.textMode === "under" || state.textMode === "beside" || state.textMode === "side") { state.textMode = "off"; state.text = false; }
+    else { state.textMode = "under"; state.text = true; }
     p.classList.toggle("ew-audio-text-on", state.text);
     updateText(p);
     setButtons(p);
@@ -4032,16 +4817,17 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
       var vh = window.innerHeight;
       var below = barH + launchH + (inFs ? 14 : 30);
       var W = inner;
+      if (state.textMode === "beside" || state.textMode === "side") { state.textMode = "under"; state.text = true; }
       var textOn = !!state.text;
       var portrait = (window.innerWidth <= 760) || (window.innerHeight > window.innerWidth);
-      var beside = textOn && state.textMode === "beside" && !portrait;
-      var under = textOn && !beside;
+      var beside = false;
+      var under = textOn;
       p.classList.toggle("ew-audio-text-on", textOn);
       p.classList.toggle("ew-audio-text-below", under);
-      p.classList.toggle("ew-audio-text-beside", beside);
+      p.classList.toggle("ew-audio-text-beside", false);
       p.classList.toggle("ew-audio-text-under", under);
       p.style.removeProperty("--as-ph");
-      // Job 24/25: GR1 picture in every state. Underneath and None use the full width; At the side leaves room for the text on the right, on the page background.
+      // Job 24/25/28/329: GR1 picture in every state. Underneath caps the slide at 1000px. At the side is no longer a placement.
       for (var k = 0; k < 6; k++) {
         p.style.setProperty("--as-w", Math.floor(W) + "px");
         p.style.setProperty("--as-f", String(Math.max(0.5, Math.min(2.2, W / 1000))));
@@ -4057,12 +4843,38 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
         p.style.setProperty("--as-gr1", gr1Pct + "%");
         var cap = inner;
         if (beside) cap = Math.max(240, inner - Math.max(320, Math.floor(inner * 0.34)) - 24);
-        var Wn = Math.max(240, Math.min(cap, Math.floor(avail / gr1Frac)));
+        if (under) cap = Math.min(cap, 1000);
+        var fitAvail = avail;
+        if (under) fitAvail = Math.max(80, avail - 120 - 16);
+        var Wn = Math.max(240, Math.min(cap, Math.floor(fitAvail / gr1Frac)));
         if (Math.abs(Wn - W) < 2) { W = Wn; break; }
         W = Wn;
       }
       p.style.setProperty("--as-w", Math.floor(W) + "px");
       p.style.setProperty("--as-f", String(Math.max(0.5, Math.min(2.2, W / 1000))));
+      var tcellA = $(p, ".ew-audio-tcell");
+      if (tcellA) {
+        if (beside) {
+          var picA = para.querySelector("img.col-pic") || para.querySelector("video") || para.querySelector(".col-photo");
+          if (picA && !tcellA.hidden) {
+            tcellA.style.marginTop = "0px";
+            tcellA.style.marginTop = Math.round(picA.getBoundingClientRect().top - tcellA.getBoundingClientRect().top) + "px";
+          }
+          p.style.removeProperty("--as-ph");
+          document.documentElement.classList.remove("ew-audio-under-lock");
+        } else if (under && !tcellA.hidden) {
+          tcellA.style.marginTop = "";
+          var tTopA = tcellA.getBoundingClientRect().top + (inFs ? p.scrollTop : 0);
+          p.style.setProperty("--as-ph", Math.max(120, Math.floor(vh - below - tTopA)) + "px");
+          document.documentElement.classList.add("ew-audio-under-lock");
+        } else {
+          tcellA.style.marginTop = "";
+          p.style.removeProperty("--as-ph");
+          document.documentElement.classList.remove("ew-audio-under-lock");
+        }
+      } else {
+        document.documentElement.classList.remove("ew-audio-under-lock");
+      }
     var launchWrap = $(p, ".ew-audio-launch-wrap");
     if (launchWrap && !launchWrap.hidden) {
       var visRow = p.querySelector(".row-block:not([hidden])") || p.querySelector(".row-block");
@@ -4165,6 +4977,8 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
         setMode(p, modeBtn.getAttribute("data-mode") || "manual");
         return;
       }
+      var buildBtn = ev.target.closest(".ew-audio-buildbtn");
+      if (buildBtn) { toggleBuilds(p); return; }
       var textBtn = ev.target.closest(".ew-audio-textbtn");
       if (textBtn) {
         if (textBtn.disabled) return;
@@ -4193,8 +5007,23 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
         applySound(p);
       });
     }
-    document.addEventListener("fullscreenchange", function(){ setButtons(p); refit(p); });
-    document.addEventListener("webkitfullscreenchange", function(){ setButtons(p); refit(p); });
+    // Escape (or any other way of leaving full screen) leaves Play: the bottom row of buttons is hidden and the Play button comes back.
+    var wasFs = false;
+    function fsChanged(){
+      var fe = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fe === p) wasFs = true;
+      else if (wasFs && !fe) { wasFs = false; closeBar(p); return; }
+      setButtons(p); refit(p);
+    }
+    document.addEventListener("fullscreenchange", fsChanged);
+    document.addEventListener("webkitfullscreenchange", fsChanged);
+    document.addEventListener("keydown", function(ev){
+      if (ev.key !== "Escape" || !activePanel() || activePanel() !== p) return;
+      var bar = $(p, ".ew-audio-bar");
+      if (!bar || bar.hidden || popOpen()) return;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      closeBar(p);
+    });
     window.addEventListener("resize", function(){ refit(p); });
     window.addEventListener("load", function(){ refit(p); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ refit(p); });
@@ -4202,6 +5031,8 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     showVisual(p, 0);
     cueClip(p, 0);
     cueTrack(p);
+    // Default mode is Automatic (slides advance with the audio) whenever the slideshow has its talk recording; Manual only if it has none.
+    if (cfg(p).track) setMode(p, "auto");
   }
 
   function boot(){
@@ -4225,8 +5056,14 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     }
     refit(p);
   } };
-  window.ewAudioShow.print = function(btn){ printShow(panelOf(), btn); };
-  window.ewAudioShow.download = function(btn){ downloadShow(panelOf(), btn); };
+  // 3 Dec 2026 (Sir, job 326): so the Builder can put the slideshow back on the same slide after a preview refresh.
+  window.ewAudioShow.index = function(){ return state.idx || 0; };
+  window.ewAudioShow.goTo = function(i, keepPlaying){
+    var p = panelOf();
+    if (p) goTo(p, i, keepPlaying);
+  };
+  window.ewAudioShow.print = function(btn){ showExportChoice("print", function(opts){ printShow(panelOf(), btn, opts); }); };
+  window.ewAudioShow.download = function(btn){ showExportChoice("download", function(opts){ downloadShow(panelOf(), btn, opts); }); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
