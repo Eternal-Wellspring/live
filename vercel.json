@@ -2,16 +2,741 @@
   "routes": [
     {
       "src": "^/$",
-      "has": [{ "type": "host", "value": "romans.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "romans.eternalwellspring.com"
+        }
+      ],
       "dest": "/sites/Romans/index.html"
     },
     {
       "src": "^/(?!(?:api|sites|_vercel|dotl)/|bible$|scriptures$|sky-images$)(.+)$",
-      "has": [{ "type": "host", "value": "romans.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "romans.eternalwellspring.com"
+        }
+      ],
       "dest": "/sites/Romans/$1"
     }
   ],
   "redirects": [
+    {
+      "source": "/:s((?:(?!10-Minute-Stories(?:/|$))10-[Mm][Ii][Nn][Uu][Tt][Ee]-[Ss][Tt][Oo][Rr][Ii][Ee][Ss])|(?:[Tt][Ee][Nn]-[Mm][Ii][Nn][Uu][Tt][Ee]-[Ss][Tt][Oo][Rr][Ii][Ee][Ss]))",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!10-Minute-Stories(?:/|$))10-[Mm][Ii][Nn][Uu][Tt][Ee]-[Ss][Tt][Oo][Rr][Ii][Ee][Ss])|(?:[Tt][Ee][Nn]-[Mm][Ii][Nn][Uu][Tt][Ee]-[Ss][Tt][Oo][Rr][Ii][Ee][Ss]))/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!10-Minute-Stories(?:/|$))10-[Mm][Ii][Nn][Uu][Tt][Ee]-[Ss][Tt][Oo][Rr][Ii][Ee][Ss])|(?:[Tt][Ee][Nn]-[Mm][Ii][Nn][Uu][Tt][Ee]-[Ss][Tt][Oo][Rr][Ii][Ee][Ss]))/:rest+",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/:rest+",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!EternalWellspring(?:/|$))[Ee][Tt][Ee][Rr][Nn][Aa][Ll][Ww][Ee][Ll][Ll][Ss][Pp][Rr][Ii][Nn][Gg]))",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/EternalWellspring/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!EternalWellspring(?:/|$))[Ee][Tt][Ee][Rr][Nn][Aa][Ll][Ww][Ee][Ll][Ll][Ss][Pp][Rr][Ii][Nn][Gg]))/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/EternalWellspring/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!EternalWellspring(?:/|$))[Ee][Tt][Ee][Rr][Nn][Aa][Ll][Ww][Ee][Ll][Ll][Ss][Pp][Rr][Ii][Nn][Gg]))/:rest+",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/EternalWellspring/:rest+",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!His-Finished-Work(?:/|$))[Hh][Ii][Ss]-[Ff][Ii][Nn][Ii][Ss][Hh][Ee][Dd]-[Ww][Oo][Rr][Kk]))",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!His-Finished-Work(?:/|$))[Hh][Ii][Ss]-[Ff][Ii][Nn][Ii][Ss][Hh][Ee][Dd]-[Ww][Oo][Rr][Kk]))/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!His-Finished-Work(?:/|$))[Hh][Ii][Ss]-[Ff][Ii][Nn][Ii][Ss][Hh][Ee][Dd]-[Ww][Oo][Rr][Kk]))/:rest+",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/:rest+",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Romans(?:/|$))[Rr][Oo][Mm][Aa][Nn][Ss]))",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Romans/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Romans(?:/|$))[Rr][Oo][Mm][Aa][Nn][Ss]))/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Romans/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Romans(?:/|$))[Rr][Oo][Mm][Aa][Nn][Ss]))/:rest+",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Romans/:rest+",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Scripture-Narratives(?:/|$))[Ss][Cc][Rr][Ii][Pp][Tt][Uu][Rr][Ee]-[Nn][Aa][Rr][Rr][Aa][Tt][Ii][Vv][Ee][Ss]))",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Scripture-Narratives/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Scripture-Narratives(?:/|$))[Ss][Cc][Rr][Ii][Pp][Tt][Uu][Rr][Ee]-[Nn][Aa][Rr][Rr][Aa][Tt][Ii][Vv][Ee][Ss]))/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Scripture-Narratives/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Scripture-Narratives(?:/|$))[Ss][Cc][Rr][Ii][Pp][Tt][Uu][Rr][Ee]-[Nn][Aa][Rr][Rr][Aa][Tt][Ii][Vv][Ee][Ss]))/:rest+",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Scripture-Narratives/:rest+",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Waiting-for-the-sons-of-God(?:/|$))[Ww][Aa][Ii][Tt][Ii][Nn][Gg]-[Ff][Oo][Rr]-[Tt][Hh][Ee]-[Ss][Oo][Nn][Ss]-[Oo][Ff]-[Gg][Oo][Dd]))",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Waiting-for-the-sons-of-God(?:/|$))[Ww][Aa][Ii][Tt][Ii][Nn][Gg]-[Ff][Oo][Rr]-[Tt][Hh][Ee]-[Ss][Oo][Nn][Ss]-[Oo][Ff]-[Gg][Oo][Dd]))/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?:(?!Waiting-for-the-sons-of-God(?:/|$))[Ww][Aa][Ii][Tt][Ii][Nn][Gg]-[Ff][Oo][Rr]-[Tt][Hh][Ee]-[Ss][Oo][Nn][Ss]-[Oo][Ff]-[Gg][Oo][Dd]))/:rest+",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/:rest+",
+      "permanent": true
+    },
+    {
+      "source": "/10-Minute-Stories/:f((?!1-paradise-of-god-restored\\.html(?:/|$))1-[Pp][Aa][Rr][Aa][Dd][Ii][Ss][Ee]-[Oo][Ff]-[Gg][Oo][Dd]-[Rr][Ee][Ss][Tt][Oo][Rr][Ee][Dd]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/1-paradise-of-god-restored.html",
+      "permanent": true
+    },
+    {
+      "source": "/10-Minute-Stories/:f((?!2-sons-of-god-family-of-yahweh\\.html(?:/|$))2-[Ss][Oo][Nn][Ss]-[Oo][Ff]-[Gg][Oo][Dd]-[Ff][Aa][Mm][Ii][Ll][Yy]-[Oo][Ff]-[Yy][Aa][Hh][Ww][Ee][Hh]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/2-sons-of-god-family-of-yahweh.html",
+      "permanent": true
+    },
+    {
+      "source": "/10-Minute-Stories/:f((?!3-feasts-of-god-timing-of-yahweh\\.html(?:/|$))3-[Ff][Ee][Aa][Ss][Tt][Ss]-[Oo][Ff]-[Gg][Oo][Dd]-[Tt][Ii][Mm][Ii][Nn][Gg]-[Oo][Ff]-[Yy][Aa][Hh][Ww][Ee][Hh]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/3-feasts-of-god-timing-of-yahweh.html",
+      "permanent": true
+    },
+    {
+      "source": "/10-Minute-Stories/:f((?!4-the-kingdom-of-god-fall-and-rise\\.html(?:/|$))4-[Tt][Hh][Ee]-[Kk][Ii][Nn][Gg][Dd][Oo][Mm]-[Oo][Ff]-[Gg][Oo][Dd]-[Ff][Aa][Ll][Ll]-[Aa][Nn][Dd]-[Rr][Ii][Ss][Ee]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/4-the-kingdom-of-god-fall-and-rise.html",
+      "permanent": true
+    },
+    {
+      "source": "/10-Minute-Stories/:f((?!5-all-wickedness-is-destroyed\\.html(?:/|$))5-[Aa][Ll][Ll]-[Ww][Ii][Cc][Kk][Ee][Dd][Nn][Ee][Ss][Ss]-[Ii][Ss]-[Dd][Ee][Ss][Tt][Rr][Oo][Yy][Ee][Dd]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
+      "permanent": true
+    },
+    {
+      "source": "/10-Minute-Stories/:f((?!6-abraham-inherits-the-world\\.html(?:/|$))6-[Aa][Bb][Rr][Aa][Hh][Aa][Mm]-[Ii][Nn][Hh][Ee][Rr][Ii][Tt][Ss]-[Tt][Hh][Ee]-[Ww][Oo][Rr][Ll][Dd]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!1-before-creation\\.html(?:/|$))1-[Bb][Ee][Ff][Oo][Rr][Ee]-[Cc][Rr][Ee][Aa][Tt][Ii][Oo][Nn]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/1-before-creation.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!10-the-word-conquers\\.html(?:/|$))10-[Tt][Hh][Ee]-[Ww][Oo][Rr][Dd]-[Cc][Oo][Nn][Qq][Uu][Ee][Rr][Ss]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/10-the-word-conquers.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!11-the-kingdom-comes\\.html(?:/|$))11-[Tt][Hh][Ee]-[Kk][Ii][Nn][Gg][Dd][Oo][Mm]-[Cc][Oo][Mm][Ee][Ss]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/11-the-kingdom-comes.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!12-eternity\\.html(?:/|$))12-[Ee][Tt][Ee][Rr][Nn][Ii][Tt][Yy]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/12-eternity.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!2-god-s-word-creates\\.html(?:/|$))2-[Gg][Oo][Dd]-[Ss]-[Ww][Oo][Rr][Dd]-[Cc][Rr][Ee][Aa][Tt][Ee][Ss]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/2-god-s-word-creates.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!3-mankind-rebels\\.html(?:/|$))3-[Mm][Aa][Nn][Kk][Ii][Nn][Dd]-[Rr][Ee][Bb][Ee][Ll][Ss]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/3-mankind-rebels.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!4-yahweh-s-10-words\\.html(?:/|$))4-[Yy][Aa][Hh][Ww][Ee][Hh]-[Ss]-10-[Ww][Oo][Rr][Dd][Ss]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/4-yahweh-s-10-words.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!5-son-of-god-and-of-man\\.html(?:/|$))5-[Ss][Oo][Nn]-[Oo][Ff]-[Gg][Oo][Dd]-[Aa][Nn][Dd]-[Oo][Ff]-[Mm][Aa][Nn]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/5-son-of-god-and-of-man.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!6-the-statue-the-stone\\.html(?:/|$))6-[Tt][Hh][Ee]-[Ss][Tt][Aa][Tt][Uu][Ee]-[Tt][Hh][Ee]-[Ss][Tt][Oo][Nn][Ee]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/6-the-statue-the-stone.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!7-tribulation-and-wrath\\.html(?:/|$))7-[Tt][Rr][Ii][Bb][Uu][Ll][Aa][Tt][Ii][Oo][Nn]-[Aa][Nn][Dd]-[Ww][Rr][Aa][Tt][Hh]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/7-tribulation-and-wrath.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!8-the-gospel-of-the-kingdom\\.html(?:/|$))8-[Tt][Hh][Ee]-[Gg][Oo][Ss][Pp][Ee][Ll]-[Oo][Ff]-[Tt][Hh][Ee]-[Kk][Ii][Nn][Gg][Dd][Oo][Mm]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/8-the-gospel-of-the-kingdom.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!9-the-word-is-worthy\\.html(?:/|$))9-[Tt][Hh][Ee]-[Ww][Oo][Rr][Dd]-[Ii][Ss]-[Ww][Oo][Rr][Tt][Hh][Yy]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/9-the-word-is-worthy.html",
+      "permanent": true
+    },
+    {
+      "source": "/His-Finished-Work/:f((?!glossary\\.html(?:/|$))[Gg][Ll][Oo][Ss][Ss][Aa][Rr][Yy]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/His-Finished-Work/glossary.html",
+      "permanent": true
+    },
+    {
+      "source": "/Romans/:f((?!1-chapter-2\\.html(?:/|$))1-[Cc][Hh][Aa][Pp][Tt][Ee][Rr]-2\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Romans/1-chapter-2.html",
+      "permanent": true
+    },
+    {
+      "source": "/Romans/:f((?!2-chapter-4\\.html(?:/|$))2-[Cc][Hh][Aa][Pp][Tt][Ee][Rr]-4\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Romans/2-chapter-4.html",
+      "permanent": true
+    },
+    {
+      "source": "/Romans/:f((?!3-chapter-5\\.html(?:/|$))3-[Cc][Hh][Aa][Pp][Tt][Ee][Rr]-5\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Romans/3-chapter-5.html",
+      "permanent": true
+    },
+    {
+      "source": "/Scripture-Narratives/:f((?!narrative\\.html(?:/|$))[Nn][Aa][Rr][Rr][Aa][Tt][Ii][Vv][Ee]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Scripture-Narratives/narrative.html",
+      "permanent": true
+    },
+    {
+      "source": "/Scripture-Narratives/:f((?!topics-tree\\.html(?:/|$))[Tt][Oo][Pp][Ii][Cc][Ss]-[Tt][Rr][Ee][Ee]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Scripture-Narratives/topics-tree.html",
+      "permanent": true
+    },
+    {
+      "source": "/Scripture-Narratives/:f((?!topics-verse\\.html(?:/|$))[Tt][Oo][Pp][Ii][Cc][Ss]-[Vv][Ee][Rr][Ss][Ee]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Scripture-Narratives/topics-verse.html",
+      "permanent": true
+    },
+    {
+      "source": "/Scripture-Narratives/:f((?!topics-view\\.html(?:/|$))[Tt][Oo][Pp][Ii][Cc][Ss]-[Vv][Ii][Ee][Ww]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Scripture-Narratives/topics-view.html",
+      "permanent": true
+    },
+    {
+      "source": "/Scripture-Narratives/:f((?!topics\\.html(?:/|$))[Tt][Oo][Pp][Ii][Cc][Ss]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Scripture-Narratives/topics.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!1-god-s-heavenly-and-earthly-sons\\.html(?:/|$))1-[Gg][Oo][Dd]-[Ss]-[Hh][Ee][Aa][Vv][Ee][Nn][Ll][Yy]-[Aa][Nn][Dd]-[Ee][Aa][Rr][Tt][Hh][Ll][Yy]-[Ss][Oo][Nn][Ss]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/1-god-s-heavenly-and-earthly-sons.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!10-yahweh-dwells-with-his-families\\.html(?:/|$))10-[Yy][Aa][Hh][Ww][Ee][Hh]-[Dd][Ww][Ee][Ll][Ll][Ss]-[Ww][Ii][Tt][Hh]-[Hh][Ii][Ss]-[Ff][Aa][Mm][Ii][Ll][Ii][Ee][Ss]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/10-yahweh-dwells-with-his-families.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!2-eden-the-serpent-and-adam-rebel\\.html(?:/|$))2-[Ee][Dd][Ee][Nn]-[Tt][Hh][Ee]-[Ss][Ee][Rr][Pp][Ee][Nn][Tt]-[Aa][Nn][Dd]-[Aa][Dd][Aa][Mm]-[Rr][Ee][Bb][Ee][Ll]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/2-eden-the-serpent-and-adam-rebel.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!3-flood-the-sons-of-god-rebel\\.html(?:/|$))3-[Ff][Ll][Oo][Oo][Dd]-[Tt][Hh][Ee]-[Ss][Oo][Nn][Ss]-[Oo][Ff]-[Gg][Oo][Dd]-[Rr][Ee][Bb][Ee][Ll]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/3-flood-the-sons-of-god-rebel.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!4-babel-all-nations-rebel\\.html(?:/|$))4-[Bb][Aa][Bb][Ee][Ll]-[Aa][Ll][Ll]-[Nn][Aa][Tt][Ii][Oo][Nn][Ss]-[Rr][Ee][Bb][Ee][Ll]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/4-babel-all-nations-rebel.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!5-god-creates-his-own-nation-israel\\.html(?:/|$))5-[Gg][Oo][Dd]-[Cc][Rr][Ee][Aa][Tt][Ee][Ss]-[Hh][Ii][Ss]-[Oo][Ww][Nn]-[Nn][Aa][Tt][Ii][Oo][Nn]-[Ii][Ss][Rr][Aa][Ee][Ll]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/5-god-creates-his-own-nation-israel.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!6-israel-is-evicted\\.html(?:/|$))6-[Ii][Ss][Rr][Aa][Ee][Ll]-[Ii][Ss]-[Ee][Vv][Ii][Cc][Tt][Ee][Dd]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/6-israel-is-evicted.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!7-god-s-word-is-made-flesh\\.html(?:/|$))7-[Gg][Oo][Dd]-[Ss]-[Ww][Oo][Rr][Dd]-[Ii][Ss]-[Mm][Aa][Dd][Ee]-[Ff][Ll][Ee][Ss][Hh]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/7-god-s-word-is-made-flesh.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!8-god-adopts-children-of-faith\\.html(?:/|$))8-[Gg][Oo][Dd]-[Aa][Dd][Oo][Pp][Tt][Ss]-[Cc][Hh][Ii][Ll][Dd][Rr][Ee][Nn]-[Oo][Ff]-[Ff][Aa][Ii][Tt][Hh]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/8-god-adopts-children-of-faith.html",
+      "permanent": true
+    },
+    {
+      "source": "/Waiting-for-the-sons-of-God/:f((?!9-sons-of-god-reign-over-creation\\.html(?:/|$))9-[Ss][Oo][Nn][Ss]-[Oo][Ff]-[Gg][Oo][Dd]-[Rr][Ee][Ii][Gg][Nn]-[Oo][Vv][Ee][Rr]-[Cc][Rr][Ee][Aa][Tt][Ii][Oo][Nn]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Waiting-for-the-sons-of-God/9-sons-of-god-reign-over-creation.html",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!Admin(?:/|$))[Aa][Dd][Mm][Ii][Nn])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Admin",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!Admin(?:/|$))[Aa][Dd][Mm][Ii][Nn])/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/Admin",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!topics(?:/|$))[Tt][Oo][Pp][Ii][Cc][Ss])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/topics",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!topics(?:/|$))[Tt][Oo][Pp][Ii][Cc][Ss])/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/topics",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!bible(?:/|$))[Bb][Ii][Bb][Ll][Ee])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/bible",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!bible(?:/|$))[Bb][Ii][Bb][Ll][Ee])/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/bible",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!scriptures(?:/|$))[Ss][Cc][Rr][Ii][Pp][Tt][Uu][Rr][Ee][Ss])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/scriptures",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!scriptures(?:/|$))[Ss][Cc][Rr][Ii][Pp][Tt][Uu][Rr][Ee][Ss])/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/scriptures",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!sky-images(?:/|$))[Ss][Kk][Yy]-[Ii][Mm][Aa][Gg][Ee][Ss])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/sky-images",
+      "permanent": true
+    },
+    {
+      "source": "/:s((?!sky-images(?:/|$))[Ss][Kk][Yy]-[Ii][Mm][Aa][Gg][Ee][Ss])/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/sky-images",
+      "permanent": true
+    },
     {
       "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl|Admin)[^/.]+)",
       "destination": "/:site/",
@@ -19,61 +744,146 @@
     }
   ],
   "rewrites": [
-    { "source": "/Admin", "destination": "/Admin.html" },
-    { "source": "/bible", "destination": "/api/bible" },
-    { "source": "/scriptures", "destination": "/api/scriptures" },
-    { "source": "/dotl/topics", "destination": "/api/dotl?part=topics" },
-    { "source": "/dotl/topic-refs", "destination": "/api/dotl?part=refs" },
-    { "source": "/dotl/sections", "destination": "/api/dotl?part=sections" },
-    { "source": "/sky-images", "destination": "/images/sky/list.json" },
+    {
+      "source": "/Admin",
+      "destination": "/Admin.html"
+    },
+    {
+      "source": "/bible",
+      "destination": "/api/bible"
+    },
+    {
+      "source": "/scriptures",
+      "destination": "/api/scriptures"
+    },
+    {
+      "source": "/dotl/topics",
+      "destination": "/api/dotl?part=topics"
+    },
+    {
+      "source": "/dotl/topic-refs",
+      "destination": "/api/dotl?part=refs"
+    },
+    {
+      "source": "/dotl/sections",
+      "destination": "/api/dotl?part=sections"
+    },
+    {
+      "source": "/sky-images",
+      "destination": "/images/sky/list.json"
+    },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "sons.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "sons.eternalwellspring.com"
+        }
+      ],
       "destination": "/sites/sons-of-god-arise/index.html"
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "sons.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "sons.eternalwellspring.com"
+        }
+      ],
       "destination": "/sites/sons-of-god-arise/:path*"
     },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "soga.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "soga.eternalwellspring.com"
+        }
+      ],
       "destination": "/sites/sons-of-god-arise/index.html"
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "soga.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "soga.eternalwellspring.com"
+        }
+      ],
       "destination": "/sites/sons-of-god-arise/:path*"
     },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "sonsofgodarise.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "sonsofgodarise.eternalwellspring.com"
+        }
+      ],
       "destination": "/sites/sons-of-god-arise/index.html"
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "sonsofgodarise.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "sonsofgodarise.eternalwellspring.com"
+        }
+      ],
       "destination": "/sites/sons-of-god-arise/:path*"
     },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "sons-of-god-arise.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "sons-of-god-arise.eternalwellspring.com"
+        }
+      ],
       "destination": "/sites/sons-of-god-arise/index.html"
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "sons-of-god-arise.eternalwellspring.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "sons-of-god-arise.eternalwellspring.com"
+        }
+      ],
       "destination": "/sites/sons-of-god-arise/:path*"
     },
-    { "source": "/topics", "destination": "/index.html" },
-    { "source": "/topics/", "destination": "/index.html" },
-    { "source": "/soga", "destination": "/sites/sons-of-god-arise/" },
-    { "source": "/soga/", "destination": "/sites/sons-of-god-arise/index.html" },
-    { "source": "/soga/:path*", "destination": "/sites/sons-of-god-arise/:path*" },
-    { "source": "/sonsofgodarise", "destination": "/sites/sons-of-god-arise/" },
-    { "source": "/sonsofgodarise/", "destination": "/sites/sons-of-god-arise/index.html" },
-    { "source": "/sonsofgodarise/:path*", "destination": "/sites/sons-of-god-arise/:path*" },
+    {
+      "source": "/topics",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/topics/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/soga",
+      "destination": "/sites/sons-of-god-arise/"
+    },
+    {
+      "source": "/soga/",
+      "destination": "/sites/sons-of-god-arise/index.html"
+    },
+    {
+      "source": "/soga/:path*",
+      "destination": "/sites/sons-of-god-arise/:path*"
+    },
+    {
+      "source": "/sonsofgodarise",
+      "destination": "/sites/sons-of-god-arise/"
+    },
+    {
+      "source": "/sonsofgodarise/",
+      "destination": "/sites/sons-of-god-arise/index.html"
+    },
+    {
+      "source": "/sonsofgodarise/:path*",
+      "destination": "/sites/sons-of-god-arise/:path*"
+    },
     {
       "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl)[^/.]+)/",
       "destination": "/sites/:site/index.html"
