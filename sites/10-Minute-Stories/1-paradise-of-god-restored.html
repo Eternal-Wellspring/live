@@ -74,20 +74,27 @@ h2 { font-family:Georgia, serif; font-size:calc(19px * var(--ew-font, 1)); font-
 .tab-panel[data-sec="721"] .sub-tab.active { background:white; border-bottom-color:white }
 .end-sub-tabs[data-for="s0"] .sub-tab.active { background:white; border-top-color:white }
 .tab[data-sec="721"][data-sec][data-tab]:not(.active) { background:white }
-.tab[data-sec="722"], .tab-panel[data-sec="722"] .sub-tab, .end-sub-tabs[data-for="s1"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
+.tab[data-sec="pc720"], .tab-panel[data-sec="pc720"] .sub-tab, .end-sub-tabs[data-for="s1"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
+.tab[data-sec="pc720"] { background:white }
+.tab-panel[data-sec="pc720"] .sub-tab { background:white }
+.end-sub-tabs[data-for="s1"] .sub-tab { background:white }
+.tab[data-sec="pc720"].active, .tab-panel[data-sec="pc720"] { background:white }
+.tab-panel[data-sec="pc720"] .sub-tab.active { background:white; border-bottom-color:white }
+.end-sub-tabs[data-for="s1"] .sub-tab.active { background:white; border-top-color:white }
+.tab[data-sec="722"], .tab-panel[data-sec="722"] .sub-tab, .end-sub-tabs[data-for="s2"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
 .tab[data-sec="722"] { background:white }
 .tab-panel[data-sec="722"] .sub-tab { background:white }
-.end-sub-tabs[data-for="s1"] .sub-tab { background:white }
+.end-sub-tabs[data-for="s2"] .sub-tab { background:white }
 .tab[data-sec="722"].active, .tab-panel[data-sec="722"] { background:white }
 .tab-panel[data-sec="722"] .sub-tab.active { background:white; border-bottom-color:white }
-.end-sub-tabs[data-for="s1"] .sub-tab.active { background:white; border-top-color:white }
-.tab[data-sec="723"], .tab-panel[data-sec="723"] .sub-tab, .end-sub-tabs[data-for="s2"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
+.end-sub-tabs[data-for="s2"] .sub-tab.active { background:white; border-top-color:white }
+.tab[data-sec="723"], .tab-panel[data-sec="723"] .sub-tab, .end-sub-tabs[data-for="s3"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
 .tab[data-sec="723"] { background:white }
 .tab-panel[data-sec="723"] .sub-tab { background:white }
-.end-sub-tabs[data-for="s2"] .sub-tab { background:white }
+.end-sub-tabs[data-for="s3"] .sub-tab { background:white }
 .tab[data-sec="723"].active, .tab-panel[data-sec="723"] { background:white }
 .tab-panel[data-sec="723"] .sub-tab.active { background:white; border-bottom-color:white }
-.end-sub-tabs[data-for="s2"] .sub-tab.active { background:white; border-top-color:white }
+.end-sub-tabs[data-for="s3"] .sub-tab.active { background:white; border-top-color:white }
 body, button, input, select, textarea { font-family:Georgia, serif }
 .tab.active { position:relative; z-index:1 }
 .tab-panel .sub-tab.active { margin-bottom:-1px; position:relative; z-index:1 }
@@ -430,10 +437,157 @@ html.ew-phone .who .site{font-size:min(calc(15px * var(--ew-font, 1)),15px)!impo
 .col.col-footnotes .bit .fn-keep+.fn-keep{margin-top:var(--para-gap,0px)}
 .col.col-footnotes a.ref{white-space:nowrap}
 .col.col-footnotes .bit>a.ref:not(.fn+a.ref),.col.col-footnotes .col-text>a.ref:not(.fn+a.ref){display:block;width:max-content}
+.ew-fn-tab{max-width:42rem;margin:0.8rem 0 2.2rem;font-size:1.05rem;line-height:1.45}
+.ew-fn-entry{margin:0 0 1.4rem}
+.ew-fn-ref{font-weight:700;margin:0 0 0.35rem}
+.ew-fn-v{margin:0 0 1em}
+.ew-fn-entry .ew-fn-v:last-child{margin-bottom:0}
 .col-text img.col-pic[data-intext="Wrap left"]{float:left;width:40%;max-width:40%;height:auto;margin:0.2em 0.8em 0.45em 0;display:block;object-fit:contain;box-sizing:border-box}
 .col-text img.col-pic[data-intext="Wrap right"]{float:right;width:40%;max-width:40%;height:auto;margin:0.2em 0 0.45em 0.8em;display:block;object-fit:contain;box-sizing:border-box}
 .col-text img.col-pic[data-intext="White Grey left"]{float:left;width:40%;max-width:40%;height:auto;margin:0.2em 0.8em 0.45em 0;display:block;object-fit:contain;box-sizing:border-box}
 .col-text img.col-pic[data-intext="White Grey right"]{float:right;width:40%;max-width:40%;height:auto;margin:0.2em 0 0.45em 0.8em;display:block;object-fit:contain;box-sizing:border-box}
+
+/* Audio Slideshow tab only: fill the window, golden-ratio picture, control bar. */
+html.ew-audio-tab .page-frame{max-width:none!important;width:auto;margin:0.5rem 0.7rem;box-sizing:border-box}
+html.ew-audio-tab main{max-width:none}
+html.ew-audio-tab .tab-dock-end,html.ew-audio-tab .end-sub-tabs,html.ew-audio-tab .page-nav-bar-bottom,html.ew-audio-tab .date-updated{display:none!important}
+html.ew-audio-tab .ew-audio-show{padding:0.35rem 0.6rem 0.5rem;display:flex;flex-direction:column;align-items:center;box-sizing:border-box}
+html.ew-audio-tab .tab-panel.ew-audio-show:not(.active){display:none!important}
+html.ew-audio-tab .ew-audio-show:fullscreen{width:100%;height:100%;min-height:0;background:#f6f7eb!important;background-color:#f6f7eb!important;padding:0.5rem 0.8rem;box-sizing:border-box;overflow:auto;border:0}
+html.ew-audio-tab .ew-audio-show:-webkit-full-screen{width:100%;height:100%;min-height:0;background:#f6f7eb!important;background-color:#f6f7eb!important;padding:0.5rem 0.8rem;box-sizing:border-box;overflow:auto;border:0}
+html.ew-audio-tab .tab-panel.ew-audio-show.ew-audio-fs{background:#f6f7eb!important;background-color:#f6f7eb!important}
+html.ew-audio-tab .ew-audio-show.ew-audio-fs::backdrop{background:#f6f7eb}
+html.ew-audio-tab .ew-audio-show:fullscreen::backdrop{background:#f6f7eb}
+html.ew-audio-tab .ew-audio-show:-webkit-full-screen::backdrop{background:#f6f7eb}
+.ew-audio-launch{appearance:none;-webkit-appearance:none;display:inline-block;align-self:center;margin:0 auto;border:2px solid #006d8f;background:#006d8f;color:#fff;font:700 1.05rem/1.2 Arial,Helvetica,sans-serif;padding:0.55rem 1.4rem;border-radius:8px;cursor:pointer;flex:0 0 auto;white-space:nowrap}
+html.ew-audio-tab .ew-audio-show .ew-audio-launch-wrap{width:100%;width:var(--as-w);max-width:100%;margin:0.5rem auto 0;display:block;box-sizing:border-box;align-self:center;text-align:left}
+html.ew-audio-tab .ew-audio-show .ew-audio-launch-slot{display:block;box-sizing:border-box;width:31.8%;width:var(--as-pic,31.8%);max-width:100%;margin:0 0 0 var(--as-pic-left,0);text-align:center}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-on .ew-audio-launch-slot{width:31.8%;width:var(--as-pic,31.8%)}
+.ew-audio-launch:hover{background:#005673;border-color:#005673}
+.ew-audio-launch:focus-visible,.ew-audio-btn:focus-visible,.ew-audio-mode:focus-visible,.ew-audio-prog:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.ew-audio-launch[hidden],.ew-audio-bar[hidden],.ew-audio-launch-wrap[hidden]{display:none!important}
+.ew-audio-pair{display:inline-flex;align-items:center;flex:0 0 auto;gap:6px;margin-left:calc(20px - 0.55rem)}
+.ew-audio-textlabel{flex:0 0 auto;margin:0;color:var(--ink,#1b3a4b);font:inherit;font-size:0.82rem;line-height:2.1rem;white-space:nowrap}
+.ew-audio-textbtn,.ew-audio-fnbtn,.ew-audio-buildbtn{appearance:none;margin:0;border:1px solid #166534;background:#166534;color:#fff;font:inherit;font-size:0.82rem;line-height:1;height:2.1rem;padding:0 0.75rem;border-radius:6px;cursor:pointer;white-space:nowrap;box-sizing:border-box;flex:0 0 auto}
+.ew-audio-textbtn:disabled{background:#9ca3af;border-color:#9ca3af;color:#e5e7eb;cursor:not-allowed;opacity:0.75}
+.ew-audio-textbtn:hover:not(:disabled),.ew-audio-fnbtn:hover,.ew-audio-buildbtn:hover{background:#14532d;border-color:#14532d;color:#fff}
+.ew-audio-textbtn[aria-pressed="true"],.ew-audio-fnbtn[aria-pressed="true"],.ew-audio-buildbtn[aria-pressed="true"]{background:#166534;border-color:#166534;color:#fff}
+.ew-audio-textbtn:focus-visible,.ew-audio-fnbtn:focus-visible,.ew-audio-buildbtn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.ew-audio-tcell[hidden]{display:none!important}
+html.ew-audio-tab .ew-audio-show .row-block.ew-vid-row{display:flex;align-items:center;justify-content:center;min-height:var(--ew-vid-area,0)}
+html.ew-audio-tab .ew-audio-show .row-block.ew-vid-row .para{display:block}
+html.ew-audio-tab .ew-audio-show .row-block.ew-vid-row .col:not(.col-photo):not(.col-footnotes){display:block;width:100%;zoom:1}
+html.ew-audio-tab .ew-audio-show .row-block.ew-vid-row .col-text{display:block;width:100%}
+.ew-audio-show .ew-vid-wrap{position:relative;display:block;width:fit-content;max-width:100%;margin:0 auto!important}
+html.ew-audio-tab .ew-audio-show .ew-vid-row video.col-vid{display:block;width:auto;max-width:100%;height:auto;max-height:calc(var(--ew-vid-area,70vh) - 1rem);margin:0 auto}
+.ew-audio-show .ew-vid-pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;box-sizing:border-box;max-width:90%;padding:0.9rem 1.4rem;border:2px solid #9A3412;border-radius:0.6rem;background:#C2410C;color:#fff;font:700 1.15rem/1.3 Arial,Helvetica,sans-serif;text-align:center;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.45)}
+.ew-audio-show .ew-vid-pop:hover{background:#9A3412}
+.ew-audio-show .ew-vid-pop:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.ew-audio-show .ew-vid-wrap.ew-vid-on .ew-vid-pop{display:none}
+@media print{.ew-vid-pop{display:none!important}}
+html.ew-audio-tab .ew-audio-show .ew-audio-tcell{box-sizing:border-box;display:block;width:100%;width:var(--as-w);max-width:100%;margin:0.75rem auto 0;padding:0 0 6.5rem;border:0;outline:0;background:transparent;box-shadow:none;color:#1b3a4b;font:400 clamp(1rem,1.5vw,1.6rem)/1.45 Arial,Helvetica,sans-serif;white-space:pre-line;overflow:visible;max-height:none;align-self:center;text-align:left}
+html.ew-audio-tab .ew-audio-show .ew-audio-textbody[contenteditable="true"]{display:block;min-height:7.5rem;outline:none;cursor:text;white-space:pre-wrap}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-beside{display:grid;grid-template-columns:var(--as-w) minmax(0,1fr);justify-content:center;align-items:start;column-gap:1.2rem}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-beside>:not(.subsec):not(.ew-audio-tcell){grid-column:1/-1}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-beside .subsec{margin:0;grid-column:1;width:var(--as-w);max-width:100%}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-beside .ew-audio-tcell{grid-column:2;width:auto;max-width:none;min-width:0;margin:0;padding:0 0 6.5rem;align-self:start}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-under .ew-audio-tcell{width:100%;width:var(--as-w);max-width:1000px;margin:0.75rem auto 0;padding:0;overflow-x:hidden;overflow-y:auto;max-height:var(--as-ph,120px);min-height:120px;align-self:center}
+html.ew-audio-under-lock,html.ew-audio-under-lock body,html:has(.tab-panel.ew-audio-show.active.ew-audio-text-under),html:has(.tab-panel.ew-audio-show.active.ew-audio-text-under) body{overflow:hidden!important}
+.ew-audio-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:stretch;gap:0.4rem;margin:0;padding:0.5rem 1rem 0.6rem;border-top:1px solid var(--line,#c5d0d4);background:#f4f7f8;box-shadow:0 -3px 12px rgba(0,0,0,.16);box-sizing:border-box}
+.ew-audio-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.35rem 0.55rem}
+.ew-audio-progress{display:flex;align-items:center;gap:0.7rem}
+.ew-audio-prog{flex:1 1 auto;min-width:0;width:100%;margin:0;accent-color:#1f6f78;cursor:pointer}
+.ew-audio-prog:disabled{cursor:default;opacity:0.5}
+.ew-audio-time{flex:0 0 auto;font:0.85rem/1 Arial,Helvetica,sans-serif;color:var(--ink,#1b3a4b);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ew-audio-modes{display:inline-flex;flex-wrap:nowrap;border:1px solid #9aa8ae;border-radius:6px;overflow:hidden}
+.ew-audio-mode{appearance:none;margin:0;border:0;background:#fff;color:var(--ink,#1b3a4b);font:inherit;font-size:0.82rem;line-height:1;padding:0.4rem 0.65rem;cursor:pointer;white-space:nowrap}
+.ew-audio-mode+.ew-audio-mode{border-left:1px solid #9aa8ae}
+.ew-audio-mode.on{background:#1f6f78;color:#fff}
+.ew-audio-btn{appearance:none;margin:0;border:1px solid #9aa8ae;background:#fff;color:var(--ink,#1b3a4b);width:2.1rem;height:2.1rem;padding:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+.ew-audio-btn:hover{background:#e8f2f3}
+.ew-audio-btn:disabled{opacity:0.4;cursor:default}
+.ew-audio-btn.off{background:#eee;color:#667}
+.ew-audio-vol{display:inline-flex;align-items:center;gap:0.3rem;margin:0 0.15rem;white-space:nowrap}
+.ew-audio-vol-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ew-audio-vol input[type=range]{width:6.5rem;vertical-align:middle}
+.ew-audio-bar audio{display:none}
+.ew-audio-continue{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;font:700 1.5rem/1.2 Arial,Helvetica,sans-serif;padding:1rem 2.2rem;background:#1f6f78;color:#fff;border:3px solid #fff;border-radius:10px;box-shadow:0 6px 26px rgba(0,0,0,.45);cursor:pointer}
+.ew-audio-continue[hidden]{display:none}
+.ew-audio-continue:focus-visible{outline:4px solid #ffbf00;outline-offset:3px}
+html.ew-audio-tab .ew-audio-show .subsec{width:var(--as-w,min(100%,calc(2*(100vh - 16rem))));max-width:100%;margin:0 auto;flex:0 0 auto}
+html.ew-audio-tab .ew-audio-show .subsec-frame{border:0;padding:0;margin:0;background:transparent}
+html.ew-audio-tab .ew-audio-show .edit-heading,html.ew-audio-tab .ew-audio-show .row-title,html.ew-audio-tab .ew-audio-show .col:not(.col-photo){zoom:var(--as-f,1)}
+html.ew-audio-tab .ew-audio-show .edit-heading,html.ew-audio-tab .ew-audio-show .row-title{white-space:nowrap;overflow:hidden;text-overflow:clip}
+html.ew-audio-tab .ew-audio-show .row-block{display:block}
+html.ew-audio-tab .ew-audio-show .row-block[hidden]{display:none!important}
+.ew-audio-show .row-block.ew-row-two:not(:has([contenteditable="true"])){display:none!important}
+.ew-audio-show.ew-builds-hidden .row-block[data-build-step]{display:none!important}
+html.ew-audio-tab .ew-audio-show .para{display:grid;grid-template-columns:31.8% minmax(0,1fr) auto;grid-template-columns:var(--as-gr1,31.8%) minmax(0,1fr) auto;align-items:stretch;border:0;background:transparent;gap:1rem;width:100%;box-sizing:border-box}
+html.ew-audio-tab .ew-audio-show .col-split{display:none}
+html.ew-audio-tab .ew-audio-show .col.col-photo{grid-column:1;grid-row:1;width:100%!important;max-width:100%!important;min-width:0;padding:0;box-sizing:border-box;order:0}
+html.ew-audio-tab .ew-audio-show .col.col-photo .col-text,html.ew-audio-tab .ew-audio-show .col.col-photo .bit{display:block;width:100%;margin:0;padding:0}
+html.ew-audio-tab .ew-audio-show img.col-pic{display:block;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1;object-fit:contain!important;object-position:center center!important}
+html.ew-audio-tab .ew-audio-show .col.col-footnotes{grid-column:3;grid-row:1;flex:0 0 14.6%!important;max-width:14.6%;min-width:0;order:2}
+html.ew-audio-tab .ew-audio-show .col:not(.col-photo):not(.col-footnotes){grid-column:2;grid-row:1;flex:1 1 0;min-width:0;display:flex;align-items:center;order:1}
+/* Chapter pages that carry an Audio Slideshow: unselected tabs match the page, the selected tab and the button use the heading-bar teal. */
+html[data-has-audio] .tab-dock .tab,html[data-has-audio] .tab-dock-end .tab{background:#f6f7eb!important;background-color:#f6f7eb!important;border:1px solid #c5d0d4!important;border-bottom:0!important;box-shadow:none!important;color:#1b3a4b}
+html[data-has-audio] .tab-dock .tab.active,html[data-has-audio] .tab-dock-end .tab.active{background:#006d8f!important;background-color:#006d8f!important;border-color:#c5d0d4!important;color:#fff!important}
+/* BIL-100: the Contents tab is a link (a.tab), which took the page font size; it now has the same font, size and line height as the other tabs. */
+html[data-has-audio] .tab-dock a.tab,html[data-has-audio] .tab-dock-end a.tab{font-family:Arial,Helvetica,sans-serif;font-size:calc(16px * var(--ew-font,1));font-weight:400;font-style:normal;line-height:normal}
+/* BIL-100: Play / Print / Download row under the tab row: three compact centred buttons, lighter than the tabs. */
+.ew-show-actions{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem;margin:0 auto;padding:0;justify-content:center}
+.ew-show-act{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;margin:0;border:1px solid #C2410C;background:#C2410C;color:#ffffff;font:400 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.75rem;border-radius:5px;cursor:pointer;text-align:center;white-space:nowrap}
+.ew-show-act:hover{background:#9A3412;border-color:#9A3412;color:#ffffff}
+.ew-show-act:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.ew-show-act[aria-busy="true"]{opacity:0.6;cursor:progress}
+@media (max-width:640px){.ew-show-act{flex:0 0 auto;width:auto;min-width:0;white-space:nowrap;font-size:calc(16px * var(--ew-font,1))}}
+@media print{.ew-show-actions{display:none!important}}
+/* BIL-93: printed slideshow (portrait A4): only the print copy is printed while Print Slideshow is in use. */
+#ew-show-print{display:none}
+@media print{
+html.ew-printing-show body>*:not(#ew-show-print){display:none!important}
+html.ew-printing-show body{background:#fff!important}
+html.ew-printing-show #ew-show-print{display:block!important;color:#000;font:9pt/1.3 Arial,Helvetica,sans-serif}
+#ew-show-print .ew-pf-page{break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
+html.ew-printing-show #ew-show-print,html.ew-printing-show #ew-show-print *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+#ew-show-print .ew-ps-doc{font-size:17pt;margin:0 0 5mm;color:#006d8f}
+#ew-show-print .ew-ps-slide{display:grid;grid-template-columns:15.11mm minmax(0,1fr) 52mm;column-gap:5mm;break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm}
+#ew-show-print .ew-ps-slide>h2,#ew-show-print .ew-ps-slide>.ew-ps-heads{grid-column:1/-1;grid-row:1}
+#ew-show-print .ew-ps-slide>img,#ew-show-print .ew-ps-slide>.ew-ps-media{grid-column:1;grid-row:2;align-self:start}
+#ew-show-print .ew-ps-slide>.ew-ps-words{grid-column:2;grid-row:2}
+#ew-show-print .ew-ps-slide>.ew-ps-notes{grid-column:3;grid-row:2;align-self:start}
+#ew-show-print .ew-ps-slide>.ew-ps-text{grid-column:1/-1;grid-row:3;margin-top:2mm}
+#ew-show-print .ew-ps-compact{grid-template-columns:8.44mm minmax(0,1fr) 52mm}
+#ew-show-print h2{font-size:12pt;margin:0 0 1.5mm;color:#1b3a4b}
+#ew-show-print img{display:block;width:15.11mm;height:auto;max-height:15.11mm;object-fit:contain;margin:0}
+#ew-show-print .ew-ps-compact img{width:8.44mm;max-height:8.44mm}
+#ew-show-print .ew-ps-media{width:8.44mm;border:1px solid #888;padding:2mm 0;text-align:center;font-weight:700;font-size:8pt}
+#ew-show-print .ew-ps-words{font-style:italic;color:#006d8f;margin:0 0 1.5mm}
+#ew-show-print .ew-ps-text{white-space:pre-line;margin:0 0 1.5mm}
+#ew-show-print .ew-ps-notes{list-style:none;margin:0;padding:0 0 0 2.5mm;border-left:1px solid #999;font-size:7.5pt;color:#333}
+#ew-show-print .ew-ps-notes li{margin:0 0 1mm}
+#ew-show-print .ew-ps-al-center{text-align:center}
+#ew-show-print .ew-ps-al-right{text-align:right}
+#ew-show-print .ew-ps-al-left{text-align:left}
+#ew-show-print .ew-ps-slide.ew-ps-textonly{display:block}
+}
+#ew-show-choice{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#ew-show-choice .ew-show-choice-card{box-sizing:border-box;background:#f6f7eb;border:2px solid #0058B0;border-radius:5px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:1.2rem 1.5rem 1.3rem;min-width:16rem;max-width:90vw;color:#1b3a4b;font:400 16px/1.25 Arial,Helvetica,sans-serif}
+#ew-show-choice .ew-show-choice-title{margin:0 0 0.85rem;font:700 1.1rem/1.2 Arial,Helvetica,sans-serif;color:#1b3a4b}
+#ew-show-choice .ew-show-choice-opt{display:flex;align-items:center;gap:0.45rem;margin:0 0 0.55rem;white-space:nowrap;font:400 16px/1.2 Arial,Helvetica,sans-serif;cursor:pointer;color:#1b3a4b}
+#ew-show-choice .ew-show-choice-opt input{flex:0 0 auto;margin:0}
+#ew-show-choice .ew-show-choice-btns{display:flex;flex-wrap:nowrap;align-items:center;gap:0.6rem;margin-top:1rem}
+#ew-show-choice .ew-show-choice-cancel{appearance:none;-webkit-appearance:none;margin:0;border:1px solid #9aa8ae;background:#fff;color:#1b3a4b;font:400 16px/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.75rem;border-radius:5px;cursor:pointer;white-space:nowrap}
+#ew-show-choice .ew-show-choice-cancel:hover{background:#e8f2f3}
+#ew-show-choice .ew-show-act:disabled{opacity:0.4;cursor:default}
+@media print{#ew-show-choice{display:none!important}}
+html.ew-audio-tab .ew-audio-show h2.ew-audio-print-head{display:none!important}
+#ew-show-print .ew-ps-title{grid-column:1/-1;box-sizing:border-box;width:100%}
+#ew-show-print .ew-ps-title,#ew-show-print h2,#ew-show-print .ew-ps-doc{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid}
+#ew-show-print .ew-ps-header{margin:0 0 3mm}
+#ew-show-print .ew-ps-heads{break-after:avoid;page-break-after:avoid}
+#ew-show-print .ew-ps-unit{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;page-break-inside:avoid}
+#ew-show-print .ew-ps-text{orphans:2;widows:2}
 </style>
   <style id="ew-header">/* Header shared by the sites. Taken from Scripture Narratives.
    Site name in the middle. Page name under it.
@@ -760,23 +914,23 @@ html #ew-info-modal .ew-info-title, html #ew-info-modal .ew-info-x, html #ew-tex
         <div class="brand-row">
           <div class="who">
             <a class="site" data-id="website" href="index.html">10 Minute Stories</a>
-            <div class="page-title-line"><a class="page-nav prev title-sign" href="index.html#s1" aria-label="Home"><span class="page-nav-tip">Home</span></a><h1 id="page-title" data-id="720"><a class="page-title-link" href="#s1">1. Paradise of God: Restored</a></h1><a class="page-nav next title-sign" href="2-sons-of-god-family-of-yahweh.html#s1" aria-label="2. Sons of God: Family of Yahweh"><span class="page-nav-tip">2. Sons of God: Family of Yahweh</span></a></div>
+            <div class="page-title-line"><a class="page-nav prev title-sign" href="index.html#s1" aria-label="Home"><span class="page-nav-tip">Home</span></a><h1 id="page-title" data-id="720"><a class="page-title-link" href="#s2">1. Paradise of God: Restored</a></h1><a class="page-nav next title-sign" href="5-all-wickedness-is-destroyed.html#s1" aria-label="5. All Wickedness is Destroyed!"><span class="page-nav-tip">5. All Wickedness is Destroyed!</span></a></div>
           </div>
         </div>
       </header>
     </div>
-    <div class="tab-dock"><div class="tabs tabs-contents-left"><a class="tab tab-contents-left" href="index.html">Contents</a><button type="button" class="tab active" data-tab="s1" data-sec="722">Story</button><button type="button" class="tab tab-notes" data-notes-toggle="1">Footnotes</button><button type="button" class="tab tab-settings" data-settings-open="1">Settings</button></div></div>
+    <div class="tab-dock"><div class="tabs tabs-contents-left"><button type="button" class="tab tab-contents-left" data-tab="s0" data-sec="721">Contents</button><button type="button" class="tab" data-tab="s1" data-sec="pc720">Page Contents</button><button type="button" class="tab active" data-tab="s2" data-sec="722">Story</button><button type="button" class="tab tab-notes" data-notes-toggle="1">Scripture References</button><button type="button" class="tab tab-settings" data-settings-open="1">Settings</button></div></div>
   </div>
   <main data-page="720">
-    <div class="tab-panel" id="s0" data-sec="721"><div class="describe-contents contents-wrap"><div class="describe-line"><a href="index.html#s1">Home</a><div class="describe-note"></div></div><div class="describe-line"><a href="1-paradise-of-god-restored.html#s1" class="here">1. Paradise of God: Restored</a><div class="describe-note">God dwelt with Mankind until they rebelled. He will dwell in Paradise with us again.</div></div><div class="describe-line"><a href="2-sons-of-god-family-of-yahweh.html#s1">2. Sons of God: Family of Yahweh</a><div class="describe-note">Creation is waiting for God&#x27;s sons to reign over the nations.</div></div><div class="describe-line"><a href="3-feasts-of-god-timing-of-yahweh.html#s1">3. Feasts of God: Timing of Yahweh</a><div class="describe-note">The 8 Feasts of Yahweh prophesy the Day of the LORD, God Almighty</div></div><div class="describe-line"><a href="4-the-kingdom-of-god-fall-and-rise.html#s1">4. The Kingdom of God: Fall and Rise</a><div class="describe-note">God&#x27;s Kingdom: Lost and Restored - What fell down will be raised up.</div></div><div class="describe-line"><a href="5-all-wickedness-is-destroyed.html#s1">5. All Wickedness is Destroyed!</a><div class="describe-note">The return of Jesus brings 1,000 years of Justice and all Wickedness is destroyed.</div></div><div class="describe-line"><a href="6-abraham-inherits-the-world.html#s0">6. Abraham Inherits the World</a><div class="describe-note">Yahweh chooses Abraham to father His nation from which his seed reigns over the world.</div></div></div></div><div class="tab-panel active" id="s1" data-sec="722"><div class="subsec" data-heading="956"><h2 class="edit-heading" data-heading="956">Introduction</h2><div class="subsec-frame" data-heading="956"><div class="row-block" data-para="812"><h3 class="row-title" data-para="812">What this story is about</h3><div class="para" data-para="812"><div class="col" data-col="814" style="flex:1.0 1 0"><div class="col-text"><span class="bit">​1. God created a very good world where mankind lived with Him.<br>2. Mankind rebelled and the mankind was separated from God.<br>3. God will return and live with mankind once more.</span><span class="bit">The story actually begins before the world even existed.</span></div></div></div></div></div></div><div class="subsec" data-heading="698"><h2 class="edit-heading" data-heading="698">1. Paradise</h2><div class="subsec-frame" data-heading="698"><div class="row-block" data-para="690"><h3 class="row-title" data-para="690">Before creation</h3><div class="para" data-para="690"><div class="col" data-col="692" style="flex:1.0 1 0"><div class="col-text"><span class="bit">Before God made anything, He already had a purpose. He wanted to live among His people and be their God.<span class="fn"> 2 </span>God also knew that people would sin, and that their sin would separate them from Him.<span class="fn"> 3 </span>So, before He made the world, God planned a way to bring them back to Himself: a perfect, spotless sacrifice to deal with their sin. The apostle Peter explains that God chose Christ for this sacrifice before the world was made, and that Christ was revealed in these last times, the final age that began when Christ came.<span class="fn"> 4 </span></span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="694" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Eph 1:4-5" data-open="chapter">Eph 1:4-5</a> <a class="ref" href="#ref" data-ref="Lev 26:12">Lev 26:12</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Isa 59:2">Isa 59:2</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="1Pe 1:19-20">1Pe 1:19-20</a></span></div></div></div></div><div class="row-block" data-para="695"><h3 class="row-title" data-para="695">God&#x27;s Word creates</h3><div class="para" data-para="695"><div class="col" data-col="696" style="flex:1.0 1 0"><div class="col-text"><span class="bit">Then God started by creating. God spoke, and light came into being.<span class="fn"> 1  </span>God planted a garden in a place called Eden, put the first man, Adam, there, and set the tree of life in the middle of the garden.<span class="fn"> 2  </span>Whoever ate from the tree of life would live forever.<span class="fn"> 3  </span>God gave Adam and his wife, Eve, rule over the earth and told them to have children and fill the earth. God looked at everything He had made and saw that it was very good.<span class="fn"> 4  </span>People lived with God, and the world was whole.</span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="697" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 1:3">Gen 1:3</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 2:8-9">Gen 2:8-9</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 3:22">Gen 3:22</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Gen 1:28-31">Gen 1:28-31</a></span></div></div></div></div></div></div><div class="subsec" data-heading="708"><h2 class="edit-heading" data-heading="708">2. The Fall</h2><div class="subsec-frame" data-heading="708"><div class="row-block" data-para="699"><h3 class="row-title" data-para="699">Adam and Eve disobey</h3><div class="para" data-para="699"><div class="col" data-col="700" style="flex:1.0 1 0"><div class="col-text"><span class="bit">God gave Adam one rule. Adam could eat from any tree in the garden except the tree of the knowledge of good and evil, and God warned that if Adam ate from that tree he would surely die.<span class="fn"> 1  </span>Adam and Eve ate from that tree, and then they hid from God, whose personal name is Yahweh.<span class="fn"> 2  </span>Yahweh God sent Adam out of the garden, away from the tree of life.<span class="fn"> 3  </span>The ground was cursed and grew thorns and thistles, and people would have to work hard for their food until they died and their bodies returned to the dust.<span class="fn"> 4  </span>This is the break that the rest of the story sets out to repair. People were shut out from God&#x27;s presence, and death had entered the world.</span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="701" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 2:17">Gen 2:17</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 3:6-8">Gen 3:6-8</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 3:23-24">Gen 3:23-24</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Gen 3:17-19">Gen 3:17-19</a></span></div></div></div></div><div class="row-block" data-para="702"><h3 class="row-title" data-para="702">Mankind keeps rebelling</h3><div class="para" data-para="702"><div class="col" data-col="703" style="flex:1.0 1 0"><div class="col-text"><span class="bit">The break spread. Adam&#x27;s son Cain murdered his brother Abel.<span class="fn"> 1  </span>Heavenly beings called the sons of God took wives from among women on earth,<span class="fn"> 2 </span>and the earth was filled with violence.<span class="fn"> 3  </span>Yahweh sent a great flood on the earth, though He saved Noah and his family.<span class="fn"> 4  </span>After the Flood, people at a place called Babel built a tower to make a name for themselves, so that they would not be scattered over the earth.<span class="fn"> 5  </span>Yahweh scattered them across the whole earth anyway.<span class="fn"> 6 </span></span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="704" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 4:8">Gen 4:8</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 6:2">Gen 6:2</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 6:11">Gen 6:11</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Gen 7:1-4">Gen 7:1-4</a></span><span class="bit"><span class="fn">5 </span><a class="ref" href="#ref" data-ref="Gen 11:4">Gen 11:4</a></span><span class="bit"><span class="fn">6 </span><a class="ref" href="#ref" data-ref="Gen 11:8">Gen 11:8</a></span></div></div></div></div><div class="row-block" data-para="705"><h3 class="row-title" data-para="705">A nation, and a nation exiled</h3><div class="para" data-para="705"><div class="col" data-col="706" style="flex:1.0 1 0"><div class="col-text"><span class="bit">God then made a fresh start with one family. Yahweh chose the descendants of a man named Abraham to be His own people, the nation of Israel.<span class="fn"> 1  </span>Yahweh came down on Mount Sinai in fire and met with Israel there.<span class="fn"> 2  </span>Yahweh told Israel to build a tabernacle, a large tent, so that He could live among them.<span class="fn"> 3  </span>Yahweh&#x27;s presence stayed in the innermost room, behind a <span class="ew-term" tabindex="0" role="button" data-title="Veil" data-body="The veil was the curtain that closed off the Most Holy Place in the tabernacle and temple, where God’s presence dwelt.
+    <div class="tab-panel" id="s0" data-sec="721"><div class="describe-contents contents-wrap"><div class="describe-line"><a href="index.html#s1">Home</a><div class="describe-note"></div></div><div class="describe-line"><a href="1-paradise-of-god-restored.html#s1" class="here">1. Paradise of God: Restored</a><div class="describe-note">God dwelt with Mankind until they rebelled. He will dwell in Paradise with us again.</div></div><div class="describe-line"><a href="5-all-wickedness-is-destroyed.html#s1">5. All Wickedness is Destroyed!</a><div class="describe-note">The return of Jesus brings 1,000 years of Justice and all Wickedness is destroyed.</div></div><div class="describe-line"><a href="6-abraham-inherits-the-world.html#s0">6. Abraham Inherits the World</a><div class="describe-note">Yahweh chooses Abraham to father His nation from which his seed reigns over the world.</div></div></div></div><div class="tab-panel" id="s1" data-sec="pc720"><style>.ew-page-toc{max-width:46rem;margin:.5rem auto;text-align:left}.ew-page-toc ul,.ew-page-toc ol{margin:.2rem 0 .2rem 1.2rem;padding:0}.ew-page-toc-tabs>li{margin:.5rem 0;list-style:none;margin-left:-1rem}.ew-toc-link{appearance:none;background:none;border:0;padding:.1rem .2rem;font:inherit;color:#005eb8;cursor:pointer;text-align:left}.ew-toc-link:hover{text-decoration:underline}.ew-page-toc-tabs>li>.ew-toc-link{font-weight:700}</style><div class="ew-page-toc"><ul class="ew-page-toc-tabs"><li><button type="button" class="ew-toc-link" data-toc-tab="s2">Story</button></li></ul></div></div><div class="tab-panel active" id="s2" data-sec="722"><div class="subsec" data-heading="956"><h2 class="edit-heading" data-heading="956">Introduction</h2><div class="subsec-frame" data-heading="956"><div class="row-block" data-para="812"><h3 class="row-title" data-para="812">What this story is about</h3><div class="para" data-para="812"><div class="col" data-col="814" style="flex:1.0 1 0"><div class="col-text"><span class="bit">​1. God created a very good world where mankind lived with Him.<br>2. Mankind rebelled and the mankind was separated from God.<br>3. God will return and live with mankind once more.</span><span class="bit">The story actually begins before the world even existed.</span></div></div></div></div></div></div><div class="subsec" data-heading="698"><h2 class="edit-heading" data-heading="698">1. Paradise</h2><div class="subsec-frame" data-heading="698"><div class="row-block" data-para="690"><h3 class="row-title" data-para="690">Before creation</h3><div class="para" data-para="690"><div class="col" data-col="692" style="flex:1.0 1 0"><div class="col-text"><span class="bit">Before God made anything, He already had a purpose. He wanted to live among His people and be their God.<span class="fn"> 2 </span>God also knew that people would sin, and that their sin would separate them from Him.<span class="fn"> 3 </span>So, before He made the world, God planned a way to bring them back to Himself: a perfect, spotless sacrifice to deal with their sin. The apostle Peter explains that God chose Christ for this sacrifice before the world was made, and that Christ was revealed in these last times, the final age that began when Christ came.<span class="fn"> 4 </span></span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="694" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Eph 1:4-5" data-open="chapter">Eph 1:4-5</a> <a class="ref" href="#ref" data-ref="Lev 26:12">Lev 26:12</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Isa 59:2">Isa 59:2</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="1Pe 1:19-20">1Pe 1:19-20</a></span></div></div></div></div><div class="row-block" data-para="695"><h3 class="row-title" data-para="695">God&#x27;s Word creates</h3><div class="para" data-para="695"><div class="col" data-col="696" style="flex:1.0 1 0"><div class="col-text"><span class="bit">Then God started by creating. God spoke, and light came into being.<span class="fn"> 1  </span>God planted a garden in a place called Eden, put the first man, Adam, there, and set the tree of life in the middle of the garden.<span class="fn"> 2  </span>Whoever ate from the tree of life would live forever.<span class="fn"> 3  </span>God gave Adam and his wife, Eve, rule over the earth and told them to have children and fill the earth. God looked at everything He had made and saw that it was very good.<span class="fn"> 4  </span>People lived with God, and the world was whole.</span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="697" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 1:3">Gen 1:3</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 2:8-9">Gen 2:8-9</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 3:22">Gen 3:22</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Gen 1:28-31">Gen 1:28-31</a></span></div></div></div></div></div></div><div class="subsec" data-heading="708"><h2 class="edit-heading" data-heading="708">2. The Fall</h2><div class="subsec-frame" data-heading="708"><div class="row-block" data-para="699"><h3 class="row-title" data-para="699">Adam and Eve disobey</h3><div class="para" data-para="699"><div class="col" data-col="700" style="flex:1.0 1 0"><div class="col-text"><span class="bit">God gave Adam one rule. Adam could eat from any tree in the garden except the tree of the knowledge of good and evil, and God warned that if Adam ate from that tree he would surely die.<span class="fn"> 1  </span>Adam and Eve ate from that tree, and then they hid from God, whose personal name is Yahweh.<span class="fn"> 2  </span>Yahweh God sent Adam out of the garden, away from the tree of life.<span class="fn"> 3  </span>The ground was cursed and grew thorns and thistles, and people would have to work hard for their food until they died and their bodies returned to the dust.<span class="fn"> 4  </span>This is the break that the rest of the story sets out to repair. People were shut out from God&#x27;s presence, and death had entered the world.</span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="701" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 2:17">Gen 2:17</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 3:6-8">Gen 3:6-8</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 3:23-24">Gen 3:23-24</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Gen 3:17-19">Gen 3:17-19</a></span></div></div></div></div><div class="row-block" data-para="702"><h3 class="row-title" data-para="702">Mankind keeps rebelling</h3><div class="para" data-para="702"><div class="col" data-col="703" style="flex:1.0 1 0"><div class="col-text"><span class="bit">The break spread. Adam&#x27;s son Cain murdered his brother Abel.<span class="fn"> 1  </span>Heavenly beings called the sons of God took wives from among women on earth,<span class="fn"> 2 </span>and the earth was filled with violence.<span class="fn"> 3  </span>Yahweh sent a great flood on the earth, though He saved Noah and his family.<span class="fn"> 4  </span>After the Flood, people at a place called Babel built a tower to make a name for themselves, so that they would not be scattered over the earth.<span class="fn"> 5  </span>Yahweh scattered them across the whole earth anyway.<span class="fn"> 6 </span></span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="704" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 4:8">Gen 4:8</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gen 6:2">Gen 6:2</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Gen 6:11">Gen 6:11</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Gen 7:1-4">Gen 7:1-4</a></span><span class="bit"><span class="fn">5 </span><a class="ref" href="#ref" data-ref="Gen 11:4">Gen 11:4</a></span><span class="bit"><span class="fn">6 </span><a class="ref" href="#ref" data-ref="Gen 11:8">Gen 11:8</a></span></div></div></div></div><div class="row-block" data-para="705"><h3 class="row-title" data-para="705">A nation, and a nation exiled</h3><div class="para" data-para="705"><div class="col" data-col="706" style="flex:1.0 1 0"><div class="col-text"><span class="bit">God then made a fresh start with one family. Yahweh chose the descendants of a man named Abraham to be His own people, the nation of Israel.<span class="fn"> 1  </span>Yahweh came down on Mount Sinai in fire and met with Israel there.<span class="fn"> 2  </span>Yahweh told Israel to build a tabernacle, a large tent, so that He could live among them.<span class="fn"> 3  </span>Yahweh&#x27;s presence stayed in the innermost room, behind a <span class="ew-term" tabindex="0" role="button" data-title="Veil" data-body="The veil was the curtain that closed off the Most Holy Place in the tabernacle and temple, where God’s presence dwelt.
 Exo 26:33">veil</span>.<span class="fn"> 4  </span>Only the high priest could go behind the veil, only once a year, and never without the blood of a sacrifice, an animal killed to cover the people&#x27;s sins.<span class="fn"> 5  </span>Later a permanent temple in Jerusalem took the place of the tent. So God lived among His people again, but sin still kept them at a distance. Israel kept turning to idols.<span class="fn"> 6  </span>The glory of Yahweh, the visible sign of His presence, left the temple,<span class="fn"> 7 </span>and the people were taken away into exile in Babylon.<span class="fn"> 8 </span></span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="707" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Deu 7:6">Deu 7:6</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Exo 19:18">Exo 19:18</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Exo 25:8">Exo 25:8</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Lev 16:2">Lev 16:2</a></span><span class="bit"><span class="fn">5 </span><a class="ref" href="#ref" data-ref="Heb 9:7">Heb 9:7</a></span><span class="bit"><span class="fn">6 </span><a class="ref" href="#ref" data-ref="Ezk 8:10">Ezk 8:10</a></span><span class="bit"><span class="fn">7 </span><a class="ref" href="#ref" data-ref="Ezk 10:18">Ezk 10:18</a></span><span class="bit"><span class="fn">8 </span><a class="ref" href="#ref" data-ref="2Ki 25:11">2Ki 25:11</a></span></div></div></div></div></div></div><div class="subsec" data-heading="719"><h2 class="edit-heading" data-heading="719">3. Paradise Restored</h2><div class="subsec-frame" data-heading="719"><div class="row-block" data-para="710"><h3 class="row-title" data-para="710">The promised Seed comes</h3><div class="para" data-para="710"><div class="col" data-col="711" style="flex:1.0 1 0"><div class="col-text"><span class="bit">Then the repair began. In Eden, God had promised that a Seed, a descendant of the woman, would crush the serpent.<span class="fn"> 1  </span>At the time God had set, the promised Seed was born of a woman.<span class="fn"> 2  </span>The promised Seed was Jesus, the Son of God, who became a human being and lived among people.<span class="fn"> 3  </span>Jesus faced every kind of temptation people face, yet Jesus never sinned.<span class="fn"> 4  </span>Passover was the night in Egypt when the blood of a lamb protected Israel&#x27;s homes from death. Jesus died as the Passover lamb, the sacrifice God had planned before creation.<span class="fn"> 5  </span>Jesus rose from the dead as the <span class="ew-term" tabindex="0" role="button" data-title="Firstfruits" data-body="The firstfruits was the first sheaf of the harvest, waved before Yahweh. Christ is the firstfruits of those raised from the dead.
 Lev 23:10-11 1Co 15:20">firstfruits</span>, the first of everyone God will raise.<span class="fn"> 6  </span>When Jesus died, the veil in the temple, the curtain that kept people out of God&#x27;s presence, was torn in two.<span class="fn"> 7  </span>The way back to God was open.</span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="712" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Gen 3:15">Gen 3:15</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Gal 4:4">Gal 4:4</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Jhn 1:14">Jhn 1:14</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Heb 4:15">Heb 4:15</a></span><span class="bit"><span class="fn">5 </span><a class="ref" href="#ref" data-ref="1Co 5:7">1Co 5:7</a></span><span class="bit"><span class="fn">6 </span><a class="ref" href="#ref" data-ref="1Co 15:20">1Co 15:20</a></span><span class="bit"><span class="fn">7 </span><a class="ref" href="#ref" data-ref="Mat 27:51">Mat 27:51</a></span></div></div></div></div><div class="row-block" data-para="713"><h3 class="row-title" data-para="713">The King returns</h3><div class="para" data-para="713"><div class="col" data-col="714" style="flex:1.0 1 0"><div class="col-text"><span class="bit">The story is not finished yet. The prophet Zechariah saw Yahweh coming with all His holy ones.<span class="fn"> 1  </span>Revelation shows Christ, the King God promised, coming to judge and fight with justice.<span class="fn"> 2  </span>Christ will bind <span class="ew-term" tabindex="0" role="button" data-title="The serpent of old" data-body="The serpent of old is the serpent of Eden, which Revelation names as the Devil and Satan.
 Rev 12:9 Rev 20:2">the serpent of old</span>, the Devil,<span class="fn"> 3 </span>and God will bring the people of Israel back into their own land.<span class="fn"> 4  </span>Christ will reign for a <span class="ew-term" tabindex="0" role="button" data-title="Thousand years" data-body="The thousand years is the reign of Christ with His saints. Revelation 20 names it six times.
 Rev 20:2-7">thousand years</span>,<span class="fn"> 5 </span>the nations will learn Yahweh&#x27;s ways,<span class="fn"> 6 </span>and the whole earth will know Yahweh as fully as water fills the sea.<span class="fn"> 7 </span></span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="715" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="Zec 14:5">Zec 14:5</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 19:11">Rev 19:11</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Rev 20:2">Rev 20:2</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Ezk 37:21">Ezk 37:21</a></span><span class="bit"><span class="fn">5 </span><a class="ref" href="#ref" data-ref="Rev 20:4">Rev 20:4</a></span><span class="bit"><span class="fn">6 </span><a class="ref" href="#ref" data-ref="Isa 2:3">Isa 2:3</a></span><span class="bit"><span class="fn">7 </span><a class="ref" href="#ref" data-ref="Isa 11:9">Isa 11:9</a></span></div></div></div></div><div class="row-block" data-para="716"><h3 class="row-title" data-para="716">God lives with His people</h3><div class="para" data-para="716"><div class="col" data-col="717" style="flex:1.0 1 0"><div class="col-text"><span class="bit">When every enemy, including death, has been put under Christ&#x27;s feet, Christ hands the kingdom to God the Father.<span class="fn"> 1  </span>A new city, the New Jerusalem, comes down out of heaven to a renewed earth, and God makes His home with people.<span class="fn"> 2  </span>The curse that began in Eden is gone, God&#x27;s servants see God&#x27;s face, and the tree of life stands again.<span class="fn"> 3  </span>The serpent is gone for good.<span class="fn"> 4  </span>What God purposed before creation has come true: God lives among His people as their God.</span></div></div><div class="col-split col-footnotes-split" data-split="0"></div><div class="col col-footnotes" data-col="718" style="flex:0 0 auto"><div class="col-text"><span class="bit"><span class="fn">1 </span><a class="ref" href="#ref" data-ref="1Co 15:24-26">1Co 15:24-26</a></span><span class="bit"><span class="fn">2 </span><a class="ref" href="#ref" data-ref="Rev 21:1-3">Rev 21:1-3</a></span><span class="bit"><span class="fn">3 </span><a class="ref" href="#ref" data-ref="Rev 22:2-4">Rev 22:2-4</a></span><span class="bit"><span class="fn">4 </span><a class="ref" href="#ref" data-ref="Rev 20:10">Rev 20:10</a></span></div></div></div></div></div></div></div>
   </main>
-  <div class="tab-dock-end"><div class="tabs tabs-contents-left"><a class="tab tab-contents-left" href="index.html">Contents</a><button type="button" class="tab active" data-tab="s1" data-sec="722">Story</button><button type="button" class="tab tab-notes" data-notes-toggle="1">Footnotes</button><button type="button" class="tab tab-settings" data-settings-open="1">Settings</button></div></div>
+  <div class="tab-dock-end"><div class="tabs tabs-contents-left"><button type="button" class="tab tab-contents-left" data-tab="s0" data-sec="721">Contents</button><button type="button" class="tab" data-tab="s1" data-sec="pc720">Page Contents</button><button type="button" class="tab active" data-tab="s2" data-sec="722">Story</button><button type="button" class="tab tab-notes" data-notes-toggle="1">Scripture References</button><button type="button" class="tab tab-settings" data-settings-open="1">Settings</button></div></div>
   
-  <div class="page-nav-bar page-nav-bar-bottom"><a class="page-nav prev" href="index.html#s1" aria-label="Home"><span class="page-nav-word">Prev Page</span><span class="page-nav-tip">Home</span></a><span class="page-nav-name">1. Paradise of God: Restored</span><a class="page-nav next" href="2-sons-of-god-family-of-yahweh.html#s1" aria-label="2. Sons of God: Family of Yahweh"><span class="page-nav-word">Next Page</span><span class="page-nav-tip">2. Sons of God: Family of Yahweh</span></a></div>
+  <div class="page-nav-bar page-nav-bar-bottom"><a class="page-nav prev" href="index.html#s1" aria-label="Home"><span class="page-nav-word">Prev Page</span><span class="page-nav-tip">Home</span></a><span class="page-nav-name">1. Paradise of God: Restored</span><a class="page-nav next" href="5-all-wickedness-is-destroyed.html#s1" aria-label="5. All Wickedness is Destroyed!"><span class="page-nav-word">Next Page</span><span class="page-nav-tip">5. All Wickedness is Destroyed!</span></a></div>
   <footer class="date-updated">Updated: <span class="ew-date-updated"></span></footer>
   <div id="ew-settings-pop" hidden><div class="ew-settings-scrim"></div><div class="ew-settings-card"><div class="set-box">
   <h2>Settings</h2>
@@ -812,6 +966,7 @@ function showTab(id){
     });
   }
   if (window.ewFitHead) requestAnimationFrame(function(){ window.ewFitHead(); });
+  if (window.ewAudioShow && window.ewAudioShow.onTab) window.ewAudioShow.onTab();
 }
 function scrollToTabRow(){
   var el = document.querySelector(".stick-top") || document.querySelector(".tab-dock");
@@ -895,7 +1050,7 @@ document.addEventListener("click", function(ev){
   if (!a) return;
   if (!samePage(a.getAttribute("href") || "")) return;
   ev.preventDefault();
-  var tid = tabFromHref(a.getAttribute("href") || "") || "s1";
+  var tid = tabFromHref(a.getAttribute("href") || "") || "s2";
   showTab(tid);
   if (tid && history.replaceState) history.replaceState(null, "", "#" + tid);
   else if (tid) location.hash = tid;
@@ -906,7 +1061,7 @@ window.addEventListener("hashchange", function(){
   window.scrollTo(0, 0);
 });
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-var startTab = location.hash ? location.hash.slice(1) : "s1";
+var startTab = location.hash ? location.hash.slice(1) : "s2";
 if (location.hash && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
 showTab(startTab);
 window.scrollTo(0, 0);
@@ -1137,6 +1292,7 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
       }
       pics.forEach(clearPicSize);
       if (portrait) return;
+      if (row.closest(".ew-audio-show") && window.matchMedia && window.matchMedia("(max-width: 760px)").matches) return;
       var rowW = row.clientWidth;
       var nCols = Math.max(1, cols.length);
       var maxPic = Math.max(1, Math.floor(rowW / nCols));
@@ -1182,6 +1338,14 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
       var growCol = null;
       pics.forEach(function(picCol){
         var pct = parseFloat(picCol.getAttribute("data-photo-pct") || "0");
+        var audioTab = picCol.closest(".ew-audio-show");
+        if (audioTab) {
+          var ownPct = pct;
+          pct = 50;
+          try { var acfg = JSON.parse(audioTab.getAttribute("data-audio-show") || "{}"); if (acfg.photoPct > 0) pct = parseFloat(acfg.photoPct); } catch (e) {}
+          // GR1: a slide picture takes the width of its own picture format (data-photo-pct) over the slideshow-wide setting.
+          if (ownPct > 0) pct = ownPct;
+        }
         if (pct > 0) {
           if (pct > 100) pct = 100;
           setPic(picCol, rowW * pct / 100, pct);
@@ -1366,6 +1530,9 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
       if (v === "1") return true;
       if (v === "0") return false;
     } catch (e) {}
+    var pageDef = document.documentElement.getAttribute("data-notes-default");
+    if (pageDef === "on") return true;
+    if (pageDef === "off") return false;
     return !!defaults.notes;
   }
   var pageZ = read(PAGE_KEY, 1);
@@ -1413,6 +1580,12 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     var notesOn = readNotes();
     document.querySelectorAll(".tab-notes").forEach(function(b){
       b.classList.toggle("on", notesOn);
+    });
+    document.querySelectorAll(".ew-audio-fnbtn").forEach(function(b){
+      b.textContent = "On/Off";
+      b.setAttribute("title", "On/Off");
+      b.setAttribute("aria-label", "Scripture References On/Off");
+      b.setAttribute("aria-pressed", notesOn ? "true" : "false");
     });
   }
   function nudge(which, dir) {
@@ -1499,7 +1672,7 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
     setOpen(btn, !btn.classList.contains("open"));
   });
 })();
-</script><script>window.EW_GLOSSARY_SRC="glossary.json?v=52ae54a5";</script><script src="footnotes.js?v=df2afeef"></script><script defer src="bible.js?v=dc90f6c1"></script><script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script><script defer src="/_vercel/speed-insights/script.js"></script><script>
+</script><script>window.EW_GLOSSARY_SRC="glossary.json?v=52ae54a5";</script><script src="footnotes.js?v=df2afeef"></script><script defer src="bible.js?v=3f0a200b"></script><script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script><script defer src="/_vercel/speed-insights/script.js"></script><script>
 (function(){
   var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var last = "";
@@ -1633,6 +1806,23 @@ window.addEventListener("load", function(){ window.scrollTo(0, 0); });
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", function(){ all(true); });
   else all(true);
   window.ewFitTabs = function(){ all(true); };
+})();
+</script><script>
+(function(){
+  document.addEventListener("click", function(ev){
+    var b = ev.target.closest && ev.target.closest("[data-toc-tab]");
+    if (!b) return;
+    ev.preventDefault();
+    showTab(b.getAttribute("data-toc-tab"));
+    var n = b.getAttribute("data-toc-slide");
+    if (n == null) return;
+    n = parseInt(n, 10) || 0;
+    var panel = document.getElementById(b.getAttribute("data-toc-tab"));
+    var play = panel && panel.querySelector('.ew-show-act[data-show="play"]');
+    if (play) play.click();
+    var next = (panel && panel.querySelector('.ew-audio-btn[data-act="next"]')) || document.querySelector('.ew-audio-btn[data-act="next"]');
+    for (var i = 0; next && i < n; i++) next.click();
+  });
 })();
 </script>
 </body>

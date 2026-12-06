@@ -1,10 +1,7 @@
 {
-  "modes": [
-    "website-data",
-    "website-programs"
-  ],
+  "modes": [],
   "website-data": [
-    "10-Minute-Stories"
+    "Romans"
   ],
   "website-programs": [
     "10-Minute-Stories"

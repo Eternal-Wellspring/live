@@ -1440,6 +1440,8 @@
     refMenu.innerHTML =
       '<div class="ew-ref-title">Popups</div>' +
       '<button type="button" data-rhm="text-popup">Text Popup</button>' +
+      '<button type="button" data-rhm="pic" class="ew-pic-item">Picture</button>' +
+      '<button type="button" data-rhm="pic-end" class="ew-pic-item">End text beside picture</button>' +
       // 28 Nov 2026 (Sir, job 21): one Refs and Footnotes block; only the items that fit what was right-clicked show.
       '<div class="ew-ref-title">Refs and Footnotes</div>' +
       '<div class="ew-rhm-ref-line">' +
@@ -1589,6 +1591,24 @@
         applyRhmList(listBtn.getAttribute("data-kind") || "none", start);
         return;
       }
+      // 2 Dec 2026 (Sir): Picture in the text, and End text beside picture.
+      var picBtn = ev.target.closest && ev.target.closest("[data-rhm='pic'], [data-rhm='pic-end']");
+      if (picBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (picBtn.getAttribute("data-rhm") === "pic-end") {
+          var whyEnd = picEnd();
+          if (whyEnd && whyEnd !== "removed") {
+            fnMsg(whyEnd);
+            return;
+          }
+          hideRefMenu();
+          return;
+        }
+        hideRefMenu();
+        picOpen(picInfo());
+        return;
+      }
       // 25 Nov 2026 (John): Text Popup, first under Popups, same action as the edit-form menu.
       var textPopBtn = ev.target.closest && ev.target.closest("[data-rhm='text-popup']");
       if (textPopBtn) {
@@ -1674,6 +1694,11 @@
         return;
       }
       var hit = refMenu._hit;
+      if (act === "new" && !(hit && parseChapter(String(hit.text || "")))) {
+        // 2 Dec 2026 (Sir): say so instead of closing silently when what is selected is not a ref.
+        fnMsg("Type the ref first, e.g. Eph 1:4");
+        return;
+      }
       hideRefMenu();
       if (!hit) return;
       if (act === "edit" && hit.a) {
@@ -1843,6 +1868,21 @@
       sel.addRange(refMenu._range);
     } catch (e) {}
   }
+  function tellTitleFontSize(titleEl, px) {
+    if (!(titleEl && window.parent && window.parent !== window)) return;
+    var colEl = titleEl.closest(".col");
+    var paraEl = titleEl.closest(".para") || titleEl.closest("[data-para]");
+    window.parent.postMessage({
+      type: "edit-col",
+      id: paraEl ? paraEl.getAttribute("data-para") : "",
+      col: colEl ? colEl.getAttribute("data-col") : "",
+      field: titleEl.classList.contains("row-title") ? "rowTitleFontSize" : "titleFontSize",
+      text: String(titleEl.innerText || "").replace(/\s+$/, ""),
+      size: px,
+      editedAt: Date.now(),
+      leave: true
+    }, "*");
+  }
   function applyRhmSize(px) {
     px = parseInt(px, 10);
     if (!(px > 0)) return;
@@ -1852,6 +1892,17 @@
     var range = sel.getRangeAt(0);
     var node = range.commonAncestorContainer;
     var el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    // 3 Dec 2026 (Sir, job 318): column/row titles are stored as plain text, so a size span would be
+    // stripped on save. Set the size on the title element and persist it as titleFontSize.
+    var titleEl = el && el.closest && el.closest(".col-title, .row-title");
+    if (titleEl) {
+      titleEl.style.fontSize = px + "px";
+      keepRhmRange();
+      tellTitleFontSize(titleEl, px);
+      bumpHost(titleEl);
+      restoreRhmRange();
+      return;
+    }
     var span = null;
     if (el && el.style && el.style.fontSize && el.classList && !el.classList.contains("bit") && !el.classList.contains("col-text") && el.textContent === range.toString()) {
       span = el;
@@ -2458,6 +2509,8 @@
   function showRefMenu(ev, hit) {
     var menu = ensureRefMenu();
     paintFnItems(menu, ev);
+    picHit(ev);
+    paintPicItems(menu);
     menu._hit = hit || { text: selectedText(), a: null };
     var looked = (hit && hit.a) || linkAtEvent(ev);
     if (looked && !menu._hit.a) menu._hit.a = looked;
@@ -4192,12 +4245,35 @@
     }
     var fn = ev.target.closest && ev.target.closest(".fn");
     if (!fn) return;
+    // 3 Dec 2026 (Sir, job 323): in the Builder, a click in the footnotes column that is not on the
+    // ref text itself must place the caret so the note can be edited. The popup still opens from a.ref.
+    // Superscript markers in the body text still open the popup, as on the published page.
+    var editingNotes = fn.closest && fn.closest(".col-footnotes") && fn.closest("[contenteditable='true'], [contenteditable=true]");
+    if (editingNotes) return;
     var hit = noteRefForFn(fn);
     if (!hit || !hit.ref) return;
     ev.preventDefault();
     ev.stopPropagation();
     openParsed(hit.ref, hit.a);
   });
+  // 3 Dec 2026 (Sir): in the full-screen slideshow only the full-screen element is drawn, so a verse pop-up or menu left on <body>
+  // is invisible. While something is full-screen, keep the pop-ups inside it; put them back on <body> afterwards.
+  (function () {
+    var IDS = ["ew-chapter", "ew-ref-menu", "ew-verse", "ew-text-modal", "ew-info-modal", "ew-pick", "ew-fn-tip"];
+    function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function home() {
+      var host = fsEl() || document.body;
+      IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.parentNode !== host && !(host.contains && host !== document.body && el.contains(host))) host.appendChild(el);
+      });
+    }
+    document.addEventListener("fullscreenchange", home);
+    document.addEventListener("webkitfullscreenchange", home);
+    if (window.MutationObserver && document.body) {
+      new MutationObserver(function () { if (fsEl()) home(); }).observe(document.body, { childList: true });
+    }
+  })();
   document.addEventListener(
     "mousedown",
     function (ev) {
@@ -4210,6 +4286,15 @@
     function (ev) {
       if (!canEditVerses()) return;
       if (ev.target.closest && ev.target.closest("#ew-ref-menu, #ew-chapter")) return;
+      // 2 Dec 2026 (Sir): right-click on a picture in the text opens its edit pop-up.
+      var picBoxHit = ev.target.closest && ev.target.closest(".ew-pic-box");
+      if (picBoxHit && picHost(picBoxHit.parentNode)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        picHit(ev);
+        picOpen(picInfo());
+        return;
+      }
       if (ev.target.closest && ev.target.closest("#ew-verse, #ew-text-modal, #ew-info-modal")) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -4219,26 +4304,11 @@
       var inIframe = window.parent && window.parent !== window;
       var inLong = ev.target.closest && ev.target.closest("#long-desc");
       if (!inIframe && !inLong) return;
-      var col = ev.target.closest && ev.target.closest(".col");
-      if (col && (col.classList.contains("col-photo") || (col.querySelector && col.querySelector("img.col-pic")))) {
-        rememberLookupRange();
-        var photoMenu = ensureRefMenu();
-        var photoLink = linkAtEvent(ev);
-        photoMenu._hit = hitFromEvent(ev) || { text: selectedText(), a: null };
-        if (!photoMenu._hit.a && photoLink) photoMenu._hit.a = photoLink;
-        if (!photoLink) photoLink = photoMenu._hit.a || null;
-        photoMenu._lookup = photoLink;
-        markLookup(photoLink);
-        photoMenu._range = null;
-        var photoSel = window.getSelection();
-        if (photoSel && photoSel.rangeCount) {
-          try { photoMenu._range = photoSel.getRangeAt(0).cloneRange(); } catch (err) {}
-        }
-        return;
-      }
+      // 3 Dec 2026 19:18 (Sir, job 319): in play (full-screen) the Builder's font-size menu must appear
+      // on the selected slide text, inside the full-screen element (see the move of #ew-ref-menu).
       ev.preventDefault();
       ev.stopPropagation();
-      showRefMenu(ev, hitFromEvent(ev));
+      showRefMenu(ev, hitFromEvent(ev) || { text: selectedText(), a: null });
     },
     true
   );
@@ -4264,6 +4334,475 @@
     clearTimeout(pressTimer);
   });
 
+  // 2 Dec 2026 (Sir): pictures inside a text column. Stored in the column text as
+  //   <span class="pic-mark"></span><img class="ew-pic" src alt data-pic="left w50 m16 v8 solo cap" /><span class="pic-mark"></span>
+  // and drawn as a box (publish.py ew_pic_html draws the same). <span class="pic-end"></span> at the end of a
+  // paragraph ends text beside a picture. The two pic-mark spans anchor the picture; they show light orange in the Builder only.
+  var picCtx = null;
+  function picNum(v, d) {
+    var n = parseInt(v, 10);
+    return n >= 0 && n <= 200 ? n : d;
+  }
+  // Presets are 38.2, 50, 61.8, 100 (Sir, 2 Dec 2026, 14:25). 30 and 70 still render for pictures already stored.
+  var PIC_WIDTHS = { "30": 30, "38.2": 38.2, "50": 50, "61.8": 61.8, "70": 70, "100": 100 };
+  function picWidth(v) {
+    var k = String(v);
+    if (k === "382") k = "38.2";
+    if (k === "618") k = "61.8";
+    return PIC_WIDTHS.hasOwnProperty(k) ? PIC_WIDTHS[k] : 50;
+  }
+  function picSpec(o) {
+    o = o || {};
+    var align = o.align === "right" || o.align === "center" ? o.align : "left";
+    var w = picWidth(o.w);
+    var solo = o.solo == null ? true : !!o.solo;
+    if (align === "center" || w === 100) solo = true;
+    var s = { src: String(o.src || ""), alt: String(o.alt || ""), align: align, w: w, m: picNum(o.m, 16), v: picNum(o.v, 8), solo: solo, cap: !!o.cap };
+    if (o.caption != null) s.caption = String(o.caption);
+    return s;
+  }
+  function picTokens(s) {
+    return s.align + " w" + s.w + " m" + s.m + " v" + s.v + (s.solo ? " solo" : "") + (s.cap ? " cap" : "");
+  }
+  function picParse(tokens, src, alt) {
+    var o = { src: src, alt: alt, solo: false, cap: false };
+    String(tokens || "").toLowerCase().split(/\s+/).forEach(function (k) {
+      if (k === "left" || k === "right" || k === "center") o.align = k;
+      else if (/^w\d+(?:\.\d+)?$/.test(k)) o.w = k.slice(1);
+      else if (/^m\d+$/.test(k)) o.m = k.slice(1);
+      else if (/^v\d+$/.test(k)) o.v = k.slice(1);
+      else if (k === "solo") o.solo = true;
+      else if (k === "cap") o.cap = true;
+    });
+    return picSpec(o);
+  }
+  function picStyle(s) {
+    // 2 Dec 2026 (Sir): flush at the top, so no top margin; the value is the space under the picture.
+    var v = s.v + "px";
+    if (s.solo) {
+      var ml = s.align === "left" ? "0" : "auto";
+      var mr = s.align === "right" ? "0" : "auto";
+      return "width:" + s.w + "%;margin:0 " + mr + " " + v + " " + ml;
+    }
+    if (s.align === "right") return "float:right;width:" + s.w + "%;margin:0 0 " + v + " " + s.m + "px";
+    return "float:left;width:" + s.w + "%;margin:0 " + s.m + "px " + v + " 0";
+  }
+  function picEsc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function picUnesc(s) {
+    var t = document.createElement("textarea");
+    t.innerHTML = String(s || "");
+    return t.value;
+  }
+  var PIC_MARK = '<span class="pic-mark" contenteditable="false" aria-hidden="true"></span>';
+  var PIC_END = '<span class="pic-end" contenteditable="false" aria-hidden="true"></span>';
+  function picCapText(s) {
+    return s && s.caption != null ? String(s.caption) : String((s && s.alt) || "");
+  }
+  function picBoxHtml(s) {
+    var capText = picCapText(s);
+    var capAttr = s.caption != null && s.caption !== s.alt ? ' data-caption="' + picEsc(s.caption) + '"' : "";
+    return (
+      '<span class="ew-pic-box" contenteditable="false" data-pic="' + picTokens(s) + '"' + capAttr + ' style="' + picStyle(s) + '">' +
+      '<img class="ew-pic" src="' + picEsc(s.src) + '" alt="' + picEsc(s.alt) + '" />' +
+      (s.cap && capText ? '<span class="ew-pic-cap">' + picEsc(capText) + "</span>" : "") +
+      "</span>"
+    );
+  }
+  // Stored column text to the drawn form (the Builder's edit form uses this; publish.py does the same for pages).
+  function picExpand(text) {
+    return String(text || "")
+      .replace(/<img\b[^>]*\bclass=["']ew-pic["'][^>]*>/gi, function (tag) {
+        var src = (tag.match(/\bsrc=["']([^"']*)["']/i) || [])[1] || "";
+        var alt = (tag.match(/\balt="([^"]*)"/i) || [])[1] || "";
+        var tok = (tag.match(/\bdata-pic=["']([^"']*)["']/i) || [])[1] || "";
+        var capM = tag.match(/\bdata-caption="([^"]*)"/i);
+        var parsed = picParse(tok, picUnesc(src), picUnesc(alt));
+        if (capM) parsed.caption = picUnesc(capM[1]);
+        return picBoxHtml(parsed);
+      })
+      .replace(/<span class=["']pic-mark["'][^>]*><\/span>/gi, PIC_MARK)
+      .replace(/<span class=["']pic-end["'][^>]*><\/span>/gi, PIC_END);
+  }
+  function picHost(el) {
+    if (el && el.nodeType === 3) el = el.parentNode;
+    var host = el && el.closest && el.closest("[contenteditable='true']");
+    if (!host) return null;
+    return host.classList.contains("col-text") || host.hasAttribute("data-col-text") ? host : null;
+  }
+  function picIs(n) {
+    return !!(n && n.nodeType === 1 && n.classList && (n.classList.contains("pic-mark") || n.classList.contains("ew-pic-box") || n.classList.contains("pic-end")));
+  }
+  function picSib(node, dir) {
+    var s = dir < 0 ? node.previousSibling : node.nextSibling;
+    while (s && s.nodeType === 3 && !s.nodeValue) s = dir < 0 ? s.previousSibling : s.nextSibling;
+    return s;
+  }
+  function picBit(node, host) {
+    var cur = node && node.nodeType === 3 ? node.parentNode : node;
+    while (cur && cur !== host && !(cur.classList && cur.classList.contains("bit"))) cur = cur.parentNode;
+    return cur && cur !== host ? cur : null;
+  }
+  // Right-click: remember the text spot (or the picture) the menu is for.
+  function picHit(ev) {
+    picCtx = null;
+    var t = ev && ev.target;
+    if (t && t.nodeType === 3) t = t.parentNode;
+    if (!t || !t.closest) return null;
+    var boxEl = t.closest(".ew-pic-box");
+    var host = picHost(boxEl ? boxEl.parentNode : t);
+    if (!host) return null;
+    if (boxEl) {
+      picCtx = { host: host, box: boxEl };
+      return picCtx;
+    }
+    var r = null;
+    try {
+      if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+      else if (document.caretPositionFromPoint) {
+        var cp = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+        if (cp) {
+          r = document.createRange();
+          r.setStart(cp.offsetNode, cp.offset);
+        }
+      }
+    } catch (e) {
+      r = null;
+    }
+    if (!r || !host.contains(r.startContainer)) {
+      var sel = window.getSelection();
+      r = sel && sel.rangeCount && host.contains(sel.getRangeAt(0).startContainer) ? sel.getRangeAt(0).cloneRange() : null;
+    }
+    if (!r) return null;
+    r.collapse(true);
+    picCtx = { host: host, range: r };
+    return picCtx;
+  }
+  // The picture goes in at the start of the word under the cursor, so its top sits on that text line.
+  function picInsertPoint(r, host) {
+    var n = r.startContainer;
+    var off = r.startOffset;
+    if (n.nodeType === 3) {
+      var s = n.nodeValue || "";
+      while (off > 0 && /\S/.test(s.charAt(off - 1))) off--;
+    }
+    var at = document.createRange();
+    at.setStart(n, off);
+    at.collapse(true);
+    var el = n.nodeType === 3 ? n.parentNode : n;
+    var wrap = el && el.closest && el.closest("a.ref, .fn, sup, .ew-term, .ew-pic-box");
+    if (wrap && wrap !== host && host.contains(wrap)) {
+      at.setStartBefore(wrap);
+      at.collapse(true);
+    }
+    return at;
+  }
+  function picMarkEl() {
+    var tmp = document.createElement("span");
+    tmp.innerHTML = PIC_MARK;
+    return tmp.firstChild;
+  }
+  function picEnsureMarks(box) {
+    var p = picSib(box, -1);
+    var n = picSib(box, 1);
+    if (!(p && p.classList && p.classList.contains("pic-mark"))) box.parentNode.insertBefore(picMarkEl(), box);
+    if (!(n && n.classList && n.classList.contains("pic-mark"))) box.parentNode.insertBefore(picMarkEl(), box.nextSibling);
+  }
+  function picGroup(n) {
+    if (!n || !n.classList) return [n];
+    var box = n.classList.contains("ew-pic-box") ? n : null;
+    if (!box && n.classList.contains("pic-mark")) {
+      var a = picSib(n, 1);
+      var b = picSib(n, -1);
+      if (a && a.classList && a.classList.contains("ew-pic-box")) box = a;
+      else if (b && b.classList && b.classList.contains("ew-pic-box")) box = b;
+    }
+    if (!box) return [n];
+    var out = [box];
+    var p = picSib(box, -1);
+    var q = picSib(box, 1);
+    if (p && p.classList && p.classList.contains("pic-mark")) out.unshift(p);
+    if (q && q.classList && q.classList.contains("pic-mark")) out.push(q);
+    return out;
+  }
+  function picTell(host) {
+    if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function picApply(o) {
+    var c = picCtx;
+    if (!c || !c.host || !c.host.isConnected) return "Right-click in the text where the picture goes first.";
+    var s = picSpec(o);
+    if (!s.src) return "Choose a picture first.";
+    var tmp = document.createElement("span");
+    if (c.box) {
+      if (!c.box.isConnected) return "That picture is no longer on the page.";
+      tmp.innerHTML = picBoxHtml(s);
+      var nb = tmp.firstChild;
+      c.box.parentNode.replaceChild(nb, c.box);
+      c.box = nb;
+      picEnsureMarks(nb);
+      picTell(c.host);
+      return "";
+    }
+    if (!c.range) return "Right-click in the text where the picture goes first.";
+    var at = picInsertPoint(c.range, c.host);
+    tmp.innerHTML = PIC_MARK + picBoxHtml(s) + PIC_MARK;
+    var box = tmp.childNodes[1];
+    var frag = document.createDocumentFragment();
+    while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+    at.insertNode(frag);
+    picCtx = { host: c.host, box: box };
+    picTell(c.host);
+    return "";
+  }
+  function picInfo() {
+    var c = picCtx;
+    if (!c || !c.box || !c.box.isConnected) return null;
+    var img = c.box.querySelector("img");
+    var s = picParse(c.box.getAttribute("data-pic"), img ? img.getAttribute("src") : "", img ? img.getAttribute("alt") : "");
+    var capAttr = c.box.getAttribute("data-caption");
+    if (capAttr == null && img) capAttr = img.getAttribute("data-caption");
+    if (capAttr != null) s.caption = capAttr;
+    return s;
+  }
+  function picRemove() {
+    var c = picCtx;
+    if (!c || !c.box || !c.box.isConnected) return "No picture picked.";
+    picGroup(c.box).forEach(function (x) {
+      if (x && x.parentNode) x.parentNode.removeChild(x);
+    });
+    picCtx = null;
+    picTell(c.host);
+    return "";
+  }
+  function picEndOf(bit) {
+    for (var i = 0; bit && i < bit.childNodes.length; i++) {
+      var k = bit.childNodes[i];
+      if (k.nodeType === 1 && k.classList && k.classList.contains("pic-end")) return k;
+    }
+    return null;
+  }
+  function picCtxBit() {
+    var c = picCtx;
+    if (!c || !c.host || !c.host.isConnected) return null;
+    return picBit(c.box || (c.range && c.range.startContainer), c.host);
+  }
+  // End text beside picture after this paragraph (a second click on the same paragraph takes it away again).
+  function picEnd() {
+    var bit = picCtxBit();
+    if (!bit) return "Right-click in the paragraph first.";
+    var had = picEndOf(bit);
+    if (had) bit.removeChild(had);
+    else {
+      var tmp = document.createElement("span");
+      tmp.innerHTML = PIC_END;
+      bit.appendChild(tmp.firstChild);
+    }
+    picTell(picCtx.host);
+    return had ? "removed" : "";
+  }
+  function picState() {
+    var c = picCtx;
+    return { ok: !!(c && c.host), box: !!(c && c.box), ended: !!picEndOf(picCtxBit()) };
+  }
+  function picOpen(spec) {
+    if (window.parent && window.parent !== window) window.parent.postMessage({ type: "intext-pic-open", spec: spec || null }, "*");
+    else if (typeof window.ewOpenInTextPic === "function") window.ewOpenInTextPic(spec || null);
+  }
+  function paintPicItems(menu) {
+    var st = picState();
+    Array.prototype.forEach.call(menu.querySelectorAll(".ew-pic-item"), function (b) {
+      b.hidden = !st.ok;
+      if (b.getAttribute("data-rhm") === "pic-end") b.textContent = st.ended ? "Undo end of text beside picture" : "End text beside picture";
+    });
+  }
+  // Delete protection: a selection over a picture marker asks first. No keeps the picture and deletes the rest.
+  function picSegsAround(r, keep) {
+    keep = keep.filter(function (k) {
+      return r.intersectsNode(k);
+    });
+    keep.sort(function (a, b) {
+      return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+    var segs = [];
+    var sn = r.startContainer;
+    var so = r.startOffset;
+    keep.forEach(function (k) {
+      var s = document.createRange();
+      s.setStart(sn, so);
+      s.setEndBefore(k);
+      segs.push(s);
+      var after = document.createRange();
+      after.setStartAfter(k);
+      sn = after.startContainer;
+      so = after.startOffset;
+    });
+    var last = document.createRange();
+    last.setStart(sn, so);
+    last.setEnd(r.endContainer, r.endOffset);
+    segs.push(last);
+    return segs;
+  }
+  function picDeleteAround(r, keep) {
+    var segs = picSegsAround(r, keep);
+    for (var i = segs.length - 1; i >= 0; i--) if (!segs[i].collapsed) segs[i].deleteContents();
+  }
+  function picHitsIn(r, host, ev) {
+    var hits = [];
+    if (!r.collapsed) {
+      var all = host.querySelectorAll(".pic-mark, .ew-pic-box, .pic-end");
+      for (var i = 0; i < all.length; i++) if (r.intersectsNode(all[i])) hits.push(all[i]);
+    } else if (ev && (ev.key === "Backspace" || ev.key === "Delete")) {
+      var nb = picNextTo(r, ev.key === "Backspace" ? -1 : 1);
+      if (nb) hits.push(nb);
+    }
+    return hits;
+  }
+  function picGroupHits(hits) {
+    var group = [];
+    hits.forEach(function (h) {
+      picGroup(h).forEach(function (x) {
+        if (x && group.indexOf(x) < 0) group.push(x);
+      });
+    });
+    return group;
+  }
+  function picClipOf(ranges) {
+    var text = "";
+    var div = document.createElement("div");
+    ranges.forEach(function (x) {
+      if (!x || x.collapsed) return;
+      text += x.toString();
+      div.appendChild(x.cloneContents());
+    });
+    return { text: text, html: div.innerHTML };
+  }
+  function picWriteClip(ev, clip) {
+    if (!ev.clipboardData || !clip) return;
+    ev.clipboardData.setData("text/plain", clip.text || "");
+    ev.clipboardData.setData("text/html", clip.html || "");
+  }
+  // Yes removes the picture and its markers; No skips the markers and removes/cuts the rest.
+  function picGuard(r, sel, host, group, yes) {
+    if (yes) {
+      if (!r.collapsed) r.deleteContents();
+      group.forEach(function (x) {
+        if (x.parentNode) x.parentNode.removeChild(x);
+      });
+    } else if (!r.collapsed) {
+      picDeleteAround(r, group);
+      sel.removeAllRanges();
+      r.collapse(true);
+      try { sel.addRange(r); } catch (e) {}
+    } else {
+      return false;
+    }
+    picTell(host);
+    return true;
+  }
+  function picNextTo(r, dir) {
+    var n = r.startContainer;
+    var off = r.startOffset;
+    var s = null;
+    if (n.nodeType === 3) {
+      if (dir < 0 && off > 0) return null;
+      if (dir > 0 && off < (n.nodeValue || "").length) return null;
+      s = picSib(n, dir);
+    } else {
+      s = dir < 0 ? n.childNodes[off - 1] : n.childNodes[off];
+      while (s && s.nodeType === 3 && !s.nodeValue) s = dir < 0 ? s.previousSibling : s.nextSibling;
+    }
+    return picIs(s) ? s : null;
+  }
+  document.addEventListener(
+    "keydown",
+    function (ev) {
+      if (ev.key !== "Backspace" && ev.key !== "Delete") return;
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      var r = sel.getRangeAt(0);
+      var host = picHost(r.startContainer);
+      if (!host || !host.querySelector(".pic-mark, .ew-pic-box, .pic-end")) return;
+      var hits = picHitsIn(r, host, ev);
+      if (!hits.length) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      picGuard(r, sel, host, picGroupHits(hits), window.confirm("Do you want to delete this picture marker?"));
+    },
+    true
+  );
+  document.addEventListener(
+    "cut",
+    function (ev) {
+      if (!canEditVerses()) return;
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      var r = sel.getRangeAt(0);
+      if (r.collapsed) return;
+      var host = picHost(r.startContainer);
+      if (!host || !host.querySelector(".pic-mark, .ew-pic-box, .pic-end")) return;
+      var hits = picHitsIn(r, host, ev);
+      if (!hits.length) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var group = picGroupHits(hits);
+      var yes = window.confirm("Do you want to delete this picture marker?");
+      picWriteClip(ev, yes ? picClipOf([r]) : picClipOf(picSegsAround(r, group)));
+      picGuard(r, sel, host, group, yes);
+    },
+    true
+  );
+  document.addEventListener(
+    "paste",
+    function (ev) {
+      if (!canEditVerses()) return;
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      var r = sel.getRangeAt(0);
+      if (r.collapsed) return;
+      var host = picHost(r.startContainer);
+      if (!host || !host.querySelector(".pic-mark, .ew-pic-box, .pic-end")) return;
+      var hits = picHitsIn(r, host, ev);
+      if (!hits.length) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var group = picGroupHits(hits);
+      var yes = window.confirm("Do you want to delete this picture marker?");
+      if (!picGuard(r, sel, host, group, yes)) return;
+      var html = ev.clipboardData && ev.clipboardData.getData("text/html");
+      var text = ev.clipboardData && ev.clipboardData.getData("text/plain");
+      if (html) document.execCommand("insertHTML", false, html);
+      else if (text) document.execCommand("insertText", false, text);
+    },
+    true
+  );
+  function picStyleTag() {
+    if (document.getElementById("ew-pic-style")) return;
+    var st = document.createElement("style");
+    st.id = "ew-pic-style";
+    st.textContent =
+      ".ew-pic-box{display:block;box-sizing:border-box;max-width:100%}" +
+      ".ew-pic-box img.ew-pic{display:block;width:100%;max-width:100%;height:auto;margin:0;padding:0;border:0;box-sizing:border-box}" +
+      ".ew-pic-box .ew-pic-cap{display:block;margin-top:.3em;font-size:.85em;line-height:1.35;text-align:center}" +
+      ".pic-mark{display:none}" +
+      ".pic-end{display:block;clear:both;height:0;overflow:hidden}" +
+      ".col-text:has(.ew-pic-box),[data-col-text]:has(.ew-pic-box){display:flow-root}" +
+      (canEditVerses()
+        ? "html .pic-mark{display:inline-block;width:3px;height:1.05em;margin:0 1px;vertical-align:text-bottom;background:#ffcf9e;border-radius:1px}" +
+          "html .pic-end{height:3px;margin:1px 0;background:#ffe3c4;border-radius:1px}" +
+          "html .ew-pic-box{cursor:context-menu}"
+        : "");
+    (document.head || document.documentElement).appendChild(st);
+  }
+  picStyleTag();
+  window.ewPicExpand = picExpand;
+  window.ewPicHit = picHit;
+  window.ewPicApply = picApply;
+  window.ewPicInfo = picInfo;
+  window.ewPicRemove = picRemove;
+  window.ewPicEnd = picEnd;
+  window.ewPicState = picState;
   window.ewRhmHit = function (ev) {
     var menu = ensureRefMenu();
     var link = linkAtEvent(ev);
@@ -4281,10 +4820,24 @@
     return removeAnyLookup();
   };
   window.ewRememberLookup = rememberLookupRange;
+  window.ewLookupMsg = "";
   window.ewTextLookup = function (raw) {
+    window.ewLookupMsg = "";
     var ref = parseChapter(String(raw || "").replace(/\s+/g, " ").trim());
-    if (!ref) return false;
-    return applyTextLookup(ref);
+    if (!ref) {
+      window.ewLookupMsg = "Type the ref first, e.g. Eph 1:4";
+      return false;
+    }
+    var done = applyTextLookup(ref);
+    if (!done) window.ewLookupMsg = "Select the words to link first.";
+    return done;
+  };
+  // 2 Dec 2026 (Sir): the popup menu used for picture columns asks this before it closes on New.
+  window.ewRhmCheck = function (act) {
+    if (act !== "new") return "";
+    var menu = ensureRefMenu();
+    var hit = menu._hit;
+    return hit && parseChapter(String(hit.text || "")) ? "" : "Select the ref in the text first, e.g. Eph 1:4, or type it in the box and use Ref Lookup.";
   };
   window.ewRhmAct = function (act) {
     if (act === "remove") return removeAnyLookup();
