@@ -14,30 +14,30 @@
           "title": "Paradise of God: Restored",
           "note": "God dwelt with Mankind until they rebelled. He will dwell in Paradise with us again.",
           "href": "/10-Minute-Stories/1-paradise-of-god-restored.html",
-          "onLive": true
+          "onLive": false
         },
         {
           "title": "Sons of God: Family of Yahweh",
           "note": "Creation is waiting for God's sons to reign over the nations.",
           "href": "/10-Minute-Stories/2-sons-of-god-family-of-yahweh.html",
-          "onLive": true
+          "onLive": false
         },
         {
           "title": "Feasts of God: Timing of Yahweh",
           "note": "The 8 Feasts of Yahweh prophesy the Day of the LORD, God Almighty",
           "href": "/10-Minute-Stories/3-feasts-of-god-timing-of-yahweh.html",
-          "onLive": true
+          "onLive": false
         },
         {
           "title": "The Kingdom of God: Fall and Rise",
           "note": "God's Kingdom: Lost and Restored - What fell down will be raised up.",
           "href": "/10-Minute-Stories/4-the-kingdom-of-god-fall-and-rise.html",
-          "onLive": true
+          "onLive": false
         },
         {
-          "title": "Wickedness is to be Wiped Out!",
-          "note": "God promised His family no sin or sorrow. He's sending His Son to finish the job.",
-          "href": "/10-Minute-Stories/5-wickedness-is-to-be-wiped-out.html",
+          "title": "All Wickedness is Destroyed!",
+          "note": "The return of Jesus brings 1,000 years of Justice and all Wickedness is destroyed.",
+          "href": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
           "onLive": true
         },
         {
@@ -57,7 +57,7 @@
       "description": "<span class=\"bit\">The story of what is happening behind the scenes of Creation - from Genesis to Revelation.</span><span class=\"bit\">Understand passages there were a little strange instead of passing over them.  You will see and understand the bible like you never did before.</span><span class=\"bit\">As you read this story, the Word of God will open up next to it with a single click or tap.</span>",
       "category": "End Times Prophecies",
       "contents": [],
-      "showOnWeb": false,
+      "showOnWeb": true,
       "href": "/His-Finished-Work/",
       "stories": [
         {
@@ -153,15 +153,15 @@
           "onLive": true
         },
         {
-          "title": "Chapter 4 v2",
-          "note": "The Promise of Life",
-          "href": "/Romans/2-chapter-4-v2.html",
-          "onLive": false
-        },
-        {
           "title": "Chapter 4",
           "note": "The Promise of Life",
-          "href": "/Romans/3-chapter-4.html",
+          "href": "/Romans/2-chapter-4.html",
+          "onLive": true
+        },
+        {
+          "title": "Chapter 5",
+          "note": "Triumph of Grace over Death",
+          "href": "/Romans/3-chapter-5.html",
           "onLive": true
         }
       ],

@@ -10,7 +10,7 @@
   "searchTitle": "Creation eagerly awaits the revealing of the sons of God",
   "searchDescription": "",
   "keyPhrases": "",
-  "category": "End Times Prophecies",
+  "category": "Bible Narratives",
   "showOnTest": true,
   "showOnLive": true,
   "numberContents": true,
@@ -273,5 +273,6 @@
         "font": "Arial, Helvetica, sans-serif"
       }
     }
-  }
+  },
+  "showLiveTicks": true
 }

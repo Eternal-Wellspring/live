@@ -276,5 +276,6 @@
         "font": "Arial, Helvetica, sans-serif"
       }
     }
-  }
+  },
+  "showLiveTicks": true
 }

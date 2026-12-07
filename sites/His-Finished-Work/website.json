@@ -10,9 +10,10 @@
   "searchTitle": "His Finished Work",
   "searchDescription": "",
   "keyPhrases": "",
-  "category": "End Times Prophecies",
+  "category": "Bible Narratives",
   "showOnTest": true,
   "showOnLive": true,
   "showOnWeb": true,
-  "numberContents": true
+  "numberContents": true,
+  "showLiveTicks": false
 }

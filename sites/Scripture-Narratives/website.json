@@ -10,7 +10,7 @@
   "searchTitle": "The Day of Yahweh",
   "searchDescription": "",
   "keyPhrases": "",
-  "category": "General",
+  "category": "Exploring Topics & Scriptures",
   "showOnTest": true,
   "showOnLive": true,
   "numberContents": true,
@@ -272,5 +272,6 @@
         "font": "Arial, Helvetica, sans-serif"
       }
     }
-  }
+  },
+  "showLiveTicks": true
 }

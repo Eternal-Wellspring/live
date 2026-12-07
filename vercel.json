@@ -891,6 +891,10 @@
     {
       "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl)[^/.]+)/:path*",
       "destination": "/sites/:site/:path*"
+    },
+    {
+      "source": "/:p((?!_vercel/|api/).+)",
+      "destination": "/api/notfound?p=/:p"
     }
   ],
   "functions": {

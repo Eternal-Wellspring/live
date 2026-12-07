@@ -8,6 +8,120 @@
   <link rel="canonical" href="https://www.eternalwellspring.com/" />
   <link rel="icon" href="images/icon.jpg" />
   <link rel="stylesheet" href="index.css?v=15" />
+  <style>
+    /* PREVIEW ONLY (scratch): header matched to Develop Romans
+       (shared header in 1 Develop/sites/Romans/index.html, style#ew-header, taken from Scripture Narratives).
+       Icon + two-line words on the left; large site-name title centred in the bar. */
+    header.top {
+      display: block;
+      position: relative;
+      padding: 0.35rem 0;
+      background: #f6f7eb;
+      border: 0;
+      overflow: visible;
+    }
+    header.top .brand-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: center;
+      width: 100%;
+      margin: 0;
+      padding: 0 7.5rem;
+      box-sizing: border-box;
+      background: transparent;
+      border: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: calc(18px * var(--ew-font, 1));
+      font-weight: 400;
+    }
+    header.top .who {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      text-align: center;
+    }
+    header.top .who .site {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0.15rem 0;
+      border: 0;
+      background: transparent;
+      line-height: 1.1;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: calc(21px * var(--ew-font, 1));
+      font-weight: 400;
+      font-style: normal;
+      color: #1f6f78;
+      text-align: center;
+      text-decoration: none;
+    }
+    header.top .ew-mark {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      z-index: 2;
+      gap: 0.45rem;
+      height: auto;
+      max-height: 100%;
+      overflow: hidden;
+      padding-left: 1.2rem;
+      box-sizing: border-box;
+      color: #005eb8;
+      text-decoration: none;
+    }
+    header.top .ew-mark img {
+      display: block;
+      height: 100%;
+      width: auto;
+      max-height: 100%;
+      min-height: 0;
+      object-fit: contain;
+      object-position: left center;
+      flex: 0 1 auto;
+    }
+    header.top .ew-words {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      align-self: center;
+      text-align: left;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: calc(18px * var(--ew-font, 1));
+      color: #005eb8;
+      font-weight: 400;
+      line-height: 1.05;
+    }
+    @media (max-width: 760px) {
+      html header.top { display: flex; align-items: center; gap: 0.6rem; padding-left: 0.6rem; padding-right: 0.6rem; }
+      html header.top .ew-mark { position: static; flex: 0 0 auto; align-self: center; height: auto; max-height: none; padding-left: 0; overflow: visible; }
+      html header.top .ew-mark img { height: 2.6rem; max-height: 2.6rem; width: auto; }
+      html header.top .ew-words { font-size: 15px; white-space: nowrap; }
+      html header.top .brand-row { flex: 1 1 auto; min-width: 0; padding: 0; }
+    }
+    /* PREVIEW ONLY (scratch): three category columns, each: name, category description, then website entries */
+    .ew-find.wide { max-width: 1120px; width: 100%; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; box-sizing: border-box; }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 1.8rem; align-items: start; margin-top: 0.8rem; }
+    .cat-col h2.cat-name { margin: 0 0 0.25rem; font: 700 1.1rem/1.25 Arial, Helvetica, sans-serif; color: #1b3a4b; border-bottom: 2px solid #005EB8; padding: 0 0 0.2rem; cursor: default; }
+    .cat-col .cat-desc { margin: 0 0 0.8rem; font: 0.9rem/1.35 Arial, Helvetica, sans-serif; color: #444; }
+    .site-row { display: flex; align-items: flex-start; gap: 0.7rem; margin: 0 0 1rem; text-decoration: none; color: inherit; }
+    .site-row img { flex: 0 0 64px; width: 64px; height: 64px; object-fit: cover; border-radius: 4px; border: 1px solid #c5c5c5; background: #fff; }
+    .site-row .site-text { min-width: 0; }
+    .site-row strong { display: block; font: 700 1.02rem/1.25 Arial, Helvetica, sans-serif; color: #005EB8; text-decoration: underline; }
+    .site-row .site-tag { display: block; margin: 0.1rem 0 0 0; font: 0.9rem/1.3 Arial, Helvetica, sans-serif; color: #1b3a4b; }
+    .site-row .site-more { display: block; margin: 0.15rem 0 0 0; font: 0.82rem/1.35 Arial, Helvetica, sans-serif; color: #555; }
+    .cat-none { margin: 0; font: italic 0.82rem Arial, Helvetica, sans-serif; color: #888; }
+    @media (max-width: 900px) { .cat-grid { grid-template-columns: 1fr; gap: 1.4rem; } }
+  </style>
 <!-- Google tag (gtag.js) -->
 <script>
 (function(){
@@ -29,183 +143,102 @@
 })();
 </script>
 </head>
-
 <body class="home-page">
-  <header class="home-top">
+  <header class="top">
     <a class="ew-mark" href="home.html">
       <img src="images/icon.jpg" alt="" />
-      <span class="ew-words">Eternal<br />Wellspring</span>
+      <span class="ew-words">Eternal<br>Wellspring</span>
     </a>
+    <div class="brand-row">
+      <div class="who">
+        <span class="site">Eternal Wellspring</span>
+      </div>
+    </div>
   </header>
 
-  <main class="ew-find">
-    <h1>Eternal Wellspring</h1>
-    <p>A set of scripture websites. The Word opens beside the story. Choose the site that fits what you want to read.</p>
-
-    <h2>Categories</h2>
-    <div id="categories" class="ew-pick" role="listbox" aria-label="Categories"></div>
-
-    <h2>Websites</h2>
-    <div id="site-list" class="ew-sites"></div>
+  <main class="ew-find wide">
+    <div id="cat-grid" class="cat-grid"></div>
   </main>
 
   <script>
-    var categories = [];
-    var chosenCat = "";
-    var catPicked = false;
-
-    function $(id) {
-      return document.getElementById(id);
-    }
-
-    function catName(c) {
-      return String((c && c.name) || "").trim();
-    }
-
-    function sameCat(a, b) {
-      return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
-    }
-
+    function norm(s) { return String(s || "").trim().toLowerCase(); }
+    function sameCat(a, b) { return norm(a) === norm(b); }
     function isWellspring(s) {
       var f = String((s && s.folder) || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
       var n = String((s && s.name) || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
       return f === "eternalwellspring" || n === "eternalwellspring";
     }
-
-    function listedSites() {
-      return Array.prototype.slice.call(document.querySelectorAll("#site-list .ew-site"));
-    }
-
-    function countIn(name) {
-      var n = 0;
-      listedSites().forEach(function (a) {
-        if (sameCat(a.getAttribute("data-category"), name)) n += 1;
-      });
-      return n;
-    }
-
-    function categoriesWithSites() {
-      var have = {};
-      listedSites().forEach(function (a) {
-        var n = String(a.getAttribute("data-category") || "").trim();
-        if (!n) return;
-        var k = n.toLowerCase();
-        if (!have[k]) have[k] = n;
-      });
-      var out = [];
-      (categories || []).forEach(function (c) {
-        var name = catName(c);
-        if (!name) return;
-        var k = name.toLowerCase();
-        if (have[k]) {
-          out.push(have[k]);
-          delete have[k];
-        }
-      });
-      Object.keys(have).forEach(function (k) {
-        out.push(have[k]);
-      });
-      out.sort(function (a, b) {
-        var x = String(a || "").toLowerCase();
-        var y = String(b || "").toLowerCase();
-        if (x < y) return -1;
-        if (x > y) return 1;
-        return 0;
-      });
-      return out;
-    }
-
-    function fillCategories() {
-      var box = $("categories");
-      if (!box) return;
-      var names = categoriesWithSites();
-      if (!names.length) {
-        box.innerHTML = "";
-        chosenCat = "";
-        filterSites();
-        return;
-      }
-      if (!catPicked || !chosenCat || names.every(function (n) { return !sameCat(n, chosenCat); })) {
-        chosenCat = names[0];
-      }
-      box.innerHTML = "";
-      names.forEach(function (name) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.setAttribute("role", "option");
-        btn.setAttribute("data-category", name);
-        btn.textContent = name + " (" + countIn(name) + ")";
-        var on = sameCat(name, chosenCat);
-        btn.className = on ? "on" : "";
-        btn.setAttribute("aria-selected", on ? "true" : "false");
-        btn.addEventListener("click", function () {
-          catPicked = true;
-          chosenCat = name;
-          fillCategories();
-        });
-        box.appendChild(btn);
-      });
-      filterSites();
-    }
-
-    function filterSites() {
-      listedSites().forEach(function (a) {
-        a.hidden = !!(chosenCat && !sameCat(a.getAttribute("data-category"), chosenCat));
-      });
-    }
-
-    function addSiteFromJson(s) {
-      if (!s || !s.href || !s.name || isWellspring(s) || s.showOnWeb !== true || s.showOnLive === false) return;
-      var folder = String(s.folder || "").trim();
-      if (!folder) return;
-      if (document.querySelector('#site-list .ew-site[data-folder="' + folder + '"]')) return;
-      var a = document.createElement("a");
-      a.className = "ew-site";
-      var href = String(s.href || "").trim();
-      if (!href) href = "/" + folder + "/";
-      if (href.charAt(href.length - 1) !== "/") href += "/";
-      a.href = href;
-      a.setAttribute("data-folder", folder);
-      a.setAttribute("data-category", s.category || "");
-      var strong = document.createElement("strong");
-      strong.textContent = s.name;
-      a.appendChild(strong);
-      if (s.tagline) {
-        var tag = document.createElement("span");
-        tag.textContent = s.tagline;
-        a.appendChild(tag);
-      }
-      var more = String(s.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-      if (more) {
-        var extra = document.createElement("span");
-        extra.className = "ew-site-more";
-        extra.textContent = more;
-        a.appendChild(extra);
-      }
-      $("site-list").appendChild(a);
-    }
-
-    fillCategories();
-
+    function plain(h) { return String(h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     Promise.all([
-      fetch("categories.json").then(function (r) { return r.ok ? r.json() : { categories: [] }; }).catch(function () { return { categories: [] }; }),
-      fetch("sites.json").then(function (r) { return r.ok ? r.json() : { sites: [] }; }).catch(function () { return { sites: [] }; })
-    ]).then(function (pair) {
-      categories = pair[0].categories || [];
-      var onWeb = {};
-      (pair[1].sites || []).forEach(function (s) {
-        if (s && s.showOnWeb === true && s.showOnLive !== false && s.folder) onWeb[String(s.folder)] = true;
+      fetch("categories.json", { cache: "no-store" }).then(function (r) { return r.json(); }),
+      fetch("sites.json").then(function (r) { return r.json(); }),
+      Promise.resolve({ categories: {} })
+    ]).then(function (triple) {
+      var cats = triple[0].categories || [];
+      var siteCat = (triple[2] && triple[2].categories) || {};
+      var sites = (triple[1].sites || []).filter(function (s) {
+        return s && s.href && s.name && s.folder && !isWellspring(s) && s.showOnWeb === true;
       });
-      listedSites().forEach(function (a) {
-        if (!onWeb[a.getAttribute("data-folder") || ""]) a.remove();
+      return Promise.all(sites.map(function (s) {
+        return fetch("sites/" + s.folder + "/website.json", { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("website.json not ok");
+          return r.json().then(function (w) {
+            return { site: s, show: !(w && w.showLiveTicks === false), website: w, fresh: true };
+          });
+        }).catch(function () {
+          return { site: s, show: true, website: null, fresh: false };
+        });
+      })).then(function (rows) {
+        sites = rows.filter(function (row) { return row.show; }).map(function (row) {
+          var s = row.site;
+          if (row.fresh) {
+            s.category = (row.website && row.website.category) || "";
+          } else if (Object.prototype.hasOwnProperty.call(siteCat, s.folder)) {
+            s.category = siteCat[s.folder];
+          }
+          return s;
+        });
+      /* 18:08: the category of 10 Minute Stories goes on top */
+      var firstName = "";
+      sites.forEach(function (s) {
+        if (s.folder === "10-Minute-Stories" && s.category) firstName = s.category;
       });
-      (pair[1].sites || []).forEach(addSiteFromJson);
-      fillCategories();
+      if (firstName) {
+        cats = cats.slice().sort(function (a, b) {
+          var an = sameCat(a.name, firstName) ? 0 : 1;
+          var bn = sameCat(b.name, firstName) ? 0 : 1;
+          return an - bn;
+        });
+      }
+      var grid = document.getElementById("cat-grid");
+      cats.forEach(function (c) {
+        var mine = sites.filter(function (s) { return norm(s.category) === norm(c.name); });
+        if (!mine.length) return; /* drop categories with no sites */
+        var col = el("section", "cat-col");
+        col.setAttribute("data-category", c.name);
+        /* Bill Now 1 job 520: display "Bible Narratives" only; grouping still uses the full c.name. */
+        var CAT_HEADING = { "Bible Narratives - Genesis to Revelation": "Bible Narratives" };
+        col.appendChild(el("h2", "cat-name", CAT_HEADING[c.name] || c.name));
+        col.appendChild(el("p", "cat-desc", c.description || ""));
+        mine.forEach(function (s) {
+          var a = el("a", "site-row");
+          a.href = s.href; a.setAttribute("data-folder", s.folder);
+          var img = el("img");
+          var icons = { "His-Finished-Work": "images/his-finished-work.jpg", "Scripture-Narratives": "images/scripture-narratives-v2.jpg" , "Romans": "images/romans-resurrection-icon-v2.png" };
+          img.src = icons[s.folder] || ("images/home-" + s.folder.toLowerCase() + ".jpg");
+          img.alt = ""; a.appendChild(img);
+          var t = el("span", "site-text");
+          t.appendChild(el("strong", "", s.name));
+          if (s.tagline) t.appendChild(el("span", "site-tag", s.tagline));
+          var more = plain(s.description);
+          if (more) t.appendChild(el("span", "site-more", more));
+          a.appendChild(t); col.appendChild(a);
+        });
+        grid.appendChild(col);
+      });
+      });
     });
   </script>
-  <script>
-    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-  </script>
-  <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>

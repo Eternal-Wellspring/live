@@ -10,7 +10,7 @@
   "searchTitle": "Overarching Narratives",
   "searchDescription": "",
   "keyPhrases": "",
-  "category": "End Times Prophecies",
+  "category": "Bible Narratives",
   "showOnTest": true,
   "showOnLive": true,
   "numberContents": true,
@@ -340,5 +340,6 @@
   "maxWidth": "1000",
   "windowColour": "white",
   "textColour": "black",
-  "defaultsPerPage": true
+  "defaultsPerPage": true,
+  "showLiveTicks": true
 }
