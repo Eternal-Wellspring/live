@@ -3,40 +3,16 @@
     {
       "folder": "10-Minute-Stories",
       "name": "10 Minute Stories",
-      "tagline": "Short stories spanning Genesis to Revelation",
-      "description": "<span class=\"bit\">The Bible tells the story of how God is restoring His relationship with you. This story is told from different perspectives, all readable in ten minutes or less.<br><br><br></span>",
-      "category": "End Times Prophecies",
+      "tagline": "Genesis to Revelation presented from different perspectives.",
+      "description": "<span class=\"bit\">The Bible is one simple story. A God who gave His Son so that all could come home.</span><span class=\"bit\">This website tells that story in many ways. Each from a different perspective and readable in ten minutes or less.<br></span>",
+      "category": "General",
       "contents": [],
       "showOnWeb": true,
       "href": "/10-Minute-Stories/",
       "stories": [
         {
-          "title": "Paradise of God: Restored",
-          "note": "God dwelt with Mankind until they rebelled. He will dwell in Paradise with us again.",
-          "href": "/10-Minute-Stories/1-paradise-of-god-restored.html",
-          "onLive": false
-        },
-        {
-          "title": "Sons of God: Family of Yahweh",
-          "note": "Creation is waiting for God's sons to reign over the nations.",
-          "href": "/10-Minute-Stories/2-sons-of-god-family-of-yahweh.html",
-          "onLive": false
-        },
-        {
-          "title": "Feasts of God: Timing of Yahweh",
-          "note": "The 8 Feasts of Yahweh prophesy the Day of the LORD, God Almighty",
-          "href": "/10-Minute-Stories/3-feasts-of-god-timing-of-yahweh.html",
-          "onLive": false
-        },
-        {
-          "title": "The Kingdom of God: Fall and Rise",
-          "note": "God's Kingdom: Lost and Restored - What fell down will be raised up.",
-          "href": "/10-Minute-Stories/4-the-kingdom-of-god-fall-and-rise.html",
-          "onLive": false
-        },
-        {
           "title": "All Wickedness is Destroyed!",
-          "note": "The return of Jesus brings 1,000 years of Justice and all Wickedness is destroyed.",
+          "note": "As prophesied in Genesis, Wickedness is destroyed after Jesus brings 1,000 years of Justice and Peace.",
           "href": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
           "onLive": true
         },
@@ -44,6 +20,12 @@
           "title": "Abraham Inherits the World",
           "note": "Yahweh chooses Abraham to father His nation from which his seed reigns over the world.",
           "href": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+          "onLive": true
+        },
+        {
+          "title": "About",
+          "note": "",
+          "href": "/10-Minute-Stories/about.html",
           "onLive": true
         }
       ],
@@ -55,7 +37,7 @@
       "name": "His Finished Work",
       "tagline": "The best is yet to come.",
       "description": "<span class=\"bit\">The story of what is happening behind the scenes of Creation - from Genesis to Revelation.</span><span class=\"bit\">Understand passages there were a little strange instead of passing over them.  You will see and understand the bible like you never did before.</span><span class=\"bit\">As you read this story, the Word of God will open up next to it with a single click or tap.</span>",
-      "category": "End Times Prophecies",
+      "category": "Bible Narratives",
       "contents": [],
       "showOnWeb": true,
       "href": "/His-Finished-Work/",
@@ -149,19 +131,19 @@
         {
           "title": "Chapter 2",
           "note": "Judgement: God's and Man's",
-          "href": "/Romans/1-chapter-2.html",
+          "href": "/Romans/chapter-2.html",
           "onLive": true
         },
         {
           "title": "Chapter 4",
           "note": "The Promise of Life",
-          "href": "/Romans/2-chapter-4.html",
+          "href": "/Romans/chapter-4.html",
           "onLive": true
         },
         {
           "title": "Chapter 5",
           "note": "Triumph of Grace over Death",
-          "href": "/Romans/3-chapter-5.html",
+          "href": "/Romans/chapter-5.html",
           "onLive": true
         }
       ],
@@ -173,7 +155,7 @@
       "name": "Scripture Narratives",
       "tagline": "Scripture for Biblical Narratives",
       "description": "<span class=\"bit\">Find the scriptures relating to key events in History and Prophesied Events</span>",
-      "category": "General",
+      "category": "Exploring Topics & Scriptures",
       "contents": [],
       "showOnWeb": true,
       "href": "/Scripture-Narratives/",
@@ -186,7 +168,7 @@
       "name": "Waiting for the sons of God",
       "tagline": "Creation is waiting for you.",
       "description": "<span class=\"bit\">The story of what is happening behind the scenes of Creation - from Genesis to Revelation.</span><span class=\"bit\">Understand passages there were a little strange instead of passing over them.  You will see and understand the bible like you never did before.</span><span class=\"bit\">As you read this story, the Word of God will open up next to it with a single click or tap.</span>",
-      "category": "End Times Prophecies",
+      "category": "Bible Narratives",
       "contents": [],
       "showOnWeb": true,
       "href": "/Waiting-for-the-sons-of-God/",

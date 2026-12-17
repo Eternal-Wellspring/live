@@ -1,7 +1,7 @@
 {
-  "name": "10 Minute Stories",
-  "tagline": "Short stories spanning Genesis to Revelation",
-  "description": "<span class=\"bit\">The Bible tells the story of how God is restoring His relationship with you. This story is told from different perspectives, all readable in ten minutes or less.<br><br><br></span>",
+  "title": "10 Minute Stories",
+  "shortDesc": "Genesis to Revelation presented from different perspectives.",
+  "longDesc": "<span class=\"bit\">The Bible is one simple story. A God who gave His Son so that all could come home.</span><span class=\"bit\">This website tells that story in many ways. Each from a different perspective and readable in ten minutes or less.<br></span>",
   "folder": "10-Minute-Stories",
   "icon": "",
   "iconAlt": "",
@@ -10,52 +10,16 @@
   "searchTitle": "Overarching Narratives",
   "searchDescription": "",
   "keyPhrases": "",
-  "category": "Bible Narratives",
+  "category": "General",
   "showOnTest": true,
-  "showOnLive": true,
-  "numberContents": true,
+  "live": true,
+  "numberContents": false,
   "showOnWeb": true,
-  "editedAt": 1796229060612,
+  "editedAt": 1797501291591,
   "homeType": "describe",
   "tabsContentsLeft": true,
   "defaultFont": "Georgia, serif",
   "formatFonts": {
-    "website": {
-      "1": {
-        "font": "Georgia, serif"
-      },
-      "2": {
-        "font": "Georgia, serif"
-      },
-      "3": {
-        "font": "Georgia, serif"
-      }
-    },
-    "book": {
-      "4": {
-        "font": "Georgia, serif"
-      }
-    },
-    "chapter": {
-      "5": {
-        "font": "Georgia, serif"
-      }
-    },
-    "prevChapter": {
-      "6": {
-        "font": "Georgia, serif"
-      }
-    },
-    "nextChapter": {
-      "7": {
-        "font": "Georgia, serif"
-      }
-    },
-    "information": {
-      "8": {
-        "font": "Georgia, serif"
-      }
-    },
     "infoPopup": {
       "9": {
         "font": "Georgia, serif",
@@ -74,265 +38,6 @@
         "titleFont": "Arial, Helvetica, sans-serif",
         "bodyFont": "Arial, Helvetica, sans-serif"
       }
-    },
-    "pageTitle": {
-      "13": {
-        "font": "Georgia, serif"
-      },
-      "12": {
-        "font": "Georgia, serif"
-      }
-    },
-    "section": {
-      "14": {
-        "font": "Georgia, serif"
-      },
-      "15": {
-        "font": "Georgia, serif"
-      },
-      "16": {
-        "font": "Georgia, serif"
-      }
-    },
-    "subsection": {
-      "17": {
-        "font": "Georgia, serif"
-      },
-      "18": {
-        "font": "Georgia, serif"
-      },
-      "19": {
-        "font": "Georgia, serif"
-      },
-      "22": {
-        "font": "Georgia, serif"
-      },
-      "20": {
-        "font": "Georgia, serif"
-      },
-      "21": {
-        "font": "Georgia, serif"
-      }
-    },
-    "rowTitle": {
-      "27": {
-        "font": "Georgia, serif"
-      },
-      "28": {
-        "font": "Georgia, serif"
-      },
-      "29": {
-        "font": "Georgia, serif"
-      },
-      "30": {
-        "font": "Georgia, serif"
-      },
-      "31": {
-        "font": "Georgia, serif"
-      },
-      "32": {
-        "font": "Georgia, serif"
-      },
-      "33": {
-        "font": "Georgia, serif"
-      }
-    },
-    "paragraph": {
-      "34": {
-        "font": "Georgia, serif"
-      },
-      "35": {
-        "font": "Georgia, serif"
-      },
-      "36": {
-        "font": "Georgia, serif"
-      },
-      "37": {
-        "font": "Georgia, serif"
-      },
-      "38": {
-        "font": "Georgia, serif"
-      },
-      "39": {
-        "font": "Georgia, serif"
-      },
-      "40": {
-        "font": "Georgia, serif"
-      },
-      "41": {
-        "font": "Georgia, serif"
-      },
-      "42": {
-        "font": "Georgia, serif"
-      }
-    },
-    "columnTitle": {
-      "43": {
-        "font": "Georgia, serif"
-      },
-      "44": {
-        "font": "Georgia, serif"
-      },
-      "45": {
-        "font": "Georgia, serif"
-      },
-      "2185": {
-        "font": "Georgia, serif"
-      }
-    },
-    "column": {
-      "46": {
-        "font": "Georgia, serif"
-      },
-      "47": {
-        "font": "Georgia, serif"
-      },
-      "48": {
-        "font": "Georgia, serif"
-      },
-      "49": {
-        "font": "Georgia, serif"
-      },
-      "50": {
-        "font": "Georgia, serif"
-      },
-      "51": {
-        "font": "Georgia, serif"
-      },
-      "52": {
-        "font": "Georgia, serif"
-      },
-      "53": {
-        "font": "Georgia, serif"
-      },
-      "54": {
-        "font": "Georgia, serif"
-      },
-      "55": {
-        "font": "Georgia, serif"
-      },
-      "56": {
-        "font": "Georgia, serif"
-      },
-      "57": {
-        "font": "Georgia, serif"
-      },
-      "58": {
-        "font": "Georgia, serif"
-      },
-      "59": {
-        "font": "Georgia, serif"
-      },
-      "60": {
-        "font": "Georgia, serif"
-      },
-      "61": {
-        "font": "Georgia, serif"
-      },
-      "68": {
-        "font": "Georgia, serif"
-      },
-      "69": {
-        "font": "Georgia, serif"
-      },
-      "70": {
-        "font": "Georgia, serif"
-      }
-    },
-    "chapterVerses": {
-      "67": {
-        "font": "Georgia, serif"
-      }
-    },
-    "columnText": {
-      "46": {
-        "font": "Georgia, serif"
-      },
-      "47": {
-        "font": "Georgia, serif"
-      },
-      "48": {
-        "font": "Georgia, serif"
-      },
-      "49": {
-        "font": "Georgia, serif"
-      },
-      "50": {
-        "font": "Georgia, serif"
-      },
-      "51": {
-        "font": "Georgia, serif"
-      },
-      "52": {
-        "font": "Georgia, serif"
-      },
-      "53": {
-        "font": "Georgia, serif"
-      },
-      "54": {
-        "font": "Georgia, serif"
-      },
-      "55": {
-        "font": "Georgia, serif"
-      },
-      "56": {
-        "font": "Georgia, serif"
-      },
-      "57": {
-        "font": "Georgia, serif"
-      },
-      "58": {
-        "font": "Georgia, serif"
-      },
-      "59": {
-        "font": "Georgia, serif"
-      },
-      "60": {
-        "font": "Georgia, serif"
-      },
-      "61": {
-        "font": "Georgia, serif"
-      },
-      "68": {
-        "font": "Georgia, serif"
-      },
-      "69": {
-        "font": "Georgia, serif"
-      },
-      "70": {
-        "font": "Georgia, serif"
-      }
-    },
-    "subsectionBorder": {
-      "23": {
-        "font": "Georgia, serif"
-      },
-      "24": {
-        "font": "Georgia, serif"
-      },
-      "25": {
-        "font": "Georgia, serif"
-      },
-      "26": {
-        "font": "Georgia, serif"
-      }
-    },
-    "intext": {
-      "62": {
-        "font": "Georgia, serif"
-      },
-      "63": {
-        "font": "Georgia, serif"
-      },
-      "64": {
-        "font": "Georgia, serif"
-      },
-      "65": {
-        "font": "Georgia, serif"
-      },
-      "66": {
-        "font": "Georgia, serif"
-      }
     }
   },
   "lineHeight": "1.3",
@@ -341,5 +46,10 @@
   "windowColour": "white",
   "textColour": "black",
   "defaultsPerPage": true,
-  "showLiveTicks": true
+  "menuButtonLabel": "Stories",
+  "noTabs": true,
+  "singleMenu": true,
+  "addNewButton": false,
+  "bibleRefFixedSetting": false,
+  "fontSizePickList": true
 }

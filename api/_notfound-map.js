@@ -5,12 +5,9 @@ module.exports = {
  },
  "main": {
   "10-minute-stories": "/10-Minute-Stories/",
-  "10-minute-stories/1-paradise-of-god-restored": "/10-Minute-Stories/1-paradise-of-god-restored.html",
-  "10-minute-stories/2-sons-of-god-family-of-yahweh": "/10-Minute-Stories/2-sons-of-god-family-of-yahweh.html",
-  "10-minute-stories/3-feasts-of-god-timing-of-yahweh": "/10-Minute-Stories/3-feasts-of-god-timing-of-yahweh.html",
-  "10-minute-stories/4-the-kingdom-of-god-fall-and-rise": "/10-Minute-Stories/4-the-kingdom-of-god-fall-and-rise.html",
   "10-minute-stories/5-all-wickedness-is-destroyed": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
   "10-minute-stories/6-abraham-inherits-the-world": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+  "10-minute-stories/about": "/10-Minute-Stories/about.html",
   "admin": "/Admin",
   "bible": "/bible",
   "eternalwellspring": "/EternalWellspring/",

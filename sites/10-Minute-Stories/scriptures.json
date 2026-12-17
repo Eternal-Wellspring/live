@@ -208,8 +208,8 @@
     },
     {
       "reference": "Rev 20:2",
-      "text": "Rev 20:2\n2 He laid hold of the dragon, that serpent of old, who is <i>the</i> Devil and Satan, and bound him for a thousand years;",
-      "source": "nkjv"
+      "text": "Rev 20:2<br>2 He laid hold of the <b>dragon</b>, that <b>serpent</b> of old, <br>who is <i>the</i> <b>Devil</b> and <b>Satan</b>, <br>and bound him for a thousand years;",
+      "source": "edited"
     },
     {
       "reference": "Ezk 37:21",
@@ -403,8 +403,8 @@
     },
     {
       "reference": "Jhn 1:12",
-      "text": "Jhn 1:12\n12 But as many as received Him, to them He gave the right to become children of God, to those who believe in His name:",
-      "source": "nkjv"
+      "text": "Jhn 1:12<br>12 But as many as <b>received Him</b>, <i>(Jesus)</i><br>to them He gave the right to become <b>children of God</b>, <br>to those who believe in <b>His name</b>:",
+      "source": "edited"
     },
     {
       "reference": "Gal 3:26-28",
@@ -453,8 +453,8 @@
     },
     {
       "reference": "Gen 1:28",
-      "text": "Gen 1:28\\n28 Then God blessed them, and God said to them,\n\"<strong>Be fruitful and multiply; \nfill the earth and subdue it;\nhave dominion</strong> over: \nthe fish of the sea,\nover the birds of the air,\nand over every living thing that moves on the earth.\"",
-      "source": "hfw"
+      "text": "Gen 1:28<br>28 Then God blessed them, and God said to them, <br>“<b>Be fruitful and multiply</b>;<b>fill the earth</b> and <b>subdue</b> <b>it</b>; <br>have <b>dominion</b> over the fish of the sea, over the birds of the air, <br>and over every living thing that moves on the earth.”",
+      "source": "edited"
     },
     {
       "reference": "Rev 22:4",
@@ -803,8 +803,8 @@
     },
     {
       "reference": "2Co 5:21",
-      "text": "2Co 5:21\n21 For <strong>He made Him who knew no sin to be sin for us</strong>,\nthat <strong>we might become the righteousness of Yahweh in Him</strong>.",
-      "source": "hfw"
+      "text": "2Co 5:21<br>21 For He made Him who<b> knew no sin </b><br>to be <b>sin for us</b>,<br>that we might become the <b>righteousness of Yahweh </b>in Him.",
+      "source": "edited"
     },
     {
       "reference": "Php 2:8",
@@ -843,8 +843,8 @@
     },
     {
       "reference": "Rom 6:4",
-      "text": "Rom 6:4\n4 Therefore we were buried with Him through baptism into death, that just as Christ was raised from the dead by the glory of the Father, even so we also should walk in newness of life.",
-      "source": "nkjv"
+      "text": "Rom 6:4<br>4 Therefore we were <b>buried</b> with Him through <b>baptism</b> into <b>death</b>, <br>that just as <b>Christ</b> was <b>raised</b> from the dead by the glory of the Father, <br>even so we also should <b>walk in newness of life</b>.",
+      "source": "edited"
     },
     {
       "reference": "2Pe 1:4",
@@ -853,8 +853,8 @@
     },
     {
       "reference": "Act 17:31",
-      "text": "Act 17:31\n31 because He has appointed a day on which He will judge the world in righteousness by the Man whom He has ordained. He has given assurance of this to all by raising Him from the dead.”",
-      "source": "nkjv"
+      "text": "Act 17:31<br>31 because <b>He has appointed a day <br></b>on which He will judge the <b>world</b> in <b>righteousness </b><br>by the <b>Man</b> whom He has <b>ordained</b>. <br>He has given assurance of this to all by <b>raising Him from the dead</b>.”",
+      "source": "edited"
     },
     {
       "reference": "Dan 12:1",
@@ -863,13 +863,13 @@
     },
     {
       "reference": "Psa 89:14",
-      "text": "Psa 89:14\n14 Righteousness and justice <i>are</i> the foundation of Your throne; Mercy and truth go before Your face.",
-      "source": "nkjv"
+      "text": "Psa 89:14<br>14 <b>Righteousness</b> and <b>justice</b> <i>are</i> the <b>foundation</b> of Your <b>throne</b>; <br><b>Mercy</b> and <b>truth</b> go before Your face.",
+      "source": "edited"
     },
     {
       "reference": "Rev 5:10",
-      "text": "Rev 5:10\n10 And have made us kings and priests to our God;\nAnd we shall reign on the earth.”",
-      "source": "nkjv"
+      "text": "Rev 5:10<br>10 And have made us kings and priests to our God;<br>And <b>we shall reign on the earth</b>.”",
+      "source": "edited"
     },
     {
       "reference": "Rev 21:5",
@@ -1149,6 +1149,106 @@
     {
       "reference": "1Pe 2:24",
       "text": "1Pe 2:24<br>24 who Himself bore <b>our sins</b> in His own <b>body</b> on the <b>tree</b>, <br>that we, having died to sins, <br>might <b>live for righteousness</b>...",
+      "source": "edited"
+    },
+    {
+      "reference": "2Co 6:16",
+      "text": "2Co 6:16<br>16 And what agreement has the temple of God with idols? <br>For you are the temple of the living God. <br>As God has said: <br>“<b>I will dwell in them and walk among them</b>. <br>I will be their God, <br>And they shall be My people.”",
+      "source": "edited"
+    },
+    {
+      "reference": "Rom 4:24-25",
+      "text": "Rom 4:24-25<br>24 ...It shall be imputed to us <br><b>who believe in Him</b> who raised up <b>Jesus</b> our Lord from the <b>dead</b>,<br>25 who was delivered up because of <b>our offences</b>, <br>and was <b>raised</b> because of <b>our justification</b>.",
+      "source": "edited"
+    },
+    {
+      "reference": "Mat 25:31-46",
+      "text": "Mat 25:31-46<br>31 “<b>When the Son of Man comes in His glory</b>,<br>and all the<b> holy angels</b> with Him,<br>then He will sit on the<b> throne of His glory</b>.<br>32 <b>All the nations will be gathered before Him</b>,<br>and He will <b>separate</b> them one from another,<br>as a shepherd divides his sheep from the goats.<br>33 And He will set the <b>sheep on His right hand</b>,<br>but the <b>goats on the left.</b><br>34 Then the King will say to those on His<b> right hand</b>,<br>‘<b>Come</b>, you blessed of My Father,<br><b>inherit the kingdom prepared for you</b> from the <b>foundation</b> of the <b>world</b>:<br>...<br>41 “Then He will also say to those on the <b>left hand</b>,<br>‘<b>Depart</b> <b>from Me</b>, you <b>cursed</b>,<br>into the everlasting fire prepared for the devil and his angels:<br>...<br>46 And these will go away into <b>everlasting</b> <b>punishment</b>,<br>but the righteous into <b>eternal</b> <b>life</b>.”",
+      "source": "edited"
+    },
+    {
+      "reference": "Mat 24:21-22",
+      "text": "Mat 24:21-22<br>21 For then there will be <b>great</b> <b>tribulation</b>, <br>such as has not been <b>since the beginning of the world until this time</b>, <br>no, nor ever shall be.<br>22 And unless those days were <b>shortened</b>, <br>no flesh would be saved; <br>but for the elect’s sake those <b>days will be shortened</b>.",
+      "source": "edited"
+    },
+    {
+      "reference": "Mat 25:31-34",
+      "text": "Mat 25:31-34<br>31 “<b>When the Son of Man comes in His glory</b>,<br>and all the<b> holy angels</b> with Him,<br>then He will sit on the<b> throne of His glory</b>.<br>32 <b>All the nations will be gathered before Him</b>,<br>and He will <b>separate</b> them one from another,<br>as a shepherd divides his sheep from the goats.<br>33 And He will set the <b>sheep on His right hand</b>,<br>but the <b>goats on the left.</b><br>34 Then the King will say to those on His<b> right hand</b>,<br>‘<b>Come</b>, you blessed of My Father,<br><b>inherit the kingdom prepared for you</b> from the <b>foundation</b> of the <b>world</b>:<br>...",
+      "source": "edited"
+    },
+    {
+      "reference": "Mat 25:41-46",
+      "text": "Mat 25:41-46<br>41 “Then He will also say to those on the <b>left hand</b>,<br>‘<b>Depart</b> <b>from Me</b>, you <b>cursed</b>,<br>into the everlasting fire prepared for the devil and his angels:<br>42 for I was hungry and you gave Me no food; I was thirsty and you gave Me no drink;<br>43 I was a stranger and you did not take Me in, naked and you did not clothe Me, sick and in prison and you did not visit Me.’<br>44 “Then they also will answer Him, saying, ‘Lord, when did we see You hungry or thirsty or a stranger or naked or sick or in prison, and did not minister to You?’<br>45 Then He will answer them, saying, ‘Assuredly, I say to you, inasmuch as you did not do it to one of the least of these, you did not do it to Me.’<br>46 And these will go away into <b>everlasting</b> <b>punishment</b>,<br>but the righteous into <b>eternal</b> <b>life</b>.”",
+      "source": "edited"
+    },
+    {
+      "reference": "Pro 3:1-2",
+      "text": "Pro 3:1-2<br>1 My son, do not forget <b>my law</b>, But let your <b>heart keep my commands</b>;<br>2 For <b>length of days and long life <br></b>And <b>peace</b> they will add to you.",
+      "source": "edited"
+    },
+    {
+      "reference": "Gen 1:27-28",
+      "text": "Gen 1:27-28<br>27 So <b>God created mankind in His own image</b>;<br>in the image of God <b>He created him</b>;<br>male and female <b>He created them</b><b>\"</b><br>28 Then God blessed them, and God said to them,<br>“<b>Be fruitful and multiply</b>; <b>fill the earth</b> and <b>subdue</b> <b>it</b>;<br>have <b>dominion</b> over the fish of the sea, over the birds of the air,<br>and over every living thing that moves on the earth.”",
+      "source": "edited"
+    },
+    {
+      "reference": "1Pe 3:18-19",
+      "text": "1Pe 3:18-19<br>18 For Christ also suffered once for sins, <br>the just for the unjust, <br>that He might <b>bring us to God</b>, <br>being put to death in the flesh but <br><b>made alive by the Spirit</b>,<br>19 by whom also He went and preached to the spirits in prison,",
+      "source": "edited"
+    },
+    {
+      "reference": "1Pe 3:18-20",
+      "text": "1Pe 3:18-20<br>18 For Christ also suffered once for sins,<br>the just for the unjust,<br>that He might <b>bring us to God</b>,<br>being put to death in the flesh but<br><b>made alive by the Spirit</b>,<br>19 by whom also He went and preached to the spirits in prison,",
+      "source": "edited"
+    },
+    {
+      "reference": "1Pe 3:18",
+      "text": "1Pe 3:18<br>18 For Christ also suffered once for sins,<br>the just for the unjust,<br>that He might <b>bring us to God</b>,<br>being put to death in the flesh but<br><b>made alive by the Spirit</b>,",
+      "source": "edited"
+    },
+    {
+      "reference": "Rev 20:6",
+      "text": "Rev 20:6<br>6 Blessed and holy is he who has part in the <b>first resurrection</b>. <br>Over such the second death has no power, <br>but they shall be <b>priests of God and of Christ</b>, <br>and shall<b> reign with Him a thousand years</b>.",
+      "source": "edited"
+    },
+    {
+      "reference": "Php 3:20-21",
+      "text": "Php 3:20-21<br>20 For our citizenship is in heaven, <br>from which we also <b>eagerly wait for the Saviour,</b> the Lord Jesus Christ,<br>21 who will <b>transform our lowly body</b> <br>that it may be <b>conformed to His glorious body</b>, <br>according to the working by which He is able <br>even to subdue all things to Himself.",
+      "source": "edited"
+    },
+    {
+      "reference": "1Co 15:51-54",
+      "text": "1Co 15:51-54<br>51 Behold, I tell you a mystery: We shall not all sleep, but we shall <b>all be changed</b>—<br>52 in a moment, in the<b> twinkling of an eye</b>, at the last trumpet. <br>For the trumpet will sound, and the <b>dead will be raised </b>incorruptible, and we shall be changed.<br>53 For this corruptible must put on incorruption,<br>and this mortal must put on <b>immortality</b>.<br>54 So when this corruptible has put on <b>incorruption</b>, <br>and this mortal has put on <b>immortality</b>, <br>then shall be brought to pass the saying that is written: <br>“Death is swallowed up in victory.”",
+      "source": "edited"
+    },
+    {
+      "reference": "Mal 4:1-3",
+      "text": "Mal 4:1-3<br>1 “For behold, the day is coming, <br><b>Burning</b> like an oven, <br>And all the <b>proud</b>, yes, all who do <b>wickedly</b> will be stubble. <br>And the day which is coming shall <b>burn</b> <b>them</b> <b>up</b>,” <br>Says Yahweh of hosts, “That will leave them neither root nor branch.<br>2 But to you who <b>fear My name</b> <br>The Sun of Righteousness shall arise <br>With <b>healing in His wings</b>; <br>And you shall <b>go out and grow fat</b> like stall-fed calves.<br>3 You shall <b>trample the wicked</b>, <br>For they shall be <b>ashes under the soles of your feet </b><br>On the day that I do this,” <br>Says <b>Yahweh</b> of hosts.",
+      "source": "edited"
+    },
+    {
+      "reference": "Mat 13:41-42",
+      "text": "Mat 13:41-42<br>41 The Son of Man <b>will send out His angels</b>, <br>and they will gather out of His kingdom <br>all things that <b>offend</b>, and those who <b>practice lawlessness</b>,<br>42 and will <b>cast them into the furnace of fire</b>. <br>There will be wailing and gnashing of teeth.",
+      "source": "edited"
+    },
+    {
+      "reference": "1Co 15:24-29",
+      "text": "1Co 15:24-29<br>24 Then comes the end,<br>when He <b>delivers the kingdom to God the Father</b>,<br>when He puts an end to all rule and all authority and power.<br>25 For He must reign till He has put <b>all enemies under His feet</b>.<br>26 The last enemy that will be destroyed is <b>death</b>.<br>27 <br>28 <br>29 ",
+      "source": "edited"
+    },
+    {
+      "reference": "1Co 15:24-28",
+      "text": "1Co 15:24-28<br>24 Then comes the end,<br>when He <b>delivers the kingdom to God the Father</b>,<br>when He puts an end to all rule and all authority and power.<br>25 For He must reign till He has put <b>all enemies under His feet</b>.<br>26 The last enemy that will be destroyed is <b>death</b>.<br>27 For “He has put all things under His feet.” But when He says “all things are put under Him,” it is evident that He who put all things under Him is excepted.<br>28 Now when all things are made subject to Him, then the Son Himself will also be subject to Him who put all things under Him, that God may be all in all.",
+      "source": "edited"
+    },
+    {
+      "reference": "1Co 15:24-27",
+      "text": "1Co 15:24-27<br>24 Then comes the <b>end</b>,<br>when He <b>delivers the kingdom to God the Father</b>,<br>when He puts an end to all rule and all authority and power.<br>25 For He must reign till He has put <b>all enemies under His feet</b>.<br>26 The last enemy that will be destroyed is <b>death</b>.<br>27 For “He has put all things under His feet.” But when He says “all things are put under Him,” it is evident that He who put all things under Him is excepted.",
+      "source": "edited"
+    },
+    {
+      "reference": "Rom 1:26-32",
+      "text": "Rom 1:26-32<br>26 For this reason God gave them up to <b>vile passions</b>. <br>For even their women exchanged the natural use for what is against nature.<br>27 Likewise also the men, leaving the natural use of the woman, <br>burned in their lust for one another, <br><b>men with men committing what is shameful,</b> <br>and receiving in themselves the penalty of their error which was due.<br>28 And even as they <b>did not like to retain God in their knowledge</b>, <br>God gave them over to a <b>debased</b> <b>mind</b>, t<br>o do those things which are not fitting;<br>29 being filled with all <b>unrighteousness</b>, <b>sexual immorality</b>, <b>wickedness</b>,<br><b>covetousness</b>, <b>maliciousness</b>;<b> full of envy</b>, <b>murder</b>, <b>strife</b>, <b>deceit</b>,<br><b>evil-mindedness</b>; they are <b>whisperers</b>,<br>30 <b>backbiters</b>, <b>haters of God</b>, <b>violent</b>, <b>proud</b>, <b>boasters</b>, <br>inventors of <b>evil things</b>, <b>disobedient</b> to parents,<br>31 <b>undiscerning</b>, <b>untrustworthy</b>, <b>unloving</b>, <b>unforgiving</b>, <b>unmerciful</b>;<br>32 who, knowing the<b> righteous judgment of God</b>, <br>that those who practice such things are <b>deserving of death</b>, <br><b>not only do</b> the same but also <b>approve of those who practice them</b>.",
       "source": "edited"
     }
   ]

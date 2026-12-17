@@ -304,6 +304,13 @@ h2 { color: var(--accent); font-size: calc(1.2rem * var(--ew-font, 1)); margin: 
 .tab-contents { flex: 0 0 auto; }
 .tab-notes + .tab-settings, .tab-settings + .tab-contents, .tab-notes + .tab-contents { margin-left: 0; }
 .tab-notes.on { font-weight: 800; }
+/* Job 2019 notes button + Job 2020 tab line: the toggle sits in the TOP tab line, far right, on the same line as the tabs; font and box copy a neighbouring tab */
+html body .tab-dock.tab-dock-notes { display: flex !important; flex-wrap: nowrap !important; align-items: flex-end !important; }
+html body .tab-dock.tab-dock-notes > .tabs { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; }
+html body .tab-dock > .notes-btn { appearance: none; -webkit-appearance: none; flex: 0 0 auto !important; box-sizing: border-box; margin: 0 0 0 4px; padding: 6px; font: inherit; border: 1px solid; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.3); cursor: pointer; white-space: nowrap; } /* Job 2023 job2023: CSS fallback - bottom-only trim (margin-bottom 5px balances height 27px = 32px - 5px, top edge unchanged), label centred */
+/* Job 2023 job2023 (Sir 17:58, 18:05 via Bill): Bible Refs button - bottom-only trim of 5px (margin-bottom 5px balances the 5px shorter height, top edge unchanged), label vertically centred. CSS fallback for when JS cannot measure. */
+html body .tab-dock > .notes-btn { margin-bottom: 5px; height: 27px; display: inline-flex; align-items: center; }
+html body .tab-dock > .notes-btn[aria-pressed="true"] { font-weight: inherit; box-shadow: inset 0 3px 7px rgba(0,0,0,0.4); }
 /* Narrow windows (25 Nov 2026, Sir): tab names centred; Footnotes above Settings and tab rows that wrap are
    switched on by TAB_FIT_JS only when the tabs do not fit, so wide windows are unchanged. */
 .tabs .tab { text-align: center !important; }
@@ -322,6 +329,11 @@ h2 { color: var(--accent); font-size: calc(1.2rem * var(--ew-font, 1)); margin: 
   padding: 4.5rem 1rem 1.5rem;
 }
 #ew-settings-pop[hidden] { display: none !important; }
+/* job2040 (Bill Now 1, 9 Dec 2026, Sir 22:13): on a mouse desktop the Settings pop-up does not capture clicks outside its card, so clicking, typing or selecting in the page does not close it; its X, Escape and the touch scrim are unchanged. */
+@media (hover: hover) and (pointer: fine) {
+  #ew-settings-pop { pointer-events: none; }
+  #ew-settings-pop .ew-settings-card { pointer-events: auto; }
+}
 .ew-settings-scrim {
   position: absolute;
   inset: 0;
@@ -339,6 +351,39 @@ h2 { color: var(--accent); font-size: calc(1.2rem * var(--ew-font, 1)); margin: 
   border-radius: 8px;
   box-shadow: 0 16px 40px rgba(0,0,0,.28);
 }
+/* 9 Dec 2026 (Sir, 17:25 UK): smaller Settings pop-up (about 35-40% of its old size) with an X close in the top-right corner. */
+#ew-settings-pop .ew-settings-card {
+  box-sizing: border-box;
+  width: 15rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.45rem 0.6rem 0.55rem;
+  border-radius: 6px;
+}
+#ew-settings-pop .set-box { max-width: none; }
+#ew-settings-pop .set-box h2 { margin: 0 2rem 0.1rem 0; font-size: 0.95rem; }
+#ew-settings-pop .set-row { gap: 0.4rem; margin: 0.3rem 0; }
+#ew-settings-pop .set-label { min-width: 2.6rem; font-size: 0.8rem; }
+#ew-settings-pop .set-zoom button { min-width: 1.6rem; padding: 0.1rem 0.4rem; font-size: 0.85rem; }
+#ew-settings-pop .ew-settings-x:not(.ew-settings-xbtn) { margin-top: 0.35rem; padding: 0.15rem 0.5rem; font-size: 0.75rem; }
+#ew-settings-pop .ew-settings-xbtn {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #9aa8ae;
+  border-radius: 4px;
+  background: #fff;
+  color: #1b3a4b;
+  font: 700 0.95rem/1 Arial,Helvetica,sans-serif;
+  cursor: pointer;
+}
+#ew-settings-pop .ew-settings-xbtn:hover { background: #e7ead8; }
 .ew-settings-x {
   margin-top: 0.8rem;
   padding: 0.35rem 0.8rem;
@@ -468,6 +513,8 @@ html.ew-notes-off .col-footnotes + .col-split { display: none !important; }
 .para.describe-para { display: block; border: 0; background: transparent; }
 .col { padding: 0; min-width: 4rem; display: flex; flex-direction: column; }
 .col img.col-pic:not([data-intext]) { display: block; width: 100%; max-width: 100%; height: auto; object-fit: contain; box-sizing: border-box; }
+/* Job 2035 (Sir 19:23, bot 25): a story title picture has a fixed inline width/max-width of 926px, which caused sideways scroll on narrower pages. Cap it at the available width. Title pictures only (file name contains "-title."). No percentage is introduced. */
+img.col-pic[src*="-title."] { max-width: min(926px, calc(100% + 6.4px)) !important; height: auto !important; }
 .col.col-photo { padding: 0; }
 .col.col-photo img.col-pic { width: 100%; max-width: 100%; height: auto; object-fit: contain; }
 html:not(.ew-portrait) .para > .col:has(img.col-pic) { box-sizing: border-box; }
@@ -515,6 +562,13 @@ h3.row-title, h4.col-title { font-size: inherit; }
 .col-text .bit.indent.bullet::before { left: 2em; }
 .col-text .bit.numbered::before { content: attr(data-n) ". "; position: absolute; left: 0; width: 1.6em; white-space: nowrap; }
 .col-text .bit.indent.numbered::before { left: 2em; }
+/* 9 Dec 2026 (Sir, listfix2): a numbered, bullet or indented block sits beside a floated picture (left or right) and never under it. */
+.col-text .bit.indent:not(.ew-details):not(.ew-info):not(:has(img[data-intext],
+ .ew-pic-box)),
+.col-text .bit.bullet:not(.ew-details):not(.ew-info):not(:has(img[data-intext],
+ .ew-pic-box)),
+.col-text .bit.numbered:not(.ew-details):not(.ew-info):not(:has(img[data-intext],
+ .ew-pic-box)) { display: flow-root; }
 .col-text .bit[data-gap] { margin-bottom: var(--bit-gap, 0px) !important; }
 .col-text .bit.ew-details {
   display: block;
@@ -726,6 +780,7 @@ button.ew-hidden-sub.open {
 .ew-pic-box { display: block; box-sizing: border-box; max-width: 100%; }
 .ew-pic-box img.ew-pic { display: block; width: 100%; max-width: 100%; height: auto; margin: 0; padding: 0; border: 0; box-sizing: border-box; }
 .ew-pic-box .ew-pic-cap { display: block; margin-top: 0.3em; font-size: 0.85em; line-height: 1.35; text-align: center; }
+.col-pic-cap { display: block; margin-top: 0.3em; font-size: 0.85em; line-height: 1.35; text-align: center; }
 .pic-mark { display: none; }
 .pic-end { display: block; clear: both; height: 0; overflow: hidden; }
 .col-text:has(.ew-pic-box) { display: flow-root; }
@@ -817,6 +872,7 @@ h2:empty, h2.edit-heading:empty { display: none; margin: 0; height: 0; }
 }
 .fn:hover .fn-tip,
 .fn:focus .fn-tip { display: block; }
+.fn[data-ew-tipopen] .fn-tip { display: block; } /* job2036: set only by the editor sticky-tip script (10 Minute Stories) */
 .fn { text-decoration: none !important; }
 a.ref .fn, .col-footnotes .fn { text-decoration: none !important; display: inline-block; position: relative; white-space: pre; }
 a.ref, .col a.ref, .col-text a.ref, .para a.ref {
@@ -1409,15 +1465,22 @@ h2 { font-family:Georgia, serif; font-size:calc(19px * var(--ew-font, 1)); font-
 .tab-panel[data-sec="1515"][data-sec] { border-style:solid; border-color:#d6d6d6; border-width:0px 2.0px 2.0px 2.0px }
 .page-frame h2[data-heading="1012"] { font-family:Georgia, serif; font-size:calc(22px * var(--ew-font, 1)); font-weight:700; font-style:normal; color:#1f2933; background:white; border-style:solid; border-color:#d6d6d6; border-width:3.0px 0px 0px 0px; margin-top:10px; margin-bottom:10px; text-align:left }
 .subsec-frame[data-heading="1012"] { font-family:Georgia, serif; font-weight:400; font-style:normal; background:white; border:0; padding:0px; margin-top:0px; margin-bottom:0px; text-align:left }
+.tab[data-sec="7442"], .tab-panel[data-sec="7442"] .sub-tab, .end-sub-tabs[data-for="s5"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
+.tab[data-sec="7442"] { background:white }
+.tab-panel[data-sec="7442"] .sub-tab { background:white }
+.end-sub-tabs[data-for="s5"] .sub-tab { background:white }
+.tab[data-sec="7442"].active, .tab-panel[data-sec="7442"] { background:white }
+.tab-panel[data-sec="7442"] .sub-tab.active { background:white; border-bottom-color:white }
+.end-sub-tabs[data-for="s5"] .sub-tab.active { background:white; border-top-color:white }
 .page-frame h2[data-heading="1015"] { font-family:Georgia, serif; font-size:calc(22px * var(--ew-font, 1)); font-weight:700; font-style:normal; color:#1f2933; background:white; border-style:solid; border-color:#d6d6d6; border-width:3.0px 0px 0px 0px; margin-top:10px; margin-bottom:10px; text-align:left }
 .subsec-frame[data-heading="1015"] { font-family:Georgia, serif; font-weight:400; font-style:normal; background:white; border:0; padding:0px; margin-top:0px; margin-bottom:0px; text-align:left }
-.tab[data-sec="993"], .tab-panel[data-sec="993"] .sub-tab, .end-sub-tabs[data-for="s5"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
+.tab[data-sec="993"], .tab-panel[data-sec="993"] .sub-tab, .end-sub-tabs[data-for="s6"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
 .tab[data-sec="993"] { background:white }
 .tab-panel[data-sec="993"] .sub-tab { background:white }
-.end-sub-tabs[data-for="s5"] .sub-tab { background:white }
+.end-sub-tabs[data-for="s6"] .sub-tab { background:white }
 .tab[data-sec="993"].active, .tab-panel[data-sec="993"] { background:white }
 .tab-panel[data-sec="993"] .sub-tab.active { background:white; border-bottom-color:white }
-.end-sub-tabs[data-for="s5"] .sub-tab.active { background:white; border-top-color:white }
+.end-sub-tabs[data-for="s6"] .sub-tab.active { background:white; border-top-color:white }
 .tab[data-sec="1317"], .tab-panel[data-sec="1317"] .sub-tab, .end-sub-tabs[data-for="s0"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1f2933; border-style:solid; border-color:#d6d6d6; border-width:2.0px 2.0px 2.0px 2.0px; padding:6px; margin-top:0px; margin-bottom:-1px; text-align:left }
 .tab[data-sec="1317"] { background:white }
 .tab-panel[data-sec="1317"] .sub-tab { background:white }
@@ -1430,8 +1493,6 @@ h2 { font-family:Georgia, serif; font-size:calc(19px * var(--ew-font, 1)); font-
 .tab[data-sec="1317"][data-sec].active, .tab-panel[data-sec="1317"][data-sec] .sub-tab.active, .end-sub-tabs[data-for="s0"][data-for] .sub-tab.active { color:white }
 .tab[data-sec="1317"][data-sec][data-tab]:not(.active) { background:white }
 .tab-panel[data-sec="1317"][data-sec] { border-style:solid; border-color:#d6d6d6; border-width:0px 2.0px 2.0px 2.0px }
-.page-frame h2[data-heading="1508"] { font-family:Georgia, serif; font-size:calc(22px * var(--ew-font, 1)); font-weight:700; font-style:normal; color:#1f2933; background:white; border-style:solid; border-color:#d6d6d6; border-width:3.0px 0px 0px 0px; margin-top:10px; margin-bottom:10px; text-align:left }
-.subsec-frame[data-heading="1508"] { font-family:Georgia, serif; font-weight:400; font-style:normal; background:white; border:0; padding:0px; margin-top:0px; margin-bottom:0px; text-align:left }
 .tab[data-sec="1318"], .tab-panel[data-sec="1318"] .sub-tab, .end-sub-tabs[data-for="s1"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1f2933; border-style:solid; border-color:#d6d6d6; border-width:2.0px 2.0px 2.0px 2.0px; padding:6px; margin-top:0px; margin-bottom:-1px; text-align:left }
 .tab[data-sec="1318"] { background:white }
 .tab-panel[data-sec="1318"] .sub-tab { background:white }
@@ -1443,6 +1504,8 @@ h2 { font-family:Georgia, serif; font-size:calc(19px * var(--ew-font, 1)); font-
 .tab[data-sec="1318"][data-sec].active, .tab-panel[data-sec="1318"][data-sec] .sub-tab.active, .end-sub-tabs[data-for="s1"][data-for] .sub-tab.active { background:#666100 }
 .tab[data-sec="1318"][data-sec].active, .tab-panel[data-sec="1318"][data-sec] .sub-tab.active, .end-sub-tabs[data-for="s1"][data-for] .sub-tab.active { color:white }
 .tab-panel[data-sec="1318"][data-sec] { border-style:solid; border-color:#d6d6d6; border-width:0px 2.0px 2.0px 2.0px }
+.page-frame h2[data-heading="1508"] { font-family:Georgia, serif; font-size:calc(22px * var(--ew-font, 1)); font-weight:700; font-style:normal; color:#1f2933; background:white; border-style:solid; border-color:#d6d6d6; border-width:3.0px 0px 0px 0px; margin-top:10px; margin-bottom:10px; text-align:left }
+.subsec-frame[data-heading="1508"] { font-family:Georgia, serif; font-weight:400; font-style:normal; background:white; border:0; padding:0px; margin-top:0px; margin-bottom:0px; text-align:left }
 .page-frame h2[data-heading="1320"] { font-family:Georgia, serif; font-size:calc(22px * var(--ew-font, 1)); font-weight:700; font-style:normal; color:#1f2933; background:white; border-style:solid; border-color:#d6d6d6; border-width:3.0px 0px 0px 0px; margin-top:10px; margin-bottom:10px; text-align:left }
 .subsec-frame[data-heading="1320"] { font-family:Georgia, serif; font-weight:400; font-style:normal; background:white; border:0; padding:0px; margin-top:0px; margin-bottom:0px; text-align:left }
 .page-frame h2[data-heading="1323"] { font-family:Georgia, serif; font-size:calc(22px * var(--ew-font, 1)); font-weight:700; font-style:normal; color:#1f2933; background:white; border-style:solid; border-color:#d6d6d6; border-width:3.0px 0px 0px 0px; margin-top:10px; margin-bottom:10px; text-align:left }
@@ -1502,6 +1565,21 @@ h2 { font-family:Georgia, serif; font-size:calc(19px * var(--ew-font, 1)); font-
 .tab[data-sec="1319"].active, .tab-panel[data-sec="1319"] { background:white }
 .tab-panel[data-sec="1319"] .sub-tab.active { background:white; border-bottom-color:white }
 .end-sub-tabs[data-for="s4"] .sub-tab.active { background:white; border-top-color:white }
+.tab[data-sec="6825"], .tab-panel[data-sec="6825"] .sub-tab, .end-sub-tabs[data-for="s0"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
+.tab[data-sec="6825"] { background:white }
+.tab-panel[data-sec="6825"] .sub-tab { background:white }
+.end-sub-tabs[data-for="s0"] .sub-tab { background:white }
+.tab[data-sec="6825"].active, .tab-panel[data-sec="6825"] { background:white }
+.tab-panel[data-sec="6825"] .sub-tab.active { background:white; border-bottom-color:white }
+.end-sub-tabs[data-for="s0"] .sub-tab.active { background:white; border-top-color:white }
+.tab[data-sec="6825"][data-sec][data-tab]:not(.active) { background:white }
+.tab[data-sec="6826"], .tab-panel[data-sec="6826"] .sub-tab, .end-sub-tabs[data-for="s1"] .sub-tab { font-family:Georgia, serif; font-size:calc(16px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:#1b3a4b; border-style:solid; border-color:#c5d0d4; border-width:1.0px 1.0px 0px 1.0px; padding:6px; text-align:left }
+.tab[data-sec="6826"] { background:white }
+.tab-panel[data-sec="6826"] .sub-tab { background:white }
+.end-sub-tabs[data-for="s1"] .sub-tab { background:white }
+.tab[data-sec="6826"].active, .tab-panel[data-sec="6826"] { background:white }
+.tab-panel[data-sec="6826"] .sub-tab.active { background:white; border-bottom-color:white }
+.end-sub-tabs[data-for="s1"] .sub-tab.active { background:white; border-top-color:white }
 body, button, input, select, textarea { font-family:Georgia, serif }
 .tab.active { position:relative; z-index:1 }
 .tab-panel .sub-tab.active { margin-bottom:-1px; position:relative; z-index:1 }
@@ -1527,6 +1605,8 @@ html[data-page="990"] .tab-dock { position:relative }
 html[data-page="990"] .tab-dock::after { content:""; position:absolute; left:1.2rem; right:1.2rem; bottom:0; height:2px; background:#d6d6d6; z-index:5; pointer-events:none }
 html[data-page="1316"] .tab-dock { position:relative }
 html[data-page="1316"] .tab-dock::after { content:""; position:absolute; left:1.2rem; right:1.2rem; bottom:0; height:2px; background:#d6d6d6; z-index:5; pointer-events:none }
+html[data-page="6824"] .tab-dock { position:relative }
+html[data-page="6824"] .tab-dock::after { content:""; position:absolute; left:1.2rem; right:1.2rem; bottom:0; height:1px; background:#c5d0d4; z-index:5; pointer-events:none }
 .col-title:empty { display:none; margin:0 }
 .para[data-para="101"] .col[data-col="102"] { font-family:Georgia, serif; font-size:calc(18px * var(--ew-font, 1)); font-weight:400; font-style:normal; color:black; background:white; padding:5px; margin-top:0px; margin-bottom:0px; text-align:left; line-height:1.3; --para-gap:10px }
 .para[data-para="101"] .col[data-col="102"] .col-text, .para[data-para="101"] .col[data-col="102"] .col-text .bit { line-height:1.3 }
@@ -4092,6 +4172,8 @@ html[data-page="1316"] .tab-dock::after { content:""; position:absolute; left:1.
 .para[data-para="1357"] .col[data-col="1384"]{align-self:center}
 .para[data-para="1357"] .col[data-col="1384"]{padding:0}
 .para[data-para="1357"] .col[data-col="1384"] img.col-pic{display:block;width:100%;max-width:100%;height:auto;object-fit:contain;box-sizing:border-box}
+.para[data-para="7243"] .col[data-col="7244"]{align-self:center}
+html.ew-audio-tab .tab-panel.ew-audio-show[data-audio-show] .ew-audio-tcell { font-family:Georgia, serif; font-weight:400; font-style:normal; color:black; background:white; border:0; padding:0px; margin-top:12px; margin-bottom:0px; text-align:left; line-height:1.3 }
 .fn-keep{white-space:nowrap}
 .fn { font-size:1em; font-weight:700; line-height:inherit; vertical-align:baseline; cursor:pointer; color:var(--title); display:inline-block; position:relative; padding:0; white-space:pre }
 .fn-mark { font-size:.7em; font-weight:700; line-height:1; vertical-align:super }
@@ -4144,8 +4226,6 @@ html.ew-phone .who .site{font-size:min(calc(15px * var(--ew-font, 1)),15px)!impo
 .ew-fn-ref{font-weight:700;margin:0 0 0.35rem}
 .ew-fn-v{margin:0 0 1em}
 .ew-fn-entry .ew-fn-v:last-child{margin-bottom:0}
-.col-text img.col-pic[data-intext="Wrap left"]{float:left;width:40%;max-width:40%;height:auto;margin:0.2em 0.8em 0.45em 0;display:block;object-fit:contain;box-sizing:border-box}
-.col-text img.col-pic[data-intext="Wrap right"]{float:right;width:40%;max-width:40%;height:auto;margin:0.2em 0 0.45em 0.8em;display:block;object-fit:contain;box-sizing:border-box}
 .col-text img.col-pic[data-intext="White Grey left"]{float:left;width:40%;max-width:40%;height:auto;margin:0.2em 0.8em 0.45em 0;display:block;object-fit:contain;box-sizing:border-box}
 .col-text img.col-pic[data-intext="White Grey right"]{float:right;width:40%;max-width:40%;height:auto;margin:0.2em 0 0.45em 0.8em;display:block;object-fit:contain;box-sizing:border-box}
 
@@ -4189,12 +4269,20 @@ html.ew-audio-tab .ew-audio-show .ew-vid-row video.col-vid{display:block;width:a
 @media print{.ew-vid-pop{display:none!important}}
 html.ew-audio-tab .ew-audio-show .ew-audio-tcell{box-sizing:border-box;display:block;width:100%;width:var(--as-w);max-width:100%;margin:0.75rem auto 0;padding:0 0 6.5rem;border:0;outline:0;background:transparent;box-shadow:none;color:#1b3a4b;font:400 clamp(1rem,1.5vw,1.6rem)/1.45 Arial,Helvetica,sans-serif;white-space:pre-line;overflow:visible;max-height:none;align-self:center;text-align:left}
 html.ew-audio-tab .ew-audio-show .ew-audio-textbody[contenteditable="true"]{display:block;min-height:7.5rem;outline:none;cursor:text;white-space:pre-wrap}
+html.ew-audio-tab .ew-audio-show .ew-audio-trans-slot{box-sizing:border-box;display:block;width:100%;width:var(--as-w);max-width:100%;margin:0.75rem auto 0;text-align:left}
+html.ew-audio-tab .ew-audio-show .ew-audio-trans-slot[hidden]{display:none!important}
+html.ew-audio-tab .ew-audio-show .ew-audio-trans-btn{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-block;width:fit-content;margin:0 0 0.35rem;border:1px solid #006d8f;background:#006d8f;color:#ffffff;font:700 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.3rem 0.8rem;border-radius:5px;cursor:pointer;white-space:nowrap}
+html.ew-audio-tab .ew-audio-show .ew-audio-trans-btn:hover{background:#005673;border-color:#005673}
+html.ew-audio-tab .ew-audio-show .ew-audio-trans-btn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+html.ew-audio-tab .ew-audio-show .ew-audio-trans-btn[hidden]{display:none!important}
+html.ew-audio-tab .ew-audio-show .ew-audio-tcell:not([hidden]){margin-top:0.35rem}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside{display:grid;grid-template-columns:var(--as-w) minmax(0,1fr);justify-content:center;align-items:start;column-gap:1.2rem}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside>:not(.subsec):not(.ew-audio-tcell){grid-column:1/-1}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside .subsec{margin:0;grid-column:1;width:var(--as-w);max-width:100%}
 html.ew-audio-tab .ew-audio-show.ew-audio-text-beside .ew-audio-tcell{grid-column:2;width:auto;max-width:none;min-width:0;margin:0;padding:0 0 6.5rem;align-self:start}
-html.ew-audio-tab .ew-audio-show.ew-audio-text-under .ew-audio-tcell{width:100%;width:var(--as-w);max-width:1000px;margin:0.75rem auto 0;padding:0;overflow-x:hidden;overflow-y:auto;max-height:var(--as-ph,120px);min-height:120px;align-self:center}
-html.ew-audio-under-lock,html.ew-audio-under-lock body,html:has(.tab-panel.ew-audio-show.active.ew-audio-text-under),html:has(.tab-panel.ew-audio-show.active.ew-audio-text-under) body{overflow:hidden!important}
+html.ew-audio-tab .ew-audio-show.ew-audio-text-under .ew-audio-tcell{width:100%;width:var(--as-w);max-width:100%;margin:0.75rem auto 0;padding:0;overflow-x:hidden;overflow-y:auto;max-height:var(--as-ph,120px);min-height:120px;align-self:center}
+/* Job 678: the page is no longer locked while the transcription shows, so it can be scrolled into view under the unchanged slide. */
+html.ew-audio-under-lock,html.ew-audio-under-lock body{overflow:hidden!important}
 .ew-audio-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:stretch;gap:0.4rem;margin:0;padding:0.5rem 1rem 0.6rem;border-top:1px solid var(--line,#c5d0d4);background:#f4f7f8;box-shadow:0 -3px 12px rgba(0,0,0,.16);box-sizing:border-box}
 .ew-audio-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.35rem 0.55rem}
 .ew-audio-progress{display:flex;align-items:center;gap:0.7rem}
@@ -4238,7 +4326,11 @@ html[data-has-audio] .tab-dock .tab.active,html[data-has-audio] .tab-dock-end .t
 html[data-has-audio] .tab-dock a.tab,html[data-has-audio] .tab-dock-end a.tab{font-family:Arial,Helvetica,sans-serif;font-size:calc(16px * var(--ew-font,1));font-weight:400;font-style:normal;line-height:normal}
 /* BIL-100: Play / Print / Download row under the tab row: three compact centred buttons, lighter than the tabs. */
 .ew-show-actions{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem;margin:0 auto;padding:0;justify-content:center}
+.ew-sec-desc{display:block;box-sizing:border-box;width:100%;max-width:100%;align-self:stretch;margin:0 0 0.4rem;padding:0.4rem 0.75rem;border:1px solid #c5d0d4;border-radius:5px;background:#f6f7eb;color:#1b3a4b;font:400 calc(16px * var(--ew-font,1))/1.4 Arial,Helvetica,sans-serif;text-align:left;white-space:normal}
+.ew-sec-desc-empty{min-height:calc(1.4em + 0.8rem)}
 .ew-show-act{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;margin:0;border:1px solid #C2410C;background:#C2410C;color:#ffffff;font:400 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.75rem;border-radius:5px;cursor:pointer;text-align:center;white-space:nowrap}
+/* Job 2049: the hidden attribute must win over the inline-flex display of these controls. */
+.ew-show-act[hidden],.ew-audio-play[hidden],.ew-audio-modes[hidden]{display:none!important}
 .ew-show-act:hover{background:#9A3412;border-color:#9A3412;color:#ffffff}
 .ew-show-act:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .ew-show-act[aria-busy="true"]{opacity:0.6;cursor:progress}
@@ -4247,12 +4339,35 @@ html[data-has-audio] .tab-dock a.tab,html[data-has-audio] .tab-dock-end a.tab{fo
 html.ew-audio-tab .ew-audio-show:fullscreen .ew-show-actions,
 html.ew-audio-tab .ew-audio-show:-webkit-full-screen .ew-show-actions,
 html.ew-audio-tab .tab-panel.ew-audio-show.ew-audio-fs .ew-show-actions{position:sticky;top:0;z-index:70;background:#f6f7eb;padding:0.25rem 0 0.4rem;width:100%;flex:0 0 auto}
+/* 11 Dec 2026 (Sir, via Bill): Play shows the slide only. While Play is on (openBar puts .ew-audio-playing on the panel) the whole header (Eternal Wellspring name and icon, website and page titles, menu, Contents, Page Contents, section tab, Bible Refs button) and the side pop-up tabs are hidden, with or without full screen; the panel's own top row (Play/Print/Download, slide nav, Audio transcription and Bible Ref toggles) and intro line are hidden too. Leaving Play removes the class and all of it returns. */
+html:has(.tab-panel.ew-audio-show.ew-audio-playing) .stick-top,
+.tab-panel.ew-audio-show.ew-audio-playing .ew-page-intro,
+.tab-panel.ew-audio-show.ew-audio-playing .ew-sec-desc{display:none!important}
+/* 11 Dec 2026 18:5x (Sir, via Bill): in Play the first line at the top is the control line (Play, Print, Download, Slide, Audio transcription, Bible Ref button); the current slide is the only other thing shown (the bottom player bar is hidden too). */
+.tab-panel.ew-audio-show.ew-audio-playing .ew-show-actions{display:flex!important;position:sticky;top:0;z-index:70;background:#f6f7eb;width:100%;box-sizing:border-box;padding:0.25rem 0 0.4rem;flex:0 0 auto;flex-wrap:wrap;justify-content:center;align-items:center;gap:0.3rem}
+.tab-panel.ew-audio-show.ew-audio-playing .ew-show-actions:has(.ew-show-nav){flex-wrap:wrap}
+.tab-panel.ew-audio-show.ew-audio-playing .ew-show-nav{flex-wrap:wrap;justify-content:center;margin:0;max-width:100%}
 .ew-show-nav{display:inline-flex;align-items:center;gap:0.25rem;margin:0 0 0 0.6rem}
 .ew-show-nav-btn{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:2.2rem;margin:0;border:1px solid #006d8f;background:#006d8f;color:#ffffff;font:700 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.65rem;border-radius:5px;cursor:pointer}
 .ew-show-nav-btn:hover:not(:disabled){background:#005673;border-color:#005673}
 .ew-show-nav-btn:disabled{opacity:0.4;cursor:default}
 .ew-show-nav-btn:focus-visible,.ew-show-nav-sel:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .ew-show-nav-sel{box-sizing:border-box;margin:0;border:1px solid #006d8f;background:#ffffff;color:#1b3a4b;font:400 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.3rem;border-radius:5px;cursor:pointer;width:auto;max-width:7.5em}
+.ew-show-actions:has(.ew-show-nav){flex-wrap:nowrap}
+.ew-show-nav .ew-audio-pair{margin-left:0.35rem}
+.ew-show-nav .ew-audio-textlabel{line-height:1.2;font:400 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;color:var(--ink,#1b3a4b)}
+.ew-show-nav .ew-audio-textbtn,.ew-show-nav .ew-audio-fnbtn{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:2.2rem;margin:0;border:1px solid #006d8f;background:#006d8f;color:#ffffff;font:700 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.65rem;border-radius:5px;cursor:pointer;height:auto}
+.ew-show-nav .ew-audio-textbtn:hover:not(:disabled),.ew-show-nav .ew-audio-fnbtn:hover{background:#005673;border-color:#005673;color:#ffffff}
+.ew-show-nav .ew-audio-textbtn:disabled{opacity:0.4;cursor:default;background:#006d8f;border-color:#006d8f;color:#ffffff}
+.ew-show-nav .ew-audio-textbtn[aria-pressed="true"],.ew-show-nav .ew-audio-fnbtn[aria-pressed="true"]{background:#006d8f;border-color:#006d8f;color:#ffffff}
+.ew-show-nav .ew-audio-textbtn:focus-visible,.ew-show-nav .ew-audio-fnbtn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+/* Job 624 (Sir, 14 Dec 2026 15:06): the slide-row Bible Ref button: same size and level as the slide navigation buttons; colour comes from the shared class .ew-btn-contents (#006d8f). */
+.ew-show-actions .ew-show-refbtn{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin:0;border:1px solid #006d8f;background:#006d8f;color:#ffffff;font:700 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.65rem;border-radius:5px;cursor:pointer;height:auto;white-space:nowrap}
+.ew-show-nav .ew-show-refbtn{margin-left:0.35rem}
+.ew-show-actions .ew-show-refbtn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+/* Job 634 (Sir, 14 Dec 2026 18:20): on a slideshow tab only the teal slide Bible Ref button shows; the green header Bible Refs button is the fallback where no teal button exists. At 1000px and wider (phones excluded at Sir's order) the teal button sits at the right of the slide above the Bible refs column; placeRefBtn sets its left and top. */
+html.ew-audio-tab:has(.ew-show-refbtn) .tab-dock > .notes-btn{display:none!important}
+@media (min-width:1000px){html.ew-audio-tab .ew-audio-show .ew-show-actions{position:relative}html.ew-audio-tab .ew-audio-show .ew-show-actions .ew-show-refbtn{position:absolute;margin:0}}
 @media (max-width:640px){.ew-show-act{flex:0 0 auto;width:auto;min-width:0;white-space:nowrap;font-size:calc(16px * var(--ew-font,1))}}
 @media print{.ew-show-actions{display:none!important}}
 /* BIL-93: printed slideshow (portrait A4): only the print copy is printed while Print Slideshow is in use. */
@@ -4301,5 +4416,11 @@ html.ew-audio-tab .ew-audio-show h2.ew-audio-print-head{display:none!important}
 #ew-show-print .ew-ps-heads{break-after:avoid;page-break-after:avoid}
 #ew-show-print .ew-ps-unit{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;page-break-inside:avoid}
 #ew-show-print .ew-ps-text{orphans:2;widows:2}
+/* Job 513: Bible ref column heading and one width per page (set by footnotes.js) */
+.col-bibleref-head{display:block;flex:0 0 auto;align-self:stretch;white-space:nowrap;font-weight:700;font-size:0.8em;line-height:1.25;margin:0 0 0.2rem;text-align:left;user-select:none;-webkit-user-select:none}
+html.ew-fn-uniform body .para .col.col-bibleref[data-col]{flex:0 0 var(--ew-fn-w)!important;width:var(--ew-fn-w)!important;min-width:var(--ew-fn-w)!important;max-width:var(--ew-fn-w)!important;box-sizing:border-box}
+html.ew-fn-uniform.ew-audio-tab body .ew-audio-show .para .col.col-bibleref[data-col]{flex:0 0 var(--ew-fn-w)!important;width:var(--ew-fn-w)!important;min-width:var(--ew-fn-w)!important;max-width:var(--ew-fn-w)!important;box-sizing:border-box}
+/* Job 3005: bottom tab strip mirrored (rounded bottom, line at top) */
+.tab-dock-end .tabs .tab,.tab-dock-end .tabs>.tab-stack>.tab{border-radius:0 0 7px 7px!important;border-top-width:0!important;border-top-style:none!important;border-bottom-width:1px!important;border-bottom-style:solid!important}
 
 .tabs.tabs-contents-left > .tab-contents-left { order: -1; }

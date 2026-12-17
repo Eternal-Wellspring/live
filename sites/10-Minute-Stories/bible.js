@@ -1374,7 +1374,16 @@
     }
   }
   function hideRefMenu() {
-    if (refMenu) refMenu.hidden = true;
+    // job2040 (Bill Now 1, 9 Dec 2026): a scroll or wheel nudge of under 80px (and any scroll inside the menu) leaves the menu open; a click away, Escape and a real scroll still close it.
+    var j40e = arguments[0];
+    if (j40e && j40e.type === "scroll" && refMenu && !refMenu.hidden) {
+      var j40t = j40e.target;
+      if (j40t && j40t.nodeType === 1 && refMenu.contains(j40t)) return;
+      var j40y = (j40t && j40t.nodeType === 1) ? (j40t.scrollTop || 0) : (window.pageYOffset || 0);
+      if (refMenu._j40y == null) refMenu._j40y = j40y;
+      if (Math.abs(j40y - refMenu._j40y) < 80) return;
+    }
+    if (refMenu) { refMenu._j40y = null; refMenu.hidden = true; }
   }
   function openFirst(a) {
     return a && a.getAttribute && a.getAttribute("data-open") === "chapter" ? "chapter" : "ref";
@@ -1954,9 +1963,131 @@
     }
     return bits;
   }
+
+/* 9 Dec 2026 (Sir, job listfix): numbering and indent from the right-hand menu must apply to the selected
+   text lines only, never to a picture. A text block that holds an in-text picture (img data-intext) used to be
+   numbered or indented whole, so the number sat beside the picture instead of the text. Here the selected
+   text lines are split out into their own blocks (and a leading in-text picture into a picture-only block)
+   before the list or indent is applied. Other blocks are returned unchanged. */
+function ewPicSafeBits(bits, range) {
+  var out = [];
+  for (var i = 0; i < (bits || []).length; i++) {
+    var part = ewPicSplitBit(bits[i], range);
+    for (var j = 0; j < part.length; j++) out.push(part[j]);
+  }
+  return out;
+}
+function ewPicSplitBit(b, range) {
+  if (!b || b.nodeType !== 1 || !b.querySelector) return [b];
+  var PIC = "img, video, .ew-pic-box, .pic-mark, .pic-end";
+  if (!b.querySelector(PIC)) return [b];
+  if (!range) return [];
+  var all = b.querySelectorAll(PIC);
+  for (var a = 0; a < all.length; a++) {
+    if (!(all[a].tagName === "IMG" && all[a].hasAttribute("data-intext"))) return [];
+  }
+  var doc = b.ownerDocument;
+  var isPic = function (n) {
+    return n.nodeType === 1 && n.tagName === "IMG" && n.hasAttribute("data-intext");
+  };
+  var lines = [[]];
+  var kids = Array.prototype.slice.call(b.childNodes);
+  for (var k = 0; k < kids.length; k++) {
+    if (kids[k].nodeType === 1 && kids[k].tagName === "BR") lines.push([]);
+    else lines[lines.length - 1].push(kids[k]);
+  }
+  var hit = function (nodes) {
+    if (!nodes.length) return false;
+    try {
+      var lr = doc.createRange();
+      lr.setStartBefore(nodes[0]);
+      lr.setEndAfter(nodes[nodes.length - 1]);
+      if (range.collapsed) {
+        return range.compareBoundaryPoints(Range.END_TO_START, lr) <= 0 && range.compareBoundaryPoints(Range.START_TO_END, lr) >= 0;
+      }
+      return range.compareBoundaryPoints(Range.END_TO_START, lr) < 0 && range.compareBoundaryPoints(Range.START_TO_END, lr) > 0;
+    } catch (e) {
+      return false;
+    }
+  };
+  var info = [];
+  var anyTarget = false;
+  for (var li = 0; li < lines.length; li++) {
+    var nodes = lines[li];
+    var lead = 0;
+    while (lead < nodes.length && (isPic(nodes[lead]) || (nodes[lead].nodeType === 3 && !/\S/.test(nodes[lead].nodeValue || "")))) lead++;
+    var rest = nodes.slice(lead);
+    var restPic = false;
+    var restText = false;
+    for (var r = 0; r < rest.length; r++) {
+      if (isPic(rest[r]) || (rest[r].nodeType === 1 && rest[r].querySelector && rest[r].querySelector(PIC))) restPic = true;
+      if (/\S/.test(rest[r].textContent || "")) restText = true;
+    }
+    var target = !restPic && restText && hit(rest);
+    if (target) anyTarget = true;
+    info.push({ nodes: nodes, pics: nodes.slice(0, lead), rest: rest, target: target });
+  }
+  if (!anyTarget) return [];
+  var pieces = [];
+  var pending = null;
+  for (var x = 0; x < info.length; x++) {
+    var ln = info[x];
+    if (ln.target) {
+      pending = null;
+      var hasPic = false;
+      for (var p = 0; p < ln.pics.length; p++) if (isPic(ln.pics[p])) hasPic = true;
+      if (hasPic) pieces.push({ lines: [ln.pics], target: false, picOnly: true });
+      pieces.push({ lines: [ln.rest], target: true });
+    } else if (pending) {
+      pending.lines.push(ln.nodes);
+    } else {
+      pending = { lines: [ln.nodes], target: false };
+      pieces.push(pending);
+    }
+  }
+  var firstText = -1;
+  for (var q = 0; q < pieces.length; q++) {
+    if (!pieces[q].picOnly) {
+      firstText = q;
+      break;
+    }
+  }
+  var host = b.parentNode;
+  var els = [];
+  for (var e = 0; e < pieces.length; e++) {
+    var pc = pieces[e];
+    if (e === firstText) pc.el = b;
+    else {
+      var nb = pc.picOnly ? doc.createElement(b.tagName) : b.cloneNode(false);
+      if (pc.picOnly) nb.className = "bit";
+      pc.el = nb;
+    }
+    els.push(pc);
+  }
+  while (b.firstChild) b.removeChild(b.firstChild);
+  var prev = null;
+  for (var m = 0; m < els.length; m++) {
+    var pe = els[m];
+    if (pe.el !== b) {
+      if (m < firstText) host.insertBefore(pe.el, b);
+      else host.insertBefore(pe.el, prev ? prev.nextSibling : b.nextSibling);
+    }
+    for (var ls = 0; ls < pe.lines.length; ls++) {
+      if (ls > 0) pe.el.appendChild(doc.createElement("br"));
+      for (var nn = 0; nn < pe.lines[ls].length; nn++) pe.el.appendChild(pe.lines[ls][nn]);
+    }
+    if (!pe.el.firstChild) pe.el.appendChild(doc.createElement("br"));
+    prev = pe.el;
+  }
+  var res = [];
+  for (var t = 0; t < els.length; t++) if (els[t].target) res.push(els[t].el);
+  return res;
+}
   function applyRhmIndent(on) {
     restoreRhmRange();
     var bits = (refMenu && refMenu._bits) || [];
+    bits = ewPicSafeBits(bits, refMenu && refMenu._range);
+    if (bits.length && refMenu) refMenu._bits = bits;
     bits.forEach(function (b) {
       b.classList.toggle("indent", !!on);
     });
@@ -2023,6 +2154,8 @@
   function applyRhmList(kind, start) {
     restoreRhmRange();
     var bits = (refMenu && refMenu._bits) || [];
+    bits = ewPicSafeBits(bits, refMenu && refMenu._range);
+    if (bits.length && refMenu) refMenu._bits = bits;
     var n = parseInt(start, 10);
     if (!(n > 0)) n = 1;
     bits.forEach(function (b) {
@@ -4777,6 +4910,22 @@
     },
     true
   );
+  // Sir 10 Dec 2026 12:39 (option 2): the orange picture-position markers show only in the
+  // Builder's editing view (the /create-preview/ page in the Builder frame), never to readers,
+  // including Develop and Test pages viewed through 8777. Test/Live stages are view-only.
+  function picMarksEditingView() {
+    var path = String(location.pathname || "");
+    if (path.indexOf("/create-preview/") === -1) return false;
+    var bits = path.split("/").filter(Boolean);
+    if (bits[0] === "test" || bits[0] === "live") return false;
+    try {
+      if (window.parent && window.parent !== window) {
+        var pbits = String(window.parent.location.pathname || "").split("/").filter(Boolean);
+        if (pbits[0] === "test" || pbits[0] === "live") return false;
+      }
+    } catch (e) {}
+    return true;
+  }
   function picStyleTag() {
     if (document.getElementById("ew-pic-style")) return;
     var st = document.createElement("style");
@@ -4788,7 +4937,7 @@
       ".pic-mark{display:none}" +
       ".pic-end{display:block;clear:both;height:0;overflow:hidden}" +
       ".col-text:has(.ew-pic-box),[data-col-text]:has(.ew-pic-box){display:flow-root}" +
-      (canEditVerses()
+      (picMarksEditingView()
         ? "html .pic-mark{display:inline-block;width:3px;height:1.05em;margin:0 1px;vertical-align:text-bottom;background:#ffcf9e;border-radius:1px}" +
           "html .pic-end{height:3px;margin:1px 0;background:#ffe3c4;border-radius:1px}" +
           "html .ew-pic-box{cursor:context-menu}"

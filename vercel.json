@@ -221,50 +221,6 @@
       "permanent": true
     },
     {
-      "source": "/10-Minute-Stories/:f((?!1-paradise-of-god-restored\\.html(?:/|$))1-[Pp][Aa][Rr][Aa][Dd][Ii][Ss][Ee]-[Oo][Ff]-[Gg][Oo][Dd]-[Rr][Ee][Ss][Tt][Oo][Rr][Ee][Dd]\\.[Hh][Tt][Mm][Ll])",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.)?eternalwellspring\\.com$"
-        }
-      ],
-      "destination": "/10-Minute-Stories/1-paradise-of-god-restored.html",
-      "permanent": true
-    },
-    {
-      "source": "/10-Minute-Stories/:f((?!2-sons-of-god-family-of-yahweh\\.html(?:/|$))2-[Ss][Oo][Nn][Ss]-[Oo][Ff]-[Gg][Oo][Dd]-[Ff][Aa][Mm][Ii][Ll][Yy]-[Oo][Ff]-[Yy][Aa][Hh][Ww][Ee][Hh]\\.[Hh][Tt][Mm][Ll])",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.)?eternalwellspring\\.com$"
-        }
-      ],
-      "destination": "/10-Minute-Stories/2-sons-of-god-family-of-yahweh.html",
-      "permanent": true
-    },
-    {
-      "source": "/10-Minute-Stories/:f((?!3-feasts-of-god-timing-of-yahweh\\.html(?:/|$))3-[Ff][Ee][Aa][Ss][Tt][Ss]-[Oo][Ff]-[Gg][Oo][Dd]-[Tt][Ii][Mm][Ii][Nn][Gg]-[Oo][Ff]-[Yy][Aa][Hh][Ww][Ee][Hh]\\.[Hh][Tt][Mm][Ll])",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.)?eternalwellspring\\.com$"
-        }
-      ],
-      "destination": "/10-Minute-Stories/3-feasts-of-god-timing-of-yahweh.html",
-      "permanent": true
-    },
-    {
-      "source": "/10-Minute-Stories/:f((?!4-the-kingdom-of-god-fall-and-rise\\.html(?:/|$))4-[Tt][Hh][Ee]-[Kk][Ii][Nn][Gg][Dd][Oo][Mm]-[Oo][Ff]-[Gg][Oo][Dd]-[Ff][Aa][Ll][Ll]-[Aa][Nn][Dd]-[Rr][Ii][Ss][Ee]\\.[Hh][Tt][Mm][Ll])",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.)?eternalwellspring\\.com$"
-        }
-      ],
-      "destination": "/10-Minute-Stories/4-the-kingdom-of-god-fall-and-rise.html",
-      "permanent": true
-    },
-    {
       "source": "/10-Minute-Stories/:f((?!5-all-wickedness-is-destroyed\\.html(?:/|$))5-[Aa][Ll][Ll]-[Ww][Ii][Cc][Kk][Ee][Dd][Nn][Ee][Ss][Ss]-[Ii][Ss]-[Dd][Ee][Ss][Tt][Rr][Oo][Yy][Ee][Dd]\\.[Hh][Tt][Mm][Ll])",
       "has": [
         {
@@ -284,6 +240,17 @@
         }
       ],
       "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+      "permanent": true
+    },
+    {
+      "source": "/10-Minute-Stories/:f((?!about\\.html(?:/|$))[Aa][Bb][Oo][Uu][Tt]\\.[Hh][Tt][Mm][Ll])",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?eternalwellspring\\.com$"
+        }
+      ],
+      "destination": "/10-Minute-Stories/about.html",
       "permanent": true
     },
     {
