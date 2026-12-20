@@ -999,10 +999,19 @@
     if (!html || !ref || !isExtraBook(ref.book)) return html;
     return extraWarningHtml(ref) + html;
   }
+  function styleBrackets(html) {
+    var s = String(html || "");
+    if (!s || s.indexOf("[") === -1) return s;
+    s = s.replace(/<span class="ew-note">([\s\S]*?)<\/span>/gi, "$1");
+    return s.replace(/(<[^>]*>)|(\[[^\[\]]+\])/g, function (m, tag, br) {
+      if (tag) return tag;
+      return '<span class="ew-note">' + br + "</span>";
+    });
+  }
   function setPopupHtml(html) {
     html = withExtraWarning(html, currentRef);
     nkjvHtml = html;
-    if (body) body.innerHTML = html;
+    if (body) body.innerHTML = styleBrackets(html);
   }
   function htmlFromVerseMap(map, from, to) {
     var a = Number(from);
@@ -1292,6 +1301,7 @@
     var s = document.createElement("style");
     s.id = "ew-ref-style";
     s.textContent =
+      ".ew-note{color:#6e6e6e;font-weight:normal;font-style:normal}" +
       "a.ref,.col a.ref,.col-text a.ref,.para a.ref{color:var(--title,#005eb8)!important;font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;font-style:inherit!important;text-decoration:underline;text-underline-offset:0.15em;cursor:pointer;white-space:normal;overflow-wrap:anywhere}" +
       "#ew-ref-menu{position:fixed;z-index:200;min-width:12rem;background:#fff;border:1px solid #c5d0d4;box-shadow:0 8px 22px rgba(0,0,0,.16);padding:0.15rem 0 0.35rem}" +
       "#ew-ref-menu[hidden]{display:none!important}" +
@@ -3828,7 +3838,7 @@ function ewPicSplitBit(b, range) {
   }
   function revertSaved() {
     if (!savedCopy || !body) return;
-    body.innerHTML = savedCopy;
+    body.innerHTML = styleBrackets(savedCopy);
     nkjvHtml = savedCopy;
     markClean();
   }
@@ -4191,7 +4201,7 @@ function ewPicSplitBit(b, range) {
     nestVersesHtml(raw).then(function (html) {
       if (!card.parentNode) return;
       if (html) {
-        body.innerHTML = html;
+        body.innerHTML = styleBrackets(html);
         nestLinkRefs(body);
       } else body.textContent = "Could not open that passage.";
     });

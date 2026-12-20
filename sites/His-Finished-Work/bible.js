@@ -242,7 +242,22 @@
     var p = String(location.port || "");
     return p === "8775" || p === "8776" || p === "8777";
   }
+  function isViewOnlyEnv() {
+    if (document.documentElement && document.documentElement.classList.contains("ew-view-only")) return true;
+    var own = String(location.pathname || "").split("/").filter(Boolean)[0] || "";
+    if (own === "test" || own === "live") return true;
+    try {
+      if (window.parent && window.parent !== window) {
+        var pb = String(window.parent.location.pathname || "").split("/").filter(Boolean)[0] || "";
+        if (pb === "test" || pb === "live") return true;
+      }
+    } catch (e) {}
+    var m = String(document.cookie || "").match(/(?:^|;\s*)ew-env=([^;]+)/);
+    if (m && (m[1] === "test" || m[1] === "live")) return true;
+    return false;
+  }
   function canEditVerses() {
+    if (isViewOnlyEnv()) return false;
     if (builderPort()) return true;
     return String(location.hostname || "") === "builder.eternalwellspring.com";
   }
@@ -264,13 +279,13 @@
   function loadScripturesFile() {
     if (scripturesFile) return Promise.resolve(scripturesFile);
     var urls = [];
-    if (window.ewFolder) {
-      urls.push("/sites/" + encodeURIComponent(window.ewFolder) + "/scriptures.json");
-    }
     try {
       urls.push(new URL("scriptures.json", location.href).href);
     } catch (e) {}
     urls.push("scriptures.json");
+    if (window.ewFolder) {
+      urls.push("/sites/" + encodeURIComponent(window.ewFolder) + "/scriptures.json");
+    }
     function next(i) {
       if (i >= urls.length) {
         scripturesFile = { verses: [] };
@@ -377,6 +392,27 @@
         .replace(/\n/g, "<br>")
     );
   }
+  // Job 688 (Sir, 16 Dec 2026 15:57): stored footnote text written into the page at build (#ew-fn-store span[data-ref]).
+  var pageStore = null;
+  function pageStoredText(label) {
+    if (!pageStore) {
+      pageStore = {};
+      var box = document.getElementById("ew-fn-store");
+      if (box) {
+        Array.prototype.forEach.call(box.querySelectorAll("span[data-ref]"), function (sp) {
+          var raw = sp.getAttribute("data-ref") || "";
+          var html = sp.innerHTML || "";
+          if (!raw || !html) return;
+          pageStore[scriptureKey(raw)] = html;
+          try {
+            var pr = parseRef(raw);
+            if (pr && pr.label && !pageStore[scriptureKey(pr.label)]) pageStore[scriptureKey(pr.label)] = html;
+          } catch (e) {}
+        });
+      }
+    }
+    return pageStore[scriptureKey(label)] || "";
+  }
   function setChosen(id) {
     try {
       localStorage.setItem(STORE, id);
@@ -392,7 +428,7 @@
     var vs1 = Number(m[3]);
     var ch2 = m[4] ? Number(m[4]) : ch1;
     var vs2 = m[5] ? Number(m[5]) : vs1;
-    return {
+    var out = {
       label: book[0] + " " + ch1 + ":" + vs1 + (ch2 !== ch1 || vs2 !== vs1 ? "-" + (ch2 !== ch1 ? ch2 + ":" : "") + vs2 : ""),
       book: book[1],
       name: book[0],
@@ -401,6 +437,25 @@
       ch2: ch2,
       vs2: vs2,
     };
+    // Translation code typed after the ref ("Deu 32:8 ESV"; John, 22 Nov 2026): keep it in the label so the
+    // ref is looked up as its own scriptures.json entry and opens in that translation with that code shown.
+    var tr = trAfterRef(String(raw || "").slice(m.index + m[0].length));
+    if (tr) {
+      out.tr = tr;
+      out.label += " " + tr;
+    }
+    return out;
+  }
+  // A known translation id (TRANSLATIONS, upper case) straight after a ref, or "". Refs without one are unchanged.
+  function trAfterRef(rest) {
+    var m = /^\s+([A-Z]{2,4})(?![A-Za-z0-9])/.exec(String(rest || ""));
+    if (!m) return "";
+    return TRANSLATIONS.some(function (t) { return t.id === m[1]; }) ? m[1] : "";
+  }
+  // The ref as shown in a title: the label without its translation code (the code is shown in the NKJV slot).
+  function refShown(ref) {
+    var s = (ref && ref.label) || "";
+    return ref && ref.tr && s.slice(-(ref.tr.length + 1)) === " " + ref.tr ? s.slice(0, -(ref.tr.length + 1)) : s;
   }
   function parseChapter(raw) {
     var full = parseRef(raw);
@@ -422,31 +477,15 @@
   }
   function nkjvYahweh(text) {
     var s = String(text || "");
-    // 3050 is Yah. 3068 is Yahweh. The pair is Yah, Yahweh.
-    s = s.replace(/(?:[Tt]he\s+)?(?:LORD|GOD|JEHOVAH|Jehovah|YAH)\s*<S>\s*3050\s*<\/S>/g, "Yah");
-    s = s.replace(/(?:[Tt]he\s+)?(?:LORD|GOD|JEHOVAH|Jehovah)\s*<S>\s*3068\s*<\/S>/g, "Yahweh");
+    // Strip Strong's tags first while keeping NKJV LORD/GOD intact, then append [Yahweh] in plain upright text.
     s = s.replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi, "");
     s = s.replace(/<\/?S\b[^>]*>/gi, "");
-    s = s.replace(/\bYAH,\s+[Tt]he\s+LORD\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYAH\b/g, "Yah");
-    s = s.replace(/\bthe LORD JEHOVAH\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYahweh JEHOVAH\b/g, "Yah, Yahweh");
-    s = s.replace(/\b[Tt]he LORD GOD\b/g, "Yah, Yahweh");
-    s = s.replace(/\bin GOD the LORD\b/g, "in Yah, Yahweh");
-    s = s.replace(/\bJEHOVAH\b/g, "Yahweh");
-    s = s.replace(/[Tt]he\s+LORD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/[Tt]he\s+GOD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/[Tt]he\s+LORD\b/g, "Yahweh");
-    s = s.replace(/[Tt]he\s+GOD\b/g, "Yahweh");
-    s = s.replace(/LORD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/GOD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/\bLORD\b/g, "Yahweh");
-    s = s.replace(/\bGOD\b/g, "Yahweh");
-    s = s.replace(/\b[Tt]he Yahweh's\b/g, "Yahweh's");
-    s = s.replace(/\b[Tt]he Yahweh\b/g, "Yahweh");
-    s = s.replace(/(?<!THE )Yahweh Yahweh\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYah Yahweh\b/g, "Yah, Yahweh");
-    return s;
+    var hold = "\u0000LORDOFLORDS\u0000";
+    s = s.replace(/LORD OF LORDS/g, hold);
+    s = s.replace(/\b(LORD|GOD)(?:'S|'s|\u2019s)?\b(?!\s*\[Yahweh\])/g, function(m) {
+      return m + " [Yahweh]";
+    });
+    return s.replace(new RegExp(hold, "g"), "LORD OF LORDS");
   }
   function cleanVerse(html, tr) {
     var t = nkjvYahweh(html)
@@ -460,6 +499,16 @@
       .trim();
     t = nkjvYahweh(t);
     return t;
+  }
+  // Romans only: fresh verse text from the Bible keeps the source's poetic line breaks (a <br> or a
+  // double space in the bolls.life text) where the next phrase starts with a capital letter.
+  function poemLines(html, tr) {
+    var s = String(html || "").replace(/<br\b[^>]*>\s*/gi, "\uE000").replace(/ {2,}/g, "\uE000");
+    s = s.replace(/\uE000(?=\s*(?:<[^>]+>\s*)*[\u201c\u2018"'(]?[A-Z])/g, " \uE001 ").replace(/\uE000/g, " ");
+    return escTxt(cleanVerse(s, tr))
+      .replace(/\s*\uE001\s*/g, "<br>")
+      .replace(/^(?:<br>)+|(?:<br>)+$/g, "")
+      .replace(/(?:<br>){2,}/g, "<br>");
   }
   function trById(id) {
     return TRANSLATIONS.filter(function (t) { return t.id === id; })[0];
@@ -622,7 +671,7 @@
     });
   }
   function refLabel(ref) {
-    return ref.name + " " + ref.ch1 + ":" + ref.vs1 + (ref.ch2 !== ref.ch1 || ref.vs2 !== ref.vs1 ? "-" + (ref.ch2 !== ref.ch1 ? ref.ch2 + ":" : "") + vs2Safe(ref) : "");
+    return ref.name + " " + ref.ch1 + ":" + ref.vs1 + (ref.ch2 !== ref.ch1 || ref.vs2 !== ref.vs1 ? "-" + (ref.ch2 !== ref.ch1 ? ref.ch2 + ":" : "") + vs2Safe(ref) : "") + (ref.tr ? " " + ref.tr : "");
   }
   function holdRef(ref, raw) {
     currentRef = ref;
@@ -950,10 +999,19 @@
     if (!html || !ref || !isExtraBook(ref.book)) return html;
     return extraWarningHtml(ref) + html;
   }
+  function styleBrackets(html) {
+    var s = String(html || "");
+    if (!s || s.indexOf("[") === -1) return s;
+    s = s.replace(/<span class="ew-note">([\s\S]*?)<\/span>/gi, "$1");
+    return s.replace(/(<[^>]*>)|(\[[^\[\]]+\])/g, function (m, tag, br) {
+      if (tag) return tag;
+      return '<span class="ew-note">' + br + "</span>";
+    });
+  }
   function setPopupHtml(html) {
     html = withExtraWarning(html, currentRef);
     nkjvHtml = html;
-    if (body) body.innerHTML = html;
+    if (body) body.innerHTML = styleBrackets(html);
   }
   function htmlFromVerseMap(map, from, to) {
     var a = Number(from);
@@ -989,7 +1047,7 @@
   var trNow, trList, chNkjv, chTrPick, chTrNow, chTrList, chView = "NKJV";
   var chBox, chList, chTitle, chHint, chPickBtn, chPrev, chNext, chPick = false, chBrowse;
   var currentRef, nkjvHtml, savedLink, linkSnap, inFile;
-  var chStart, chEnd, chRows;
+  var chStart, chEnd, chRows, chFreshRange = false;
   var refMode = false, rbClose;
 
   function setRefRange(start, end) {
@@ -1005,15 +1063,18 @@
     currentRef.ch2 = currentRef.ch1;
     currentRef.raw = "";
     currentRef.label = refLabel(currentRef);
-    if (title) setAbbrTitle(title, currentRef.label, "NKJV");
-    if (chTitle) chTitle.textContent = currentRef.label;
+    if (title) setAbbrTitle(title, refShown(currentRef), currentRef.tr || "NKJV");
+    if (chTitle) chTitle.textContent = refShown(currentRef);
   }
   function updateSavedLink() {
     if (!savedLink || !currentRef || !currentRef.vs1) return;
     savedLink.setAttribute("data-ref", currentRef.label);
+    // 28 Nov 2026 (job 21): in the footnotes column the link always shows the saved ref, and its number stays outside it.
+    var noteLink = inFootnotesCol(savedLink);
+    if (noteLink && savedLink.querySelector(".fn")) liftFnOutOfRef(savedLink);
     var shown = String(savedLink.textContent || "").replace(/\s+/g, " ").trim();
     var label = String(currentRef.label || "").replace(/\s+/g, " ").trim();
-    if (!shown || shown.toLowerCase() === label.toLowerCase() || parseChapter(shown)) savedLink.textContent = currentRef.label;
+    if (noteLink || !shown || shown.toLowerCase() === label.toLowerCase() || parseChapter(shown)) savedLink.textContent = currentRef.label;
     var host = savedLink.closest && savedLink.closest("[contenteditable='true']");
     if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
   }
@@ -1026,6 +1087,10 @@
     return null;
   }
   function bumpHost(el) {
+    if (el && el.closest && el.closest("#ew-info-modal") && typeof window.ewSyncInfo === "function") {
+      window.ewSyncInfo();
+      return;
+    }
     var host = el && el.closest && el.closest("[contenteditable='true']");
     if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
   }
@@ -1236,6 +1301,7 @@
     var s = document.createElement("style");
     s.id = "ew-ref-style";
     s.textContent =
+      ".ew-note{color:#6e6e6e;font-weight:normal;font-style:normal}" +
       "a.ref,.col a.ref,.col-text a.ref,.para a.ref{color:var(--title,#005eb8)!important;font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;font-style:inherit!important;text-decoration:underline;text-underline-offset:0.15em;cursor:pointer;white-space:normal;overflow-wrap:anywhere}" +
       "#ew-ref-menu{position:fixed;z-index:200;min-width:12rem;background:#fff;border:1px solid #c5d0d4;box-shadow:0 8px 22px rgba(0,0,0,.16);padding:0.15rem 0 0.35rem}" +
       "#ew-ref-menu[hidden]{display:none!important}" +
@@ -1244,6 +1310,9 @@
       "#ew-ref-menu .ew-ref-title.ew-rhm-font{border-top:2px solid var(--title,#004d97);margin-top:0.08rem;padding-top:0.22rem}" +
       "#ew-ref-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:0.35rem 0.75rem;font:700 0.88rem Arial,Helvetica,sans-serif;color:#1b3a4b;cursor:pointer}" +
       "#ew-ref-menu button[data-act]{padding:0.1rem 0.75rem}" +
+      "#ew-ref-menu button[data-fn-act]{padding:0.1rem 0.75rem}" +
+      "#ew-ref-menu button[hidden],#ew-ref-menu div[hidden]{display:none!important}" +
+      "#ew-ref-menu .ew-fn-msg{padding:0.1rem 0.75rem 0.15rem;max-width:14rem;font:400 0.8rem Arial,Helvetica,sans-serif;color:#a33}" +
       "#ew-ref-menu .ew-rhm-ref-line{display:flex;align-items:center;gap:0.35rem;margin:0.1rem 0.75rem 0.15rem}" +
       "#ew-ref-menu .ew-rhm-ref-line button{display:inline-block;width:auto;flex:0 0 auto;padding:0.1rem 0.35rem;white-space:nowrap}" +
       "#ew-ref-menu .ew-rhm-ref-line input.ew-rhm-lookup{display:block;width:auto;flex:1 1 5.5rem;min-width:4.5rem;margin:0;height:1.55rem;padding:0 0.35rem;border:1px solid #c5d0d4;font:400 0.82rem Arial,Helvetica,sans-serif;box-sizing:border-box}" +
@@ -1270,6 +1339,12 @@
       "#ew-ref-menu .ew-rhm-indent button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 1rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
       "#ew-ref-menu .ew-rhm-indent button:hover{background:#e4eaec;border-color:#9aa8ae}" +
       "#ew-ref-menu .ew-rhm-indent button:active{background:#d5dde0}" +
+      "#ew-ref-menu [hidden]{display:none!important}" +
+      "#ew-ref-menu .ew-rhm-align{display:grid;grid-template-columns:repeat(3,1.6rem);gap:0.2rem;padding:0.1rem 0.75rem 0.3rem}" +
+      "#ew-ref-menu .ew-rhm-align button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 0.95rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
+      "#ew-ref-menu .ew-rhm-align button:hover{background:#e4eaec;border-color:#9aa8ae}" +
+      "#ew-ref-menu .ew-rhm-align button.on{background:#e8eef6;color:#005eb8;border-color:#005eb8}" +
+      "#ew-ref-menu button.ew-rhm-align-clear:disabled{opacity:.45;cursor:default}" +
       "#ew-ref-menu .ew-rhm-list{display:flex;align-items:center;gap:0.25rem;padding:0.1rem 0.75rem 0.3rem}" +
       "#ew-ref-menu .ew-rhm-list button{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;padding:0;margin:0;border:1px solid #c5d0d4;border-radius:2px;background:#f4f7f8;color:#1b3a4b;font:700 1rem Arial,Helvetica,sans-serif;line-height:1;text-align:center;cursor:pointer;box-sizing:border-box}" +
       "#ew-ref-menu .ew-rhm-list button:hover{background:#e4eaec;border-color:#9aa8ae}" +
@@ -1289,9 +1364,9 @@
       "#ew-info-modal .ew-info-card{position:relative;box-sizing:border-box;width:85%;max-width:720px;max-height:88vh;overflow:visible;margin:20px;padding:1.4rem 1.8rem 1.6rem;background:#f6f7eb;border:2px solid #0058B0;border-radius:5px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#333;font:400 16px/1.25 Arial,Helvetica,sans-serif}" +
       "#ew-info-modal .ew-info-body{overflow:auto;max-height:calc(88vh - 4.5rem)}" +
       "#ew-info-modal .ew-info-x{position:absolute;top:0.55rem;right:0.7rem;border:0;background:transparent;color:#0058B0;font:700 2rem/1 Arial,Helvetica,sans-serif;cursor:pointer}" +
-      "#ew-info-modal .ew-info-title{margin:0 2rem 0.85rem 0;padding:0 0 8px;color:#0058B0;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:0.01em;text-decoration:underline;text-underline-offset:0.12em}" +
-      "#ew-info-modal .ew-info-body .bit{display:block;margin:0 0 8px;padding:4px 0 2px;font-size:16px;font-weight:700;line-height:1.25;color:#333}" +
-      "#ew-info-modal .ew-info-body .bit.indent{margin-left:15px;padding-left:0;font-weight:400}" +
+      "#ew-info-modal .ew-info-title{margin:0 2rem 0.85rem 0;padding:0 0 8px;background:transparent;border:0;color:#0058B0;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:0.01em;text-decoration:underline;text-underline-offset:0.12em}" +
+      "#ew-info-modal .ew-info-body .bit{display:block;margin:0 0 8px;padding:4px 0 2px;font-size:16px;font-weight:400;line-height:1.25;color:#333}" +
+      "#ew-info-modal .ew-info-body .bit.indent{margin-left:15px;padding-left:0}" +
       "#ew-info-modal .ew-info-body a.ref{color:#0066cc;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:0.12em}" +
       "a.ref.ew-extra,.fn.ew-extra,.fn.ew-extra .fn-mark,.fn.ew-extra .fn-tip,#ew-verse.ew-extra .ew-verse-ref,#ew-verse.ew-extra .ew-extra-note{color:#0a7a22!important}" +
       "#ew-verse.ew-extra .ew-verse-body{font-size:1.22em;line-height:1.28}" +
@@ -1300,6 +1375,7 @@
     if (!document.getElementById("ew-fn-style")) {
       s.textContent +=
         ".fn-keep{white-space:nowrap}" +
+        ".fn-keep.fn-join::before{content:'\\2060'}" +
         ".col-footnotes .fn-keep{display:block;white-space:nowrap}" +
         ".col-footnotes .bit .fn-keep+.fn-keep{margin-top:var(--para-gap,0px)}" +
         ".fn{font-size:1em;font-weight:700;line-height:inherit;vertical-align:baseline;cursor:pointer;color:var(--title,#005eb8);text-decoration:none!important;display:inline-block;position:relative;padding:0;white-space:pre}" +
@@ -1307,17 +1383,45 @@
         ".fn-tip{display:none;position:absolute;left:0;bottom:calc(100% + .28rem);z-index:80;padding:.15rem .45rem;border:1px solid var(--line,#c5d0d4);background:#fff;color:var(--title,#005eb8);font:400 .85em Arial,Helvetica,sans-serif;white-space:nowrap;pointer-events:none}" +
         ".fn:hover .fn-tip,.fn:focus .fn-tip{display:block}" +
         "a.ref .fn,.col-footnotes .fn{text-decoration:none!important;display:inline-block;position:relative;white-space:pre}" +
-        ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:42%!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
+        ".col.col-footnotes{flex:0 0 auto!important;width:max-content!important;max-width:none!important;min-width:0!important;box-sizing:border-box;padding:.15rem .4rem!important;text-align:left!important;white-space:normal!important}" +
         ".col.col-footnotes .col-text,.col.col-footnotes .bit{white-space:normal!important}" +
-        ".col.col-footnotes a.ref{white-space:nowrap}";
+        ".col.col-footnotes a.ref{white-space:nowrap}" +
+        ".col.col-footnotes .bit>a.ref:not(.fn+a.ref),.col.col-footnotes .col-text>a.ref:not(.fn+a.ref){display:block;width:max-content}";
     }
     document.head.appendChild(s);
   }
+  // 24 Nov 2026 (John): Align shows only for a column in the editor's page view.
+  function paintRhmAlign(menu, ev) {
+    var colEl = ev && ev.target && ev.target.closest ? ev.target.closest(".col") : null;
+    var paraEl = colEl && colEl.closest ? colEl.closest(".para") : null;
+    var inFrame = window.parent && window.parent !== window;
+    var cid = colEl ? colEl.getAttribute("data-col") || "" : "";
+    menu._col = inFrame && paraEl && cid ? { para: paraEl.getAttribute("data-para") || "", col: cid } : null;
+    var cur = menu._col ? colEl.getAttribute("data-align") || "" : "";
+    var parts = menu.querySelectorAll(".ew-rhm-align-title, .ew-rhm-align, .ew-rhm-align-clear");
+    for (var i = 0; i < parts.length; i++) parts[i].hidden = !menu._col;
+    var btns = menu.querySelectorAll("[data-col-align]");
+    for (var j = 0; j < btns.length; j++) {
+      var v = btns[j].getAttribute("data-col-align");
+      if (btns[j].classList) btns[j].classList.toggle("on", !!cur && v === cur);
+      if (v === "clear") btns[j].disabled = !cur;
+    }
+  }
   function hideRefMenu() {
-    if (refMenu) refMenu.hidden = true;
+    // job2040 (Bill Now 1, 9 Dec 2026): a scroll or wheel nudge of under 80px (and any scroll inside the menu) leaves the menu open; a click away, Escape and a real scroll still close it.
+    var j40e = arguments[0];
+    if (j40e && j40e.type === "scroll" && refMenu && !refMenu.hidden) {
+      var j40t = j40e.target;
+      if (j40t && j40t.nodeType === 1 && refMenu.contains(j40t)) return;
+      var j40y = (j40t && j40t.nodeType === 1) ? (j40t.scrollTop || 0) : (window.pageYOffset || 0);
+      if (refMenu._j40y == null) refMenu._j40y = j40y;
+      if (Math.abs(j40y - refMenu._j40y) < 80) return;
+    }
+    if (refMenu) { refMenu._j40y = null; refMenu.hidden = true; }
   }
   function openFirst(a) {
-    return a && a.getAttribute && a.getAttribute("data-open") === "chapter" ? "chapter" : "ref";
+    // Job 688 (Sir, 16 Dec 2026 15:57): clicking a footnote always opens the stored footnote box; Context opens the chapter.
+    return "ref";
   }
   function rhmLink() {
     var a = refMenu && (refMenu._lookup || (refMenu._hit && refMenu._hit.a));
@@ -1379,13 +1483,28 @@
     refMenu.hidden = true;
     refMenu.innerHTML =
       '<div class="ew-ref-title">Popups</div>' +
-      '<button type="button" data-act="new">New</button>' +
-      '<button type="button" data-act="remove">Remove</button>' +
-      '<button type="button" data-act="footnote">Foot note</button>' +
+      '<button type="button" data-rhm="text-popup">Text Popup</button>' +
+      '<button type="button" data-rhm="pic" class="ew-pic-item">Picture</button>' +
+      '<button type="button" data-rhm="pic-end" class="ew-pic-item">End text beside picture</button>' +
+      // 28 Nov 2026 (Sir, job 21): one Refs and Footnotes block; only the items that fit what was right-clicked show.
+      '<div class="ew-ref-title">Refs and Footnotes</div>' +
       '<div class="ew-rhm-ref-line">' +
-      '<button type="button" data-act="lookup">Ref Lookup</button>' +
-      '<input id="ew-rhm-lookup" class="ew-rhm-lookup" type="text" placeholder="Eph 1:4" spellcheck="false" aria-label="Scripture" />' +
+      '<input id="ew-rhm-lookup" class="ew-rhm-lookup" type="text" placeholder="Ref, e.g. Eph 1:4" spellcheck="false" aria-label="Scripture ref" />' +
       "</div>" +
+      '<button type="button" data-fn-act="add" title="Adds a numbered marker here and its footnote with this ref">Add footnote here</button>' +
+      '<button type="button" data-act="lookup" data-fn-show="lookup" title="Links the selected words to this ref (no footnote)">Add plain ref</button>' +
+      '<button type="button" data-fn-act="change" title="Changes this ref; the number stays">Change ref</button>' +
+      '<button type="button" data-fn-act="plain" title="The word before the marker links to the ref; the footnote goes">Make plain ref</button>' +
+      '<button type="button" data-fn-act="footnote" title="The link goes; a marker and footnote with its ref take its place">Make footnote</button>' +
+      '<div class="ew-rhm-open-line ew-fn-move">' +
+      '<button type="button" data-fn-act="up" title="Swaps this footnote\'s ref with the one above">Move up</button>' +
+      '<button type="button" data-fn-act="down" title="Swaps this footnote\'s ref with the one below">Move down</button>' +
+      "</div>" +
+      '<button type="button" data-fn-act="delete">Delete</button>' +
+      '<div class="ew-fn-msg" hidden></div>' +
+      '<button type="button" data-act="new" hidden>New</button>' +
+      '<button type="button" data-act="remove" hidden>Remove</button>' +
+      '<button type="button" data-act="footnote" hidden>Foot note</button>' +
       '<div class="ew-rhm-open-line">' +
       '<button type="button" data-act="open-ref" title="Opens the Ref Box first">Ref Box</button>' +
       '<button type="button" data-act="open-chapter" title="Opens the Chapter Box first">Chapter Box</button>' +
@@ -1424,7 +1543,21 @@
       "</div>" +
       '<button type="button" data-rhm="details">Additional Details</button>' +
       '<button type="button" data-rhm="info">Information</button>' +
-      '<button type="button" data-rhm="hidden-sub">Hidden-Sub-Section</button>';
+      '<button type="button" data-rhm="hidden-sub">Hidden-Sub-Section</button>' +
+      // 24 Nov 2026 (John): the column's own alignment (a local override, not the shared format).
+      '<div class="ew-ref-title ew-rhm-align-title">Align</div>' +
+      '<div class="ew-rhm-align">' +
+      '<button type="button" data-col-align="top-left" title="Top left" aria-label="Top left">↖</button>' +
+      '<button type="button" data-col-align="top-centre" title="Top centre" aria-label="Top centre">↑</button>' +
+      '<button type="button" data-col-align="top-right" title="Top right" aria-label="Top right">↗</button>' +
+      '<button type="button" data-col-align="middle-left" title="Middle left" aria-label="Middle left">←</button>' +
+      '<button type="button" data-col-align="middle-centre" title="Middle centre" aria-label="Middle centre">•</button>' +
+      '<button type="button" data-col-align="middle-right" title="Middle right" aria-label="Middle right">→</button>' +
+      '<button type="button" data-col-align="bottom-left" title="Bottom left" aria-label="Bottom left">↙</button>' +
+      '<button type="button" data-col-align="bottom-centre" title="Bottom centre" aria-label="Bottom centre">↓</button>' +
+      '<button type="button" data-col-align="bottom-right" title="Bottom right" aria-label="Bottom right">↘</button>' +
+      "</div>" +
+      '<button type="button" class="ew-rhm-align-clear" data-col-align="clear" title="Back to the format\'s own alignment">Clear alignment</button>';
     document.body.appendChild(refMenu);
     refMenu.addEventListener("mousedown", function (ev) {
       ev.stopPropagation();
@@ -1437,6 +1570,11 @@
         ev.preventDefault();
         ev.stopPropagation();
         var rawLookup = String(lookupField.value || "").replace(/\s+/g, " ").trim();
+        var fnState = refMenu._fnState;
+        if (fnState && fnState.change) {
+          runFnAct("change");
+          return;
+        }
         var lookupRef = parseChapter(rawLookup);
         if (!lookupRef) return;
         if (!applyTextLookup(lookupRef)) return;
@@ -1453,6 +1591,18 @@
           var t = refMenu.querySelector("#ew-rhm-color-text");
           if (t) t.value = "";
         }
+        return;
+      }
+      var alignBtn = ev.target.closest && ev.target.closest("[data-col-align]");
+      if (alignBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (alignBtn.disabled) return;
+        var alignCol = refMenu._col;
+        if (alignCol && window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "col-align", id: alignCol.para, col: alignCol.col, align: alignBtn.getAttribute("data-col-align") }, "*");
+        }
+        hideRefMenu();
         return;
       }
       var sizeBtn = ev.target.closest && ev.target.closest("[data-size]");
@@ -1483,6 +1633,34 @@
         var startEl = refMenu.querySelector("#ew-rhm-list-start");
         var start = parseInt((startEl && startEl.value) || "1", 10);
         applyRhmList(listBtn.getAttribute("data-kind") || "none", start);
+        return;
+      }
+      // 2 Dec 2026 (Sir): Picture in the text, and End text beside picture.
+      var picBtn = ev.target.closest && ev.target.closest("[data-rhm='pic'], [data-rhm='pic-end']");
+      if (picBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (picBtn.getAttribute("data-rhm") === "pic-end") {
+          var whyEnd = picEnd();
+          if (whyEnd && whyEnd !== "removed") {
+            fnMsg(whyEnd);
+            return;
+          }
+          hideRefMenu();
+          return;
+        }
+        hideRefMenu();
+        picOpen(picInfo());
+        return;
+      }
+      // 25 Nov 2026 (John): Text Popup, first under Popups, same action as the edit-form menu.
+      var textPopBtn = ev.target.closest && ev.target.closest("[data-rhm='text-popup']");
+      if (textPopBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        refMenu.hidden = true;
+        if (typeof window.ewInsertTextPopup === "function") window.ewInsertTextPopup(true);
+        else if (window.parent && window.parent !== window) window.parent.postMessage({ type: "insert-text-popup" }, "*");
         return;
       }
       var hiddenSubBtn = ev.target.closest && ev.target.closest("[data-rhm='hidden-sub']");
@@ -1523,6 +1701,13 @@
         hideRefMenu();
         return;
       }
+      var fnBtn = ev.target.closest && ev.target.closest("[data-fn-act]");
+      if (fnBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        runFnAct(fnBtn.getAttribute("data-fn-act"));
+        return;
+      }
       var btn = ev.target.closest && ev.target.closest("[data-act]");
       if (!btn) return;
       ev.preventDefault();
@@ -1532,8 +1717,14 @@
         var field = refMenu.querySelector("#ew-rhm-lookup");
         var rawLookup = field ? String(field.value || "").replace(/\s+/g, " ").trim() : "";
         var lookupRef = parseChapter(rawLookup);
-        if (!lookupRef) return;
-        if (!applyTextLookup(lookupRef)) return;
+        if (!lookupRef) {
+          fnMsg("Type the ref first, e.g. Eph 1:4");
+          return;
+        }
+        if (!applyTextLookup(lookupRef)) {
+          fnMsg("Select the words to link first.");
+          return;
+        }
         hideRefMenu();
         return;
       }
@@ -1547,6 +1738,11 @@
         return;
       }
       var hit = refMenu._hit;
+      if (act === "new" && !(hit && parseChapter(String(hit.text || "")))) {
+        // 2 Dec 2026 (Sir): say so instead of closing silently when what is selected is not a ref.
+        fnMsg("Type the ref first, e.g. Eph 1:4");
+        return;
+      }
       hideRefMenu();
       if (!hit) return;
       if (act === "edit" && hit.a) {
@@ -1716,6 +1912,21 @@
       sel.addRange(refMenu._range);
     } catch (e) {}
   }
+  function tellTitleFontSize(titleEl, px) {
+    if (!(titleEl && window.parent && window.parent !== window)) return;
+    var colEl = titleEl.closest(".col");
+    var paraEl = titleEl.closest(".para") || titleEl.closest("[data-para]");
+    window.parent.postMessage({
+      type: "edit-col",
+      id: paraEl ? paraEl.getAttribute("data-para") : "",
+      col: colEl ? colEl.getAttribute("data-col") : "",
+      field: titleEl.classList.contains("row-title") ? "rowTitleFontSize" : "titleFontSize",
+      text: String(titleEl.innerText || "").replace(/\s+$/, ""),
+      size: px,
+      editedAt: Date.now(),
+      leave: true
+    }, "*");
+  }
   function applyRhmSize(px) {
     px = parseInt(px, 10);
     if (!(px > 0)) return;
@@ -1725,6 +1936,17 @@
     var range = sel.getRangeAt(0);
     var node = range.commonAncestorContainer;
     var el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    // 3 Dec 2026 (Sir, job 318): column/row titles are stored as plain text, so a size span would be
+    // stripped on save. Set the size on the title element and persist it as titleFontSize.
+    var titleEl = el && el.closest && el.closest(".col-title, .row-title");
+    if (titleEl) {
+      titleEl.style.fontSize = px + "px";
+      keepRhmRange();
+      tellTitleFontSize(titleEl, px);
+      bumpHost(titleEl);
+      restoreRhmRange();
+      return;
+    }
     var span = null;
     if (el && el.style && el.style.fontSize && el.classList && !el.classList.contains("bit") && !el.classList.contains("col-text") && el.textContent === range.toString()) {
       span = el;
@@ -1753,7 +1975,7 @@
   }
   function rhmBits(ev) {
     var bits = [];
-    var root = ev && ev.target && ev.target.closest && ev.target.closest(".col-text");
+    var root = ev && ev.target && ev.target.closest && ev.target.closest(".col-text, #ew-info-modal .ew-info-body");
     if (!root) return bits;
     var sel = window.getSelection();
     var list = root.querySelectorAll(".bit");
@@ -1776,9 +1998,131 @@
     }
     return bits;
   }
+
+/* 9 Dec 2026 (Sir, job listfix): numbering and indent from the right-hand menu must apply to the selected
+   text lines only, never to a picture. A text block that holds an in-text picture (img data-intext) used to be
+   numbered or indented whole, so the number sat beside the picture instead of the text. Here the selected
+   text lines are split out into their own blocks (and a leading in-text picture into a picture-only block)
+   before the list or indent is applied. Other blocks are returned unchanged. */
+function ewPicSafeBits(bits, range) {
+  var out = [];
+  for (var i = 0; i < (bits || []).length; i++) {
+    var part = ewPicSplitBit(bits[i], range);
+    for (var j = 0; j < part.length; j++) out.push(part[j]);
+  }
+  return out;
+}
+function ewPicSplitBit(b, range) {
+  if (!b || b.nodeType !== 1 || !b.querySelector) return [b];
+  var PIC = "img, video, .ew-pic-box, .pic-mark, .pic-end";
+  if (!b.querySelector(PIC)) return [b];
+  if (!range) return [];
+  var all = b.querySelectorAll(PIC);
+  for (var a = 0; a < all.length; a++) {
+    if (!(all[a].tagName === "IMG" && all[a].hasAttribute("data-intext"))) return [];
+  }
+  var doc = b.ownerDocument;
+  var isPic = function (n) {
+    return n.nodeType === 1 && n.tagName === "IMG" && n.hasAttribute("data-intext");
+  };
+  var lines = [[]];
+  var kids = Array.prototype.slice.call(b.childNodes);
+  for (var k = 0; k < kids.length; k++) {
+    if (kids[k].nodeType === 1 && kids[k].tagName === "BR") lines.push([]);
+    else lines[lines.length - 1].push(kids[k]);
+  }
+  var hit = function (nodes) {
+    if (!nodes.length) return false;
+    try {
+      var lr = doc.createRange();
+      lr.setStartBefore(nodes[0]);
+      lr.setEndAfter(nodes[nodes.length - 1]);
+      if (range.collapsed) {
+        return range.compareBoundaryPoints(Range.END_TO_START, lr) <= 0 && range.compareBoundaryPoints(Range.START_TO_END, lr) >= 0;
+      }
+      return range.compareBoundaryPoints(Range.END_TO_START, lr) < 0 && range.compareBoundaryPoints(Range.START_TO_END, lr) > 0;
+    } catch (e) {
+      return false;
+    }
+  };
+  var info = [];
+  var anyTarget = false;
+  for (var li = 0; li < lines.length; li++) {
+    var nodes = lines[li];
+    var lead = 0;
+    while (lead < nodes.length && (isPic(nodes[lead]) || (nodes[lead].nodeType === 3 && !/\S/.test(nodes[lead].nodeValue || "")))) lead++;
+    var rest = nodes.slice(lead);
+    var restPic = false;
+    var restText = false;
+    for (var r = 0; r < rest.length; r++) {
+      if (isPic(rest[r]) || (rest[r].nodeType === 1 && rest[r].querySelector && rest[r].querySelector(PIC))) restPic = true;
+      if (/\S/.test(rest[r].textContent || "")) restText = true;
+    }
+    var target = !restPic && restText && hit(rest);
+    if (target) anyTarget = true;
+    info.push({ nodes: nodes, pics: nodes.slice(0, lead), rest: rest, target: target });
+  }
+  if (!anyTarget) return [];
+  var pieces = [];
+  var pending = null;
+  for (var x = 0; x < info.length; x++) {
+    var ln = info[x];
+    if (ln.target) {
+      pending = null;
+      var hasPic = false;
+      for (var p = 0; p < ln.pics.length; p++) if (isPic(ln.pics[p])) hasPic = true;
+      if (hasPic) pieces.push({ lines: [ln.pics], target: false, picOnly: true });
+      pieces.push({ lines: [ln.rest], target: true });
+    } else if (pending) {
+      pending.lines.push(ln.nodes);
+    } else {
+      pending = { lines: [ln.nodes], target: false };
+      pieces.push(pending);
+    }
+  }
+  var firstText = -1;
+  for (var q = 0; q < pieces.length; q++) {
+    if (!pieces[q].picOnly) {
+      firstText = q;
+      break;
+    }
+  }
+  var host = b.parentNode;
+  var els = [];
+  for (var e = 0; e < pieces.length; e++) {
+    var pc = pieces[e];
+    if (e === firstText) pc.el = b;
+    else {
+      var nb = pc.picOnly ? doc.createElement(b.tagName) : b.cloneNode(false);
+      if (pc.picOnly) nb.className = "bit";
+      pc.el = nb;
+    }
+    els.push(pc);
+  }
+  while (b.firstChild) b.removeChild(b.firstChild);
+  var prev = null;
+  for (var m = 0; m < els.length; m++) {
+    var pe = els[m];
+    if (pe.el !== b) {
+      if (m < firstText) host.insertBefore(pe.el, b);
+      else host.insertBefore(pe.el, prev ? prev.nextSibling : b.nextSibling);
+    }
+    for (var ls = 0; ls < pe.lines.length; ls++) {
+      if (ls > 0) pe.el.appendChild(doc.createElement("br"));
+      for (var nn = 0; nn < pe.lines[ls].length; nn++) pe.el.appendChild(pe.lines[ls][nn]);
+    }
+    if (!pe.el.firstChild) pe.el.appendChild(doc.createElement("br"));
+    prev = pe.el;
+  }
+  var res = [];
+  for (var t = 0; t < els.length; t++) if (els[t].target) res.push(els[t].el);
+  return res;
+}
   function applyRhmIndent(on) {
     restoreRhmRange();
     var bits = (refMenu && refMenu._bits) || [];
+    bits = ewPicSafeBits(bits, refMenu && refMenu._range);
+    if (bits.length && refMenu) refMenu._bits = bits;
     bits.forEach(function (b) {
       b.classList.toggle("indent", !!on);
     });
@@ -1845,6 +2189,8 @@
   function applyRhmList(kind, start) {
     restoreRhmRange();
     var bits = (refMenu && refMenu._bits) || [];
+    bits = ewPicSafeBits(bits, refMenu && refMenu._range);
+    if (bits.length && refMenu) refMenu._bits = bits;
     var n = parseInt(start, 10);
     if (!(n > 0)) n = 1;
     bits.forEach(function (b) {
@@ -1993,14 +2339,12 @@
       prev.nodeValue = String(prev.nodeValue || "").replace(/\s+$/, "");
       if (!prev.nodeValue) prev.parentNode.removeChild(prev);
     }
-    var next = fn.nextSibling;
-    if (next && next.nodeType === 3) {
-      next.nodeValue = String(next.nodeValue || "").replace(/^\s+/, "");
-      if (!next.nodeValue) next.parentNode.removeChild(next);
-    }
+    // Job 718 (Sir, 17 Dec 2026): the space typed after a marker (e.g. after a Bible ref link) is the writer's own text and
+    // stays outside the marker, so it still shows when the marker is hidden and it is never lost when the text is saved.
+    var next = fn.nextSibling, keepAfter = !!(next && next.nodeType === 3 && /^\s/.test(String(next.nodeValue || "")));
     var sp = "\u00a0";
     var before = inNotes ? "" : sp;
-    var after = extra ? sp + sp : sp;
+    var after = keepAfter ? (extra ? sp : "") : (extra ? sp + sp : sp);
     fn.innerHTML = before + '<span class="fn-mark">' + n + "</span>" + after;
     if (inNotes) glueNoteRef(fn);
     else glueFnToPrevWord(fn);
@@ -2037,20 +2381,56 @@
     if (!fn || !fn.parentNode) return;
     if (fn.closest && fn.closest(".col-footnotes")) return;
     if (fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep")) return;
-    var prev = fn.previousSibling;
+    var lead = fn.previousSibling;
+    if (lead && lead.nodeType === 1 && lead.classList && lead.classList.contains("fn-keep")) {
+      lead.appendChild(fn);
+      return;
+    }
     var wrap = document.createElement("span");
     wrap.className = "fn-keep";
-    if (prev && prev.nodeType === 3) {
-      var t = String(prev.nodeValue || "").replace(/\s+$/, "");
-      var m = t.match(/^(.*?)(\S+)$/);
-      if (m && m[2]) {
+    // Keep the marker on the line of the word before it, even when the end of that word
+    // sits in its own styled span, e.g. Him<span style="font-size:...">.</span>, and keep
+    // markers that follow each other (1 2 3) together with that word (job 56).
+    var prev = fn.previousSibling;
+    var first = true;
+    var steps = 0;
+    while (prev && steps++ < 8) {
+      var back = prev.previousSibling;
+      if (prev.nodeType === 3) {
+        var t = String(prev.nodeValue || "");
+        if (first) t = t.replace(/\s+$/, "");
+        var m = t.match(/^([\s\S]*?)(\S+)$/);
+        if (!m || !m[2]) {
+          if (first && !t && prev.parentNode) prev.parentNode.removeChild(prev);
+          break;
+        }
         prev.nodeValue = m[1];
-        if (!prev.nodeValue) prev.parentNode.removeChild(prev);
-        wrap.appendChild(document.createTextNode(m[2]));
+        wrap.insertBefore(document.createTextNode(m[2]), wrap.firstChild);
+        if (!prev.nodeValue && prev.parentNode) prev.parentNode.removeChild(prev);
+        if (m[1]) break;
+      } else if (prev.nodeType === 1 && fnGlueWhole(prev)) {
+        wrap.insertBefore(prev, wrap.firstChild);
+      } else {
+        if (prev.nodeType === 1 && fnEndsInWord(prev)) wrap.className = "fn-keep fn-join";
+        break;
       }
+      first = false;
+      prev = back;
     }
     fn.parentNode.insertBefore(wrap, fn);
     wrap.appendChild(fn);
+  }
+  function fnGlueWhole(el) {
+    if (!/^(SPAN|B|I|EM|STRONG|U|FONT|SMALL|SUB|SUP)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep") || el.classList.contains("fn-tip"))) return false;
+    if (el.querySelector && el.querySelector(".fn, .fn-keep, a, br, img")) return false;
+    var t = String(el.textContent || "");
+    return !!t && !/\s/.test(t);
+  }
+  function fnEndsInWord(el) {
+    if (/^(BR|IMG|DIV|P)$/.test(el.tagName)) return false;
+    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep"))) return false;
+    return /\S$/.test(String(el.textContent || ""));
   }
   function fnNodeForRef(a) {
     if (!a) return null;
@@ -2248,14 +2628,62 @@
     }
     if (hit && hit.a && inFootnotesCol(hit.a)) prependFootnote(hit.a);
   }
+  // 28 Nov 2026 (Sir, job 21): the Refs and Footnotes items (footnotes.js does the work).
+  function fnMsg(text) {
+    var box = refMenu && refMenu.querySelector(".ew-fn-msg");
+    if (!box) return;
+    box.textContent = text || "";
+    box.hidden = !text;
+  }
+  function paintFnItems(menu, ev) {
+    var fx = window.ewFootnotes;
+    var ctx = fx && fx.fnContext ? fx.fnContext(ev) : null;
+    var st = fx && fx.fnMenuState ? fx.fnMenuState(ctx) : {};
+    menu._fnCtx = ctx;
+    menu._fnState = st;
+    var kind = (ctx && ctx.kind) || "";
+    var show = {
+      add: !!st.add,
+      lookup: kind === "text" || kind === "",
+      change: !!st.change,
+      plain: !!st.plain,
+      footnote: !!st.footnote,
+      up: !!st.up,
+      down: !!st.down,
+      "delete": !!st.del
+    };
+    Array.prototype.forEach.call(menu.querySelectorAll("[data-fn-act], [data-fn-show]"), function (b) {
+      var k = b.getAttribute("data-fn-act") || b.getAttribute("data-fn-show");
+      b.hidden = !show[k];
+    });
+    var move = menu.querySelector(".ew-fn-move");
+    if (move) move.hidden = !(show.up || show.down);
+    var del = menu.querySelector("[data-fn-act='delete']");
+    if (del) del.textContent = kind === "link" || kind === "noteplain" ? "Delete ref" : "Delete footnote";
+    var field = menu.querySelector("#ew-rhm-lookup");
+    if (field && ctx && ctx.ref) field.value = ctx.ref;
+    fnMsg("");
+  }
+  function runFnAct(act) {
+    var fx = window.ewFootnotes;
+    if (!fx || !fx.fnAct || !refMenu) return;
+    var field = refMenu.querySelector("#ew-rhm-lookup");
+    var res = fx.fnAct(act, refMenu._fnCtx, field ? field.value : "");
+    if (res && res.ok) hideRefMenu();
+    else fnMsg((res && res.msg) || "");
+  }
   function showRefMenu(ev, hit) {
     var menu = ensureRefMenu();
+    paintFnItems(menu, ev);
+    picHit(ev);
+    paintPicItems(menu);
     menu._hit = hit || { text: selectedText(), a: null };
     var looked = (hit && hit.a) || linkAtEvent(ev);
     if (looked && !menu._hit.a) menu._hit.a = looked;
     menu._lookup = looked || menu._hit.a || null;
     markLookup(menu._lookup);
     menu._bits = rhmBits(ev);
+    paintRhmAlign(menu, ev);
     menu._range = null;
     var sel = window.getSelection();
     if (sel && sel.rangeCount) {
@@ -2884,6 +3312,9 @@
     chPick = false;
     syncPickBtn();
     markDirty();
+    // Romans only: a range picked with Modify takes every verse from the selected translation,
+    // not from the site's stored pieces, so gap dots are never shown or saved.
+    chFreshRange = saveFolder() === "Romans";
     loadChapter();
   }
   function openChapter() {
@@ -2948,22 +3379,41 @@
       if (p.parentNode) p.parentNode.appendChild(gap());
     }
   }
+  var chFromPage = false;  // Job 688: the open box shows only the verses stored in the page
   function loadChapter() {
     if (!chBrowse || !chList) return;
     var tr = chView || "NKJV";
     var heading = chBrowse.name + " " + chBrowse.ch;
-    if (sameChapter() && currentRef.label) heading = currentRef.label;
+    if (sameChapter() && currentRef.label) heading = refShown(currentRef);
     if (chTitle) chTitle.textContent = heading;
     syncChNav();
     paintVersionsBtn();
     chList.textContent = "Opening…";
-    var storedJob =
-      currentRef && currentRef.label
+    var freshRange = chFreshRange;
+    chFreshRange = false;
+    // Job 688: in the footnote box, the verses come from the text stored in the page (no fetch). Context fetches the chapter.
+    var fromPage = "";
+    if (refMode && !freshRange && !dirty && currentRef && currentRef.label && currentRef.vs1 && sameChapter() &&
+        Number(currentRef.ch2 || currentRef.ch1) === Number(currentRef.ch1) && (tr === "NKJV" || tr === currentRef.tr)) {
+      fromPage = pageStoredText(currentRef.label);
+    }
+    var pageRows = null;
+    if (fromPage) {
+      var pm = verseMapFromHtml(storedHtml(fromPage));
+      pageRows = Object.keys(pm).map(Number).sort(function (a, b) { return a - b; }).map(function (n) {
+        return { verse: n, text: String(pm[n] || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
+      });
+      if (!pageRows.length) pageRows = null;
+    }
+    chFromPage = !!pageRows;
+    var storedJob = pageRows
+      ? Promise.resolve({ found: true, reference: currentRef.label, text: fromPage, missing: [] })
+      : currentRef && currentRef.label && !freshRange
         ? fetchStored(currentRef.label).catch(function () {
             return null;
           })
         : Promise.resolve(null);
-    Promise.all([fetchChapter(tr, chBrowse.book, chBrowse.ch), storedJob])
+    Promise.all([pageRows ? Promise.resolve(pageRows) : fetchChapter(tr, chBrowse.book, chBrowse.ch), storedJob])
       .then(function (pair) {
         var rows = pair[0] || [];
         var stored = pair[1];
@@ -2997,7 +3447,7 @@
           var n = Number(row.verse);
           var inHit = loose ? !!listed[n] : !!(hit && n >= hit.a && n <= hit.b);
           var plain = cleanVerse(row.text, tr);
-          var inner = escTxt(plain);
+          var inner = inHit && saveFolder() === "Romans" ? poemLines(row.text, tr) : escTxt(plain);
           if (inHit && tr !== "NKJV" && phrases.length) inner = formatWithPhrases(plain, phrases, storedMap[n]) || inner;
           else if (inHit && storedMap[n]) inner = storedMap[n];
           var el = document.createElement(inHit ? "p" : "div");
@@ -3150,7 +3600,7 @@
       chNkjv.classList.toggle("on", !extra && !other);
     }
     var rbTr = chBox && chBox.querySelector(".ew-rb-tr");
-    if (rbTr) rbTr.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : "NKJV";
+    if (rbTr) rbTr.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : (currentRef && currentRef.tr) || "NKJV";
     if (chTrPick) chTrPick.hidden = extra;
     if (chTrNow) {
       chTrNow.hidden = extra;
@@ -3261,8 +3711,8 @@
     if (!refMode) return;
     setRefMode(false);
     sizeFootnoteList();
-    var want = currentRef && !isExtraBook(currentRef.book) ? chosen() : "NKJV";
-    if (want !== chView && !dirty) {
+    var want = currentRef && currentRef.tr ? currentRef.tr : currentRef && !isExtraBook(currentRef.book) ? chosen() : "NKJV";
+    if ((want !== chView || chFromPage) && !dirty) {  // Job 688: Context fetches the full chapter
       chView = want;
       paintVersionsBtn();
       loadChapter();
@@ -3277,8 +3727,8 @@
     markExtraChrome();
     setAbbrTitle(
       title,
-      currentRef && currentRef.vs1 ? currentRef.label : currentRef.name + " " + currentRef.ch1,
-      currentRef && isExtraBook(currentRef.book) ? "" : "NKJV"
+      currentRef && currentRef.vs1 ? refShown(currentRef) : currentRef.name + " " + currentRef.ch1,
+      currentRef && isExtraBook(currentRef.book) ? "" : currentRef.tr || "NKJV"
     );
     syncTools();
     syncPref();
@@ -3291,7 +3741,7 @@
       fetchStored(currentRef.label).catch(function () {
         return null;
       }),
-      loadPassage(currentRef, "NKJV"),
+      loadPassage(currentRef, currentRef.tr || "NKJV"),
     ])
       .then(function (pair) {
         var stored = pair[0];
@@ -3336,7 +3786,7 @@
     chEnd = 0;
     var asRef = !!(currentRef && currentRef.vs1) && (first || openFirst(savedLink)) !== "chapter";
     setRefMode(asRef);
-    chView = currentRef && !isExtraBook(currentRef.book) && !asRef ? chosen() : "NKJV";
+    chView = currentRef && currentRef.tr ? currentRef.tr : currentRef && !isExtraBook(currentRef.book) && !asRef ? chosen() : "NKJV";
     chBrowse = currentRef
       ? { book: currentRef.book, name: currentRef.name, ch: currentRef.ch1 || 1 }
       : null;
@@ -3388,7 +3838,7 @@
   }
   function revertSaved() {
     if (!savedCopy || !body) return;
-    body.innerHTML = savedCopy;
+    body.innerHTML = styleBrackets(savedCopy);
     nkjvHtml = savedCopy;
     markClean();
   }
@@ -3512,14 +3962,43 @@
   }
   function noteRefForFn(fn) {
     if (!fn) return null;
+    // Job 688: a stored marker straight after an in-text Bible ref carries that ref.
+    if (/^j[A-Za-z0-9]*n\d+$/.test((fn.getAttribute && fn.getAttribute("data-fn")) || "")) {
+      // Job 697 (Sir, 16 Dec 2026 18:53): the marker sits inside span.fn-keep, so its link is before the wrapper (or inside it).
+      var fo = fn, pk = fn.parentElement;
+      if (pk && pk.classList && pk.classList.contains("fn-keep")) {
+        var ins = pk.querySelectorAll("a.ref[data-ref]");
+        for (var q = ins.length - 1; q >= 0; q--) {
+          if (ins[q].compareDocumentPosition(fn) & 4) { var ir = parseRefNode(ins[q]); if (ir) return { ref: ir, a: ins[q] }; }
+        }
+        fo = pk;
+      }
+      var fa = fo.previousElementSibling;
+      if (fa && fa.matches && fa.matches("a.ref[data-ref]")) {
+        var fr = parseRefNode(fa);
+        if (fr) return { ref: fr, a: fa };
+      }
+    }
     var hit = refFromAroundFn(fn);
     if (hit) return hit;
     var para = fn.closest && fn.closest(".para");
+    // 28 Nov 2026 (job 21): a marker and its footnote share a data-fn id; that pairs first.
+    var pid = String(fn.getAttribute("data-fn") || "");
+    if (para && /^[A-Za-z0-9_]{1,24}$/.test(pid)) {
+      var same = para.querySelectorAll('.col-footnotes .fn[data-fn="' + pid + '"]');
+      for (var s0 = 0; s0 < same.length; s0++) {
+        if (same[s0] === fn || (same[s0].classList && same[s0].classList.contains("fn-off"))) continue;
+        hit = refFromAroundFn(same[s0]);
+        if (hit) return hit;
+      }
+    }
     var num = fnNumber(fn);
     if (!para || !num) return null;
     var list = para.querySelectorAll(".fn");
     for (var i = 0; i < list.length; i++) {
       if (list[i] === fn) continue;
+      // A footnote with no marker in the text is shown without a number (Sir, 25 Nov 2026): never pair with it.
+      if (list[i].classList && list[i].classList.contains("fn-off")) continue;
       if (fnNumber(list[i]) !== num) continue;
       hit = refFromAroundFn(list[i]);
       if (hit) return hit;
@@ -3559,6 +4038,236 @@
     }
   }
 
+
+  // Nested verse pop-ups (Sir, 25 Nov 2026). A scripture ref in a Text Popup's text shows as a link (same look
+  // as a Text Popup word). Clicking it opens that ref's verses in a new pop-up, placed just below the heading of
+  // the last pop-up opened and a little to the right, so every heading stays visible. Each pop-up keeps its own
+  // parent: its x closes it (and any pop-ups opened from it) and goes back to that parent. A click on any open
+  // pop-up brings it to the front, the others stay open. A click on the page outside them closes them all.
+  // Verse text comes from the site's saved scriptures (the same store the page refs use), with any missing
+  // verses filled from the Bible, NKJV with Yahweh unless the ref names a translation ("Deu 32:8 ESV").
+  // The links are display only: the Text Popup's saved text (data-body) is never changed.
+  var nestZ = 10;
+  var nestLast = null;
+  function nestLinkRefs(el) {
+    if (!el || !el.ownerDocument) return;
+    var doc = el.ownerDocument;
+    var walker = doc.createTreeWalker(el, 4, null);
+    var texts = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      var up = n.parentNode;
+      if (up && up.closest && up.closest(".ew-nest-ref")) continue;
+      texts.push(n);
+    }
+    texts.forEach(function (t) {
+      var s = t.nodeValue || "";
+      var re = new RegExp(REF_RE.source, "gi");
+      var m;
+      var last = 0;
+      var frag = null;
+      while ((m = re.exec(s))) {
+        if (!ALIAS[m[1].toLowerCase()]) continue;
+        var end = m.index + m[0].length;
+        if (trAfterRef(s.slice(end))) end += /^\s+[A-Z]{2,4}/.exec(s.slice(end))[0].length;
+        re.lastIndex = end;
+        frag = frag || doc.createDocumentFragment();
+        if (m.index > last) frag.appendChild(doc.createTextNode(s.slice(last, m.index)));
+        var link = doc.createElement("span");
+        link.className = "ew-term ew-nest-ref";
+        link.setAttribute("role", "button");
+        link.setAttribute("tabindex", "0");
+        link.setAttribute("data-ref", s.slice(m.index, end).replace(/\s+/g, " "));
+        link.textContent = s.slice(m.index, end);
+        frag.appendChild(link);
+        last = end;
+      }
+      if (!frag) return;
+      if (last < s.length) frag.appendChild(doc.createTextNode(s.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  function nestVersesHtml(raw) {
+    var ref = parseRef(raw);
+    if (!ref || !ref.vs1) return Promise.resolve("");
+    var label = refLabel(ref);
+    return fetchStored(label)
+      .catch(function () {
+        return { found: false };
+      })
+      .then(function (st) {
+        var map = st && st.found && st.text ? verseMapFromHtml(storedHtml(st.text)) : {};
+        var one = ref.ch1 === ref.ch2;
+        var need = !Object.keys(map).length;
+        if (one) for (var v = ref.vs1; v <= ref.vs2; v++) if (!map[v]) need = true;
+        var more = need ? loadPassage(ref, ref.tr || "NKJV").catch(function () { return []; }) : Promise.resolve([]);
+        return more.then(function (verses) {
+          var lines = [];
+          if (one) {
+            addMissingVerses(map, verses);
+            for (var k = ref.vs1; k <= ref.vs2; k++) if (map[k]) lines.push(k + " " + map[k]);
+          } else if (st && st.found && Object.keys(map).length) {
+            Object.keys(map).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+              lines.push(k + " " + map[k]);
+            });
+          } else {
+            (verses || []).forEach(function (x) {
+              lines.push(x.vs + " " + escTxt(x.text));
+            });
+          }
+          if (!lines.length) return "";
+          return (isExtraBook(ref.book) ? extraWarningHtml(ref) : "") + lines.join("\n\n");
+        });
+      });
+  }
+  function nestRaise(card) {
+    if (!card) return;
+    card.style.zIndex = String(++nestZ);
+    if (card.classList.contains("ew-nest-card")) nestLast = card;
+  }
+  function nestKids(card) {
+    return Array.prototype.filter.call(card.ownerDocument.querySelectorAll(".ew-nest-card"), function (c) {
+      return c._nestParent === card;
+    });
+  }
+  function nestClose(card) {
+    nestKids(card).forEach(nestClose);
+    if (card.parentNode) card.parentNode.removeChild(card);
+    if (nestLast === card) nestLast = null;
+  }
+  function nestCloseAll(doc) {
+    Array.prototype.forEach.call((doc || document).querySelectorAll(".ew-nest-card"), function (c) {
+      if (c.parentNode) c.parentNode.removeChild(c);
+    });
+    nestLast = null;
+  }
+  function nestPlace(card, anchor) {
+    var win = anchor.ownerDocument.defaultView || window;
+    var vw = win.innerWidth;
+    var vh = win.innerHeight;
+    var r = anchor.getBoundingClientRect();
+    var head = anchor.querySelector(".ew-text-title");
+    var hb = head ? head.getBoundingClientRect().bottom : r.top + 48;
+    var top = Math.round(hb + 6);
+    var left = Math.round(r.left + 24);
+    var width = Math.round(r.width);
+    if (left + width > vw - 6) width = Math.max(240, vw - 6 - left);
+    if (left + width > vw - 6) left = Math.max(6, vw - 6 - width);
+    if (top > vh - 140) top = Math.max(6, vh - 140);
+    card.style.position = "fixed";
+    card.style.margin = "0";
+    card.style.left = left + "px";
+    card.style.top = top + "px";
+    card.style.width = width + "px";
+    card.style.maxWidth = "none";
+    card.style.maxHeight = vh - top - 10 + "px";
+    card.style.display = "flex";
+    card.style.flexDirection = "column";
+    var body = card.querySelector(".ew-text-body");
+    if (body) {
+      body.style.maxHeight = "none";
+      body.style.minHeight = "0";
+      body.style.flex = "1 1 auto";
+      body.style.overflow = "auto";
+    }
+  }
+  function nestOpen(link) {
+    var doc = link.ownerDocument;
+    var modal = link.closest("#ew-text-modal");
+    var parentCard = link.closest(".ew-text-card");
+    if (!modal || !parentCard) return;
+    var raw = String(link.getAttribute("data-ref") || link.textContent || "").replace(/\s+/g, " ").trim();
+    var have = nestKids(parentCard).filter(function (c) {
+      return c._nestRef === raw;
+    })[0];
+    if (have) {
+      nestRaise(have);
+      return;
+    }
+    var anchor = nestLast && nestLast.parentNode === modal ? nestLast : parentCard;
+    var card = doc.createElement("div");
+    card.className = "ew-text-card ew-nest-card";
+    card.innerHTML =
+      '<button type="button" class="ew-text-x ew-nest-x" aria-label="Close">\u00d7</button><h2 class="ew-text-title"></h2><div class="ew-text-body"></div>';
+    card._nestParent = parentCard;
+    card._nestRef = raw;
+    card.querySelector(".ew-text-title").textContent = raw;
+    var body = card.querySelector(".ew-text-body");
+    body.textContent = "\u2026";
+    // Placed before it joins the pop-up layer, so the open pop-ups do not move while it is measured.
+    nestPlace(card, anchor);
+    modal.appendChild(card);
+    nestRaise(card);
+    nestVersesHtml(raw).then(function (html) {
+      if (!card.parentNode) return;
+      if (html) {
+        body.innerHTML = styleBrackets(html);
+        nestLinkRefs(body);
+      } else body.textContent = "Could not open that passage.";
+    });
+  }
+  function nestBind(doc) {
+    if (!doc || doc.__ewNestBound) return;
+    doc.__ewNestBound = true;
+    doc.addEventListener(
+      "click",
+      function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var modal = t.closest("#ew-text-modal");
+        if (!modal) return;
+        if (t === modal) {
+          nestCloseAll(doc);
+          return;
+        }
+        var card = t.closest(".ew-text-card");
+        var link = t.closest(".ew-nest-ref");
+        if (link) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          nestOpen(link);
+          return;
+        }
+        if (card && card.classList.contains("ew-nest-card")) {
+          ev.stopImmediatePropagation();
+          if (t.closest(".ew-nest-x")) {
+            ev.preventDefault();
+            var p = card._nestParent;
+            nestClose(card);
+            if (p && p.parentNode) nestRaise(p);
+            return;
+          }
+          nestRaise(card);
+          return;
+        }
+        if (card && t.closest(".ew-text-x")) {
+          nestCloseAll(doc);
+          return;
+        }
+        if (card) nestRaise(card);
+      },
+      true
+    );
+    doc.addEventListener(
+      "keydown",
+      function (ev) {
+        if (ev.key === "Escape") {
+          nestCloseAll(doc);
+          return;
+        }
+        var t = ev.target;
+        if (!t || !t.classList || !t.classList.contains("ew-nest-ref")) return;
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        nestOpen(t);
+      },
+      true
+    );
+  }
+  window.ewNest = { bind: nestBind, link: nestLinkRefs, closeAll: nestCloseAll, verses: nestVersesHtml };
+  nestBind(document);
+
   window.ewSpaceRefVerses = spaceRefVerses;
   if (window.ewOwnChapter) return;
 
@@ -3577,9 +4286,59 @@
   markExtraRefs();
   if (!window.ewInfoBound) {
     window.ewInfoBound = true;
-    function closeInfoModal() {
+    function syncInfoModal() {
       var box = document.getElementById("ew-info-modal");
-      if (box) box.classList.remove("open");
+      if (!box || !box._srcBtn || !box._srcHost) return;
+      var btn = box._srcBtn;
+      var host = box._srcHost;
+      if (!btn.parentNode) return;
+      var title = box.querySelector(".ew-info-title");
+      var body = box.querySelector(".ew-info-body");
+      if (title) {
+        var newLab = String(title.textContent || "").replace(/\s+/g, " ").trim();
+        if (newLab) {
+          btn.setAttribute("data-label", newLab);
+          btn.innerHTML = '<span class="ew-info-mark" aria-hidden="true">ⓘ</span> ' + newLab.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+      }
+      if (body) {
+        var cur = btn.nextElementSibling;
+        while (cur && cur.classList && cur.classList.contains("bit") && !cur.classList.contains("ew-info") && !cur.classList.contains("ew-details")) {
+          var nxt = cur.nextElementSibling;
+          cur.remove();
+          cur = nxt;
+        }
+        var insertBeforeNode = cur;
+        var nodes = Array.prototype.slice.call(body.childNodes);
+        for (var i = 0; i < nodes.length; i++) {
+          var ch = nodes[i];
+          var el;
+          if (ch.nodeType === 1 && ch.classList && ch.classList.contains("bit")) {
+            el = ch.cloneNode(true);
+          } else if (ch.nodeType === 1) {
+            el = document.createElement("span");
+            el.className = "bit";
+            el.innerHTML = ch.innerHTML;
+          } else if (ch.nodeType === 3 && String(ch.nodeValue || "").trim()) {
+            el = document.createElement("span");
+            el.className = "bit";
+            el.textContent = ch.nodeValue;
+          } else {
+            continue;
+          }
+          btn.parentNode.insertBefore(el, insertBeforeNode);
+        }
+      }
+      host.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    function closeInfoModal() {
+      syncInfoModal();
+      var box = document.getElementById("ew-info-modal");
+      if (box) {
+        box.classList.remove("open");
+        box._srcBtn = null;
+        box._srcHost = null;
+      }
       document.querySelectorAll(".bit.ew-info.open").forEach(function (b) {
         b.classList.remove("open");
         b.setAttribute("aria-expanded", "false");
@@ -3597,12 +4356,19 @@
         box.addEventListener("click", function (ev) {
           if (ev.target === box || (ev.target.classList && ev.target.classList.contains("ew-info-x"))) closeInfoModal();
         });
+        box.querySelector(".ew-info-body").addEventListener("input", syncInfoModal);
+        box.querySelector(".ew-info-title").addEventListener("input", syncInfoModal);
       }
+      var srcHost = btn.closest && btn.closest(".col-text[contenteditable='true']");
+      box._srcBtn = btn;
+      box._srcHost = srcHost || null;
       var title = box.querySelector(".ew-info-title");
       var body = box.querySelector(".ew-info-body");
       var lab = (btn.getAttribute("data-label") || "").trim();
       if (!lab) lab = String(btn.textContent || "").replace(/^[ⓘ\s]+/, "").replace(/\s+/g, " ").trim() || "Information";
       title.textContent = lab;
+      title.contentEditable = srcHost ? "true" : "false";
+      body.contentEditable = srcHost ? "true" : "false";
       body.innerHTML = "";
       var n = btn.nextElementSibling;
       while (n && n.classList && n.classList.contains("bit") && !n.classList.contains("ew-info") && !n.classList.contains("ew-details")) {
@@ -3613,6 +4379,7 @@
       btn.classList.add("open");
       btn.setAttribute("aria-expanded", "true");
     }
+    window.ewSyncInfo = syncInfoModal;
     window.ewOpenInfo = openInfoModal;
     window.ewCloseInfo = closeInfoModal;
     document.addEventListener(
@@ -3641,9 +4408,11 @@
     function closeTextModal() {
       var box = document.getElementById("ew-text-modal");
       if (box) box.classList.remove("open");
+      nestCloseAll(document);
     }
     function openTextModal(term) {
       if (!term) return;
+      nestCloseAll(document);
       var box = document.getElementById("ew-text-modal");
       if (!box) {
         box = document.createElement("div");
@@ -3664,6 +4433,7 @@
         var rawBody = ownBody || (g && g.body) || "";
         if (/<(?:b|i|u)\b/i.test(rawBody)) body.innerHTML = String(rawBody).replace(/\n/g, "<br>");
         else body.textContent = rawBody;
+        nestLinkRefs(body);
       };
       var id = String(term.getAttribute("data-term") || "").trim().toLowerCase();
       paint(null);
@@ -3703,7 +4473,7 @@
       "click",
       function (ev) {
         var term = ev.target.closest && ev.target.closest(".ew-term");
-        if (!term) return;
+        if (!term || term.classList.contains("ew-nest-ref")) return;
         ev.preventDefault();
         ev.stopPropagation();
         openTextModal(term);
@@ -3713,7 +4483,7 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") closeTextModal();
       var term = ev.target && ev.target.classList && ev.target.classList.contains("ew-term") ? ev.target : null;
-      if (!term) return;
+      if (!term || term.classList.contains("ew-nest-ref")) return;
       if (ev.key !== "Enter" && ev.key !== " ") return;
       ev.preventDefault();
       openTextModal(term);
@@ -3733,12 +4503,35 @@
     }
     var fn = ev.target.closest && ev.target.closest(".fn");
     if (!fn) return;
+    // 3 Dec 2026 (Sir, job 323): in the Builder, a click in the footnotes column that is not on the
+    // ref text itself must place the caret so the note can be edited. The popup still opens from a.ref.
+    // Superscript markers in the body text still open the popup, as on the published page.
+    var editingNotes = fn.closest && fn.closest(".col-footnotes") && fn.closest("[contenteditable='true'], [contenteditable=true]");
+    if (editingNotes) return;
     var hit = noteRefForFn(fn);
     if (!hit || !hit.ref) return;
     ev.preventDefault();
     ev.stopPropagation();
     openParsed(hit.ref, hit.a);
   });
+  // 3 Dec 2026 (Sir): in the full-screen slideshow only the full-screen element is drawn, so a verse pop-up or menu left on <body>
+  // is invisible. While something is full-screen, keep the pop-ups inside it; put them back on <body> afterwards.
+  (function () {
+    var IDS = ["ew-chapter", "ew-ref-menu", "ew-verse", "ew-text-modal", "ew-info-modal", "ew-pick", "ew-fn-tip"];
+    function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function home() {
+      var host = fsEl() || document.body;
+      IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.parentNode !== host && !(host.contains && host !== document.body && el.contains(host))) host.appendChild(el);
+      });
+    }
+    document.addEventListener("fullscreenchange", home);
+    document.addEventListener("webkitfullscreenchange", home);
+    if (window.MutationObserver && document.body) {
+      new MutationObserver(function () { if (fsEl()) home(); }).observe(document.body, { childList: true });
+    }
+  })();
   document.addEventListener(
     "mousedown",
     function (ev) {
@@ -3746,11 +4539,901 @@
     },
     true
   );
+  // ---- Job 707 (Sir, 16 Dec 2026 23:05): Develop view right-click menu: Structure, Standard formats, Text formatting ----
+  // Inside the Builder's Develop view (iframe), a right-click on the page opens a top menu with exactly three items:
+  // 1) Structure > Insert > Section (tab) / Subsection (heading) / Row / Column > Before this / After this,
+  // 2) Standard formats (the Builder's format menu for the column or subsection under the cursor),
+  // 3) Text formatting (the existing right-click menu, #ew-ref-menu, unchanged, opened as its submenu).
+  // The insert target is the place under the mouse cursor at the moment of the right-click (caret point), not the item
+  // later clicked in the menu. Inserts are done by the Builder in memory only; Sir's Save writes them.
+  var j707Menu = null;
+  var j707Subs = [];
+  var j707Ev = null;
+  var j707Hit = null;
+  var j707Ids = null;
+  function j707NodeAt(ev) {
+    var n = null;
+    try {
+      if (document.caretRangeFromPoint) {
+        var r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+        n = r && r.startContainer;
+      } else if (document.caretPositionFromPoint) {
+        var cp = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+        n = cp && cp.offsetNode;
+      }
+    } catch (e) {
+      n = null;
+    }
+    if (n && n.nodeType !== 1) n = n.parentNode;
+    if (!n || !n.closest) n = ev.target;
+    return n;
+  }
+  function j707IdsAt(el) {
+    function g(sel, attr) {
+      var x = el && el.closest ? el.closest(sel) : null;
+      return x ? x.getAttribute(attr) || "" : "";
+    }
+    var colEl = el && el.closest ? el.closest(".col[data-col]") : null;
+    return {
+      sec: g(".tab[data-sec], .tab-panel[data-sec]", "data-sec"),
+      heading: g("[data-heading]", "data-heading"),
+      para: g("[data-para]", "data-para"),
+      col: g(".col[data-col]", "data-col"),
+      // Job 709: the one element Move acts on: a subsection heading, else the row, else the tab (button or panel).
+      move: (function () {
+        if (!el || !el.closest) return null;
+        var h2 = el.closest("h2.edit-heading[data-heading]");
+        if (h2) return { kind: "heading", id: h2.getAttribute("data-heading") || "" };
+        // Job 712 (Sir, 17 Dec 2026): a click in a column of a row with more than one column moves that column
+        // (Left/Right); a click in a one-column row moves the row (Up/Down).
+        var pr0 = el.closest("[data-para]");
+        if (colEl && pr0 && pr0.querySelectorAll(".col[data-col]").length > 1) return { kind: "column", id: colEl.getAttribute("data-col") || "" };
+        var pr = pr0;
+        if (pr) return { kind: "row", id: pr.getAttribute("data-para") || "" };
+        var tb = el.closest(".tab[data-sec], .tab-panel[data-sec]");
+        if (tb) return { kind: "section", id: tb.getAttribute("data-sec") || "" };
+        var sh = el.closest("[data-heading]");
+        if (sh) return { kind: "heading", id: sh.getAttribute("data-heading") || "" };
+        return null;
+      })(),
+      hasPic: !!(colEl && colEl.querySelector && colEl.querySelector("img.col-pic")),
+      photoCol: !!(colEl && colEl.classList && colEl.classList.contains("col-photo"))
+    };
+  }
+  function j707Style() {
+    if (document.getElementById("ew-j707-style")) return;
+    var st = document.createElement("style");
+    st.id = "ew-j707-style";
+    st.textContent =
+      ".ew-j707-menu{position:fixed;z-index:201;min-width:11rem;background:#fff;border:1px solid #c5d0d4;box-shadow:0 8px 22px rgba(0,0,0,.16);padding:0.25rem 0;font:600 0.9rem Arial,Helvetica,sans-serif;color:#1b3a4b}" +
+      ".ew-j707-menu[hidden]{display:none!important}" +
+      ".ew-j707-menu button{display:flex;justify-content:space-between;gap:1rem;width:100%;border:0;background:none;padding:0.35rem 0.8rem;text-align:left;font:inherit;color:inherit;cursor:pointer}" +
+      ".ew-j707-menu button:hover,.ew-j707-menu button.on{background:#e6f1f2}" +
+      ".ew-j707-menu .ew-j707-arrow{color:#1f6f78}";
+    document.head.appendChild(st);
+  }
+  function j707Panel(items, x, y, pr) {
+    j707Style();
+    var m = document.createElement("div");
+    m.className = "ew-j707-menu";
+    m.setAttribute("role", "menu");
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "menuitem");
+      b.innerHTML = '<span></span>' + (it.sub ? '<span class="ew-j707-arrow">&#8250;</span>' : "");
+      b.firstChild.textContent = it.label;
+      b.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+      });
+      function open() {
+        var level = m._level || 0;
+        j707CloseFrom(level + 1);
+        Array.prototype.forEach.call(m.children, function (c) {
+          c.classList.remove("on");
+        });
+        b.classList.add("on");
+        var r = b.getBoundingClientRect();
+        if (it.sub) {
+          var sm = j707Panel(it.sub(), r.right - 2, r.top - 4, { left: m.getBoundingClientRect().left, dirLeft: !!m._dirLeft });
+          sm._level = level + 1;
+          j707Subs[level + 1] = sm;
+        } else if (it.open) {
+          it.open(r);
+        }
+      }
+      b.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (it.sub || it.open) open();
+        else if (it.run) {
+          j707Close();
+          it.run();
+        }
+      });
+      // Job 711 (Sir, 16 Dec 2026 23:19): a submenu belongs only to the item under the pointer. Job 710's 400 ms delay
+      // left the previous item's submenu open while the pointer sat on the next item, so "After this tab (section)" of
+      // a stale Section submenu lay directly beside "Subsection (heading)" and was picked by mistake (an empty tab was
+      // inserted after Victory). Now entering any item at once closes every other item's submenu and opens its own,
+      // level with it, so what is beside the pointer is always the hovered item's own Before/After choice.
+      b.addEventListener("mouseenter", function () {
+        if (b.classList.contains("on")) return;
+        if (it.sub || it.open) {
+          open();
+          return;
+        }
+        j707CloseFrom((m._level || 0) + 1);
+        Array.prototype.forEach.call(m.children, function (c) {
+          c.classList.remove("on");
+        });
+        b.classList.add("on");
+      });
+      m.appendChild(b);
+    });
+    document.body.appendChild(m);
+    var w = m.offsetWidth || 180;
+    var h = m.offsetHeight || 120;
+    var left = Math.max(4, Math.min(x, window.innerWidth - w - 4));
+    // Job 711 (16 Dec 2026, real cause of the wrong insert): near the right edge a submenu used to be pushed back left
+    // ON TOP of its own parent menu, so "After this tab (section)" covered "Subsection (heading)" and was clicked in its
+    // place. A submenu now never overlaps its parent: it opens to the right, or, when there is no room, to the left of
+    // the parent, and keeps that side for deeper levels.
+    if (pr) {
+      var goLeft = !!(pr.dirLeft) || x + w > window.innerWidth - 4;
+      if (goLeft && pr.left - w + 2 >= 4) {
+        left = pr.left - w + 2;
+        m._dirLeft = true;
+      } else if (goLeft) {
+        left = Math.min(x, window.innerWidth - w - 4);
+      }
+    }
+    m.style.left = left + "px";
+    m.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + "px";
+    return m;
+  }
+  function j707CloseFrom(level) {
+    for (var i = j707Subs.length - 1; i >= level; i--) {
+      if (j707Subs[i] && j707Subs[i].parentNode) j707Subs[i].parentNode.removeChild(j707Subs[i]);
+      j707Subs[i] = null;
+    }
+    if (level <= 1 && refMenu && !refMenu.hidden && refMenu._j707) {
+      refMenu._j707 = false;
+      hideRefMenu();
+    }
+  }
+  function j707Close() {
+    if (refMenu) refMenu._j707 = false;
+    j707CloseFrom(1);
+    if (j707Menu && j707Menu.parentNode) j707Menu.parentNode.removeChild(j707Menu);
+    j707Menu = null;
+    j707Subs = [];
+  }
+
+  // ---- Job 717 (Sir, 17 Dec 2026): click-to-edit row titles; Enter/Escape on headings ----
+  // Clicking a row title opens it for typing. Enter or clicking away saves (message j717-row-title, saved as the
+  // row's title); Escape cancels. An empty title on Enter or click-away disappears and no title is saved.
+  // A row with no title gets "Add row title" on the right-click Structure menu, which opens an empty title box.
+  var j717Cur = null;
+  function j717Clean(t) { return String(t || "").replace(/\s+/g, " ").trim(); }
+  function j717Finish(save) {
+    var el = j717Cur;
+    if (!el) return;
+    j717Cur = null;
+    var old = el.getAttribute("data-ew-j717-old") || "";
+    var text = j717Clean(el.textContent);
+    el.removeAttribute("contenteditable");
+    el.removeAttribute("data-ew-j717-old");
+    el.classList.remove("ew-j717-editing");
+    try { el.blur(); } catch (e) {}
+    if (!save) text = old;
+    if (!text) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    } else {
+      el.textContent = text;
+    }
+    if (save && text !== old) j707Tell({ type: "j717-row-title", id: el.getAttribute("data-para") || "", text: text, leave: true });
+  }
+  function j717Start(el) {
+    if (j717Cur) j717Finish(true);
+    j717Cur = el;
+    el.setAttribute("data-ew-j717-old", j717Clean(el.textContent));
+    el.setAttribute("contenteditable", "true");
+    el.setAttribute("spellcheck", "false");
+    el.classList.add("ew-j717-editing");
+    try {
+      el.focus();
+      var r = document.createRange();
+      r.selectNodeContents(el);
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    } catch (e) {}
+  }
+  function j717RowBlock(id) {
+    if (!id) return null;
+    var p = document.querySelector('.para[data-para="' + String(id).replace(/"/g, "") + '"]');
+    return p ? p.closest(".row-block") || p.parentNode : null;
+  }
+  function j717HasTitle(id) {
+    var rb = j717RowBlock(id);
+    var t = rb && rb.querySelector("h3.row-title");
+    return !!(t && j717Clean(t.textContent));
+  }
+  function j717AddTitle(id) {
+    var rb = j717RowBlock(id);
+    if (!rb) return;
+    var t = rb.querySelector("h3.row-title");
+    if (!t) {
+      t = document.createElement("h3");
+      t.className = "row-title";
+      t.setAttribute("data-para", id);
+      var p = rb.querySelector(".para");
+      if (p && p.parentNode) p.parentNode.insertBefore(t, p);
+      else rb.insertBefore(t, rb.firstChild);
+    }
+    j717Start(t);
+  }
+  function j717Editable() {
+    return window.parent && window.parent !== window && canEditVerses() && !document.fullscreenElement && !document.webkitFullscreenElement;
+  }
+  (function () {
+    var st = document.createElement("style");
+    st.id = "ew-j717-css";
+    st.textContent = "h3.row-title.ew-j717-editing{outline:2px dashed #f59e0b !important;outline-offset:2px;cursor:text !important;display:block !important;min-height:1.2em;min-width:4em;}";
+    (document.head || document.documentElement).appendChild(st);
+    // The rendered row title was typeable but never saved; it now opens only by clicking.
+    function lock() {
+      document.querySelectorAll('h3.row-title[contenteditable]').forEach(function (h) {
+        if (h !== j717Cur) h.removeAttribute("contenteditable");
+      });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lock); else lock();
+    document.addEventListener("click", function (ev) {
+      if (j717Cur && j717Cur.contains(ev.target)) { ev.stopPropagation(); return; }
+      if (ev.button !== 0 || !j717Editable()) return;
+      var h = ev.target && ev.target.closest ? ev.target.closest("h3.row-title[data-para]") : null;
+      if (!h) return;
+      var rb = h.closest(".row-block");
+      if (rb && rb.querySelector(".describe-para")) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      j717Start(h);
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      if (j717Cur) {
+        ev.stopPropagation();
+        if (ev.key === "Enter") { ev.preventDefault(); j717Finish(true); }
+        else if (ev.key === "Escape") { ev.preventDefault(); j717Finish(false); }
+        return;
+      }
+      // Headings: Enter finishes (no new line), Escape puts back the text it had when the typing started.
+      var h2 = ev.target && ev.target.closest ? ev.target.closest("h2.edit-heading") : null;
+      if (!h2) return;
+      if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); try { h2.blur(); } catch (e) {} }
+      else if (ev.key === "Escape") {
+        ev.preventDefault(); ev.stopPropagation();
+        if (h2.hasAttribute("data-ew-j717-old")) h2.textContent = h2.getAttribute("data-ew-j717-old");
+        try { h2.blur(); } catch (e) {}
+      }
+    }, true);
+    document.addEventListener("keyup", function (ev) { if (j717Cur) ev.stopPropagation(); }, true);
+    document.addEventListener("focusin", function (ev) {
+      var h2 = ev.target && ev.target.closest ? ev.target.closest("h2.edit-heading") : null;
+      if (h2) h2.setAttribute("data-ew-j717-old", h2.textContent);
+    }, true);
+    document.addEventListener("focusout", function (ev) {
+      if (j717Cur && ev.target === j717Cur) { j717Finish(true); return; }
+      var h2 = ev.target && ev.target.closest ? ev.target.closest("h2.edit-heading") : null;
+      if (h2) {
+        h2.removeAttribute("data-ew-j717-old");
+        if (!j717Clean(h2.textContent)) h2.textContent = "";
+      }
+    }, true);
+    document.addEventListener("pointerdown", function (ev) { if (j717Cur && !j717Cur.contains(ev.target)) j717Finish(true); }, true);
+  })();
+  // ---- end Job 717 ----
+  // ---- Job 721 (Sir, 17 Dec 2026 10:22): double-click a row or a column (outside its text and pictures, e.g. its
+  // padding or its label) to open its title box, even when the title is empty. Rows use Job 717's title box (saved as
+  // the row's title; never on a Contents row). Columns open their existing hidden title line (h4.col-title, saved by the
+  // normal column edit as the column's title). Enter or clicking away keeps it, Escape puts back the old title.
+  (function () {
+    var st = document.createElement("style");
+    st.id = "ew-j721-css";
+    st.textContent = "h4.col-title.ew-j721-open{display:block !important;outline:2px dashed #f59e0b !important;outline-offset:2px;min-height:1.2em;min-width:4em;margin:0 0 0.35rem !important;cursor:text}";
+    (document.head || document.documentElement).appendChild(st);
+    var curCol = null, before = "";
+    function inText(t) { return !!(t.closest && t.closest(".col-text, img, .ew-pic, .col-photo img, h3.row-title, h4.col-title, a, .fn, input, button, [contenteditable='true'] *")); }
+    function openCol(col) {
+      var h = col.querySelector("h4.col-title");
+      if (!h) return false;
+      curCol = h; before = h.textContent;
+      h.classList.add("ew-j721-open");
+      h.setAttribute("contenteditable", "true");
+      h.focus();
+      try { var r = document.createRange(); r.selectNodeContents(h); r.collapse(false); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {}
+      return true;
+    }
+    function closeCol(cancel) {
+      var h = curCol; if (!h) return;
+      curCol = null;
+      if (cancel) { h.textContent = before; try { h.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} }
+      if (!h.textContent.trim()) h.textContent = "";
+      h.classList.remove("ew-j721-open");
+    }
+    document.addEventListener("dblclick", function (ev) {
+      if (!j717Editable()) return;
+      var t = ev.target;
+      if (!t || !t.closest || inText(t)) return;
+      var col = t.closest(".col[data-col]");
+      if (col && !col.closest(".describe-para")) {
+        if (openCol(col)) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      var rb = t.closest(".row-block[data-para]");
+      if (!rb || rb.querySelector(".describe-para")) return;
+      var id = rb.getAttribute("data-para");
+      var h3 = rb.querySelector("h3.row-title");
+      ev.preventDefault(); ev.stopPropagation();
+      if (h3) j717Start(h3); else j717AddTitle(id);
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      if (!curCol || ev.target !== curCol) return;
+      if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); curCol.blur(); }
+      else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); closeCol(true); try { document.activeElement.blur(); } catch (e) {} }
+    }, true);
+    document.addEventListener("focusout", function (ev) { if (curCol && ev.target === curCol) closeCol(false); }, true);
+  })();
+  // ---- end Job 721 ----
+  // ---- Jobs 722 & 723 (Sir, 18 Dec 2026 via Eternal Wellspring): Pop-up menu visual design & scroll behaviour ----
+  // Job 722: unselected pages muted (opacity .45, matching unchecked pages in Develop) while the active expanded page
+  // stays full colour; bold marks current position only (selected page title + currently displayed section in viewport);
+  // clear hierarchy indentation (sections under page title, headings further under sections).
+  // Job 723: center active page block vertically in #ew-contents-pop .ew-cp-body (or anchor its top to top if taller
+  // than the panel); when the bold-marked active section goes below the bottom of the panel, auto-scroll the menu up to
+  // place that section's title at the middle of the panel; user scroll overrides auto-scroll except for that trigger.
+  (function () {
+    if (window.ewJ722Bound) return;
+    window.ewJ722Bound = true;
+    // Job 732: pop-up CSS consolidated into publish.py CONTENTS_POP_STYLE.
+
+    function fileOf(u) {
+      return String(u || "").split("#")[0].split("?")[0].split("/").pop().toLowerCase();
+    }
+    function popEl() { return document.getElementById("ew-contents-pop"); }
+    function popVisible(pop) {
+      if (!pop || pop.hidden) return false;
+      if (pop.classList.contains("ew-cp-slid") || pop.classList.contains("ew-cp-gone")) return false;
+      return pop.getBoundingClientRect().height > 0;
+    }
+    function scrollEdge() {
+      var head = document.querySelector(".stick-top") || document.querySelector("header.top");
+      var top = head ? head.getBoundingClientRect().bottom : 0;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      // Job 727 (Sir, 18 Dec 2026): trigger at three-quarters of the way up the visible reading area (25% down from header bottom)
+      return top + Math.max(24, (vh - top) * 0.25);
+    }
+    function activeSecId() {
+      var panels = [].slice.call(document.querySelectorAll(".tab-panel[data-sec]")).filter(function (p) {
+        var s = p.getAttribute("data-sec") || "";
+        return !/^pc/i.test(s) && !p.hidden;
+      });
+      if (!panels.length) return "";
+      if (document.documentElement.hasAttribute("data-ew-notabs")) {
+        var vis = panels.filter(function (p) {
+          return p.classList.contains("active") && p.getBoundingClientRect().height > 0;
+        });
+        if (!vis.length) return "";
+        var edge = scrollEdge();
+        var best = vis[0];
+        for (var i = 0; i < vis.length; i++) {
+          if (vis[i].getBoundingClientRect().top <= edge) best = vis[i];
+        }
+        var de = document.documentElement;
+        var sy = window.scrollY || de.scrollTop || 0;
+        if (sy > 0 && window.innerHeight + sy >= de.scrollHeight - 2) best = vis[vis.length - 1];
+        return best ? (best.getAttribute("data-sec") || "") : "";
+      }
+      for (var j = 0; j < panels.length; j++) {
+        if (panels[j].classList.contains("active")) return panels[j].getAttribute("data-sec") || "";
+      }
+      return panels[0].getAttribute("data-sec") || "";
+    }
+    function activeHeadId(secId) {
+      if (!secId) return "";
+      var panel = document.querySelector('.tab-panel[data-sec="' + secId + '"]');
+      if (!panel) return "";
+      var seen = {}, hs = [];
+      [].slice.call(panel.querySelectorAll("h2[data-heading], [data-heading]")).forEach(function (el) {
+        var id = el.getAttribute("data-heading") || "";
+        if (!id || seen[id] || el.getBoundingClientRect().height <= 0) return;
+        seen[id] = true;
+        hs.push(el);
+      });
+      if (!hs.length) return "";
+      var edge = scrollEdge();
+      var best = hs[0];
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i].getBoundingClientRect().top <= edge) best = hs[i];
+      }
+      var de = document.documentElement;
+      var sy = window.scrollY || de.scrollTop || 0;
+      if (sy > 0 && window.innerHeight + sy >= de.scrollHeight - 2) best = hs[hs.length - 1];
+      return best ? (best.getAttribute("data-heading") || "") : "";
+    }
+
+    var userScrolled = false, progScroll = false, progTimer = 0;
+    var lastOpenLine = null, lastVisible = false, boundBody = null;
+
+    function setScroll(body, top) {
+      if (!body) return;
+      var max = Math.max(0, body.scrollHeight - body.clientHeight);
+      var clamped = Math.round(Math.max(0, Math.min(top, max)));
+      progScroll = true;
+      clearTimeout(progTimer);
+      body.scrollTop = clamped;
+      progTimer = setTimeout(function () { progScroll = false; }, 120);
+    }
+
+    function bindBodyScroll(body) {
+      if (!body || boundBody === body) return;
+      boundBody = body;
+      var markUser = function () { userScrolled = true; };
+      body.addEventListener("wheel", markUser, { passive: true });
+      body.addEventListener("touchstart", markUser, { passive: true });
+      body.addEventListener("pointerdown", markUser, { passive: true });
+      body.addEventListener("scroll", function () { if (!progScroll) userScrolled = true; }, { passive: true });
+    }
+
+    function syncBold(pop) {
+      if (!pop) return null;
+      var openLine = pop.querySelector(".describe-line.ew-sm-open");
+      pop.classList.toggle("ew-j722-has-open", !!openLine);
+      if (!openLine) return null;
+      var toc = openLine.querySelector(".ew-sm-toc");
+      if (!toc) return null;
+      var items = [].slice.call(toc.querySelectorAll(".ew-page-toc-tabs > li > .ew-toc-link, .ew-page-toc-tabs > li > .ew-toc-head"));
+      if (!items.length) return null;
+      var samePage = fileOf(toc.getAttribute("data-sm-file")) === fileOf(location.pathname);
+      var sec = samePage ? activeSecId() : "";
+      var hit = null;
+      if (sec) {
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].getAttribute("data-sm-sec") === sec) { hit = items[i]; break; }
+        }
+      }
+      if (!hit) hit = items[0];
+      items.forEach(function (el) {
+        var on = el === hit;
+        if (el.classList.contains("ew-j722-cur") !== on) el.classList.toggle("ew-j722-cur", on);
+        if (on) { if (el.getAttribute("aria-current") !== "true") el.setAttribute("aria-current", "true"); }
+        else if (el.getAttribute("aria-current") === "true") el.removeAttribute("aria-current");
+      });
+      // Job 727: also bold the active heading inside the active section
+      var hitSec = hit ? (hit.getAttribute("data-sm-sec") || sec) : sec;
+      var hid = activeHeadId(hitSec);
+      var hItems = [].slice.call(toc.querySelectorAll(".ew-page-toc-headings .ew-toc-link"));
+      var hHit = null;
+      if (hid) {
+        for (var k = 0; k < hItems.length; k++) {
+          if (hItems[k].getAttribute("data-sm-sec") === hitSec && hItems[k].getAttribute("data-sm-head") === hid) { hHit = hItems[k]; break; }
+        }
+      }
+      if (!hHit && hitSec) {
+        for (var m = 0; m < hItems.length; m++) {
+          if (hItems[m].getAttribute("data-sm-sec") === hitSec) { hHit = hItems[m]; break; }
+        }
+      }
+      hItems.forEach(function (el) {
+        var on = el === hHit;
+        if (el.classList.contains("ew-j722-cur") !== on) el.classList.toggle("ew-j722-cur", on);
+        if (on) { if (el.getAttribute("aria-current") !== "true") el.setAttribute("aria-current", "true"); }
+        else if (el.getAttribute("aria-current") === "true") el.removeAttribute("aria-current");
+      });
+      return hHit || hit;
+    }
+
+    function scrollSecToMiddleIfBelow(body, secEl) {
+      if (!body || !secEl || !body.clientHeight) return false;
+      var bRect = body.getBoundingClientRect();
+      var sRect = secEl.getBoundingClientRect();
+      if (sRect.bottom > bRect.bottom - 2) {
+        var secTop = sRect.top - bRect.top - body.clientTop + body.scrollTop;
+        var target = secTop - (body.clientHeight - sRect.height) / 2;
+        setScroll(body, target);
+        return true;
+      }
+      return false;
+    }
+
+    function centerActive(pop) {
+      if (!popVisible(pop)) return;
+      var body = pop.querySelector(".ew-cp-body");
+      var line = pop.querySelector(".describe-line.ew-sm-open");
+      if (!body || !line || !body.clientHeight) return;
+      bindBodyScroll(body);
+      var pad = body.querySelector(":scope > .ew-sm-pad");
+      if (pad) pad.style.height = "0px";
+      var bRect = body.getBoundingClientRect();
+      var lRect = line.getBoundingClientRect();
+      var lineTop = lRect.top - bRect.top - body.clientTop + body.scrollTop;
+      var target = lRect.height >= body.clientHeight
+        ? lineTop
+        : lineTop - (body.clientHeight - lRect.height) / 2;
+      setScroll(body, target);
+      var secEl = syncBold(pop);
+      if (secEl) scrollSecToMiddleIfBelow(body, secEl);
+    }
+
+    function scheduleCenter(pop) {
+      // Job 731: publish.py's smSettle now centres directly (no scroll-to-top to override)
+      if (!userScrolled) centerActive(pop);
+    }
+
+    function checkState(fromPageScroll) {
+      var pop = popEl();
+      if (!pop) return;
+      var body = pop.querySelector(".ew-cp-body");
+      if (body) bindBodyScroll(body);
+      var openLine = pop.querySelector(".describe-line.ew-sm-open");
+      var vis = popVisible(pop);
+      var secEl = syncBold(pop);
+      if (vis && openLine && (openLine !== lastOpenLine || !lastVisible)) {
+        lastOpenLine = openLine;
+        lastVisible = vis;
+        userScrolled = false;
+        scheduleCenter(pop);
+        return;
+      }
+      lastOpenLine = openLine;
+      lastVisible = vis;
+      if (fromPageScroll && vis && body && secEl) {
+        scrollSecToMiddleIfBelow(body, secEl);
+      }
+    }
+
+    var rafPage = 0, rafMut = 0;
+    function onPageActivity() {
+      if (rafPage) return;
+      rafPage = requestAnimationFrame(function () { rafPage = 0; checkState(true); });
+    }
+    function onDomChange() {
+      if (rafMut) return;
+      rafMut = requestAnimationFrame(function () { rafMut = 0; checkState(false); });
+    }
+
+    window.addEventListener("scroll", onPageActivity, { passive: true });
+    window.addEventListener("hashchange", onPageActivity);
+    window.addEventListener("resize", onDomChange);
+    window.addEventListener("load", function () { checkState(false); });
+    document.addEventListener("ew-page-swap", function () { lastOpenLine = null; userScrolled = false; checkState(false); });
+    document.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest(".tab, .ew-toc-link, .page-nav")) onPageActivity();
+    }, true);
+
+    function startObs() {
+      var target = popEl() || document.body || document.documentElement;
+      if (!target) return;
+      try {
+        new MutationObserver(onDomChange).observe(target, {
+          subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden", "style"]
+        });
+      } catch (e) {}
+      checkState(false);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startObs);
+    else startObs();
+  })();
+  // ---- end Jobs 722 & 723 ----
+  // ---- Job 725 (Sir, 18 Dec 2026 11:58-12:00): Compact pop-up header, tighter left margin/indentation, and Heading name in pop-up width ----
+  // 1. Replace the green Chapters/Stories button look in #ew-contents-pop .ew-cp-head with a compact heading aligned with
+  //    a smaller X close button and move the header divider line up (stays editable in Develop for Website menuButtonLabel).
+  // 2. Reclaim the excess left-hand gap (42px -> 24px on desktop, 14px on overlay) and tighten section/heading indentation.
+  // 3. Measure Heading name alongside Page title and Section tabName when sizing #ew-cp-col (capped at Pop-up maxWidth).
+  // Job 732: Job 725 pop-up CSS consolidated into publish.py CONTENTS_POP_STYLE.
+  // ---- end Job 725 ----
+  // ---- Job 726 (Sir, 18 Dec 2026 12:06): Pop-up heading shows Website title (unlinked from menuButtonLabel) ----
+  // Page button and burger menu item continue to use website.json menuButtonLabel ("Contents").
+  (function () {
+    if (window.ewJ726Bound) return;
+    window.ewJ726Bound = true;
+    function getSiteTitle() {
+      var el = document.querySelector('a.site[data-id="website"], .site');
+      var t = el ? (el.textContent || "").replace(/\s+/g, " ").trim() : "";
+      if (!t && document.title) t = document.title.split(" — ")[0].trim();
+      return t;
+    }
+    function syncPopTitle() {
+      var pop = document.getElementById("ew-contents-pop");
+      if (!pop) return;
+      var rep = pop.querySelector(".ew-cp-head .ew-cp-rep");
+      if (!rep) return;
+      var t = getSiteTitle();
+      if (t && rep.textContent !== t) rep.textContent = t;
+      if (rep.hasAttribute("contenteditable")) rep.removeAttribute("contenteditable");
+      if (rep.hasAttribute("data-ew-label")) rep.removeAttribute("data-ew-label");
+      rep.removeAttribute("title");
+    }
+    // Unlink pop-up heading from publish.py's edit-menu-label click/dblclick handlers
+    ["click", "dblclick", "mousedown"].forEach(function (evName) {
+      document.addEventListener(evName, function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("#ew-contents-pop .ew-cp-head .ew-cp-rep")) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+        }
+      }, true);
+    });
+    var mo = null;
+    function watch() {
+      syncPopTitle();
+      if (mo) return;
+      mo = new MutationObserver(syncPopTitle);
+      var pop = document.getElementById("ew-contents-pop");
+      var reps = pop && pop.querySelector(".ew-cp-reps");
+      if (reps) mo.observe(reps, { childList: true, subtree: true, characterData: true, attributes: true });
+      var siteEl = document.querySelector('a.site[data-id="website"], .site');
+      if (siteEl) mo.observe(siteEl, { childList: true, subtree: true, characterData: true });
+    }
+    window.addEventListener("load", watch);
+    document.addEventListener("ew-page-swap", function () { mo = null; requestAnimationFrame(watch); });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { requestAnimationFrame(watch); });
+    else requestAnimationFrame(watch);
+  })();
+  // ---- end Job 726 ----
+  // ---- Job 728 (Sir, 18 Dec 2026 12:15): Lock scrolling inside #ew-contents-pop so wheel/trackpad never leaks to webpage ----
+  (function () {
+    if (window.ewJ728Bound) return;
+    window.ewJ728Bound = true;
+    var st = document.createElement("style");
+    st.id = "ew-j728-css";
+    st.textContent = "#ew-contents-pop,#ew-contents-pop .ew-cp-body{overscroll-behavior:contain!important}";
+    (document.head || document.documentElement).appendChild(st);
+    document.addEventListener("wheel", function (ev) {
+      var pop = ev.target && ev.target.closest ? ev.target.closest("#ew-contents-pop") : null;
+      if (!pop || pop.hidden || pop.classList.contains("ew-cp-slid") || pop.classList.contains("ew-cp-gone")) return;
+      var body = pop.querySelector(".ew-cp-body");
+      if (!body) { ev.preventDefault(); return; }
+      var dy = ev.deltaY || 0;
+      var max = Math.max(0, body.scrollHeight - body.clientHeight);
+      if (max <= 0) { ev.preventDefault(); return; }
+      if (!ev.target.closest(".ew-cp-body")) {
+        body.scrollTop = Math.max(0, Math.min(max, body.scrollTop + dy));
+        ev.preventDefault();
+        return;
+      }
+      if ((dy < 0 && body.scrollTop <= 0) || (dy > 0 && body.scrollTop >= max - 1)) {
+        ev.preventDefault();
+      }
+    }, { passive: false, capture: true });
+  })();
+  // ---- end Job 728 ----
+  // ---- Job 730 (Sir, 18 Dec 2026 12:22): Matching divider line below website description in #ew-contents-pop ----
+  // Job 732: Job 730 divider CSS consolidated into publish.py CONTENTS_POP_STYLE.
+  // ---- end Job 730 ----
+
+
+
+
+
+  function j707Tell(msg) {
+    try {
+      window.parent.postMessage(msg, "*");
+    } catch (e) {}
+  }
+  function j707Insert(kind, where) {
+    var ids = j707Ids || {};
+    j707Tell({ type: "j707-insert", kind: kind, where: where, sec: ids.sec, heading: ids.heading, para: ids.para, col: ids.col });
+  }
+  function j707Where(kind) {
+    // Job 710: the before/after choice names what it acts on, so a wrong submenu cannot pass unnoticed.
+    var word = { section: "tab (section)", heading: "subsection (heading)", row: "row", column: "column" }[kind] || kind;
+    return function () {
+      return [
+        { label: "Before this " + word, run: function () { j707Insert(kind, "before"); } },
+        { label: "After this " + word, run: function () { j707Insert(kind, "after"); } }
+      ];
+    };
+  }
+  function j709Move(kind, dir, block) {
+    // Job 711: Move names its element (tab, subsection, row or column), like Insert, and sends every id under the
+    // right-click; website.js moves it one step and says why on screen if it cannot.
+    var ids = j707Ids || {};
+    j707Tell({ type: "j709-move", kind: kind, dir: dir, block: !!block, sec: ids.sec || "", heading: ids.heading || "", para: ids.para || "", col: ids.col || "" });
+  }
+  // Job 715 (Sir, 17 Dec 2026 09:22): every move (single or block) is pick and place. Pick the section, section block,
+  // heading, heading block or row from Move; then right-click the row to put it by and choose Above or Below.
+  var j715Picked = null;
+  try { j715Picked = JSON.parse(sessionStorage.getItem("ew-j715-picked") || "null"); } catch (e) { j715Picked = null; }
+  function j715Mark() {
+    Array.prototype.forEach.call(document.querySelectorAll(".ew-j715-picked"), function (x) { x.classList.remove("ew-j715-picked"); });
+    var p = j715Picked;
+    if (!p) return;
+    var el = p.kind === "section" ? document.getElementById("sec-" + p.id) : p.kind === "heading" ? document.querySelector('h2.edit-heading[data-heading="' + p.id + '"]') : document.querySelector('[data-para="' + p.id + '"]');
+    if (el) el.classList.add("ew-j715-picked");
+  }
+  function j715Set(p) {
+    j715Picked = p;
+    try { if (p) sessionStorage.setItem("ew-j715-picked", JSON.stringify(p)); else sessionStorage.removeItem("ew-j715-picked"); } catch (e) {}
+    if (!document.getElementById("ew-j715-style")) {
+      var st = document.createElement("style");
+      st.id = "ew-j715-style";
+      st.textContent = ".ew-j715-picked{outline:3px dashed #1f6f78!important;outline-offset:3px}";
+      document.head.appendChild(st);
+    }
+    j715Mark();
+  }
+  function j715Pick(kind, block) {
+    return function () {
+      var ids = j707Ids || {};
+      var id = kind === "section" ? ids.sec : kind === "heading" ? ids.heading : ids.para;
+      if (!id) return;
+      var word = kind === "row" ? "row" : kind + (block ? " block" : "");
+      j715Set({ kind: kind, block: !!block, id: id, sec: ids.sec || "", heading: ids.heading || "", para: ids.para || "", word: word });
+      j707Tell({ type: "j707-status", text: "Move: " + word + " picked. Right-click the row to put it by, then choose Move " + word + " here, Above or Below. (Cancel move is on the same menu.)" });
+    };
+  }
+  function j715Target() {
+    var mv = (j707Ids || {}).move;
+    if (!mv) return null;
+    if (mv.kind === "column") return { kind: "row", id: (j707Ids || {}).para || "" };
+    return { kind: mv.kind, id: mv.id };
+  }
+  function j715Place(where) {
+    return function () {
+      var p = j715Picked, tg = j715Target();
+      if (!p || !tg || !tg.id) return;
+      j707Tell({ type: "j709-move", kind: p.kind, dir: where === "above" ? "up" : "down", block: !!p.block, sec: p.sec, heading: p.heading, para: p.para, col: "", target: { kind: tg.kind, id: tg.id, where: where } });
+      j715Set(null);
+    };
+  }
+  function j715RowItem(it) {
+    // A row says just "Move": one click picks it.
+    var mv = (j707Ids || {}).move;
+    if (mv && mv.kind === "row") return { label: "Move", run: j715Pick("row", false) };
+    return it;
+  }
+  function j715Here() {
+    // While something is picked, the right-click menu starts with "Move <it> here" (Above / Below this row) and Cancel move.
+    var p = j715Picked;
+    if (!p) return [];
+    var tg = j715Target();
+    var items = [];
+    if (tg && tg.id) {
+      var tw = tg.kind === "section" ? "section heading" : tg.kind === "heading" ? "heading" : "row";
+      items.push({ label: "Move " + p.word + " here", sub: function () {
+        return [
+          { label: "Above this " + tw, run: j715Place("above") },
+          { label: "Below this " + tw, run: j715Place("below") }
+        ];
+      } });
+    }
+    items.push({ label: "Cancel move", run: function () { j715Set(null); j707Tell({ type: "j707-status", text: "Move cancelled." }); } });
+    return items;
+  }
+  setTimeout(function () { if (j715Picked) j715Set(j715Picked); }, 0);
+  function j709Dirs(kind, block) {
+    return function () {
+      var a = kind === "column" ? "Left" : "Up";
+      var b = kind === "column" ? "Right" : "Down";
+      return [
+        { label: a, run: function () { j709Move(kind, "up", block); } },
+        { label: b, run: function () { j709Move(kind, "down", block); } }
+      ];
+    };
+  }
+  function j707StandardFormats() {
+    var ids = j707Ids || {};
+    var ev = j707Ev || { clientX: 0, clientY: 0 };
+    var sel = window.getSelection();
+    var selText = sel && !sel.isCollapsed ? String(sel.toString() || "").replace(/\s+/g, " ").trim() : "";
+    if (ids.para) {
+      j707Tell({ type: "col-image-menu", id: ids.para, col: ids.col, x: ev.clientX, y: ev.clientY, canIndent: false, indentOn: false, listStart: 1, hasPic: ids.hasPic, photoCol: ids.photoCol, hasSel: !!selText, selText: selText });
+    } else if (ids.heading) {
+      j707Tell({ type: "heading-rhm", id: ids.heading, x: ev.clientX, y: ev.clientY, text: selText, hasSel: !!selText });
+    } else {
+      j707Tell({ type: "j707-status", text: "Standard formats: right-click on a subsection or a column." });
+    }
+  }
+  function j707TextFormatting(r) {
+    if (!j707Ev) return;
+    showRefMenu(j707Ev, j707Hit);
+    var menu = refMenu;
+    if (!menu) return;
+    menu._j707 = true;
+    var w = menu.offsetWidth || 220;
+    var h = menu.offsetHeight || 360;
+    var x = r.right - 2;
+    if (x + w > window.innerWidth - 8) x = Math.max(8, r.left - w + 2);
+    menu.style.left = x + "px";
+    menu.style.top = Math.max(8, Math.min(r.top - 4, window.innerHeight - h - 8)) + "px";
+  }
+  function j707Open(ev, hit) {
+    j707Close();
+    hideRefMenu();
+    j707Ev = ev;
+    j707Hit = hit;
+    j707Ids = j707IdsAt(j707NodeAt(ev));
+    j707Menu = j707Panel(
+      j715Here().concat([
+        {
+          label: "Structure",
+          sub: function () {
+            return [
+              {
+                label: "Insert",
+                sub: function () {
+                  return [
+                    { label: "Section (tab)", sub: j707Where("section") },
+                    { label: "Subsection (heading)", sub: j707Where("heading") },
+                    { label: "Row", sub: j707Where("row") },
+                    { label: "Column", sub: j707Where("column") }
+                  ];
+                }
+              },
+              j715RowItem({
+                // Job 714 (Sir, 17 Dec 2026): a section says "Move section" (Move section / Move section block), a heading
+                // says "Move heading" (Move heading / Move heading block), a row or column says "Move".
+                label: (function () { var m0 = (j707Ids || {}).move; return m0 && m0.kind === "section" ? "Move section" : m0 && m0.kind === "heading" ? "Move heading" : "Move"; })(),
+                // Job 712 (Sir, 17 Dec 2026): no element list. Move acts on what was right-clicked: Up/Down for a
+                // tab, subsection or row, Left/Right for a column.
+                sub: function () {
+                  var mv = (j707Ids || {}).move;
+                  if (!mv) {
+                    return [{ label: "Nothing here to move", run: function () { j707Tell({ type: "j707-status", text: "Move: right-click on a tab, subsection, row or column." }); } }];
+                  }
+                  if (mv.kind === "section" || mv.kind === "heading") {
+                    return [
+                      { label: "Move " + mv.kind, run: j715Pick(mv.kind, false) },
+                      { label: "Move " + mv.kind + " block", run: j715Pick(mv.kind, true) }
+                    ];
+                  }
+                  return j709Dirs(mv.kind)();
+                }
+              })
+            ].concat((function () {
+              // Job 717: a row with no title gets "Add row title".
+              var mv = (j707Ids || {}).move, rid = mv && (mv.kind === "row" || mv.kind === "column") ? (j707Ids || {}).para || (mv.kind === "row" ? mv.id : "") : "";
+              if (!rid || j717HasTitle(rid)) return [];
+              var rb = j717RowBlock(rid);
+              if (!rb || rb.querySelector(".describe-para")) return [];
+              return [{ label: "Add row title", run: function () { j707Close(); j717AddTitle(rid); } }];
+            })());
+          }
+        },
+        { label: "Standard formats", run: j707StandardFormats },
+        { label: "Text formatting", open: j707TextFormatting }
+      ]),
+      ev.clientX,
+      ev.clientY
+    );
+    j707Menu._level = 0;
+    j707Subs = [j707Menu];
+  }
+  document.addEventListener("click", function (ev) {
+    if (!j707Menu) return;
+    if (ev.target.closest && ev.target.closest(".ew-j707-menu, #ew-ref-menu")) return;
+    j707Close();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && j707Menu) j707Close();
+  });
+  window.addEventListener("blur", function () {
+    if (j707Menu) j707Close();
+  });
+  // ---- end Job 707 helpers ----
   document.addEventListener(
     "contextmenu",
     function (ev) {
       if (!canEditVerses()) return;
-      if (ev.target.closest && ev.target.closest("#ew-ref-menu, #ew-chapter")) return;
+      if (ev.target.closest && ev.target.closest("#ew-ref-menu, #ew-chapter, .ew-j707-menu")) return;
+      // 2 Dec 2026 (Sir): right-click on a picture in the text opens its edit pop-up.
+      var picBoxHit = ev.target.closest && ev.target.closest(".ew-pic-box");
+      if (picBoxHit && picHost(picBoxHit.parentNode)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        picHit(ev);
+        picOpen(picInfo());
+        return;
+      }
       if (ev.target.closest && ev.target.closest("#ew-verse, #ew-text-modal, #ew-info-modal")) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -3758,28 +5441,19 @@
         return;
       }
       var inIframe = window.parent && window.parent !== window;
+      // Job 707 replaces the Job 706 heading-only menu: subsection headings get the Job 707 menu below.
       var inLong = ev.target.closest && ev.target.closest("#long-desc");
       if (!inIframe && !inLong) return;
-      var col = ev.target.closest && ev.target.closest(".col");
-      if (col && (col.classList.contains("col-photo") || (col.querySelector && col.querySelector("img.col-pic")))) {
-        rememberLookupRange();
-        var photoMenu = ensureRefMenu();
-        var photoLink = linkAtEvent(ev);
-        photoMenu._hit = hitFromEvent(ev) || { text: selectedText(), a: null };
-        if (!photoMenu._hit.a && photoLink) photoMenu._hit.a = photoLink;
-        if (!photoLink) photoLink = photoMenu._hit.a || null;
-        photoMenu._lookup = photoLink;
-        markLookup(photoLink);
-        photoMenu._range = null;
-        var photoSel = window.getSelection();
-        if (photoSel && photoSel.rangeCount) {
-          try { photoMenu._range = photoSel.getRangeAt(0).cloneRange(); } catch (err) {}
-        }
-        return;
-      }
+      // 3 Dec 2026 19:18 (Sir, job 319): in play (full-screen) the Builder's font-size menu must appear
+      // on the selected slide text, inside the full-screen element (see the move of #ew-ref-menu).
       ev.preventDefault();
       ev.stopPropagation();
-      showRefMenu(ev, hitFromEvent(ev));
+      // Job 707: in the Develop view (iframe, not in play/full screen) the top menu comes first; the old menu is its Text formatting.
+      if (inIframe && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        j707Open(ev, hitFromEvent(ev) || { text: selectedText(), a: null });
+        return;
+      }
+      showRefMenu(ev, hitFromEvent(ev) || { text: selectedText(), a: null });
     },
     true
   );
@@ -3805,6 +5479,491 @@
     clearTimeout(pressTimer);
   });
 
+  // 2 Dec 2026 (Sir): pictures inside a text column. Stored in the column text as
+  //   <span class="pic-mark"></span><img class="ew-pic" src alt data-pic="left w50 m16 v8 solo cap" /><span class="pic-mark"></span>
+  // and drawn as a box (publish.py ew_pic_html draws the same). <span class="pic-end"></span> at the end of a
+  // paragraph ends text beside a picture. The two pic-mark spans anchor the picture; they show light orange in the Builder only.
+  var picCtx = null;
+  function picNum(v, d) {
+    var n = parseInt(v, 10);
+    return n >= 0 && n <= 200 ? n : d;
+  }
+  // Presets are 38.2, 50, 61.8, 100 (Sir, 2 Dec 2026, 14:25). 30 and 70 still render for pictures already stored.
+  var PIC_WIDTHS = { "30": 30, "38.2": 38.2, "50": 50, "61.8": 61.8, "70": 70, "100": 100 };
+  function picWidth(v) {
+    var k = String(v);
+    if (k === "382") k = "38.2";
+    if (k === "618") k = "61.8";
+    return PIC_WIDTHS.hasOwnProperty(k) ? PIC_WIDTHS[k] : 50;
+  }
+  function picSpec(o) {
+    o = o || {};
+    var align = o.align === "right" || o.align === "center" ? o.align : "left";
+    var w = picWidth(o.w);
+    var solo = o.solo == null ? true : !!o.solo;
+    if (align === "center" || w === 100) solo = true;
+    var s = { src: String(o.src || ""), alt: String(o.alt || ""), align: align, w: w, m: picNum(o.m, 16), v: picNum(o.v, 8), solo: solo, cap: !!o.cap };
+    if (o.caption != null) s.caption = String(o.caption);
+    return s;
+  }
+  function picTokens(s) {
+    return s.align + " w" + s.w + " m" + s.m + " v" + s.v + (s.solo ? " solo" : "") + (s.cap ? " cap" : "");
+  }
+  function picParse(tokens, src, alt) {
+    var o = { src: src, alt: alt, solo: false, cap: false };
+    String(tokens || "").toLowerCase().split(/\s+/).forEach(function (k) {
+      if (k === "left" || k === "right" || k === "center") o.align = k;
+      else if (/^w\d+(?:\.\d+)?$/.test(k)) o.w = k.slice(1);
+      else if (/^m\d+$/.test(k)) o.m = k.slice(1);
+      else if (/^v\d+$/.test(k)) o.v = k.slice(1);
+      else if (k === "solo") o.solo = true;
+      else if (k === "cap") o.cap = true;
+    });
+    return picSpec(o);
+  }
+  function picStyle(s) {
+    // 2 Dec 2026 (Sir): flush at the top, so no top margin; the value is the space under the picture.
+    var v = s.v + "px";
+    if (s.solo) {
+      var ml = s.align === "left" ? "0" : "auto";
+      var mr = s.align === "right" ? "0" : "auto";
+      return "width:" + s.w + "%;margin:0 " + mr + " " + v + " " + ml;
+    }
+    if (s.align === "right") return "float:right;width:" + s.w + "%;margin:0 0 " + v + " " + s.m + "px";
+    return "float:left;width:" + s.w + "%;margin:0 " + s.m + "px " + v + " 0";
+  }
+  function picEsc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function picUnesc(s) {
+    var t = document.createElement("textarea");
+    t.innerHTML = String(s || "");
+    return t.value;
+  }
+  var PIC_MARK = '<span class="pic-mark" contenteditable="false" aria-hidden="true"></span>';
+  var PIC_END = '<span class="pic-end" contenteditable="false" aria-hidden="true"></span>';
+  function picCapText(s) {
+    return s && s.caption != null ? String(s.caption) : String((s && s.alt) || "");
+  }
+  function picBoxHtml(s) {
+    var capText = picCapText(s);
+    var capAttr = s.caption != null && s.caption !== s.alt ? ' data-caption="' + picEsc(s.caption) + '"' : "";
+    return (
+      '<span class="ew-pic-box" contenteditable="false" data-pic="' + picTokens(s) + '"' + capAttr + ' style="' + picStyle(s) + '">' +
+      '<img class="ew-pic" src="' + picEsc(s.src) + '" alt="' + picEsc(s.alt) + '" />' +
+      (s.cap && capText ? '<span class="ew-pic-cap">' + picEsc(capText) + "</span>" : "") +
+      "</span>"
+    );
+  }
+  // Stored column text to the drawn form (the Builder's edit form uses this; publish.py does the same for pages).
+  function picExpand(text) {
+    return String(text || "")
+      .replace(/<img\b[^>]*\bclass=["']ew-pic["'][^>]*>/gi, function (tag) {
+        var src = (tag.match(/\bsrc=["']([^"']*)["']/i) || [])[1] || "";
+        var alt = (tag.match(/\balt="([^"]*)"/i) || [])[1] || "";
+        var tok = (tag.match(/\bdata-pic=["']([^"']*)["']/i) || [])[1] || "";
+        var capM = tag.match(/\bdata-caption="([^"]*)"/i);
+        var parsed = picParse(tok, picUnesc(src), picUnesc(alt));
+        if (capM) parsed.caption = picUnesc(capM[1]);
+        return picBoxHtml(parsed);
+      })
+      .replace(/<span class=["']pic-mark["'][^>]*><\/span>/gi, PIC_MARK)
+      .replace(/<span class=["']pic-end["'][^>]*><\/span>/gi, PIC_END);
+  }
+  function picHost(el) {
+    if (el && el.nodeType === 3) el = el.parentNode;
+    var host = el && el.closest && el.closest("[contenteditable='true']");
+    if (!host) return null;
+    return host.classList.contains("col-text") || host.hasAttribute("data-col-text") ? host : null;
+  }
+  function picIs(n) {
+    return !!(n && n.nodeType === 1 && n.classList && (n.classList.contains("pic-mark") || n.classList.contains("ew-pic-box") || n.classList.contains("pic-end")));
+  }
+  function picSib(node, dir) {
+    var s = dir < 0 ? node.previousSibling : node.nextSibling;
+    while (s && s.nodeType === 3 && !s.nodeValue) s = dir < 0 ? s.previousSibling : s.nextSibling;
+    return s;
+  }
+  function picBit(node, host) {
+    var cur = node && node.nodeType === 3 ? node.parentNode : node;
+    while (cur && cur !== host && !(cur.classList && cur.classList.contains("bit"))) cur = cur.parentNode;
+    return cur && cur !== host ? cur : null;
+  }
+  // Right-click: remember the text spot (or the picture) the menu is for.
+  function picHit(ev) {
+    picCtx = null;
+    var t = ev && ev.target;
+    if (t && t.nodeType === 3) t = t.parentNode;
+    if (!t || !t.closest) return null;
+    var boxEl = t.closest(".ew-pic-box");
+    var host = picHost(boxEl ? boxEl.parentNode : t);
+    if (!host) return null;
+    if (boxEl) {
+      picCtx = { host: host, box: boxEl };
+      return picCtx;
+    }
+    var r = null;
+    try {
+      if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+      else if (document.caretPositionFromPoint) {
+        var cp = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+        if (cp) {
+          r = document.createRange();
+          r.setStart(cp.offsetNode, cp.offset);
+        }
+      }
+    } catch (e) {
+      r = null;
+    }
+    if (!r || !host.contains(r.startContainer)) {
+      var sel = window.getSelection();
+      r = sel && sel.rangeCount && host.contains(sel.getRangeAt(0).startContainer) ? sel.getRangeAt(0).cloneRange() : null;
+    }
+    if (!r) return null;
+    r.collapse(true);
+    picCtx = { host: host, range: r };
+    return picCtx;
+  }
+  // The picture goes in at the start of the word under the cursor, so its top sits on that text line.
+  function picInsertPoint(r, host) {
+    var n = r.startContainer;
+    var off = r.startOffset;
+    if (n.nodeType === 3) {
+      var s = n.nodeValue || "";
+      while (off > 0 && /\S/.test(s.charAt(off - 1))) off--;
+    }
+    var at = document.createRange();
+    at.setStart(n, off);
+    at.collapse(true);
+    var el = n.nodeType === 3 ? n.parentNode : n;
+    var wrap = el && el.closest && el.closest("a.ref, .fn, sup, .ew-term, .ew-pic-box");
+    if (wrap && wrap !== host && host.contains(wrap)) {
+      at.setStartBefore(wrap);
+      at.collapse(true);
+    }
+    return at;
+  }
+  function picMarkEl() {
+    var tmp = document.createElement("span");
+    tmp.innerHTML = PIC_MARK;
+    return tmp.firstChild;
+  }
+  function picEnsureMarks(box) {
+    var p = picSib(box, -1);
+    var n = picSib(box, 1);
+    if (!(p && p.classList && p.classList.contains("pic-mark"))) box.parentNode.insertBefore(picMarkEl(), box);
+    if (!(n && n.classList && n.classList.contains("pic-mark"))) box.parentNode.insertBefore(picMarkEl(), box.nextSibling);
+  }
+  function picGroup(n) {
+    if (!n || !n.classList) return [n];
+    var box = n.classList.contains("ew-pic-box") ? n : null;
+    if (!box && n.classList.contains("pic-mark")) {
+      var a = picSib(n, 1);
+      var b = picSib(n, -1);
+      if (a && a.classList && a.classList.contains("ew-pic-box")) box = a;
+      else if (b && b.classList && b.classList.contains("ew-pic-box")) box = b;
+    }
+    if (!box) return [n];
+    var out = [box];
+    var p = picSib(box, -1);
+    var q = picSib(box, 1);
+    if (p && p.classList && p.classList.contains("pic-mark")) out.unshift(p);
+    if (q && q.classList && q.classList.contains("pic-mark")) out.push(q);
+    return out;
+  }
+  function picTell(host) {
+    if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function picApply(o) {
+    var c = picCtx;
+    if (!c || !c.host || !c.host.isConnected) return "Right-click in the text where the picture goes first.";
+    var s = picSpec(o);
+    if (!s.src) return "Choose a picture first.";
+    var tmp = document.createElement("span");
+    if (c.box) {
+      if (!c.box.isConnected) return "That picture is no longer on the page.";
+      tmp.innerHTML = picBoxHtml(s);
+      var nb = tmp.firstChild;
+      c.box.parentNode.replaceChild(nb, c.box);
+      c.box = nb;
+      picEnsureMarks(nb);
+      picTell(c.host);
+      return "";
+    }
+    if (!c.range) return "Right-click in the text where the picture goes first.";
+    var at = picInsertPoint(c.range, c.host);
+    tmp.innerHTML = PIC_MARK + picBoxHtml(s) + PIC_MARK;
+    var box = tmp.childNodes[1];
+    var frag = document.createDocumentFragment();
+    while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+    at.insertNode(frag);
+    picCtx = { host: c.host, box: box };
+    picTell(c.host);
+    return "";
+  }
+  function picInfo() {
+    var c = picCtx;
+    if (!c || !c.box || !c.box.isConnected) return null;
+    var img = c.box.querySelector("img");
+    var s = picParse(c.box.getAttribute("data-pic"), img ? img.getAttribute("src") : "", img ? img.getAttribute("alt") : "");
+    var capAttr = c.box.getAttribute("data-caption");
+    if (capAttr == null && img) capAttr = img.getAttribute("data-caption");
+    if (capAttr != null) s.caption = capAttr;
+    return s;
+  }
+  function picRemove() {
+    var c = picCtx;
+    if (!c || !c.box || !c.box.isConnected) return "No picture picked.";
+    picGroup(c.box).forEach(function (x) {
+      if (x && x.parentNode) x.parentNode.removeChild(x);
+    });
+    picCtx = null;
+    picTell(c.host);
+    return "";
+  }
+  function picEndOf(bit) {
+    for (var i = 0; bit && i < bit.childNodes.length; i++) {
+      var k = bit.childNodes[i];
+      if (k.nodeType === 1 && k.classList && k.classList.contains("pic-end")) return k;
+    }
+    return null;
+  }
+  function picCtxBit() {
+    var c = picCtx;
+    if (!c || !c.host || !c.host.isConnected) return null;
+    return picBit(c.box || (c.range && c.range.startContainer), c.host);
+  }
+  // End text beside picture after this paragraph (a second click on the same paragraph takes it away again).
+  function picEnd() {
+    var bit = picCtxBit();
+    if (!bit) return "Right-click in the paragraph first.";
+    var had = picEndOf(bit);
+    if (had) bit.removeChild(had);
+    else {
+      var tmp = document.createElement("span");
+      tmp.innerHTML = PIC_END;
+      bit.appendChild(tmp.firstChild);
+    }
+    picTell(picCtx.host);
+    return had ? "removed" : "";
+  }
+  function picState() {
+    var c = picCtx;
+    return { ok: !!(c && c.host), box: !!(c && c.box), ended: !!picEndOf(picCtxBit()) };
+  }
+  function picOpen(spec) {
+    if (window.parent && window.parent !== window) window.parent.postMessage({ type: "intext-pic-open", spec: spec || null }, "*");
+    else if (typeof window.ewOpenInTextPic === "function") window.ewOpenInTextPic(spec || null);
+  }
+  function paintPicItems(menu) {
+    var st = picState();
+    Array.prototype.forEach.call(menu.querySelectorAll(".ew-pic-item"), function (b) {
+      b.hidden = !st.ok;
+      if (b.getAttribute("data-rhm") === "pic-end") b.textContent = st.ended ? "Undo end of text beside picture" : "End text beside picture";
+    });
+  }
+  // Delete protection: a selection over a picture marker asks first. No keeps the picture and deletes the rest.
+  function picSegsAround(r, keep) {
+    keep = keep.filter(function (k) {
+      return r.intersectsNode(k);
+    });
+    keep.sort(function (a, b) {
+      return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+    var segs = [];
+    var sn = r.startContainer;
+    var so = r.startOffset;
+    keep.forEach(function (k) {
+      var s = document.createRange();
+      s.setStart(sn, so);
+      s.setEndBefore(k);
+      segs.push(s);
+      var after = document.createRange();
+      after.setStartAfter(k);
+      sn = after.startContainer;
+      so = after.startOffset;
+    });
+    var last = document.createRange();
+    last.setStart(sn, so);
+    last.setEnd(r.endContainer, r.endOffset);
+    segs.push(last);
+    return segs;
+  }
+  function picDeleteAround(r, keep) {
+    var segs = picSegsAround(r, keep);
+    for (var i = segs.length - 1; i >= 0; i--) if (!segs[i].collapsed) segs[i].deleteContents();
+  }
+  function picHitsIn(r, host, ev) {
+    var hits = [];
+    if (!r.collapsed) {
+      var all = host.querySelectorAll(".pic-mark, .ew-pic-box, .pic-end");
+      for (var i = 0; i < all.length; i++) if (r.intersectsNode(all[i])) hits.push(all[i]);
+    } else if (ev && (ev.key === "Backspace" || ev.key === "Delete")) {
+      var nb = picNextTo(r, ev.key === "Backspace" ? -1 : 1);
+      if (nb) hits.push(nb);
+    }
+    return hits;
+  }
+  function picGroupHits(hits) {
+    var group = [];
+    hits.forEach(function (h) {
+      picGroup(h).forEach(function (x) {
+        if (x && group.indexOf(x) < 0) group.push(x);
+      });
+    });
+    return group;
+  }
+  function picClipOf(ranges) {
+    var text = "";
+    var div = document.createElement("div");
+    ranges.forEach(function (x) {
+      if (!x || x.collapsed) return;
+      text += x.toString();
+      div.appendChild(x.cloneContents());
+    });
+    return { text: text, html: div.innerHTML };
+  }
+  function picWriteClip(ev, clip) {
+    if (!ev.clipboardData || !clip) return;
+    ev.clipboardData.setData("text/plain", clip.text || "");
+    ev.clipboardData.setData("text/html", clip.html || "");
+  }
+  // Yes removes the picture and its markers; No skips the markers and removes/cuts the rest.
+  function picGuard(r, sel, host, group, yes) {
+    if (yes) {
+      if (!r.collapsed) r.deleteContents();
+      group.forEach(function (x) {
+        if (x.parentNode) x.parentNode.removeChild(x);
+      });
+    } else if (!r.collapsed) {
+      picDeleteAround(r, group);
+      sel.removeAllRanges();
+      r.collapse(true);
+      try { sel.addRange(r); } catch (e) {}
+    } else {
+      return false;
+    }
+    picTell(host);
+    return true;
+  }
+  function picNextTo(r, dir) {
+    var n = r.startContainer;
+    var off = r.startOffset;
+    var s = null;
+    if (n.nodeType === 3) {
+      if (dir < 0 && off > 0) return null;
+      if (dir > 0 && off < (n.nodeValue || "").length) return null;
+      s = picSib(n, dir);
+    } else {
+      s = dir < 0 ? n.childNodes[off - 1] : n.childNodes[off];
+      while (s && s.nodeType === 3 && !s.nodeValue) s = dir < 0 ? s.previousSibling : s.nextSibling;
+    }
+    return picIs(s) ? s : null;
+  }
+  document.addEventListener(
+    "keydown",
+    function (ev) {
+      if (ev.key !== "Backspace" && ev.key !== "Delete") return;
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      var r = sel.getRangeAt(0);
+      var host = picHost(r.startContainer);
+      if (!host || !host.querySelector(".pic-mark, .ew-pic-box, .pic-end")) return;
+      var hits = picHitsIn(r, host, ev);
+      if (!hits.length) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      picGuard(r, sel, host, picGroupHits(hits), window.confirm("Do you want to delete this picture marker?"));
+    },
+    true
+  );
+  document.addEventListener(
+    "cut",
+    function (ev) {
+      if (!canEditVerses()) return;
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      var r = sel.getRangeAt(0);
+      if (r.collapsed) return;
+      var host = picHost(r.startContainer);
+      if (!host || !host.querySelector(".pic-mark, .ew-pic-box, .pic-end")) return;
+      var hits = picHitsIn(r, host, ev);
+      if (!hits.length) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var group = picGroupHits(hits);
+      var yes = window.confirm("Do you want to delete this picture marker?");
+      picWriteClip(ev, yes ? picClipOf([r]) : picClipOf(picSegsAround(r, group)));
+      picGuard(r, sel, host, group, yes);
+    },
+    true
+  );
+  document.addEventListener(
+    "paste",
+    function (ev) {
+      if (!canEditVerses()) return;
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      var r = sel.getRangeAt(0);
+      if (r.collapsed) return;
+      var host = picHost(r.startContainer);
+      if (!host || !host.querySelector(".pic-mark, .ew-pic-box, .pic-end")) return;
+      var hits = picHitsIn(r, host, ev);
+      if (!hits.length) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var group = picGroupHits(hits);
+      var yes = window.confirm("Do you want to delete this picture marker?");
+      if (!picGuard(r, sel, host, group, yes)) return;
+      var html = ev.clipboardData && ev.clipboardData.getData("text/html");
+      var text = ev.clipboardData && ev.clipboardData.getData("text/plain");
+      if (html) document.execCommand("insertHTML", false, html);
+      else if (text) document.execCommand("insertText", false, text);
+    },
+    true
+  );
+  // Sir 10 Dec 2026 12:39 (option 2): the orange picture-position markers show only in the
+  // Builder's editing view (the /create-preview/ page in the Builder frame), never to readers,
+  // including Develop and Test pages viewed through 8777. Test/Live stages are view-only.
+  function picMarksEditingView() {
+    var path = String(location.pathname || "");
+    if (path.indexOf("/create-preview/") === -1) return false;
+    var bits = path.split("/").filter(Boolean);
+    if (bits[0] === "test" || bits[0] === "live") return false;
+    try {
+      if (window.parent && window.parent !== window) {
+        var pbits = String(window.parent.location.pathname || "").split("/").filter(Boolean);
+        if (pbits[0] === "test" || pbits[0] === "live") return false;
+      }
+    } catch (e) {}
+    return true;
+  }
+  function picStyleTag() {
+    if (document.getElementById("ew-pic-style")) return;
+    var st = document.createElement("style");
+    st.id = "ew-pic-style";
+    st.textContent =
+      ".ew-pic-box{display:block;box-sizing:border-box;max-width:100%}" +
+      ".ew-pic-box img.ew-pic{display:block;width:100%;max-width:100%;height:auto;margin:0;padding:0;border:0;box-sizing:border-box}" +
+      ".ew-pic-box .ew-pic-cap{display:block;margin-top:.3em;font-size:.85em;line-height:1.35;text-align:center}" +
+      ".pic-mark{display:none}" +
+      ".pic-end{display:block;clear:both;height:0;overflow:hidden}" +
+      ".col-text:has(.ew-pic-box),[data-col-text]:has(.ew-pic-box){display:flow-root}" +
+      (picMarksEditingView()
+        ? "html .pic-mark{display:inline-block;width:3px;height:1.05em;margin:0 1px;vertical-align:text-bottom;background:#ffcf9e;border-radius:1px}" +
+          "html .pic-end{height:3px;margin:1px 0;background:#ffe3c4;border-radius:1px}" +
+          "html .ew-pic-box{cursor:context-menu}"
+        : "");
+    (document.head || document.documentElement).appendChild(st);
+  }
+  picStyleTag();
+  window.ewPicExpand = picExpand;
+  window.ewPicHit = picHit;
+  window.ewPicApply = picApply;
+  window.ewPicInfo = picInfo;
+  window.ewPicRemove = picRemove;
+  window.ewPicEnd = picEnd;
+  window.ewPicState = picState;
   window.ewRhmHit = function (ev) {
     var menu = ensureRefMenu();
     var link = linkAtEvent(ev);
@@ -3822,10 +5981,24 @@
     return removeAnyLookup();
   };
   window.ewRememberLookup = rememberLookupRange;
+  window.ewLookupMsg = "";
   window.ewTextLookup = function (raw) {
+    window.ewLookupMsg = "";
     var ref = parseChapter(String(raw || "").replace(/\s+/g, " ").trim());
-    if (!ref) return false;
-    return applyTextLookup(ref);
+    if (!ref) {
+      window.ewLookupMsg = "Type the ref first, e.g. Eph 1:4";
+      return false;
+    }
+    var done = applyTextLookup(ref);
+    if (!done) window.ewLookupMsg = "Select the words to link first.";
+    return done;
+  };
+  // 2 Dec 2026 (Sir): the popup menu used for picture columns asks this before it closes on New.
+  window.ewRhmCheck = function (act) {
+    if (act !== "new") return "";
+    var menu = ensureRefMenu();
+    var hit = menu._hit;
+    return hit && parseChapter(String(hit.text || "")) ? "" : "Select the ref in the text first, e.g. Eph 1:4, or type it in the box and use Ref Lookup.";
   };
   window.ewRhmAct = function (act) {
     if (act === "remove") return removeAnyLookup();
@@ -3895,4 +6068,443 @@
     document.addEventListener("ew-page-swap", fill);
     fill();
   })();
+})();
+
+
+/* Job 681 Part 3 (Sir, 16 Dec 2026 14:44-14:46): the description pop-up (#ew-text-modal, .ew-term) and the footnote
+   pop-up (#ew-chapter.ew-fn-pop) always sit on top of everything, including the menu (#ew-cp-col, z-index 80) and the
+   page (z-index 90 when in front), and are centred on the centre of the page content (.page-frame), not the window.
+   One shared helper, ewPopCentre(), positions both. Common Code: Romans and 10-Minute Stories alike. */
+(function () {
+  if (typeof window === "undefined" || window.ewJ681Pops) return;
+  window.ewJ681Pops = true;
+  var Z = 100000;
+  function addCss() {
+    if (document.getElementById("ew-j681-pop-css")) return;
+    var s = document.createElement("style");
+    s.id = "ew-j681-pop-css";
+    s.textContent = "#ew-text-modal,#ew-info-modal{z-index:" + Z + "!important}#ew-chapter.ew-fn-pop{z-index:" + (Z + 1) + "!important}#ew-ref-menu{z-index:" + (Z + 10) + "!important}.ew-j707-menu{z-index:" + (Z + 11) + "!important}";
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function pageCentreX() {
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var pf = document.querySelector(".page-frame");
+    if (!pf) return { x: vw / 2, vw: vw };
+    var r = pf.getBoundingClientRect();
+    var l = Math.max(0, r.left), rt = Math.min(vw, r.right);
+    if (!(rt - l > 50)) return { x: vw / 2, vw: vw };
+    return { x: (l + rt) / 2, vw: vw };
+  }
+  // Shared helper: returns the left edge (px) that centres a box of width w on the page, kept inside the window.
+  function ewPopCentre(w) {
+    var p = pageCentreX();
+    var left = p.x - w / 2;
+    var max = p.vw - w - 8;
+    if (left > max) left = max;
+    if (left < 8) left = Math.min(8, Math.max(0, (p.vw - w) / 2));
+    return left;
+  }
+  window.ewPopCentre = ewPopCentre;
+  function shown(el) {
+    return !!(el && !el.hidden && getComputedStyle(el).display !== "none");
+  }
+  var running = false;
+  function tick() {
+    var any = false;
+    var tm = document.getElementById("ew-text-modal");
+    if (tm && tm.classList.contains("open") && shown(tm)) {
+      var card = tm.querySelector(".ew-text-card");
+      if (card) {
+        var vw = document.documentElement.clientWidth || window.innerWidth;
+        var cw = card.offsetWidth;
+        var dx = Math.round(ewPopCentre(cw) - (vw - cw) / 2);
+        var want = dx ? "translateX(" + dx + "px)" : "";
+        if (card.style.transform !== want) card.style.transform = want;
+      }
+      any = true;
+    }
+    var ch = document.getElementById("ew-chapter");
+    if (ch && ch.classList.contains("ew-fn-pop") && shown(ch)) {
+      var lw = Math.round(ewPopCentre(ch.offsetWidth)) + "px";
+      // Job 688 addition (Sir, 16 Dec 2026 16:05/18:02): the compact footnote box (Romans layout) carries translateX(-50%)
+      // from sizeFootnoteList(); with a page-centred left that pushed it half its width too far left. Clear it so the
+      // box centres on the content page (.page-frame), not the window, exactly like the large chapter box.
+      if (ch.style.getPropertyValue("transform") !== "none") ch.style.setProperty("transform", "none", "important");
+      if (ch.style.getPropertyValue("left") !== lw) ch.style.setProperty("left", lw, "important");
+      if (ch.style.getPropertyValue("right") !== "auto") ch.style.setProperty("right", "auto", "important");
+      any = true;
+    }
+    if (any) window.requestAnimationFrame(tick);
+    else running = false;
+  }
+  function kick() {
+    addCss();
+    if (running) return;
+    running = true;
+    window.requestAnimationFrame(tick);
+  }
+  function later() {
+    setTimeout(kick, 0);
+    setTimeout(kick, 250);
+    setTimeout(kick, 700);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addCss);
+  else addCss();
+  document.addEventListener("click", later, true);
+  document.addEventListener("keyup", later, true);
+  window.addEventListener("resize", kick);
+})();
+
+
+/* Job 684 (Sir, 16 Dec 2026 15:02): every Bible ref uses Arial (font-family: Arial, Helvetica, sans-serif): footnote markers and
+   numbers (.fn, .fn-mark, superscript .ew-refnum), the Bible reference text (a.ref, inline .ew-refinl), the Bible refs column
+   (.col-bibleref / .col-footnotes and the slide column .ew-refcol), and the ref text in the footnote pop-up
+   (#ew-chapter .ew-chapter-title). Common Code: Romans and 10-Minute Stories alike. Develop only (Sir, 15:03). */
+(function () {
+  if (typeof document === "undefined" || document.getElementById("ew-j684-ref-font")) return;
+  var A = "Arial, Helvetica, sans-serif";
+  var sels = [".fn", ".fn-mark", ".ew-refnum", "a.ref", ".ew-refinl", ".ew-refinl-ref",
+    ".col-bibleref", ".col-bibleref *", ".col-footnotes", ".col-footnotes *", ".col-bibleref-head",
+    ".ew-refcol", ".ew-refcol *", "#ew-chapter .ew-chapter-title", "#ew-chapter.ew-fn-pop .ew-chapter-title"];
+  var s = document.createElement("style");
+  s.id = "ew-j684-ref-font";
+  s.textContent = sels.map(function (x) { return "html " + x; }).join(",") + "{font-family:" + A + "!important}";
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+
+/* Job 685 (Sir, 16 Dec 2026 15:19): every footnote number (sup.ew-refnum, and the stored markers span.fn) stays attached to the
+   word before it, so it never wraps onto a line by itself. The Bible refs script puts a normal space in <span class="ew-refsp">
+   before each sup.ew-refnum; that space is a line-break opportunity. Here it becomes a no-break space, and a normal space
+   directly before a marker becomes a no-break space too. Display only: the ew-refnum/ew-refsp nodes are never saved.
+   Common Code and the Builder preview (create-preview): Romans and 10-Minute Stories alike. Develop only. */
+(function () {
+  if (typeof document === "undefined" || window.ewJ685Glue) return;
+  window.ewJ685Glue = true;
+  var NB = "\u00a0";
+  function fixSpaceSpan(sp) {
+    if (sp && sp.nodeType === 1 && sp.classList && sp.classList.contains("ew-refsp") && /[ \t\n]/.test(sp.textContent || "")) {
+      sp.textContent = (sp.textContent || "").replace(/[ \t\n]+/g, NB);
+    }
+  }
+  function fixTextBefore(node) {
+    if (node && node.nodeType === 3 && /[ \t\n\u00a0]$/.test(node.nodeValue || "") && /[ \t\n]$/.test(node.nodeValue || "")) {
+      node.nodeValue = node.nodeValue.replace(/[ \t\n]+$/, NB);
+    }
+  }
+  function glue() {
+    var list = document.querySelectorAll("sup.ew-refnum, span.fn"), i;
+    for (i = 0; i < list.length; i++) {
+      var m = list[i], prev = m.previousSibling;
+      if (prev && prev.nodeType === 1 && prev.classList && prev.classList.contains("ew-refsp")) {
+        fixSpaceSpan(prev);
+        prev = prev.previousSibling;
+      }
+      fixTextBefore(prev);
+      if (m.classList.contains("fn") && m.parentNode && m.parentNode.classList && m.parentNode.classList.contains("fn-keep")) {
+        fixTextBefore(m.parentNode.previousSibling);
+      }
+    }
+  }
+  var queued = false;
+  function soon() {
+    if (queued) return;
+    queued = true;
+    setTimeout(function () { queued = false; try { glue(); } catch (e) {} }, 30);
+  }
+  function start() {
+    glue();
+    setTimeout(glue, 300);
+    setTimeout(glue, 1200);
+    try {
+      new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    document.addEventListener("click", soon, true);
+    document.addEventListener("ew-page-swap", soon);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+  window.addEventListener("load", soon);
+})();
+
+// ---- Job 716 (Sir, 17 Dec 2026): element labels in the Develop view. When the Labels toggle (next to Format) is on,
+// every section, heading, row and column shows a label above it: dark orange, Arial, no border, no background.
+// All labels are drawn at once (not only those on screen). Labels are CSS ::before text from a data attribute, so
+// nothing is added to the page text and nothing is saved.
+(function () {
+  if (window.__ewJ716) return;
+  window.__ewJ716 = true;
+  var ATTR = "data-ew-j716";
+  function isOn() { try { return localStorage.getItem("ew-j716-labels") === "1"; } catch (e) { return false; } }
+  function style() {
+    if (document.getElementById("ew-j716-style")) return;
+    var st = document.createElement("style");
+    st.id = "ew-j716-style";
+    st.textContent =
+      "html.ew-j716-on [" + ATTR + "]::before{content:attr(" + ATTR + ");display:block;font-family:Arial,Helvetica,sans-serif;" +
+      "font-size:12px;font-weight:700;font-style:normal;line-height:1.25;letter-spacing:0;text-transform:none;text-align:left;" +
+      "color:#b34700;background:none;border:0;margin:0 0 2px 0;padding:0;pointer-events:none;user-select:none;-webkit-user-select:none}";
+    st.textContent +=
+      "html.ew-j716-on #ew-contents-pop .ew-cp-reps[" + ATTR + "]{flex-wrap:wrap}" +
+      "html.ew-j716-on #ew-contents-pop .ew-cp-reps[" + ATTR + "]::before{flex:0 0 100%;white-space:nowrap}" +
+      "html.ew-j716-on #ew-contents-pop label.ew-pop-live[" + ATTR + "]::before{display:block;white-space:nowrap}"; // Job 719
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function colWord(c) {
+    var pic = !!(c.querySelector("img") || c.classList.contains("col-photo")); // Job 716a: any picture (col-pic or ew-pic)
+    var t = c.querySelector(".col-text");
+    var ti = c.querySelector(".col-title");
+    var txt = !!((t && t.textContent.trim()) || (ti && ti.textContent.trim()));
+    if (pic && txt) return "Picture text column";
+    if (pic) return "Picture column";
+    return "Text column";
+  }
+  function tag() {
+    var want = [];
+    function add(sel, word) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+        want.push([el, typeof word === "function" ? word(el) : word]);
+      });
+    }
+    add("h2.ew-sec-heading", "Section");
+    add("h2.edit-heading[data-heading]", "Heading");
+    add(".row-block[data-para]", "Row");
+    add(".col[data-col]", colWord);
+    add(".ew-refcol", "Bible ref column");
+    // Job 719 (Sir, 17 Dec 2026): every field in the contents pop-up gets its label, using the official field
+    // name, prefixed Website or Page to show where it is stored (website.json or pages.json).
+    var CP = "#ew-contents-pop ";
+    add(CP + ".ew-cp-reps", "Website title");
+    add(CP + "p.ew-cp-desc.ew-cp-tagline", "Website shortDesc");
+    add(CP + "p.ew-cp-desc:not(.ew-cp-tagline)", "Website longDesc");
+    add(CP + ".describe-line label.ew-pop-live", "Page live");
+    add(CP + ".describe-line > a", "Page title");
+    add(CP + ".describe-note", "Page shortDesc");
+    // Job 724 (Sir, 18 Dec 2026): section and heading labels inside the contents pop-up.
+    add(CP + ".ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-link, " + CP + ".ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-head", "Section tabName");
+    add(CP + ".ew-sm-toc .ew-page-toc-headings .ew-toc-link", "Heading name");
+    var keep = [];
+    want.forEach(function (w) {
+      if (w[1] && w[0].getAttribute(ATTR) !== w[1]) w[0].setAttribute(ATTR, w[1]);
+      keep.push(w[0]);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[" + ATTR + "]"), function (el) {
+      if (keep.indexOf(el) < 0) el.removeAttribute(ATTR);
+    });
+  }
+  var obs = null, timer = null;
+  function apply() {
+    var on = isOn();
+    document.documentElement.classList.toggle("ew-j716-on", on);
+    if (on) {
+      style();
+      tag();
+      if (!obs && window.MutationObserver && document.body) {
+        obs = new MutationObserver(function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { if (isOn()) tag(); }, 150);
+        });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    } else if (obs) {
+      obs.disconnect();
+      obs = null;
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    var m = ev.data;
+    if (m && m.type === "ew-j716-labels") apply();
+  });
+  window.addEventListener("storage", function (ev) { if (ev.key === "ew-j716-labels") apply(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+  setTimeout(apply, 600);
+})();
+// ---- end Job 716 ----
+
+// ---- Job 720 (Sir, 17 Dec 2026): the website long description (website.json longDesc, Builder state.description) shown in the
+// contents pop-up is edited in place in the Develop view by a single click (Job 720a, Sir 10:20: same as the short description). Enter or clicking away saves, Shift+Enter starts a new
+// line (each line is saved as one description bit), Escape puts back the old text. Develop view only (html carries data-ew-site-tagline).
+(function () {
+  if (window.__ewJ720) return;
+  window.__ewJ720 = true;
+  var de = document.documentElement;
+  if (!de.hasAttribute("data-ew-site-tagline")) return;
+  if (de.classList.contains("ew-view-only")) return;
+  var _ob = String(location.pathname || "").split("/").filter(Boolean)[0] || "";
+  if (_ob === "test" || _ob === "live") return;
+  try { if (window.parent && window.parent !== window) { var _pb = String(window.parent.location.pathname || "").split("/").filter(Boolean)[0] || ""; if (_pb === "test" || _pb === "live") return; } } catch (e) {}
+  var _cm = String(document.cookie || "").match(/(?:^|;\s*)ew-env=([^;]+)/);
+  if (_cm && (_cm[1] === "test" || _cm[1] === "live")) return;
+  var SEL = "#ew-contents-pop p.ew-cp-desc:not(.ew-cp-tagline)";
+  var cur = null, before = "", cancel = false;
+  function fld(n) { return n && n.closest ? n.closest(SEL) : null; }
+  function tell(msg) { try { window.parent.postMessage(msg, "*"); } catch (e) {} }
+  function txt(el) { return String(el.innerText || "").replace(/\r/g, "").replace(/\s+$/, ""); }
+  function style() {
+    if (document.getElementById("ew-j720-style")) return;
+    var st = document.createElement("style");
+    st.id = "ew-j720-style";
+    st.textContent = SEL + ".ew-j720-editing{outline:2px dashed #d08a00;outline-offset:2px;cursor:text}";
+    (document.head || de).appendChild(st);
+  }
+  function start(el) {
+    if (cur === el) return;
+    style();
+    cur = el; before = txt(el); cancel = false;
+    el.setAttribute("contenteditable", "true");
+    el.setAttribute("spellcheck", "true");
+    el.classList.add("ew-j720-editing");
+    el.focus();
+  }
+  function finish(el) {
+    if (cur !== el) return;
+    cur = null;
+    el.removeAttribute("contenteditable");
+    el.classList.remove("ew-j720-editing");
+    if (cancel) { el.textContent = before; return; }
+    var t = txt(el);
+    if (t === before) return;
+    de.setAttribute("data-ew-site-long", t.replace(/\s+/g, " ").trim());
+    if (de.hasAttribute("data-ew-site-desc")) de.setAttribute("data-ew-site-desc", t.replace(/\s+/g, " ").trim());
+    tell({ type: "j720-site-desc", text: t, leave: true });
+  }
+  document.addEventListener("click", function (ev) { // Job 720a: one click goes straight into editing
+    var el = fld(ev.target);
+    if (el) start(el);
+  }, true);
+  document.addEventListener("keydown", function (ev) {
+    var el = fld(ev.target);
+    if (!el || el !== cur) return;
+    if (ev.key === "Escape") { ev.preventDefault(); cancel = true; el.blur(); }
+    else if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); el.blur(); }
+    else if (ev.key === "Enter" && ev.shiftKey) { ev.preventDefault(); document.execCommand("insertLineBreak"); }
+    ev.stopPropagation();
+  }, true);
+  document.addEventListener("paste", function (ev) {
+    var el = fld(ev.target);
+    if (!el || el !== cur) return;
+    ev.preventDefault();
+    var t = (ev.clipboardData || window.clipboardData).getData("text/plain") || "";
+    document.execCommand("insertText", false, t);
+  }, true);
+  document.addEventListener("focusout", function (ev) {
+    var el = fld(ev.target);
+    if (el) finish(el);
+  }, true);
+  // Job 720: a pop-up title tells the writer how to edit
+  if (window.MutationObserver) new MutationObserver(function () {
+    var el = document.querySelector(SEL);
+    if (el && !el.title) el.title = "Website description (longDesc): click to edit, Enter or click away saves, Escape cancels";
+  }).observe(de, { subtree: true, childList: true });
+})();
+// ---- end Job 720 ----
+
+/* Job 883: Shared YouTube chapter-seeking & active-chapter highlighting (inert on pages without .ew-yt-wrap iframe). */
+(function(){
+  if (window.__ewYtChaptersBound) return;
+  window.__ewYtChaptersBound = true;
+  function init(){
+    var iframe = document.querySelector('.ew-yt-wrap iframe');
+    if (!iframe) return;
+    var src = iframe.getAttribute('src') || '';
+    var m = src.match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/);
+    if (!m) return;
+    var videoId = m[1];
+    if (!iframe.id) iframe.id = 'ew-yt-player-' + videoId;
+    var links = [];
+    document.querySelectorAll('a[href]').forEach(function(a){
+      var h = a.getAttribute('href') || '';
+      var hm = h.match(/youtube\.com\/watch\?[^#]*v=([A-Za-z0-9_-]{11})[^#]*[&?]t=(\d+)s?/);
+      if (hm && hm[1] === videoId) {
+        links.push({ el: a, sec: parseInt(hm[2], 10) || 0 });
+      }
+    });
+    if (!links.length) return;
+    links.sort(function(a, b){ return a.sec - b.sec; });
+    var player = null, ready = false, pendingSeek = null, timer = null;
+    function setActive(sec){
+      var active = null;
+      for (var i = 0; i < links.length; i++){
+        if (sec >= links[i].sec) active = links[i];
+      }
+      for (var j = 0; j < links.length; j++){
+        var node = links[j].el;
+        if (links[j] === active) {
+          node.style.fontWeight = '700';
+          node.setAttribute('aria-current', 'true');
+        } else {
+          node.style.fontWeight = '';
+          node.removeAttribute('aria-current');
+        }
+      }
+    }
+    function startPoll(){
+      if (timer) return;
+      timer = setInterval(function(){
+        if (!player || !ready || typeof player.getCurrentTime !== 'function') return;
+        try { setActive(player.getCurrentTime()); } catch(e) {}
+      }, 1000);
+    }
+    function stopPoll(){
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function bindPlayer(){
+      if (player || !window.YT || !window.YT.Player) return;
+      try {
+        player = new window.YT.Player(iframe.id, {
+          events: {
+            onReady: function(){
+              ready = true;
+              if (pendingSeek !== null) {
+                try { player.seekTo(pendingSeek, true); player.playVideo(); setActive(pendingSeek); } catch(e) {}
+                pendingSeek = null;
+              }
+            },
+            onStateChange: function(ev){
+              if (window.YT && window.YT.PlayerState && ev.data === window.YT.PlayerState.PLAYING) startPoll();
+              else stopPoll();
+            }
+          }
+        });
+      } catch(e) {}
+    }
+    links.forEach(function(item){
+      item.el.addEventListener('click', function(ev){
+        if (player && ready && typeof player.seekTo === 'function') {
+          ev.preventDefault();
+          try {
+            player.seekTo(item.sec, true);
+            player.playVideo();
+            setActive(item.sec);
+            iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch(e) {
+            window.location.href = item.el.href;
+          }
+        } else if (window.YT && window.YT.Player) {
+          ev.preventDefault();
+          pendingSeek = item.sec;
+          bindPlayer();
+          iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
+    if (window.YT && window.YT.Player) {
+      bindPlayer();
+    } else {
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){
+        if (typeof prev === 'function') { try { prev(); } catch(e) {} }
+        bindPlayer();
+      };
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
