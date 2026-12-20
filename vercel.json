@@ -23,121 +23,6 @@
   ],
   "redirects": [
     {
-      "source": "/10-Minute-Stories/5-wickedness-is-to-be-wiped-out.html",
-      "destination": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/10-Minute-Stories/5-wickedness-is-wiped-out.html",
-      "destination": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/10-Minute-Stories/5-what-did-god-have-in-mind.html",
-      "destination": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/10-Minute-Stories/6-jesus-takes-the-crown-that-adam-lost.html",
-      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/10-Minute-Stories/6-jesus-took-the-crown-that-adam-lost.html",
-      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/10-Minute-Stories/6-from-the-fall-to-the-kingdom.html",
-      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/10-Minute-Stories/6-jesus-has-the-crown-that-adam-lost.html",
-      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/10-Minute-Stories/6-jesus-is-taking-back-what-adam-lost.html",
-      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/10-Minute-Stories/6-what-changed-at-the-resurrection.html",
-      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/3-chapter-4.html",
-      "destination": "/Romans/2-chapter-4.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/2-chapter-4-v2.html",
-      "destination": "/Romans/2-chapter-4.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/4-chapter-5.html",
-      "destination": "/Romans/3-chapter-5.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/1-introduction.html",
-      "destination": "/Romans/",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/2-chapter-1.html",
-      "destination": "/Romans/",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/3-chapter-2.html",
-      "destination": "/Romans/1-chapter-2.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/4-chapter-4.html",
-      "destination": "/Romans/2-chapter-4.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/5-chapter-5.html",
-      "destination": "/Romans/3-chapter-5.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/introduction.html",
-      "destination": "/Romans/",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/chapter-1.html",
-      "destination": "/Romans/",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/chapter-2.html",
-      "destination": "/Romans/1-chapter-2.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/chapter-4.html",
-      "destination": "/Romans/2-chapter-4.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/4-chapter-four-v3.html",
-      "destination": "/Romans/2-chapter-4.html",
-      "statusCode": 301
-    },
-    {
-      "source": "/Romans/5-audio-slideshow.html",
-      "destination": "/Romans/2-chapter-4.html",
-      "statusCode": 301
-    },
-    {
       "source": "/:s((?:(?!10-Minute-Stories(?:/|$))10-[Mm][Ii][Nn][Uu][Tt][Ee]-[Ss][Tt][Oo][Rr][Ii][Ee][Ss])|(?:[Tt][Ee][Nn]-[Mm][Ii][Nn][Uu][Tt][Ee]-[Ss][Tt][Oo][Rr][Ii][Ee][Ss]))",
       "has": [
         {
@@ -820,15 +705,134 @@
       "permanent": true
     },
     {
-      "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl|Admin)[^/.]+)",
+      "source": "/10-Minute-Stories/5-wickedness-is-to-be-wiped-out.html",
+      "destination": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-Minute-Stories/5-wickedness-is-wiped-out.html",
+      "destination": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-Minute-Stories/5-what-did-god-have-in-mind.html",
+      "destination": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-Minute-Stories/6-jesus-takes-the-crown-that-adam-lost.html",
+      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-Minute-Stories/6-jesus-took-the-crown-that-adam-lost.html",
+      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-Minute-Stories/6-from-the-fall-to-the-kingdom.html",
+      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-Minute-Stories/6-jesus-has-the-crown-that-adam-lost.html",
+      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-Minute-Stories/6-jesus-is-taking-back-what-adam-lost.html",
+      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-Minute-Stories/6-what-changed-at-the-resurrection.html",
+      "destination": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/3-chapter-4.html",
+      "destination": "/Romans/2-chapter-4.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/2-chapter-4-v2.html",
+      "destination": "/Romans/2-chapter-4.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/4-chapter-5.html",
+      "destination": "/Romans/3-chapter-5.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/1-introduction.html",
+      "destination": "/Romans/",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/2-chapter-1.html",
+      "destination": "/Romans/",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/3-chapter-2.html",
+      "destination": "/Romans/1-chapter-2.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/4-chapter-4.html",
+      "destination": "/Romans/2-chapter-4.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/5-chapter-5.html",
+      "destination": "/Romans/3-chapter-5.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/introduction.html",
+      "destination": "/Romans/",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/chapter-1.html",
+      "destination": "/Romans/",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/chapter-2.html",
+      "destination": "/Romans/1-chapter-2.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/chapter-4.html",
+      "destination": "/Romans/2-chapter-4.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/4-chapter-four-v3.html",
+      "destination": "/Romans/2-chapter-4.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/Romans/5-audio-slideshow.html",
+      "destination": "/Romans/2-chapter-4.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl|Admin|admin)[^/.]+)",
       "destination": "/:site/",
       "permanent": false
     }
   ],
   "rewrites": [
     {
-      "source": "/Admin",
-      "destination": "/Admin.html"
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/index.html"
     },
     {
       "source": "/bible",

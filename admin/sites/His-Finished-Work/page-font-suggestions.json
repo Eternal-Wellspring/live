@@ -1,0 +1,19 @@
+{
+ "note": "Display-only suggestions for the Websites page Page fonts table (job 69, 23 Nov 2026). A page is listed only if every visible text element on its Develop page computes to one font family and it has no page font saved. Nothing here is saved to the page; choosing the font in the table saves it as normal.",
+ "checked": "2026-11-23 16:22 GMT",
+ "pages": {
+  "949": "Arial, Helvetica, sans-serif",
+  "76": "Arial, Helvetica, sans-serif",
+  "91": "Arial, Helvetica, sans-serif",
+  "106": "Arial, Helvetica, sans-serif",
+  "663": "Arial, Helvetica, sans-serif",
+  "136": "Arial, Helvetica, sans-serif",
+  "151": "Arial, Helvetica, sans-serif",
+  "693": "Arial, Helvetica, sans-serif",
+  "709": "Arial, Helvetica, sans-serif",
+  "725": "Arial, Helvetica, sans-serif",
+  "208": "Arial, Helvetica, sans-serif",
+  "223": "Arial, Helvetica, sans-serif",
+  "238": "Arial, Helvetica, sans-serif"
+ }
+}

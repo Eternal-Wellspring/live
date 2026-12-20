@@ -1,0 +1,30 @@
+{
+  "topic": {
+    "title": "Topic",
+    "items": ["Edit", "Add a ref", "Add Topic", "Out a level", "In a level", "Move all references", "Delete"]
+  },
+  "addTopic": {
+    "title": "Add Topic",
+    "items": ["Same level", "One below"]
+  },
+  "ref": {
+    "title": "Ref",
+    "items": ["Edit", "Add a ref", "Add a sub-ref", "Delete", "Move"]
+  },
+  "refsBox": {
+    "title": "Refs",
+    "items": ["Add a ref"]
+  },
+  "description": {
+    "title": "Description",
+    "items": ["Edit"]
+  },
+  "twoMore": {
+    "title": "Two more?",
+    "items": ["Yes", "No"]
+  },
+  "join": {
+    "title": "Join?",
+    "items": ["Yes", "No"]
+  }
+}

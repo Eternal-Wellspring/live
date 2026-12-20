@@ -1,0 +1,345 @@
+{
+  "sites": [
+    {
+      "folder": "10-Minute-Stories",
+      "name": "10 Minute Stories",
+      "tagline": "Genesis to Revelation Narratives",
+      "description": "<span class=\"bit\">The God who gave His Son so that all could come home. This website tells that story from different perspectives. Each readable in ten minutes or less.</span>",
+      "category": "General",
+      "contents": [],
+      "showOnWeb": true,
+      "href": "/admin/sites/10-Minute-Stories/",
+      "stories": [
+        {
+          "title": "Paradise of God: Restored",
+          "note": "God dwelt with Mankind until they rebelled. He will dwell in Paradise with us again.",
+          "href": "/admin/sites/10-Minute-Stories/1-paradise-of-god-restored.html",
+          "onLive": true
+        },
+        {
+          "title": "Sons of God: Family of Yahweh",
+          "note": "Creation is waiting for God's sons to reign over the nations.",
+          "href": "/admin/sites/10-Minute-Stories/2-sons-of-god-family-of-yahweh.html",
+          "onLive": true
+        },
+        {
+          "title": "Feasts of God: Timing of Yahweh",
+          "note": "The 8 Feasts of Yahweh prophesy the Day of Yahweh, God Almighty",
+          "href": "/admin/sites/10-Minute-Stories/3-feasts-of-god-timing-of-yahweh.html",
+          "onLive": true
+        },
+        {
+          "title": "The Kingdom of God: Fall and Rise",
+          "note": "God's Kingdom: Lost and Restored - What fell down will be raised up.",
+          "href": "/admin/sites/10-Minute-Stories/4-the-kingdom-of-god-fall-and-rise.html",
+          "onLive": true
+        },
+        {
+          "title": "All Wickedness is Destroyed!",
+          "note": "As prophesied in Genesis, Wickedness is destroyed after Jesus brings 1,000 years of Justice and Peace.",
+          "href": "/admin/sites/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
+          "onLive": true
+        },
+        {
+          "title": "Abraham Inherits the World",
+          "note": "Yahweh chooses Abraham to father His nation from which his seed reigns over the world.",
+          "href": "/admin/sites/10-Minute-Stories/6-abraham-inherits-the-world.html",
+          "onLive": true
+        },
+        {
+          "title": "About",
+          "note": "",
+          "href": "/admin/sites/10-Minute-Stories/about.html",
+          "onLive": true
+        }
+      ],
+      "showOnLive": true,
+      "showOnTest": true
+    },
+    {
+      "folder": "His-Finished-Work",
+      "name": "His Finished Work",
+      "tagline": "Jesus’ work is not finished; His Kingdom has still to come.  Read the plan that is written in the Word of God.",
+      "description": "<span class=\"bit\">The story of God’s plan from Genesis to Revelation. As you read, scriptures are a click away.</span>",
+      "category": "Bible Narratives",
+      "contents": [],
+      "showOnWeb": true,
+      "href": "/admin/sites/His-Finished-Work/",
+      "stories": [
+        {
+          "title": "Before You Browse",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/1-before-you-browse.html",
+          "onLive": true
+        },
+        {
+          "title": "Content Summary",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/2-content-summary.html",
+          "onLive": true
+        },
+        {
+          "title": "1. Before Creation",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/3-1-before-creation.html",
+          "onLive": true
+        },
+        {
+          "title": "2. God’s Word Creates",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/4-2-god-s-word-creates.html",
+          "onLive": true
+        },
+        {
+          "title": "3. Mankind Rebels",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/5-3-mankind-rebels.html",
+          "onLive": true
+        },
+        {
+          "title": "4. Yahweh’s 10 Words",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/6-4-yahweh-s-10-words.html",
+          "onLive": true
+        },
+        {
+          "title": "5. Son of God and of Man",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/7-5-son-of-god-and-of-man.html",
+          "onLive": true
+        },
+        {
+          "title": "6. The Statue & the Stone",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/8-6-the-statue-the-stone.html",
+          "onLive": true
+        },
+        {
+          "title": "7. Tribulation and Wrath",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/9-7-tribulation-and-wrath.html",
+          "onLive": true
+        },
+        {
+          "title": "8. The Gospel of the Kingdom",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/10-8-the-gospel-of-the-kingdom.html",
+          "onLive": true
+        },
+        {
+          "title": "9. The Word is Worthy",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/11-9-the-word-is-worthy.html",
+          "onLive": true
+        },
+        {
+          "title": "10. The Word Conquers",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/12-10-the-word-conquers.html",
+          "onLive": true
+        },
+        {
+          "title": "11. The Kingdom Comes",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/13-11-the-kingdom-comes.html",
+          "onLive": true
+        },
+        {
+          "title": "12. Eternity",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/14-12-eternity.html",
+          "onLive": true
+        },
+        {
+          "title": "About",
+          "note": "",
+          "href": "/admin/sites/His-Finished-Work/about.html",
+          "onLive": true
+        }
+      ],
+      "showOnLive": true,
+      "showOnTest": true
+    },
+    {
+      "folder": "Romans",
+      "name": "Romans Bible Studies",
+      "tagline": "Reflections on Romans",
+      "description": "<span class=\"bit\"><br></span>",
+      "category": "Bible Book Studies",
+      "contents": [],
+      "showOnWeb": true,
+      "href": "/admin/sites/Romans/",
+      "stories": [
+        {
+          "title": "Romans Introduction",
+          "note": "God's Righteousness Revealed",
+          "href": "/admin/sites/Romans/romans-introduction.html",
+          "onLive": true
+        },
+        {
+          "title": "Romans 1",
+          "note": "Paul's message to the Romans and when people reject Yahweh",
+          "href": "/admin/sites/Romans/romans-1.html",
+          "onLive": true
+        },
+        {
+          "title": "Romans 2",
+          "note": "Judgement: God's and Man's",
+          "href": "/admin/sites/Romans/romans-2.html",
+          "onLive": true
+        },
+        {
+          "title": "Romans 4",
+          "note": "The Promise of Life",
+          "href": "/admin/sites/Romans/romans-4.html",
+          "onLive": true
+        },
+        {
+          "title": "Romans 5",
+          "note": "Triumph of Grace over Death",
+          "href": "/admin/sites/Romans/romans-5.html",
+          "onLive": true
+        },
+        {
+          "title": "About",
+          "note": "",
+          "href": "/admin/sites/Romans/about.html",
+          "onLive": true
+        }
+      ],
+      "showOnLive": true,
+      "showOnTest": true
+    },
+    {
+      "folder": "Scripture-Narratives",
+      "name": "Scripture Narratives",
+      "tagline": "Scripture for Biblical Narratives",
+      "description": "<span class=\"bit\">Find the scriptures relating to key events in History and Prophesied Events</span>",
+      "category": "General",
+      "contents": [],
+      "showOnWeb": true,
+      "href": "/admin/sites/Scripture-Narratives/",
+      "stories": [],
+      "showOnLive": true,
+      "showOnTest": true
+    },
+    {
+      "folder": "Videos",
+      "name": "Videos",
+      "tagline": "Kingdom of God music videos",
+      "description": "Music videos by John Wellspring presenting the Bible story from the Messiah’s return to eternity.",
+      "category": "Videos",
+      "contents": [],
+      "showOnWeb": true,
+      "href": "/admin/sites/Videos/",
+      "stories": [
+        {
+          "title": "King of kings and Lord of lords",
+          "note": "",
+          "href": "/admin/sites/Videos/king-of-kings-and-lord-of-lords.html",
+          "onLive": true
+        },
+        {
+          "title": "A Thousand Years of Righteous Days",
+          "note": "",
+          "href": "/admin/sites/Videos/a-thousand-years-of-righteous-days.html",
+          "onLive": true
+        },
+        {
+          "title": "From the Cross to Eternity",
+          "note": "",
+          "href": "/admin/sites/Videos/from-the-cross-to-eternity.html",
+          "onLive": true
+        },
+        {
+          "title": "About",
+          "note": "",
+          "href": "/admin/sites/Videos/about.html",
+          "onLive": true
+        }
+      ],
+      "showOnLive": false,
+      "showOnTest": true
+    },
+    {
+      "folder": "Waiting-for-the-sons-of-God",
+      "name": "Waiting for the sons of God",
+      "tagline": "Creation is waiting for you.",
+      "description": "<span class=\"bit\">The story of what is happening behind the scenes of Creation - from Genesis to Revelation.</span><span class=\"bit\">Understand passages that were a little strange instead of passing over them. You will see and understand the Bible like you never did before.</span><span class=\"bit\">As you read this story, the Word of God will open up next to it with a single click or tap.</span>",
+      "category": "Bible Narratives",
+      "contents": [],
+      "showOnWeb": true,
+      "href": "/admin/sites/Waiting-for-the-sons-of-God/",
+      "stories": [
+        {
+          "title": "God's heavenly and earthly sons",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/1-god-s-heavenly-and-earthly-sons.html",
+          "onLive": true
+        },
+        {
+          "title": "Eden: the Serpent and Adam Rebel",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/2-eden-the-serpent-and-adam-rebel.html",
+          "onLive": true
+        },
+        {
+          "title": "Flood: the sons of God Rebel",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/3-flood-the-sons-of-god-rebel.html",
+          "onLive": true
+        },
+        {
+          "title": "Babel: All Nations Rebel",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/4-babel-all-nations-rebel.html",
+          "onLive": true
+        },
+        {
+          "title": "God creates His own Nation - Israel",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/5-god-creates-his-own-nation-israel.html",
+          "onLive": true
+        },
+        {
+          "title": "Israel is Evicted",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/6-israel-is-evicted.html",
+          "onLive": true
+        },
+        {
+          "title": "God's Word is made flesh",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/7-god-s-word-is-made-flesh.html",
+          "onLive": true
+        },
+        {
+          "title": "God adopts Children of Faith",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/8-god-adopts-children-of-faith.html",
+          "onLive": true
+        },
+        {
+          "title": "Sons of God reign over Creation",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/9-sons-of-god-reign-over-creation.html",
+          "onLive": true
+        },
+        {
+          "title": "Yahweh dwells with His Families",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/10-yahweh-dwells-with-his-families.html",
+          "onLive": true
+        },
+        {
+          "title": "About",
+          "note": "",
+          "href": "/admin/sites/Waiting-for-the-sons-of-God/about.html",
+          "onLive": true
+        }
+      ],
+      "showOnLive": true,
+      "showOnTest": true
+    }
+  ]
+}

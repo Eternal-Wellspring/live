@@ -1,0 +1,55 @@
+{
+  "title": "10 Minute Stories",
+  "shortDesc": "Genesis to Revelation Narratives",
+  "longDesc": "<span class=\"bit\">The God who gave His Son so that all could come home. This website tells that story from different perspectives. Each readable in ten minutes or less.</span>",
+  "folder": "10-Minute-Stories",
+  "icon": "",
+  "iconAlt": "",
+  "sharePicture": "",
+  "shareAlt": "",
+  "searchTitle": "Overarching Narratives",
+  "searchDescription": "",
+  "keyPhrases": "",
+  "category": "General",
+  "showOnTest": true,
+  "live": true,
+  "numberContents": false,
+  "showOnWeb": true,
+  "editedAt": 1797634716778,
+  "homeType": "describe",
+  "tabsContentsLeft": true,
+  "defaultFont": "Georgia, serif",
+  "formatFonts": {
+    "infoPopup": {
+      "9": {
+        "font": "Georgia, serif",
+        "titleFont": "Georgia, serif"
+      }
+    },
+    "popup": {
+      "10": {
+        "font": "Georgia, serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "textPopup": {
+      "11": {
+        "font": "Georgia, serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      }
+    }
+  },
+  "lineHeight": "1.3",
+  "pageColour": "white",
+  "maxWidth": "1000",
+  "windowColour": "white",
+  "textColour": "black",
+  "defaultsPerPage": true,
+  "menuButtonLabel": "Stories",
+  "noTabs": true,
+  "singleMenu": true,
+  "bibleRefFixedSetting": false,
+  "fontSizePickList": true,
+  "bibleRefsDefaultOn": false
+}

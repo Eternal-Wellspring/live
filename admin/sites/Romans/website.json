@@ -1,0 +1,82 @@
+{
+  "name": "Romans Bible Studies",
+  "tagline": "Reflections on Romans",
+  "description": "<span class=\"bit\"><br></span>",
+  "category": "Bible Book Studies",
+  "showOnTest": true,
+  "showOnLive": true,
+  "folder": "Romans",
+  "icon": "",
+  "iconAlt": "",
+  "sharePicture": "",
+  "shareAlt": "",
+  "searchTitle": "",
+  "searchDescription": "",
+  "keyPhrases": "",
+  "editedAt": 1797271992374,
+  "numberContents": false,
+  "showFootnotesSection": true,
+  "showSettingsBox": false,
+  "showOnWeb": true,
+  "homeType": "describe",
+  "formatFonts": {
+    "website": {
+      "2": {
+        "font": "Georgia, serif"
+      }
+    },
+    "infoPopup": {
+      "9": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "popup": {
+      "10": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "textPopup": {
+      "11": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "pageTitle": {
+      "13": {
+        "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      }
+    },
+    "columnTitle": {
+      "45": {
+        "font": "Georgia, serif"
+      }
+    },
+    "column": {
+      "59": {
+        "font": "Georgia, serif"
+      }
+    },
+    "columnText": {
+      "59": {
+        "font": "Georgia, serif"
+      }
+    },
+    "subheading": {
+      "40": {
+        "font": "Georgia, serif"
+      }
+    },
+    "subheadingTitle": {
+      "33": {
+        "font": "Georgia, serif"
+      }
+    }
+  },
+  "menuButtonLabel": "Contents",
+  "defaultFont": "Arial, Helvetica, sans-serif",
+  "bibleRefFixedSetting": true,
+  "fontSizePickList": false
+}

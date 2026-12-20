@@ -1,0 +1,239 @@
+{
+  "_about": "Job 610 (Sir, 14 Dec 2026 08:12): the common Eternal Wellspring website format file. New set; the old formatLibrary in website.json is not changed. Values borrowed from what Romans and 10-Minute Stories share today. \"\" = not set (left for a unique format). Unique per-site formats go in formats.<key> = {name, basedOn: \"default\", sections: {only the differences}} and siteFormats maps a site folder to its format key; none are created yet.",
+  "version": 1,
+  "appliesTo": [
+    "Romans",
+    "10-Minute-Stories",
+    "His-Finished-Work",
+    "Waiting-for-the-sons-of-God"
+  ],
+  "default": "default",
+  "formats": {
+    "default": {
+      "name": "Default",
+      "sections": {
+        "page": {
+          "name": "Page",
+          "size": "18",
+          "bodyTextColour": "#1b3a4b",
+          "pageWidth": "1000",
+          "pageFrameMargin": "1.25rem",
+          "windowColour": "",
+          "pageColour": "",
+          "windowBorderWidth": "",
+          "windowBorderColor": "",
+          "font": "",
+          "textColour": "",
+          "lineHeight": "",
+          "contentArea": {
+            "size": "18",
+            "textColour": "#1b3a4b",
+            "maxWidth": "1000",
+            "margin": "1.25rem"
+          },
+          "buttons": {
+            "_about": "Page-tier buttons (inside the page area). Colours come from the one website colour set in the Buttons section.",
+            "bibleRefsButton": {
+              "colourSet": "menu",
+              "height": "28px",
+              "border": "1px solid, same colour as the button",
+              "radius": "6px",
+              "shadow": "0 1px 3px rgba(0,0,0,0.3)",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "font": ""
+            },
+            "settingsSizeButtons": {
+              "colourSet": "",
+              "font": ""
+            }
+          }
+        },
+        "popup": {
+          "name": "Pop-up",
+          "background": "#f6f7eb",
+          "textColour": "#1b3a4b",
+          "fontSize": "16px",
+          "lineHeight": "1.45",
+          "width": "22rem",
+          "maxWidth": "min(85vw, 600px)",
+          "rightBorder": "1px solid #c5d0d4",
+          "shadow": "4px 0 16px rgba(0,0,0,.12)",
+          "headBackground": "#f6f7eb",
+          "headBottomBorder": "1px solid #c5d0d4",
+          "titleColour": "#005eb8",
+          "titleSize": "1.05rem",
+          "titleWeight": "700",
+          "linkColour": "#005eb8",
+          "currentLink": {
+            "weight": "700",
+            "colour": "#005eb8",
+            "background": "#e7ead8",
+            "radius": "3px"
+          },
+          "closeX": {
+            "size": "24px",
+            "border": "1px solid #333",
+            "radius": "3px",
+            "background": "transparent",
+            "colour": "#000",
+            "font": "Arial 20px"
+          },
+          "dim": "rgba(0,0,0,.25)",
+          "settingsCard": {
+            "background": "#ffffff",
+            "radius": "6px",
+            "shadow": "0 16px 40px rgba(0,0,0,.28)"
+          },
+          "popup": {
+            "background": "#ffffff",
+            "colour": "#1b3a4b",
+            "border": "1px #d5dee2",
+            "titleSize": "18",
+            "titleColor": "#005eb8",
+            "titleBold": true,
+            "padding": "12",
+            "lineHeight": "1.45",
+            "paraGap": "6"
+          },
+          "infoPopup": {
+            "background": "#f6f7eb",
+            "colour": "#333333",
+            "border": "2px #0058B0",
+            "titleColor": "#0058B0",
+            "titleUnderline": true
+          },
+          "textPopup": {
+            "background": "#f6f7eb",
+            "colour": "#005eb8",
+            "border": "2px #0058B0",
+            "bodyColour": "#333333"
+          },
+          "font": ""
+        },
+        "burger": {
+          "name": "Burger",
+          "font": "Arial, Helvetica, sans-serif",
+          "fontSize": "16px",
+          "button": {
+            "size": "2.2rem",
+            "border": "1px solid",
+            "radius": "6px",
+            "background": "#166534"
+          },
+          "bars": {
+            "colour": "#fff",
+            "width": "1.15rem",
+            "height": "2px",
+            "radius": "1px"
+          },
+          "focusOutline": "3px solid #1f6f78, offset 2px",
+          "menu": {
+            "background": "#fff",
+            "border": "1px solid #9aa8ae",
+            "radius": "6px",
+            "shadow": "0 8px 22px rgba(0,0,0,.22)"
+          },
+          "items": {
+            "font": "Arial",
+            "weight": "700",
+            "size": "16px",
+            "colour": "#1b3a4b",
+            "background": "#fff",
+            "padding": "0.6rem 1rem",
+            "hoverBackground": "#e7ead8"
+          },
+          "menuEntry": {
+            "font": "Georgia, serif",
+            "size": "16px",
+            "weight": "400",
+            "colour": "#fff",
+            "background": "#166534",
+            "border": "1px solid",
+            "radius": "6px"
+          }
+        },
+        "buttons": {
+          "name": "Buttons",
+          "_about": "Cross-section: one colour set for the whole website; every button label lives here (labels), keyed by its official name.",
+          "colours": {
+            "menu": "#166534",
+            "contents": "#006d8f",
+            "text": "#fff",
+            "focusOutline": "3px solid #1f6f78, offset 2px"
+          },
+          "height": "28px",
+          "border": "1px solid, same colour as the button",
+          "radius": "6px",
+          "shadow": "0 1px 3px rgba(0,0,0,0.3)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "sidePadExtra": "5px",
+          "font": "",
+          "labels": {
+            "menuButtonLabel": "Contents",
+            "contentsButtonLabel": "Contents",
+            "bibleRefsButtonLabel": "Bible Refs",
+            "burgerSettingsLabel": "Settings",
+            "burgerAboutLabel": "About",
+            "settingsCloseButtonLabel": "Close",
+            "settingsCloseXLabel": "✕",
+            "pageNarrowerButtonLabel": "−",
+            "pageWiderButtonLabel": "+",
+            "fontSmallerButtonLabel": "−",
+            "fontBiggerButtonLabel": "+"
+          }
+        },
+        "headerFooter": {
+          "name": "Header and Footer",
+          "headerPadding": "0.35rem 0",
+          "siteName": {
+            "size": "21px",
+            "colour": "#1f6f78",
+            "weight": "400"
+          },
+          "pageTitle": {
+            "size": "23px",
+            "colour": "#004d97",
+            "weight": "400"
+          },
+          "sectionLine": {
+            "size": "23px",
+            "colour": "#004d97",
+            "weight": "400"
+          },
+          "ewWords": {
+            "colour": "#005eb8",
+            "sizeTight": "15px",
+            "size": "22px"
+          },
+          "footerDate": {
+            "size": "11px",
+            "colour": "#667",
+            "padding": "5.6px 0 11.2px"
+          },
+          "bottomNavBorder": "1px solid #c5d0d4",
+          "headerBackground": "",
+          "bottomNavBackground": "",
+          "font": ""
+        }
+      }
+    }
+  },
+  "siteFormats": {},
+  "siteLabels": {
+    "_about": "Labels where the sites differ (the Default holds the field). Started from each site's website.json menuButtonLabel.",
+    "Romans": {
+      "menuButtonLabel": "Contents"
+    },
+    "10-Minute-Stories": {
+      "menuButtonLabel": "Contents"
+    },
+    "His-Finished-Work": {
+      "menuButtonLabel": "Contents"
+    },
+    "Waiting-for-the-sons-of-God": {
+      "menuButtonLabel": "Contents"
+    }
+  }
+}
