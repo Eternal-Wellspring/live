@@ -971,11 +971,11 @@
       "destination": "/sites/sons-of-god-arise/:path*"
     },
     {
-      "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl)[^/.]+)/",
+      "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl|admin)[^/.]+)/",
       "destination": "/sites/:site/index.html"
     },
     {
-      "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl)[^/.]+)/:path*",
+      "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl|admin)[^/.]+)/:path*",
       "destination": "/sites/:site/:path*"
     },
     {
