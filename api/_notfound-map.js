@@ -8,7 +8,7 @@ module.exports = {
   "10-minute-stories/5-all-wickedness-is-destroyed": "/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
   "10-minute-stories/6-abraham-inherits-the-world": "/10-Minute-Stories/6-abraham-inherits-the-world.html",
   "10-minute-stories/about": "/10-Minute-Stories/about.html",
-  "admin": "/Admin",
+  "admin": "/admin",
   "bible": "/bible",
   "eternalwellspring": "/EternalWellspring/",
   "his-finished-work": "/His-Finished-Work/",

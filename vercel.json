@@ -595,25 +595,25 @@
       "permanent": true
     },
     {
-      "source": "/:s((?!Admin(?:/|$))[Aa][Dd][Mm][Ii][Nn])",
+      "source": "/:s((?!admin(?:/|$))[Aa][Dd][Mm][Ii][Nn])",
       "has": [
         {
           "type": "host",
           "value": "^(www\\.)?eternalwellspring\\.com$"
         }
       ],
-      "destination": "/Admin",
+      "destination": "/admin",
       "permanent": true
     },
     {
-      "source": "/:s((?!Admin(?:/|$))[Aa][Dd][Mm][Ii][Nn])/",
+      "source": "/:s((?!admin(?:/|$))[Aa][Dd][Mm][Ii][Nn])/",
       "has": [
         {
           "type": "host",
           "value": "^(www\\.)?eternalwellspring\\.com$"
         }
       ],
-      "destination": "/Admin",
+      "destination": "/admin",
       "permanent": true
     },
     {
