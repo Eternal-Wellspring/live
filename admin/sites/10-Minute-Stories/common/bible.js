@@ -279,13 +279,13 @@
   function loadScripturesFile() {
     if (scripturesFile) return Promise.resolve(scripturesFile);
     var urls = [];
-    if (window.ewFolder) {
-      urls.push("/sites/" + encodeURIComponent(window.ewFolder) + "/scriptures.json");
-    }
     try {
       urls.push(new URL("scriptures.json", location.href).href);
     } catch (e) {}
     urls.push("scriptures.json");
+    if (window.ewFolder) {
+      urls.push("/sites/" + encodeURIComponent(window.ewFolder) + "/scriptures.json");
+    }
     function next(i) {
       if (i >= urls.length) {
         scripturesFile = { verses: [] };
@@ -6405,3 +6405,112 @@ function ewPicSplitBit(b, range) {
   }).observe(de, { subtree: true, childList: true });
 })();
 // ---- end Job 720 ----
+
+/* Job 883: Shared YouTube chapter-seeking & active-chapter highlighting (inert on pages without .ew-yt-wrap iframe). */
+(function(){
+  if (window.__ewYtChaptersBound) return;
+  window.__ewYtChaptersBound = true;
+  function init(){
+    var iframe = document.querySelector('.ew-yt-wrap iframe');
+    if (!iframe) return;
+    var src = iframe.getAttribute('src') || '';
+    var m = src.match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/);
+    if (!m) return;
+    var videoId = m[1];
+    if (!iframe.id) iframe.id = 'ew-yt-player-' + videoId;
+    var links = [];
+    document.querySelectorAll('a[href]').forEach(function(a){
+      var h = a.getAttribute('href') || '';
+      var hm = h.match(/youtube\.com\/watch\?[^#]*v=([A-Za-z0-9_-]{11})[^#]*[&?]t=(\d+)s?/);
+      if (hm && hm[1] === videoId) {
+        links.push({ el: a, sec: parseInt(hm[2], 10) || 0 });
+      }
+    });
+    if (!links.length) return;
+    links.sort(function(a, b){ return a.sec - b.sec; });
+    var player = null, ready = false, pendingSeek = null, timer = null;
+    function setActive(sec){
+      var active = null;
+      for (var i = 0; i < links.length; i++){
+        if (sec >= links[i].sec) active = links[i];
+      }
+      for (var j = 0; j < links.length; j++){
+        var node = links[j].el;
+        if (links[j] === active) {
+          node.style.fontWeight = '700';
+          node.setAttribute('aria-current', 'true');
+        } else {
+          node.style.fontWeight = '';
+          node.removeAttribute('aria-current');
+        }
+      }
+    }
+    function startPoll(){
+      if (timer) return;
+      timer = setInterval(function(){
+        if (!player || !ready || typeof player.getCurrentTime !== 'function') return;
+        try { setActive(player.getCurrentTime()); } catch(e) {}
+      }, 1000);
+    }
+    function stopPoll(){
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function bindPlayer(){
+      if (player || !window.YT || !window.YT.Player) return;
+      try {
+        player = new window.YT.Player(iframe.id, {
+          events: {
+            onReady: function(){
+              ready = true;
+              if (pendingSeek !== null) {
+                try { player.seekTo(pendingSeek, true); player.playVideo(); setActive(pendingSeek); } catch(e) {}
+                pendingSeek = null;
+              }
+            },
+            onStateChange: function(ev){
+              if (window.YT && window.YT.PlayerState && ev.data === window.YT.PlayerState.PLAYING) startPoll();
+              else stopPoll();
+            }
+          }
+        });
+      } catch(e) {}
+    }
+    links.forEach(function(item){
+      item.el.addEventListener('click', function(ev){
+        if (player && ready && typeof player.seekTo === 'function') {
+          ev.preventDefault();
+          try {
+            player.seekTo(item.sec, true);
+            player.playVideo();
+            setActive(item.sec);
+            iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch(e) {
+            window.location.href = item.el.href;
+          }
+        } else if (window.YT && window.YT.Player) {
+          ev.preventDefault();
+          pendingSeek = item.sec;
+          bindPlayer();
+          iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
+    if (window.YT && window.YT.Player) {
+      bindPlayer();
+    } else {
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){
+        if (typeof prev === 'function') { try { prev(); } catch(e) {} }
+        bindPlayer();
+      };
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

@@ -279,13 +279,13 @@
   function loadScripturesFile() {
     if (scripturesFile) return Promise.resolve(scripturesFile);
     var urls = [];
-    if (window.ewFolder) {
-      urls.push("/sites/" + encodeURIComponent(window.ewFolder) + "/scriptures.json");
-    }
     try {
       urls.push(new URL("scriptures.json", location.href).href);
     } catch (e) {}
     urls.push("scriptures.json");
+    if (window.ewFolder) {
+      urls.push("/sites/" + encodeURIComponent(window.ewFolder) + "/scriptures.json");
+    }
     function next(i) {
       if (i >= urls.length) {
         scripturesFile = { verses: [] };
