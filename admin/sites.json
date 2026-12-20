@@ -228,32 +228,35 @@
       "name": "Videos",
       "tagline": "Kingdom of God music videos",
       "description": "Music videos by John Wellspring presenting the Bible story from the Messiah’s return to eternity.",
-      "category": "Videos",
+      "category": "Video Teachings",
       "contents": [],
       "showOnWeb": true,
       "href": "/admin/sites/Videos/",
       "stories": [
         {
           "title": "King of kings and Lord of lords",
-          "note": "",
+          "note": "The Messiah returns as King of kings and Lord of lords to end the great Tribulation, reigns 1,000 years, and delivers the Kingdom to God.",
           "href": "/admin/sites/Videos/king-of-kings-and-lord-of-lords.html",
-          "onLive": true
+          "onLive": true,
+          "videoId": "c1VFVZKK5co"
         },
         {
           "title": "A Thousand Years of Righteous Days",
-          "note": "",
+          "note": "The Messiah returns with His resurrected believers, His enemies are destroyed, and 1,000 years of righteous days begin for Jew and Gentile.",
           "href": "/admin/sites/Videos/a-thousand-years-of-righteous-days.html",
-          "onLive": true
+          "onLive": true,
+          "videoId": "FC0VEv_ZQMc"
         },
         {
           "title": "From the Cross to Eternity",
-          "note": "",
+          "note": "A musical and visual scriptural meditation following the Son of Man through the Great Tribulation and the 1,000-year Kingdom into eternity.",
           "href": "/admin/sites/Videos/from-the-cross-to-eternity.html",
-          "onLive": true
+          "onLive": true,
+          "videoId": "4kVXZy55BD4"
         },
         {
           "title": "About",
-          "note": "",
+          "note": "About Eternal Wellspring Videos and official profiles of John Wellspring.",
           "href": "/admin/sites/Videos/about.html",
           "onLive": true
         }

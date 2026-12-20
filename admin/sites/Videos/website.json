@@ -3,7 +3,7 @@
   "name": "Videos",
   "tagline": "Kingdom of God music videos",
   "description": "Music videos by John Wellspring presenting the Bible story from the Messiah’s return to eternity.",
-  "category": "Videos",
+  "category": "Video Teachings",
   "searchTitle": "Videos — Eternal Wellspring",
   "searchDescription": "Music videos by John Wellspring presenting the Bible story from the Messiah’s return to eternity.",
   "homeType": "describe",
@@ -18,5 +18,5 @@
   "icon": "images/home-videos.jpg",
   "headerLook": {},
   "settings": {},
-  "editedAt": 1797763850175
+  "editedAt": 1797766326052
 }
