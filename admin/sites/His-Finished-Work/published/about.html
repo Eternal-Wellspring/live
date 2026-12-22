@@ -1858,6 +1858,7 @@ html.ew-refs-fn.ew-phone.ew-portrait .ew-audio-show .para>.ew-refcol{grid-column
   // Everywhere else (WEB, Develop) it stays "/". window.ewEnvHome() is shared with the page-swap code below.
   window.ewEnvHome = function(){
     var p = String(location.pathname || "");
+    if (p.indexOf("/admin/") === 0) return "/admin/";
     if (p.indexOf("/test/") === 0) return "/test/sites/";
     if (p.indexOf("/live/") === 0) return "/live/sites/";
     return "/";
