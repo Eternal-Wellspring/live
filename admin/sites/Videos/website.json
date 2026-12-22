@@ -1,8 +1,8 @@
 {
   "folder": "Videos",
-  "name": "Videos",
-  "tagline": "Kingdom of God music videos",
-  "description": "Music videos by John Wellspring presenting the Bible story from the Messiah’s return to eternity.",
+  "title": "Videos",
+  "shortDesc": "Kingdom of God music videos",
+  "longDesc": "Music videos by John Wellspring presenting the Bible story from the Messiah’s return to eternity.",
   "category": "Video Teachings",
   "searchTitle": "Videos — Eternal Wellspring",
   "searchDescription": "Music videos by John Wellspring presenting the Bible story from the Messiah’s return to eternity.",
@@ -18,5 +18,111 @@
   "icon": "images/home-videos.jpg",
   "headerLook": {},
   "settings": {},
-  "editedAt": 1797890293486
+  "editedAt": 1797960097501,
+  "formatFonts": {
+    "website": {
+      "51": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "book": {
+      "4": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "chapter": {
+      "5": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "prevChapter": {
+      "6": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "nextChapter": {
+      "7": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "information": {
+      "8": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "infoPopup": {
+      "9": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "popup": {
+      "10": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "textPopup": {
+      "11": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "pageTitle": {
+      "12": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "section": {
+      "14": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "columnTitle": {
+      "67": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "column": {
+      "46": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "chapterVerses": {
+      "67": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "columnText": {
+      "46": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "contentsMenu": {
+      "38": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "heading": {
+      "17": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "subheading": {
+      "34": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "subheadingTitle": {
+      "27": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    }
+  },
+  "showBibleRefsButton": false,
+  "live": true,
+  "_j655NewParts": true,
+  "bibleRefsDefaultOn": false,
+  "contentsMenuDefaultOn": false
 }
