@@ -5,7 +5,7 @@
       "name": "10 Minute Stories",
       "tagline": "Genesis to Revelation Narratives",
       "description": "<span class=\"bit\">The God who gave His Son so that all could come home. This website tells that story from different perspectives. Each readable in ten minutes or less.</span>",
-      "category": "General",
+      "category": "Bible Narratives",
       "contents": [],
       "showOnWeb": true,
       "href": "/admin/sites/10-Minute-Stories/",
@@ -59,7 +59,7 @@
     {
       "folder": "His-Finished-Work",
       "name": "His Finished Work",
-      "tagline": "Jesus’ work is not finished; His Kingdom has still to come.  Read the plan that is written in the Word of God.",
+      "tagline": "Jesus’ work is not finished. His Kingdom is yet to come, and the plan is in the Bible.",
       "description": "<span class=\"bit\">The story of God’s plan from Genesis to Revelation. As you read, scriptures are a click away.</span>",
       "category": "Bible Narratives",
       "contents": [],
@@ -161,6 +161,19 @@
       "showOnTest": true
     },
     {
+      "folder": "QA",
+      "name": "Q&A",
+      "tagline": "Questions and Answers",
+      "description": "Bible questions and answers.",
+      "category": "Exploring Topics & Scriptures",
+      "contents": [],
+      "showOnWeb": false,
+      "href": "/admin/sites/QA/",
+      "stories": [],
+      "showOnLive": true,
+      "showOnTest": false
+    },
+    {
       "folder": "Romans",
       "name": "Romans Bible Studies",
       "tagline": "Reflections on Romans",
@@ -215,13 +228,20 @@
       "name": "Scripture Narratives",
       "tagline": "Scripture for Biblical Narratives",
       "description": "<span class=\"bit\">Find the scriptures relating to key events in History and Prophesied Events</span>",
-      "category": "General",
+      "category": "Exploring Topics & Scriptures",
       "contents": [],
-      "showOnWeb": true,
+      "showOnWeb": false,
       "href": "/admin/sites/Scripture-Narratives/",
-      "stories": [],
-      "showOnLive": true,
-      "showOnTest": true
+      "stories": [
+        {
+          "title": "About",
+          "note": "",
+          "href": "/admin/sites/Scripture-Narratives/about.html",
+          "onLive": true
+        }
+      ],
+      "showOnLive": false,
+      "showOnTest": false
     },
     {
       "folder": "Videos",
@@ -261,7 +281,7 @@
           "onLive": true
         }
       ],
-      "showOnLive": false,
+      "showOnLive": true,
       "showOnTest": true
     },
     {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Topics — Scripture Narratives</title>
   <link rel="icon" href="images/icon.jpg">
-  <link rel="stylesheet" href="site.css?v=tools82" />
+  <link rel="stylesheet" href="site.css?v=tools86" />
   <style>
     html, body { height: 100%; overflow: hidden; }
     .page-frame {
@@ -192,6 +192,16 @@
       gap: 0.75rem;
       margin: 0 0 0.25rem;
     }
+    #s-l1 .ew-l1-heading {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+    #s-l1 #new-l1 {
+      margin-top: 0;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
     #s-l1 h2 {
       margin: 0;
       font: 400 1.15rem/1.3 Arial, Helvetica, sans-serif;
@@ -241,7 +251,8 @@
     }
     #s-l1 .ew-l1-live input { margin: 0; vertical-align: middle; }
     body.sn-live .ew-l1-live-head,
-    body.sn-live .ew-l1-live { display: none !important; }
+    body.sn-live .ew-l1-live,
+    body.sn-live #new-l1 { display: none !important; }
     #sn-l1-menu {
       position: fixed;
       z-index: 200;
@@ -275,6 +286,13 @@
     #sn-l1-menu button:hover { background: #eef3f4; }
     #sn-l1-menu.ask { max-width: 22rem; }
     #sn-l1-menu.ask .sn-rhm-title { white-space: normal; }
+    #s-l1 .ew-l1-row,
+    #s-l1 .ew-l1-row a,
+    #sn-l1-menu {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
     #sn-l1-menu.ask button[data-l1="yes"],
     #sn-l1-menu.ask button[data-l1="no"] {
       display: inline-block;
@@ -449,35 +467,84 @@
     }
     #tabs-top, #tabs-end { display: flex; width: 100%; }
     #tabs-top > .tab-settings, #tabs-end > .tab-settings { margin-left: auto; }
+  
+    .sn-qa-burger-wrap {
+      display: none;
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      z-index: 60;
+    }
+    html.sn-qa-layout .sn-qa-burger-wrap { display: block; }
+    html.sn-qa-layout header.top { position: relative; }
+    .sn-qa-burger-btn {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      width: 36px;
+      height: 34px;
+      padding: 6px;
+      border: 1px solid #1f6f78;
+      border-radius: 6px;
+      background: #1f6f78;
+      color: #fff;
+      cursor: pointer;
+    }
+    .sn-qa-burger-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 1px;
+    }
+    .sn-qa-burger-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 150px;
+      background: #fff;
+      border: 1px solid #c5d0d4;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      padding: 6px;
+      z-index: 80;
+    }
+    .sn-qa-burger-menu[hidden] { display: none !important; }
+    .sn-qa-burger-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #1f2933;
+      font: 400 15px/1.25 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    .sn-qa-burger-menu button:hover {
+      background: #eef4f5;
+      color: #1f6f78;
+    }
+    html.sn-qa-layout .tab-settings { display: none !important; }
+    .qa-tdesc-pop {
+      max-height: 48vh !important;
+      overflow-y: auto;
+      border: 1px solid #b4c6cc;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(24, 48, 56, 0.18);
+    }
   </style>
-<!-- Google tag (gtag.js) -->
-<script>
-(function(){
-  try {
-    var q = location.search;
-    if (q.indexOf('notrack=1') !== -1) localStorage.setItem('ew_notrack','1');
-    if (q.indexOf('notrack=0') !== -1) localStorage.removeItem('ew_notrack');
-    if (localStorage.getItem('ew_notrack') === '1') return;
-  } catch(e) {}
-  var h = location.hostname; if (h !== 'eternalwellspring.com' && !/\.eternalwellspring\.com$/.test(h)) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-6Y5VV790GT';
-  document.head.appendChild(s);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function(){dataLayer.push(arguments);};
-  gtag('js', new Date());
-  gtag('config', 'G-6Y5VV790GT');
-})();
-</script>
 </head>
 <body>
-  <canvas id="ew-sky" aria-hidden="true"></canvas>
   <div class="page-frame">
     <div class="stick-top">
       <div class="head-banners">
         <header class="top">
-          <a class="ew-mark" href="/admin/" target="_parent">
+          <a class="ew-mark" href="../" target="_parent">
             <img src="/images/icon.jpg" alt="" />
             <span class="ew-words">Eternal<br>Wellspring</span>
           </a>
@@ -485,6 +552,14 @@
             <div class="who">
               <a class="site" href="index.html">Scripture Narratives</a>
               <h1 id="page-title">Topics</h1>
+            </div>
+          </div>
+          <div class="sn-qa-burger-wrap" id="sn-qa-burger-wrap">
+            <button type="button" class="sn-qa-burger-btn" id="sn-qa-burger-btn" aria-label="Menu" aria-expanded="false">
+              <span></span><span></span><span></span>
+            </button>
+            <div class="sn-qa-burger-menu" id="sn-qa-burger-menu" hidden>
+              <button type="button" id="sn-qa-burger-settings" data-settings-open="1">Settings</button>
             </div>
           </div>
         </header>
@@ -497,7 +572,10 @@
         <div class="l1-wrap">
           <div class="ew-l1-block">
             <div class="ew-l1-top">
-              <h2>Topics</h2>
+              <div class="ew-l1-heading">
+                <h2>Topics</h2>
+                <button type="button" class="ew-settings-x" id="new-l1" hidden>New Topic</button>
+              </div>
               <span class="ew-l1-live-head" id="l1-live-head" hidden>Live</span>
             </div>
             <div class="ew-l1-list" id="l1-list"></div>
@@ -591,11 +669,42 @@
       document.getElementById("tabs-end").innerHTML = tabsHtml;
     }
     paintTabs();
+    function applyQaBurgerMode(titleOrId) {
+      var s = String(titleOrId || frameId || id || "").trim();
+      var isQa = (s === "848" || s === "Q&A" || s === "Q-A" || /did god (make|create) evil/i.test(s));
+      if (isQa) document.documentElement.classList.add("sn-qa-layout");
+    }
+    applyQaBurgerMode(id);
+    (function bindQaBurger() {
+      var btn = document.getElementById("sn-qa-burger-btn");
+      var menu = document.getElementById("sn-qa-burger-menu");
+      var setBtn = document.getElementById("sn-qa-burger-settings");
+      if (!btn || !menu) return;
+      btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var open = menu.hidden;
+        menu.hidden = !open;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      if (setBtn) {
+        setBtn.addEventListener("click", function () {
+          menu.hidden = true;
+          btn.setAttribute("aria-expanded", "false");
+        });
+      }
+      document.addEventListener("click", function (ev) {
+        if (!menu.hidden && !menu.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) {
+          menu.hidden = true;
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
+    })();
     function treeUrl() {
-      return "topics-tree.html?id=" + encodeURIComponent(frameId || "") + "&v=445";
+      return "topics-tree.html?id=" + encodeURIComponent(frameId || "") + "&v=457";
     }
     function verseUrl() {
-      return "topics-verse.html?id=" + encodeURIComponent(frameId || "") + "&v=451";
+      return "topics-verse.html?id=" + encodeURIComponent(frameId || "") + "&v=457";
     }
     function showTree() {
       var fr = document.getElementById("tree-frame");
@@ -832,6 +941,52 @@
         });
       }).catch(function () {});
     }
+    function addNewL1() {
+      if (isLive) return;
+      loadTopicsFile().then(function (rows) {
+        var count, row, child, from, lectureId;
+        rows = rows || [];
+        count = rows.filter(function (t) { return (t.level || 1) === 1; }).length;
+        if (count >= SIB_CAP) return;
+        from = rows.filter(function (t) { return (t.level || 1) === 1; })[0];
+        lectureId = from && from.lecture_id != null ? from.lecture_id : 1;
+        return allocTopicId().then(function (id) {
+          return allocTopicId().then(function (childId) {
+            row = {
+              id: id,
+              lecture_id: lectureId,
+              level: 1,
+              seq: 0,
+              kind: "period",
+              title: "New",
+              notes: "",
+              description: "",
+              duration: "",
+              live: false
+            };
+            child = {
+              id: childId,
+              lecture_id: lectureId,
+              level: 2,
+              seq: 0,
+              kind: "period",
+              title: "New",
+              notes: "",
+              description: "",
+              duration: "",
+              live: false
+            };
+            rows.push(row);
+            rows.push(child);
+            rows.forEach(function (x, n) { x.seq = n + 1; });
+            return postTopics(rows).then(function () {
+              refreshL1(rows);
+              startL1Edit(row);
+            });
+          });
+        });
+      }).catch(function () {});
+    }
     function deleteL1(from) {
       loadTopicsFile().then(function (rows) {
         var i = topicIndex(rows, from.id);
@@ -937,7 +1092,7 @@
       frameId = nid ? String(nid) : "";
       markL1(frameId);
       if (!frameId) return;
-      var q = "?id=" + encodeURIComponent(frameId) + "&v=22";
+      var q = "?id=" + encodeURIComponent(frameId) + "&v=24";
       document.getElementById("topics-frame").src = "topics-view.html" + q;
       showTree();
     }
@@ -979,6 +1134,8 @@
         var onBuilder = port === "8775" || port === "8776" || port === "8777" || !!(env && env.builder) || String(location.hostname || "") === "builder.eternalwellspring.com";
         isLive = !onBuilder;
         document.body.classList.toggle("sn-live", isLive);
+        var newBtn = document.getElementById("new-l1");
+        if (newBtn) newBtn.hidden = isLive;
         paintTabs();
         return fetch("/dotl/topics?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); });
       })
@@ -995,6 +1152,12 @@
         paintL1();
         afterL1();
       });
+    document.getElementById("new-l1").addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      hideL1Menu();
+      addNewL1();
+    });
     document.getElementById("sn-l1-menu").addEventListener("click", function (ev) {
       var btn = ev.target.closest && ev.target.closest("button");
       var t = l1MenuTopic;
@@ -1017,6 +1180,7 @@
     });
   </script>
   <script>window.ewFolder="Scripture-Narratives"</script>
+  <script src="ew-long-press.js?v=2"></script>
   <script src="site.js?v=17"></script>
   <script src="/bible.js?v=c3756f13"></script>
   <script>
@@ -1026,6 +1190,11 @@
         ev.stopImmediatePropagation();
       }
     }, true);
+    if (window.ewBindLongPress) {
+      window.ewBindLongPress(document, {
+        enabled: function () { return !document.body.classList.contains("sn-live"); }
+      });
+    }
   </script>
   <script>
   (function () {
@@ -1048,7 +1217,6 @@
     bindWheel("s-verse", "verse-frame");
   })();
   </script>
-  <script src="/ew-sky.js?v=15"></script>
   <script>
   (function(){
     var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];

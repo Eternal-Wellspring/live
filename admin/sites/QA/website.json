@@ -1,0 +1,122 @@
+{
+  "folder": "QA",
+  "name": "Q&A",
+  "tagline": "Questions and Answers",
+  "description": "Bible questions and answers.",
+  "category": "Exploring Topics & Scriptures",
+  "searchTitle": "Q&A — Eternal Wellspring",
+  "searchDescription": "Bible questions and answers.",
+  "homeType": "describe",
+  "noTabs": true,
+  "singleMenu": true,
+  "menuButtonLabel": "Contents",
+  "numberContents": false,
+  "showOnWeb": false,
+  "showOnTest": false,
+  "showOnLive": false,
+  "showLiveTicks": false,
+  "headerLook": {},
+  "settings": {},
+  "editedAt": 1797889854251,
+  "formatFonts": {
+    "website": {
+      "51": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "book": {
+      "4": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "chapter": {
+      "5": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "prevChapter": {
+      "6": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "nextChapter": {
+      "7": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "information": {
+      "8": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "infoPopup": {
+      "9": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "popup": {
+      "10": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "textPopup": {
+      "11": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "pageTitle": {
+      "12": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "section": {
+      "14": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "columnTitle": {
+      "67": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "column": {
+      "46": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "chapterVerses": {
+      "67": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "columnText": {
+      "46": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "contentsMenu": {
+      "38": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "subsection": {
+      "17": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "paragraph": {
+      "34": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "rowTitle": {
+      "27": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    }
+  }
+}

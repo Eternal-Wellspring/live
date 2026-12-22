@@ -2570,14 +2570,42 @@
     {
       "id": "6839",
       "order": 11,
-      "editedAt": 1797666002869,
+      "editedAt": 1797726302049,
       "title": "About",
       "sections": [
         {
           "id": "6840",
           "order": 0,
-          "editedAt": 0,
-          "headings": [],
+          "editedAt": 1797726302049,
+          "headings": [
+            {
+              "id": "ew-profiles-h-wsg",
+              "order": 0,
+              "editedAt": 1797726302049,
+              "title": "Official Profiles",
+              "subheadings": [
+                {
+                  "id": "ew-profiles-sh-wsg",
+                  "order": 0,
+                  "editedAt": 1797726302049,
+                  "title": "",
+                  "columns": [
+                    {
+                      "id": "ew-profiles-c-wsg",
+                      "rowId": "ew-profiles-sh-wsg",
+                      "order": 0,
+                      "editedAt": 1797726302049,
+                      "title": "",
+                      "text": "Connect with John Wellspring across his official platforms:\n\n• YouTube: <a href=\"https://www.youtube.com/@JohnWellspring\" target=\"_blank\">https://www.youtube.com/@JohnWellspring</a>\n• Substack: <a href=\"https://johnwellspring.substack.com\" target=\"_blank\">https://johnwellspring.substack.com</a>\n• X: <a href=\"https://x.com/JPwellspring\" target=\"_blank\">https://x.com/JPwellspring</a>",
+                      "width": 1,
+                      "format": "",
+                      "titleFormat": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
           "title": "Contents",
           "shortDesc": ""
         },
@@ -2594,5 +2622,6 @@
       "longDesc": "",
       "live": true
     }
-  ]
+  ],
+  "editedAt": 1797726302049
 }

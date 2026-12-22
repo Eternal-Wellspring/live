@@ -762,33 +762,13 @@ html[data-ew-desc-info="1"] #ew-contents-pop.ew-desc-expanded .describe-note{dis
 /* Job 617 (Sir, 14 Dec 2026): desktop only. A click on the page content brings the page in front of the Chapters pop-up; the pop-up stays in place behind it. A click on the pop-up or on the area beside the page brings it back to the front. */
 html.ew-cp-behind #ew-cp-col{z-index:0}
 html.ew-cp-behind .page-frame{z-index:90}</style>
-<!-- Google tag (gtag.js) -->
-<script>
-(function(){
-  try {
-    var q = location.search;
-    if (q.indexOf('notrack=1') !== -1) localStorage.setItem('ew_notrack','1');
-    if (q.indexOf('notrack=0') !== -1) localStorage.removeItem('ew_notrack');
-    if (localStorage.getItem('ew_notrack') === '1') return;
-  } catch(e) {}
-  var h = location.hostname; if (h !== 'eternalwellspring.com' && !/\.eternalwellspring\.com$/.test(h)) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-6Y5VV790GT';
-  document.head.appendChild(s);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function(){dataLayer.push(arguments);};
-  gtag('js', new Date());
-  gtag('config', 'G-6Y5VV790GT');
-})();
-</script>
 </head>
 <body>
   <div class="page-frame">
   <div class="stick-top">
     <div class="head-banners">
       <header class="top">
-        <a class="ew-mark" href="/" target="_parent">
+        <a class="ew-mark" href="../" target="_parent">
           <img src="images/icon.jpg" alt="" />
           <span class="ew-words">Eternal<br>Wellspring</span>
         </a>

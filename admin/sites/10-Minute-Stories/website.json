@@ -10,12 +10,12 @@
   "searchTitle": "Overarching Narratives",
   "searchDescription": "",
   "keyPhrases": "",
-  "category": "General",
+  "category": "Bible Narratives",
   "showOnTest": true,
   "live": true,
   "numberContents": false,
   "showOnWeb": true,
-  "editedAt": 1797634716778,
+  "editedAt": 1797930575139,
   "homeType": "describe",
   "tabsContentsLeft": true,
   "defaultFont": "Georgia, serif",
@@ -51,5 +51,8 @@
   "singleMenu": true,
   "bibleRefFixedSetting": false,
   "fontSizePickList": true,
-  "bibleRefsDefaultOn": false
+  "bibleRefsDefaultOn": false,
+  "menuShowSections": true,
+  "menuShowHeadings": false,
+  "showBibleRefsButton": true
 }

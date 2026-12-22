@@ -13,10 +13,10 @@
   "numberContents": false,
   "showOnWeb": true,
   "showOnTest": true,
-  "showOnLive": false,
+  "showOnLive": true,
   "showLiveTicks": false,
   "icon": "images/home-videos.jpg",
   "headerLook": {},
   "settings": {},
-  "editedAt": 1797766326052
+  "editedAt": 1797890293486
 }

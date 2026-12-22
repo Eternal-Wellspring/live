@@ -82,7 +82,7 @@
       font: inherit;
       color: inherit;
     }
-    .row { cursor: grab; touch-action: none; user-select: none; }
+    .row { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
     .row td {
       padding: 0.08rem 0.5rem;
       vertical-align: baseline;
@@ -154,7 +154,11 @@
       border-bottom: 1px solid var(--line);
       background: var(--panel);
     }
+    tr.row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     #sn-row-menu {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
       position: fixed;
       z-index: 120;
       min-width: 8.5rem;
@@ -199,26 +203,6 @@
       text-align: center;
     }
   </style>
-<!-- Google tag (gtag.js) -->
-<script>
-(function(){
-  try {
-    var q = location.search;
-    if (q.indexOf('notrack=1') !== -1) localStorage.setItem('ew_notrack','1');
-    if (q.indexOf('notrack=0') !== -1) localStorage.removeItem('ew_notrack');
-    if (localStorage.getItem('ew_notrack') === '1') return;
-  } catch(e) {}
-  var h = location.hostname; if (h !== 'eternalwellspring.com' && !/\.eternalwellspring\.com$/.test(h)) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-6Y5VV790GT';
-  document.head.appendChild(s);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function(){dataLayer.push(arguments);};
-  gtag('js', new Date());
-  gtag('config', 'G-6Y5VV790GT');
-})();
-</script>
 </head>
 <body>
   <div class="bar">
@@ -987,6 +971,19 @@
       .catch(function (err) {
         document.getElementById("status").textContent = String(err);
       });
+  </script>
+  <script src="ew-long-press.js?v=2"></script>
+  <script>
+    if (window.ewBindLongPress) {
+      window.ewBindLongPress(document, {
+        enabled: function () {
+          var host = String(location.hostname || "");
+          var p = String(location.port || "");
+          if (host === "builder.eternalwellspring.com") return true;
+          return p === "8775" || p === "8776" || p === "8777" || p === "8778" || p === "8779";
+        }
+      });
+    }
   </script>
 </body>
 </html>

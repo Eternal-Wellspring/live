@@ -3373,8 +3373,7 @@
       "shortDesc": "Paul's message to the Romans and when people reject Yahweh",
       "live": true,
       "contentsInPage": true,
-      "showStoryContentsTab": true,
-      "hasContentsMenu": true
+      "showStoryContentsTab": true
     },
     {
       "id": "640",
@@ -4312,9 +4311,9 @@
                       "id": "1177",
                       "rowId": "1176",
                       "order": 0,
-                      "editedAt": 1795108604922,
+                      "editedAt": 1797766492569,
                       "title": "",
-                      "text": "<video class=\"col-vid\" src=\"/sites/Romans/images/Chapter 4 - The Promise of Life/king-of-kings-web.mp4\" data-speed=\"100\"></video>",
+                      "text": "<iframe src=\"https://www.youtube-nocookie.com/embed/c1VFVZKK5co?rel=0\" title=\"King of kings and Lord of lords\"></iframe>",
                       "width": 1,
                       "format": "59",
                       "titleFormat": "45"
@@ -5075,9 +5074,9 @@
                       "id": "1873",
                       "rowId": "1872",
                       "order": 0,
-                      "editedAt": 1796573066257,
+                      "editedAt": 1797766492569,
                       "title": "",
-                      "text": "<video class=\"col-vid\" src=\"/sites/Romans/images/Chapter 4 - The Promise of Life/king-of-kings-web.mp4\" data-speed=\"100\"></video>play video, King of Kings, Lord of Lords",
+                      "text": "<iframe src=\"https://www.youtube-nocookie.com/embed/c1VFVZKK5co?rel=0\" title=\"King of kings and Lord of lords\"></iframe>play video, King of Kings, Lord of Lords",
                       "width": 1,
                       "format": "59",
                       "titleFormat": "45"
@@ -6649,24 +6648,51 @@
       "contentsInPage": true,
       "seoTitle": "Romans 5 Meaning: The Triumph of Grace over Death",
       "heading": "Romans 5",
-      "fileName": "romans-5.html",
-      "hasContentsMenu": true
+      "fileName": "romans-5.html"
     },
     {
       "id": "6833",
       "order": 6,
-      "editedAt": 1796831253924,
+      "editedAt": 1797726302049,
       "title": "About",
       "longDesc": "",
       "sections": [
         {
           "id": "6834",
           "order": 0,
-          "editedAt": 0,
+          "editedAt": 1797726302049,
           "title": "Contents",
           "shortDesc": "",
           "longDesc": "",
-          "headings": [],
+          "headings": [
+            {
+              "id": "ew-profiles-h-rom",
+              "order": 0,
+              "editedAt": 1797726302049,
+              "title": "Official Profiles",
+              "subheadings": [
+                {
+                  "id": "ew-profiles-sh-rom",
+                  "order": 0,
+                  "editedAt": 1797726302049,
+                  "title": "",
+                  "columns": [
+                    {
+                      "id": "ew-profiles-c-rom",
+                      "rowId": "ew-profiles-sh-rom",
+                      "order": 0,
+                      "editedAt": 1797726302049,
+                      "title": "",
+                      "text": "Connect with John Wellspring across his official platforms:\n\n• YouTube: <a href=\"https://www.youtube.com/@JohnWellspring\" target=\"_blank\">https://www.youtube.com/@JohnWellspring</a>\n• Substack: <a href=\"https://johnwellspring.substack.com\" target=\"_blank\">https://johnwellspring.substack.com</a>\n• X: <a href=\"https://x.com/JPwellspring\" target=\"_blank\">https://x.com/JPwellspring</a>",
+                      "width": 1,
+                      "format": "",
+                      "titleFormat": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
           "slide": false
         },
         {
@@ -6683,5 +6709,5 @@
       ]
     }
   ],
-  "editedAt": 1797658680746
+  "editedAt": 1797766492569
 }

@@ -3588,4 +3588,7 @@
     applyEwFont(d.font);
   });
   loadTopics(paint);
+  if (window.ewBindLongPress) {
+    window.ewBindLongPress(document, { enabled: function () { return !onLivePort(); } });
+  }
 })();

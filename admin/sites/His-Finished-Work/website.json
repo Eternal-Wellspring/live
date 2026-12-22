@@ -1,6 +1,6 @@
 {
   "name": "His Finished Work",
-  "tagline": "Jesus’ work is not finished; His Kingdom has still to come.  Read the plan that is written in the Word of God.",
+  "tagline": "Jesus’ work is not finished. His Kingdom is yet to come, and the plan is in the Bible.",
   "description": "<span class=\"bit\">The story of God’s plan from Genesis to Revelation. As you read, scriptures are a click away.</span>",
   "folder": "His-Finished-Work",
   "icon": "",
@@ -12,10 +12,10 @@
   "keyPhrases": "",
   "category": "Bible Narratives",
   "showOnTest": true,
-  "showOnLive": true,
+  "showOnLive": false,
   "showOnWeb": true,
   "numberContents": false,
-  "editedAt": 1797683842674,
+  "editedAt": 1797805031006,
   "formatFonts": {
     "website": {
       "1": {
@@ -26,46 +26,322 @@
       },
       "3": {
         "font": "Arial, Helvetica, sans-serif"
+      },
+      "4": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "12": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "13": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "18": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "24": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "31": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "39": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "51": {
+        "font": "Arial, Helvetica, sans-serif"
       }
     },
     "book": {
+      "47": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "71": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "46": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "103": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "58": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "61": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "62": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "144": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
       "4": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "chapter": {
+      "159": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "160": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "161": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "162": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "163": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "164": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "261": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "221": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "351": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
       "5": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "prevChapter": {
+      "567": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "590": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "591": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "592": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "593": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "594": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "595": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "596": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "597": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
       "6": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "nextChapter": {
+      "838": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "839": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "840": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "841": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "842": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "843": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "844": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "845": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "846": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
       "7": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "information": {
+      "1092": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "1093": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "1094": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "1095": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "1096": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "1097": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "1098": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "1099": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "1100": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
       "8": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "infoPopup": {
+      "1347": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1348": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1349": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1350": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1351": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1352": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1353": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1354": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1355": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
       "9": {
         "font": "Arial, Helvetica, sans-serif",
         "titleFont": "Arial, Helvetica, sans-serif"
       }
     },
     "popup": {
+      "1587": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1588": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1589": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1579": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1590": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1591": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1592": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1593": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
+      "1594": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif"
+      },
       "10": {
         "font": "Arial, Helvetica, sans-serif",
         "titleFont": "Arial, Helvetica, sans-serif"
       }
     },
     "textPopup": {
+      "1811": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
+      "1812": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
+      "1813": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
+      "1814": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
+      "1815": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
+      "1816": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
+      "1817": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
+      "1818": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
+      "1819": {
+        "font": "Arial, Helvetica, sans-serif",
+        "titleFont": "Arial, Helvetica, sans-serif",
+        "bodyFont": "Arial, Helvetica, sans-serif"
+      },
       "11": {
         "font": "Arial, Helvetica, sans-serif",
         "titleFont": "Arial, Helvetica, sans-serif",
@@ -73,142 +349,348 @@
       }
     },
     "pageTitle": {
-      "12": {
+      "2128": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "13": {
+      "2129": {
         "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "2131": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2132": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2133": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2134": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2135": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2136": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2137": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "12": {
+        "font": "Arial, Helvetica, sans-serif"
       }
     },
     "section": {
-      "14": {
+      "2702": {
         "font": "Arial, Helvetica, sans-serif"
       },
       "15": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "16": {
+      "2703": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2705": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2706": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2707": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2708": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2709": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2710": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "2711": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "14": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "columnTitle": {
-      "43": {
+      "3234": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "44": {
+      "3235": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "45": {
+      "3236": {
         "font": "Georgia, serif"
+      },
+      "3244": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3245": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3246": {
+        "font": "Georgia, serif"
+      },
+      "3248": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3249": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3250": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3251": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3252": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3253": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3254": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "67": {
+        "font": "Arial, Helvetica, sans-serif"
       }
     },
     "column": {
-      "46": {
+      "4556": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "47": {
+      "4557": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "48": {
+      "4576": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "49": {
+      "4551": {
         "font": "Arial, Helvetica, sans-serif"
       },
       "50": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "51": {
+      "4558": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "52": {
+      "4559": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "53": {
+      "4577": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "54": {
+      "4578": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "55": {
-        "font": "Arial, Helvetica, sans-serif"
-      },
-      "56": {
-        "font": "Arial, Helvetica, sans-serif"
-      },
-      "57": {
-        "font": "Arial, Helvetica, sans-serif"
-      },
-      "58": {
-        "font": "Arial, Helvetica, sans-serif"
-      },
-      "59": {
+      "4560": {
         "font": "Georgia, serif"
       },
-      "60": {
+      "4561": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "61": {
+      "4579": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4581": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4582": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4583": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4584": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4585": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4562": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4586": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4587": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4588": {
+        "font": "Georgia, serif"
+      },
+      "4589": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4510": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4428": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4261": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3926": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3825": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "46": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "chapterVerses": {
+      "5355": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5356": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5357": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5358": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5359": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5360": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5361": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5362": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5363": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
       "67": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "columnText": {
-      "46": {
+      "4556": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "47": {
+      "4557": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "48": {
+      "4576": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "49": {
+      "4551": {
         "font": "Arial, Helvetica, sans-serif"
       },
       "50": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "51": {
+      "4558": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "52": {
+      "4559": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "53": {
+      "4577": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "54": {
+      "4578": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "55": {
-        "font": "Arial, Helvetica, sans-serif"
-      },
-      "56": {
-        "font": "Arial, Helvetica, sans-serif"
-      },
-      "57": {
-        "font": "Arial, Helvetica, sans-serif"
-      },
-      "58": {
-        "font": "Arial, Helvetica, sans-serif"
-      },
-      "59": {
+      "4560": {
         "font": "Georgia, serif"
       },
-      "60": {
+      "4561": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "61": {
+      "4579": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4581": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4582": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4583": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4584": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4585": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4562": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4586": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4587": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4588": {
+        "font": "Georgia, serif"
+      },
+      "4589": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4510": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4428": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "4261": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3926": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "3825": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "46": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
+    },
+    "contentsMenu": {
+      "5491": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5490": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5488": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5484": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5476": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5460": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5428": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "38": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "heading": {
-      "17": {
+      "5990": {
         "font": "Arial, Helvetica, sans-serif"
       },
       "18": {
@@ -217,12 +699,42 @@
       "19": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "22": {
+      "5992": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5993": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5995": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5996": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5997": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5998": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "5999": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6000": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6001": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6002": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "17": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "subheading": {
-      "34": {
+      "6884": {
         "font": "Arial, Helvetica, sans-serif"
       },
       "35": {
@@ -240,24 +752,57 @@
       "39": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "40": {
+      "6885": {
         "font": "Georgia, serif"
       },
       "41": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "42": {
+      "6886": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6887": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6888": {
+        "font": "Georgia, serif"
+      },
+      "6889": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6890": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6891": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6892": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6893": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6894": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6895": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "6896": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "34": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
     "subheadingTitle": {
-      "27": {
+      "7521": {
         "font": "Arial, Helvetica, sans-serif"
       },
       "28": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "29": {
+      "7522": {
         "font": "Arial, Helvetica, sans-serif"
       },
       "30": {
@@ -266,11 +811,47 @@
       "31": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "32": {
+      "7523": {
         "font": "Arial, Helvetica, sans-serif"
       },
-      "33": {
+      "7524": {
         "font": "Georgia, serif"
+      },
+      "7525": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7526": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7527": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7528": {
+        "font": "Georgia, serif"
+      },
+      "7529": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7530": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7531": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7532": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7533": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7534": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "7535": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "27": {
+        "font": "Arial, Helvetica, sans-serif"
       }
     }
   },
@@ -283,6 +864,8 @@
   "bibleRefsDefaultOn": false,
   "fontSizePickList": true,
   "homeType": "describe",
-  "menuDescriptionsAsInfo": true,
-  "sectionTicks": true
+  "menuDescriptionsAsInfo": false,
+  "sectionTicks": true,
+  "websiteFormat": "2188",
+  "websiteFormatId": "2188"
 }

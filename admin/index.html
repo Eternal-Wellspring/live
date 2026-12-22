@@ -122,183 +122,51 @@
     .site-row .site-tag { display: block; margin: 0.1rem 0 0 0; font: 0.9rem/1.3 Arial, Helvetica, sans-serif; color: #1b3a4b; }
     .site-row .site-more { display: block; margin: 0.15rem 0 0 0; font: 0.82rem/1.35 Arial, Helvetica, sans-serif; color: #555; }
     .cat-none { margin: 0; font: italic 0.82rem Arial, Helvetica, sans-serif; color: #888; }
-    @media (max-width: 900px) { .cat-grid { grid-template-columns: 1fr; gap: 1.4rem; } }
+    @media (max-width: 960px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 1.5rem; } }
+    @media (max-width: 640px) { .cat-grid { grid-template-columns: 1fr; gap: 1.4rem; } }
   </style>
-<!-- Google tag (gtag.js) -->
-<script>
-(function(){
-  try {
-    var q = location.search;
-    if (q.indexOf('notrack=1') !== -1) localStorage.setItem('ew_notrack','1');
-    if (q.indexOf('notrack=0') !== -1) localStorage.removeItem('ew_notrack');
-    if (localStorage.getItem('ew_notrack') === '1') return;
-  } catch(e) {}
-  var h = location.hostname; if (h !== 'eternalwellspring.com' && !/\.eternalwellspring\.com$/.test(h)) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-6Y5VV790GT';
-  document.head.appendChild(s);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function(){dataLayer.push(arguments);};
-  gtag('js', new Date());
-  gtag('config', 'G-6Y5VV790GT');
-})();
-</script>
 </head>
 <body class="home-page">
   <header class="top">
-    <a class="ew-mark" href="home.html">
+    <a class="ew-mark" href="index.html">
       <img src="images/icon.jpg" alt="" />
       <span class="ew-words">Eternal<br>Wellspring</span>
     </a>
     <div class="brand-row">
       <div class="who">
-        <span class="site">Eternal Wellspring</span>
+        <h1 class="site">Eternal Wellspring</h1>
       </div>
     </div>
   </header>
 
   <main class="ew-find wide">
-    <div id="cat-grid" class="cat-grid"></div>
+    <div id="cat-grid" class="cat-grid">
+      <div class="cat-stack">
+        <section class="cat-col" data-category="Bible Narratives">
+          <h2 class="cat-name">Bible Narratives</h2>
+          <p class="cat-desc">Genesis to Revelation presented from different perspectives.</p>
+          <a class="site-row" href="10-Minute-Stories/" data-folder="10-Minute-Stories"><img src="images/home-10-minute-stories.jpg" alt="" /><span class="site-text"><strong>10 Minute Stories</strong><span class="site-tag">Genesis to Revelation Narratives</span><span class="site-more">The God who gave His Son so that all could come home. This website tells that story from different perspectives. Each readable in ten minutes or less.</span></span></a>
+          <a class="site-row" href="His-Finished-Work/" data-folder="His-Finished-Work"><img src="images/his-finished-work.jpg" alt="" /><span class="site-text"><strong>His Finished Work</strong><span class="site-tag">Jesus’ work is not finished. His Kingdom is yet to come, and the plan is in the Bible.</span><span class="site-more">The story of God’s plan from Genesis to Revelation. As you read, scriptures are a click away.</span></span></a>
+          <a class="site-row" href="Waiting-for-the-sons-of-God/" data-folder="Waiting-for-the-sons-of-God"><img src="images/home-waiting-for-the-sons-of-god.jpg" alt="" /><span class="site-text"><strong>Waiting for the sons of God</strong><span class="site-tag">Creation is waiting for you.</span><span class="site-more">The story of what is happening behind the scenes of Creation - from Genesis to Revelation. Understand passages that were a little strange instead of passing over them. You will see and understand the Bible like you never did before. As you read this story, the Word of God will open up next to it with a single click or tap.</span></span></a>
+        </section>
+      </div>
+      <div class="cat-stack">
+        <section class="cat-col" data-category="Bible Book Studies">
+          <h2 class="cat-name">Bible Book Studies</h2>
+          <p class="cat-desc">Short studies on Books of the Bible</p>
+          <a class="site-row" href="Romans/" data-folder="Romans"><img src="images/romans-resurrection-icon.png" alt="" /><span class="site-text"><strong>Romans Bible Studies</strong><span class="site-tag">Reflections on Romans</span></span></a>
+        </section>
+      </div>
+      <div class="cat-stack">
+        <section class="cat-col" data-category="Video Teachings">
+          <h2 class="cat-name">Video Teachings</h2>
+          <p class="cat-desc">Music videos presenting the Bible story from the Messiah&#x27;s return to eternity.</p>
+          <a class="site-row" href="Videos/king-of-kings-and-lord-of-lords.html" data-folder="Videos" data-video-id="c1VFVZKK5co"><img src="images/video-c1VFVZKK5co.jpg" alt="" /><span class="site-text"><strong>King of kings and Lord of lords</strong><span class="site-more">The Messiah returns as King of kings and Lord of lords to end the great Tribulation, reigns 1,000 years, and delivers the Kingdom to God.</span></span></a>
+          <a class="site-row" href="Videos/a-thousand-years-of-righteous-days.html" data-folder="Videos" data-video-id="FC0VEv_ZQMc"><img src="images/video-FC0VEv_ZQMc.jpg" alt="" /><span class="site-text"><strong>A Thousand Years of Righteous Days</strong><span class="site-more">The Messiah returns with His resurrected believers, His enemies are destroyed, and 1,000 years of righteous days begin for Jew and Gentile.</span></span></a>
+          <a class="site-row" href="Videos/from-the-cross-to-eternity.html" data-folder="Videos" data-video-id="4kVXZy55BD4"><img src="images/video-4kVXZy55BD4.jpg" alt="" /><span class="site-text"><strong>From the Cross to Eternity</strong><span class="site-more">A musical and visual scriptural meditation following the Son of Man through the Great Tribulation and the 1,000-year Kingdom into eternity.</span></span></a>
+        </section>
+      </div>
+    </div>
   </main>
-
-  <script>
-    function norm(s) { return String(s || "").trim().toLowerCase(); }
-    function sameCat(a, b) { return norm(a) === norm(b); }
-    function isWellspring(s) {
-      var f = String((s && s.folder) || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-      var n = String((s && s.name) || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-      return f === "eternalwellspring" || n === "eternalwellspring";
-    }
-    function plain(h) { return String(h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
-    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-    Promise.all([
-      fetch("categories.json").then(function (r) { return r.json(); }),
-      fetch("sites.json").then(function (r) { return r.json(); }),
-      Promise.resolve({ categories: {} })
-    ]).then(function (triple) {
-      var cats = triple[0].categories || [];
-      var siteCat = (triple[2] && triple[2].categories) || {};
-      var sites = (triple[1].sites || []).filter(function (s) {
-        return s && s.href && s.name && s.folder && !isWellspring(s) && s.showOnWeb === true && s.showOnTest !== false;
-      });
-      sites.forEach(function (s) {
-        if (Object.prototype.hasOwnProperty.call(siteCat, s.folder)) s.category = siteCat[s.folder];
-      });
-      /* 18:08: the category of 10 Minute Stories goes on top */
-      var firstName = "";
-      sites.forEach(function (s) {
-        if (s.folder === "10-Minute-Stories" && s.category) firstName = s.category;
-      });
-      if (firstName) {
-        cats = cats.slice().sort(function (a, b) {
-          var an = sameCat(a.name, firstName) ? 0 : 1;
-          var bn = sameCat(b.name, firstName) ? 0 : 1;
-          return an - bn;
-        });
-      }
-      var grid = document.getElementById("cat-grid");
-      var blocks = [];
-      cats.forEach(function (c) {
-        var mine = sites.filter(function (s) { return norm(s.category) === norm(c.name); });
-        if (!mine.length) return; /* drop categories with no sites */
-        var col = el("section", "cat-col");
-        col.setAttribute("data-category", c.name);
-        col.appendChild(el("h2", "cat-name", c.name));
-        col.appendChild(el("p", "cat-desc", c.description || ""));
-        mine.forEach(function (s) {
-          var vids = (s.stories || []).filter(function (st) { return st && st.videoId && st.href; });
-          if (vids.length) {
-            vids.forEach(function (st) {
-              var a = el("a", "site-row");
-              a.href = st.href; a.setAttribute("data-folder", s.folder); a.setAttribute("data-video-id", st.videoId);
-              var img = el("img");
-              img.src = st.href.replace(/[^/]+$/, "") + "images/video-" + st.videoId + ".jpg";
-              img.alt = ""; a.appendChild(img);
-              var t = el("span", "site-text");
-              t.appendChild(el("strong", "", st.title));
-              var more = plain(st.note);
-              if (more) t.appendChild(el("span", "site-more", more));
-              a.appendChild(t); col.appendChild(a);
-            });
-            return;
-          }
-          var a = el("a", "site-row");
-          a.href = s.href; a.setAttribute("data-folder", s.folder);
-          var img = el("img");
-          var icons = { "His-Finished-Work": "images/his-finished-work.jpg", "Scripture-Narratives": "images/scripture-narratives.jpg" , "Romans": "images/romans-resurrection-icon.png" };
-          img.src = icons[s.folder] || ("images/home-" + s.folder.toLowerCase() + ".jpg");
-          img.alt = ""; a.appendChild(img);
-          var t = el("span", "site-text");
-          t.appendChild(el("strong", "", s.name));
-          if (s.tagline) t.appendChild(el("span", "site-tag", s.tagline));
-          var more = plain(s.description);
-          if (more) t.appendChild(el("span", "site-more", more));
-          a.appendChild(t); col.appendChild(a);
-        });
-        blocks.push(col);
-      });
-
-      function packColumns() {
-        grid.innerHTML = "";
-        if (!blocks.length) return;
-        if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) {
-          var single = el("div", "cat-stack");
-          blocks.forEach(function (b) { single.appendChild(b); });
-          grid.appendChild(single);
-          return;
-        }
-        var stacks = [el("div", "cat-stack"), el("div", "cat-stack"), el("div", "cat-stack")];
-        stacks.forEach(function (st) { grid.appendChild(st); });
-        /* Measure rendered heights at real 1/3 column width */
-        blocks.forEach(function (b) { stacks[0].appendChild(b); });
-        var gapPx = 26;
-        var heights = blocks.map(function (b) { return b.offsetHeight || 0; });
-        var assign = new Array(blocks.length).fill(0);
-        if (blocks.length <= 10) {
-          /* Exact minimum makespan (block 0 stays in column 0) */
-          var bestMax = Infinity;
-          var bestAssign = assign.slice();
-          var colH = [heights[0], 0, 0];
-          var cur = assign.slice();
-          function dfs(idx) {
-            if (idx === blocks.length) {
-              var m = Math.max(colH[0], colH[1], colH[2]);
-              if (m < bestMax) { bestMax = m; bestAssign = cur.slice(); }
-              return;
-            }
-            for (var c = 0; c < 3; c++) {
-              var add = heights[idx] + (colH[c] > 0 ? gapPx : 0);
-              if (colH[c] + add >= bestMax) continue;
-              colH[c] += add;
-              cur[idx] = c;
-              dfs(idx + 1);
-              colH[c] -= add;
-            }
-          }
-          dfs(1);
-          assign = bestAssign;
-        } else {
-          /* Shortest-column greedy fallback */
-          var colH = [heights[0], 0, 0];
-          for (var i = 1; i < blocks.length; i++) {
-            var c = colH[0] <= colH[1] && colH[0] <= colH[2] ? 0 : (colH[1] <= colH[2] ? 1 : 2);
-            assign[i] = c;
-            colH[c] += heights[i] + (colH[c] > 0 ? gapPx : 0);
-          }
-        }
-        stacks.forEach(function (st) { st.innerHTML = ""; });
-        blocks.forEach(function (b, idx) { stacks[assign[idx]].appendChild(b); });
-      }
-
-      packColumns();
-      window.addEventListener("load", packColumns);
-      var resizeTimer = 0;
-      window.addEventListener("resize", function () {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(packColumns, 120);
-      });
-    });
-  </script>
 </body>
 </html>
