@@ -823,6 +823,11 @@
       "source": "/:site((?!bible|scriptures|sky-images|api|images|sites|topics|dotl|Admin|admin)[^/.]+)",
       "destination": "/:site/",
       "permanent": false
+    },
+    {
+      "source": "/admin/:site((?!images|sites)[^/.]+)",
+      "destination": "/admin/:site/",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -833,6 +838,14 @@
     {
       "source": "/admin/",
       "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/:site((?!images|sites)[^/.]+)/",
+      "destination": "/admin/sites/:site/index.html"
+    },
+    {
+      "source": "/admin/:site((?!images|sites)[^/.]+)/:path*",
+      "destination": "/admin/sites/:site/:path*"
     },
     {
       "source": "/bible",
