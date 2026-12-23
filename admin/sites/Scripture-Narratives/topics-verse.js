@@ -154,7 +154,7 @@
   }
   function liveBranch(list) {
     var out, stack, i, t, lv, parentOn, selfOn;
-    if (!onWebsite()) return list;
+    if (!onWebsite() || /^\/admin(\/|$)/.test(location.pathname)) return list;
     out = [];
     stack = [];
     for (i = 0; i < list.length; i++) {
