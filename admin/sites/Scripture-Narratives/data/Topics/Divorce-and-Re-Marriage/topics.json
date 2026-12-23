@@ -130,5 +130,17 @@
     "description": "<div>While the KJV may or may not be a good translation for equivalence it suffers from the fact that it is not based on the latest originals which are now available, particularly from the DSC.\n\nThe Masoretic Text is from around 700AD and versions like the ESV are more up to date from much older originals.</div>",
     "duration": "",
     "live": true
+  },
+  {
+    "id": 870,
+    "lecture_id": 1,
+    "level": 2,
+    "seq": 654,
+    "kind": "period",
+    "title": "2 Setting the scene",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
   }
 ]

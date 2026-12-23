@@ -2022,7 +2022,14 @@
     return s;
   }
   function versePlain(s) {
-    return yahwehText(String(s || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;|\u00a0/g, " ")).replace(/\s+/g, " ").trim();
+    return yahwehText(
+      String(s || "")
+        .replace(/<br\b[^>]*>|<\/(?:p|div|li|tr|h[1-6])>/gi, " ")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&nbsp;|\u00a0/g, " ")
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201c\u201d]/g, '"')
+    ).replace(/\s+/g, " ").trim();
   }
   function canEditDesc() {
     var p = String(location.port || "");
@@ -2492,7 +2499,7 @@
           return;
         }
         pullLocal(refHit).then(function (refStored) {
-          finish(applyLocalFormat(merged, refStored, false));
+          finish(applyLocalFormat(merged, refStored, !!(refStored && refStored.exact)));
         });
       });
     }
