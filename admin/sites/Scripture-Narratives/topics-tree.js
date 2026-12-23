@@ -24,6 +24,7 @@
   var boxH = 8;
   var verseCache = {};
   var verseTr = "NKJV";
+  var verseTrForKey = "";
   var viewChap = null;
   var lastOpenRef = null;
   var hitPick = false;
@@ -1127,6 +1128,7 @@
       del = {};
       var keepDesc = idxs.length ? String(topicRefs[idxs[0]].description || "") : "";
       var keepParent = idxs.length ? String(topicRefs[idxs[0]].parent || "") : "";
+      var keepVersion = idxs.length ? String(topicRefs[idxs[0]].version || "") : "";
       for (i = 0; i < idxs.length; i++) del[idxs[i]] = 1;
       if (idxs.length) topicRefs = topicRefs.filter(function (r, n) { return !del[n]; });
       topicRefs.push({
@@ -1135,7 +1137,8 @@
         from: p ? p.a : 0,
         to: p ? p.b : 0,
         description: keepDesc,
-        parent: keepParent
+        parent: keepParent,
+        version: keepVersion
       });
     }
     retargetRefParent(owner.id, oldLabel, newLabel);
@@ -1337,6 +1340,16 @@
       }
     }
     if (Object.keys(del).length) topicRefs = topicRefs.filter(function (row, n) { return !del[n]; });
+    sel = sid(dest.id);
+    lastRefTopic = sid(dest.id);
+    openRef = label;
+    if (!hideCountBtns()) {
+      var dDepth = (dest.level || 1) - 2;
+      if (dDepth >= 0) {
+        openStack.length = dDepth;
+        openStack[dDepth] = { id: sid(dest.id), mode: "refs" };
+      }
+    }
     saveTopicRefs();
     paint();
   }
@@ -1514,6 +1527,20 @@
     var prev = document.querySelectorAll(".tbox.drop-target");
     for (var i = 0; i < prev.length; i++) prev[i].classList.remove("drop-target");
   }
+  function showDropLine(x, y, w) {
+    clearDropTarget();
+    var line = dropLine();
+    line.style.left = Math.round(x) + "px";
+    line.style.width = Math.max(24, Math.round(w)) + "px";
+    line.style.top = (Math.round(y) - 1) + "px";
+  }
+  function setRefDropHighlight(topicId) {
+    var prev = document.querySelectorAll(".tbox.ref-drop-target");
+    for (var i = 0; i < prev.length; i++) prev[i].classList.remove("ref-drop-target");
+    if (!topicId) return;
+    var el = document.querySelector('.tbox[data-id="' + sid(topicId) + '"]:not([data-ref])');
+    if (el) el.classList.add("ref-drop-target");
+  }
   function hideDropLine() {
     var el = document.getElementById("topic-drop-line");
     if (el && el.parentNode) el.parentNode.removeChild(el);
@@ -1670,12 +1697,13 @@
       else moveTopicInLevel(from, hit.dest, hit.after);
     }
   }
-  function beginRefDrag(label, ev) {
+  function beginRefDrag(label, ev, topicId) {
     if (onWww()) return;
-    var owner = refOwner();
+    var owner = topicId ? find(topics, topicId) : refOwner();
+    if (!owner && lastRefTopic) owner = find(topics, lastRefTopic);
     drag = {
       label: label,
-      fromId: owner ? owner.id : null,
+      fromId: owner ? owner.id : (topicId || null),
       sx: ev.clientX,
       sy: ev.clientY,
       moved: false,
@@ -1688,17 +1716,25 @@
     if (!ev || !fromId) return null;
     var boxes = document.querySelectorAll('.tbox[data-ref][data-id="' + sid(fromId) + '"]');
     if (!boxes || boxes.length < 2) return null;
-    var best = null, i, b, r, mid, dist;
+    var best = null, i, b, r, lab, mid, dist, minTop = Infinity, maxBot = -Infinity;
+    for (i = 0; i < boxes.length; i++) {
+      r = boxes[i].getBoundingClientRect();
+      if (r.top < minTop) minTop = r.top;
+      if (r.bottom > maxBot) maxBot = r.bottom;
+    }
+    if (ev.clientY < minTop - 80 || ev.clientY > maxBot + 120) return null;
     for (i = 0; i < boxes.length; i++) {
       b = boxes[i];
+      lab = b.getAttribute("data-ref");
+      if (lab === dragLabel) continue;
       r = b.getBoundingClientRect();
-      if (ev.clientX < r.left - 24 || ev.clientX > r.right + 24) continue;
+      if (ev.clientX < r.left - 36 || ev.clientX > r.right + 36) continue;
       mid = r.top + r.height / 2;
       dist = Math.abs(ev.clientY - mid);
       if (!best || dist < best.dist) {
         best = {
           dist: dist,
-          label: b.getAttribute("data-ref"),
+          label: lab,
           before: ev.clientY < mid,
           lineX: r.left,
           lineY: ev.clientY < mid ? r.top : r.bottom,
@@ -1706,7 +1742,6 @@
         };
       }
     }
-    if (!best || best.dist > 48) return null;
     return best;
   }
   function reorderRefInTopic(label, fromId, targetLabel, before) {
@@ -1765,17 +1800,20 @@
     if (drag && drag.hoverTimer) clearTimeout(drag.hoverTimer);
     if (drag && drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
     if (typeof hideDropLine === "function") hideDropLine();
+    setRefDropHighlight(null);
     if (moved && ev) {
-      if (onDevelopOnly() && fromId) refDrop = refDropAt(ev, fromId, label);
       drop = topicUnderPoint(ev.clientX, ev.clientY);
+      if (!(drop && fromId && sid(drop.id) !== sid(fromId))) {
+        if (!onWww() && fromId) refDrop = refDropAt(ev, fromId, label);
+      }
     }
     drag = null;
     document.body.style.cursor = "";
     if (moved) skipRefClick = true;
-    if (moved && refDrop && fromId) {
-      reorderRefInTopic(label, fromId, refDrop.label, refDrop.before);
-    } else if (moved && drop && fromId && sid(drop.id) !== sid(fromId)) {
+    if (moved && drop && fromId && sid(drop.id) !== sid(fromId)) {
       moveRefToTopic(label, fromId, drop);
+    } else if (moved && refDrop && fromId) {
+      reorderRefInTopic(label, fromId, refDrop.label, refDrop.before);
     }
   }
   function hideRefMenu() {
@@ -1905,6 +1943,8 @@
       };
       var p = String(r.parent || "").trim();
       if (p) item.parent = p;
+      var v = String(r.version || "").trim().toUpperCase();
+      if (v && v !== "NKJV") item.version = v;
       return item;
     });
     var job = refSave.then(function () {
@@ -1924,24 +1964,25 @@
   }
   function applyHighlight(from, to) {
     var t = refOwner();
-    var a, b, parts, newLab, idx, p, u, br, i, lab;
+    var a, b, oldRef, oldParts, parts, newLab, idx, gm;
     if (!t && lastRefTopic) t = find(topics, lastRefTopic);
     if (!t || !openRef) return;
     a = Math.min(from, to);
     b = Math.max(from, to);
-    parts = parseRefParts(openRef);
-    if (!parts && viewChap) parts = { book: viewChap.abbr, ch: viewChap.ch, a: a, b: b };
+    oldRef = openRef;
+    oldParts = parseRefParts(oldRef);
+    parts = viewChap
+      ? { book: viewChap.abbr, ch: viewChap.ch, a: a, b: b }
+      : (oldParts ? { book: oldParts.book, ch: oldParts.ch, a: a, b: b } : null);
     if (!parts) return;
-    var keepGloss = parts.a === a && parts.b === b;
-    var gm;
-    parts.a = a;
-    parts.b = b;
+    var keepGloss = !!(oldParts && oldParts.book === parts.book && oldParts.ch === parts.ch && oldParts.a === a && oldParts.b === b);
     newLab = joinRef(parts);
     if (keepGloss) {
-      gm = String(openRef).match(/(\s+\([^)]*\)(?:\s+\([^)]*\))*)$/);
+      gm = String(oldRef).match(/(\s+\([^)]*\)(?:\s+\([^)]*\))*)$/);
       if (gm) newLab += gm[1];
     }
-    idx = refRowIndex(t.id, openRef);
+    idx = refRowIndex(t.id, oldRef);
+    if (idx < 0 && oldParts) idx = refRowIndexByChap(t.id, oldParts.book, oldParts.ch);
     if (idx < 0) idx = refRowIndexByChap(t.id, parts.book, parts.ch);
     var keepDesc = idx >= 0 ? String(topicRefs[idx].description || "") : "";
     if (idx >= 0) {
@@ -1951,8 +1992,13 @@
     } else {
       topicRefs.push({ topic_id: t.id, ref: newLab, from: a, to: b, description: keepDesc });
     }
+    retargetRefParent(t.id, oldRef, newLab);
     openRef = newLab;
     lastOpenRef = newLab;
+    viewChap = chapterOf(newLab);
+    chapContext = false;
+    hitStart = 0;
+    hitEnd = 0;
     saveTopicRefs();
     paint();
   }
@@ -1986,40 +2032,58 @@
     var host = String(location.hostname || "");
     return host !== "127.0.0.1" && host !== "localhost";
   }
+  function validTr(id) {
+    var i;
+    id = String(id || "").trim().toUpperCase();
+    for (i = 0; i < TRANSLATIONS.length; i++) if (TRANSLATIONS[i].id === id) return id;
+    return "NKJV";
+  }
+  function openRefRow() {
+    if (!openRef) return null;
+    var wantTid = lastRefTopic ? sid(lastRefTopic) : "";
+    var i, r, fallback = null;
+    for (i = 0; i < topicRefs.length; i++) {
+      r = topicRefs[i];
+      if (!r || (!sameRef(r.ref, openRef) && r.ref !== openRef)) continue;
+      if (!wantTid || sid(r.topic_id) === wantTid) return r;
+      if (!fallback) fallback = r;
+    }
+    return fallback;
+  }
+  function syncVerseTrForOpen() {
+    var key = (lastRefTopic ? sid(lastRefTopic) : "") + "|" + String(openRef || "");
+    if (key === verseTrForKey) return;
+    verseTrForKey = key;
+    if (!openRef) {
+      verseTr = "NKJV";
+      return;
+    }
+    var row = openRefRow();
+    verseTr = validTr(row && row.version);
+  }
   function keepVerseTr(id) {
-    var i, ok = false;
-    id = String(id || "");
-    for (i = 0; i < TRANSLATIONS.length; i++) if (TRANSLATIONS[i].id === id) ok = true;
-    verseTr = ok ? id : "NKJV";
-    try { localStorage.setItem("sn.verseTr", verseTr); } catch (e) {}
+    verseTr = validTr(id);
+    verseTrForKey = (lastRefTopic ? sid(lastRefTopic) : "") + "|" + String(openRef || "");
+    if (!onLive()) {
+      var row = openRefRow();
+      if (row) {
+        if (verseTr === "NKJV") delete row.version;
+        else row.version = verseTr;
+        saveTopicRefs();
+      }
+    }
   }
   function yahwehText(s) {
     s = String(s || "");
-    // 3050 is Yah. 3068 is Yahweh. The pair is Yah, Yahweh.
-    s = s.replace(/(?:[Tt]he\s+)?(?:LORD|GOD|JEHOVAH|Jehovah|YAH)\s*<S>\s*3050\s*<\/S>/g, "Yah");
-    s = s.replace(/(?:[Tt]he\s+)?(?:LORD|GOD|JEHOVAH|Jehovah)\s*<S>\s*3068\s*<\/S>/g, "Yahweh");
+    // Keep NKJV LORD/GOD in block capitals intact, then append [Yahweh] in plain upright text (Common Code standard).
     s = s.replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi, "");
     s = s.replace(/<\/?S\b[^>]*>/gi, "");
-    s = s.replace(/\bYAH,\s+[Tt]he\s+LORD\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYAH\b/g, "Yah");
-    s = s.replace(/\bthe LORD JEHOVAH\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYahweh JEHOVAH\b/g, "Yah, Yahweh");
-    s = s.replace(/\b[Tt]he LORD GOD\b/g, "Yah, Yahweh");
-    s = s.replace(/\bin GOD the LORD\b/g, "in Yah, Yahweh");
-    s = s.replace(/\bJEHOVAH\b/g, "Yahweh");
-    s = s.replace(/[Tt]he\s+LORD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/[Tt]he\s+GOD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/[Tt]he\s+LORD\b/g, "Yahweh");
-    s = s.replace(/[Tt]he\s+GOD\b/g, "Yahweh");
-    s = s.replace(/LORD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/GOD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/\bLORD\b/g, "Yahweh");
-    s = s.replace(/\bGOD\b/g, "Yahweh");
-    s = s.replace(/\b[Tt]he Yahweh's\b/g, "Yahweh's");
-    s = s.replace(/\b[Tt]he Yahweh\b/g, "Yahweh");
-    s = s.replace(/(?<!THE )Yahweh Yahweh\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYah Yahweh\b/g, "Yah, Yahweh");
-    return s;
+    var hold = "\u0000LORDOFLORDS\u0000";
+    s = s.replace(/LORD OF LORDS/g, hold);
+    s = s.replace(/\b(LORD|GOD)(?:'S|'s|\u2019s)?\b(?!\s*\[Yahweh\])/g, function (m) {
+      return m + " [Yahweh]";
+    });
+    return s.replace(new RegExp(hold, "g"), "LORD OF LORDS");
   }
   function versePlain(s) {
     return yahwehText(
@@ -2072,11 +2136,11 @@
   function saveChapterText(html, lines, refNow, storeRef, cacheAt) {
     var draftAt = verseDraft;
     refNow = refNow || openRef;
-    if (onLive() || (verseTr || "NKJV") !== "NKJV" || !refNow || !scripturesTopic()) return Promise.resolve(false);
+    if (onLive() || !refNow || !scripturesTopic()) return Promise.resolve(false);
     if (!html) html = htmlFromVerseBox();
     if (!lines) lines = linesFromVerseBox();
     if (!html) return Promise.resolve(false);
-    var ref = storeRef || chapterStoreRef(lines) || refNow;
+    var ref = withTrRef(storeRef || chapterStoreRef(lines) || refNow, verseTr);
     return fetch("/scriptures", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -2212,6 +2276,12 @@
     s = s.replace(/<[^>]+>/g, function (m) {
       return /^<\/?(?:strong|b|i|em|u|br)>$/i.test(m) ? m : "";
     });
+    if (s.indexOf("[") !== -1) {
+      s = s.replace(/(<[^>]*>)|(\[[^\[\]]+\])/g, function (m, tag, br) {
+        if (tag) return tag;
+        return '<span class="ew-note">' + br + "</span>";
+      });
+    }
     return s;
   }
   function refSpan(ref) {
@@ -2259,6 +2329,8 @@
   function shiftChap(dir) {
     if (!viewChap) return;
     chapContext = true;
+    hitStart = 0;
+    hitEnd = 0;
     var i = CANON.indexOf(viewChap.abbr);
     var ch = viewChap.ch + dir;
     var max = chCount(viewChap.num);
@@ -2304,6 +2376,25 @@
   var localEditedRows = null;
   function normRef(s) {
     return String(s || "").replace(/\u2013|\u2014/g, "-").replace(/\s+/g, " ").replace(/\s*:\s*/g, ":").replace(/\s*-\s*/g, "-").trim();
+  }
+  function refTrOf(ref) {
+    var s = normRef(ref);
+    var m = s.match(/\s+([A-Z][A-Z0-9]{1,7})$/);
+    if (!m) return "";
+    var code = m[1];
+    if (code === "NKJV") return "";
+    for (var i = 0; i < TRANSLATIONS.length; i++) {
+      if (TRANSLATIONS[i].id === code) return code;
+    }
+    return "";
+  }
+  function withTrRef(ref, tr) {
+    var base = normRef(ref);
+    if (!base) return "";
+    var cur = String(tr || verseTr || "NKJV").trim() || "NKJV";
+    if (cur === "NKJV") return base;
+    if (refTrOf(base) === cur) return base;
+    return base + " " + cur;
   }
   function refSpanOf(ref) {
     var m = String(ref || "").trim().match(/^(\S+)\s+(\d+)(?::(\d+)(?:\s*[-–—]\s*(?:(\d+)\s*:)?(\d+))?)?/);
@@ -2351,8 +2442,10 @@
       var sa = refSpanOf(a.reference), sb = refSpanOf(b.reference);
       return ((sb && sb.w) || 0) - ((sa && sa.w) || 0);
     });
+    var wantTr = refTrOf(want);
     for (i = 0; i < ordered.length; i++) {
       row = ordered[i];
+      if (refTrOf(row.reference) !== wantTr) continue;
       sp = refSpanOf(row.reference);
       if (!sp || sp.abbr !== hit.abbr || sp.ch !== hit.ch) continue;
       lines = storedToLines(row.text || "");
@@ -2490,8 +2583,8 @@
         finish(fresh);
         return;
       }
-      if (viewChap) chRef = viewChap.abbr + " " + viewChap.ch + ":" + fresh[0].n + "-" + fresh[fresh.length - 1].n;
-      if (sameOrigChap() && ref) refHit = ref;
+      if (viewChap) chRef = withTrRef(viewChap.abbr + " " + viewChap.ch + ":" + fresh[0].n + "-" + fresh[fresh.length - 1].n, verseTr);
+      if (sameOrigChap() && ref) refHit = withTrRef(ref, verseTr);
       pullLocal(chRef).then(function (chapStored) {
         var merged = applyLocalFormat(fresh, chapStored, !!(chapStored && chapStored.exact));
         if (!refHit || refHit === chRef) {
@@ -3324,7 +3417,7 @@
         if (document.activeElement && document.activeElement.tagName === "INPUT") return;
         if (editingNote()) return;
         ev.preventDefault();
-        beginRefDrag(label, ev);
+        beginRefDrag(label, ev, topicId);
       });
       b.addEventListener("click", function (ev) {
         ev.preventDefault();
@@ -3927,6 +4020,7 @@
         versesWrap.style.maxHeight = "";
       }
 
+      syncVerseTrForOpen();
       if (!openRef) {
         /* empty chapter box */
       } else {
@@ -4101,7 +4195,7 @@
         });
         right.appendChild(ctxBtn);
       }
-      if (sameOrigChap() && !onLive()) {
+      if (!onLive()) {
         var pickBtn = document.createElement("button");
         pickBtn.type = "button";
         pickBtn.className = "tverse-pick" + (hitPick ? " on" : "");
@@ -4117,7 +4211,7 @@
         });
         right.appendChild(pickBtn);
       }
-      if (!onLive() && (verseTr || "NKJV") === "NKJV" && !hitPick) {
+      if (!onLive() && !hitPick) {
         var cancelBtn = document.createElement("button");
         cancelBtn.type = "button";
         cancelBtn.className = "tverse-pick";
@@ -4259,15 +4353,15 @@
           }
           versesEl.appendChild(p);
         }
-        if (verseDirty && verseEditRef === openRef && verseDraft && (verseTr || "NKJV") === "NKJV") {
+        if (verseDirty && verseEditRef === withTrRef(openRef, verseTr) && verseDraft) {
           versesEl.innerHTML = verseDraft;
         }
-        if (!onLive() && (verseTr || "NKJV") === "NKJV" && !hitPick) {
+        if (!onLive() && !hitPick) {
           versesEl.querySelectorAll(".vt").forEach(function (el) {
             el.contentEditable = "true";
             el.addEventListener("input", function () {
               verseDirty = true;
-              verseEditRef = openRef;
+              verseEditRef = withTrRef(openRef, verseTr);
               verseDraft = versesEl.innerHTML;
               versesWrap.querySelectorAll(".tverse-pick").forEach(function (btn) {
                 if (btn.textContent === "Cancel") btn.hidden = false;
@@ -4279,7 +4373,7 @@
                 verseCancel = false;
                 return;
               }
-              if (!verseDirty || onLive() || (verseTr || "NKJV") !== "NKJV") return;
+              if (!verseDirty || onLive()) return;
               html = htmlFromVerseBox();
               lines = linesFromVerseBox();
               refNow = openRef;
@@ -5129,14 +5223,17 @@
       drag.ghost.style.left = (ev.clientX + 8) + "px";
       drag.ghost.style.top = (ev.clientY + 8) + "px";
     }
-    var rd = (onDevelopOnly() && drag.fromId) ? refDropAt(ev, drag.fromId, drag.label) : null;
+    t = topicUnderPoint(ev.clientX, ev.clientY);
+    var overOtherTopic = !!(t && drag.fromId && sid(t.id) !== sid(drag.fromId));
+    var rd = (!overOtherTopic && !onWww() && drag.fromId) ? refDropAt(ev, drag.fromId, drag.label) : null;
     if (rd && typeof showDropLine === "function") {
       showDropLine(rd.lineX, rd.lineY, rd.lineW);
-    } else if (typeof hideDropLine === "function") {
-      hideDropLine();
+      setRefDropHighlight(null);
+    } else {
+      if (typeof hideDropLine === "function") hideDropLine();
+      setRefDropHighlight(overOtherTopic ? t.id : null);
     }
-    t = rd ? null : topicUnderPoint(ev.clientX, ev.clientY);
-    if (t && sid(t.id) !== drag.hoverId) {
+    if (overOtherTopic && sid(t.id) !== drag.hoverId) {
       drag.hoverId = sid(t.id);
       if (drag.hoverTimer) clearTimeout(drag.hoverTimer);
       drag.hoverTimer = setTimeout(function () { openForDrag(sid(t.id)); }, 280);

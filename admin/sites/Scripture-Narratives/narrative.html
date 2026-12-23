@@ -1283,10 +1283,10 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
       });
     })();
     function treeUrl() {
-      return "topics-tree.html?id=" + encodeURIComponent(frameId || "") + "&v=475";
+      return "topics-tree.html?id=" + encodeURIComponent(frameId || "") + "&v=482";
     }
     function verseUrl() {
-      return "topics-verse.html?id=" + encodeURIComponent(frameId || "") + "&v=475";
+      return "topics-verse.html?id=" + encodeURIComponent(frameId || "") + "&v=482";
     }
     function showTree() {
       var fr = document.getElementById("tree-frame");
@@ -1691,7 +1691,7 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
       frameId = nid ? String(nid) : "";
       markL1(frameId);
       if (!frameId) return;
-      var q = "?id=" + encodeURIComponent(frameId) + "&v=475";
+      var q = "?id=" + encodeURIComponent(frameId) + "&v=482";
       document.getElementById("topics-frame").src = "topics-view.html" + q;
       showTree();
     }
