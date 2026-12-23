@@ -1,0 +1,98 @@
+[
+  {
+    "id": 50,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 1,
+    "kind": "period",
+    "title": "New",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 49,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 2,
+    "kind": "period",
+    "title": "New",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 48,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 3,
+    "kind": "period",
+    "title": "New",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 47,
+    "lecture_id": 1,
+    "level": 4,
+    "seq": 4,
+    "kind": "period",
+    "title": "New",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 46,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 5,
+    "kind": "period",
+    "title": "New",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 45,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 6,
+    "kind": "period",
+    "title": "New",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 44,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 7,
+    "kind": "period",
+    "title": "New",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 43,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 8,
+    "kind": "period",
+    "title": "New",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  }
+]

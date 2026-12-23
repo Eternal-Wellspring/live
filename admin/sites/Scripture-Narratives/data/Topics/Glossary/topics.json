@@ -1,0 +1,74 @@
+[
+  {
+    "id": 181,
+    "lecture_id": 6,
+    "level": 1,
+    "seq": 157,
+    "kind": "period",
+    "title": "Glossary",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": false
+  },
+  {
+    "id": 185,
+    "lecture_id": 6,
+    "level": 2,
+    "seq": 158,
+    "kind": "period",
+    "title": "C",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 183,
+    "lecture_id": 6,
+    "level": 3,
+    "seq": 159,
+    "kind": "period",
+    "title": "Clouds",
+    "notes": "",
+    "description": "Jesus coming in the clouds.",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 184,
+    "lecture_id": 6,
+    "level": 4,
+    "seq": 160,
+    "kind": "period",
+    "title": "Exodus",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 187,
+    "lecture_id": 6,
+    "level": 4,
+    "seq": 161,
+    "kind": "period",
+    "title": "Ascension",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 186,
+    "lecture_id": 6,
+    "level": 4,
+    "seq": 162,
+    "kind": "period",
+    "title": "Return of Jesus",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  }
+]

@@ -1542,3 +1542,74 @@
   if (document.querySelector("footer.date-updated")) paint();
   else document.addEventListener("DOMContentLoaded", paint);
 })();
+
+// ---- Job 513 (Bill Little, 7 Dec 2026, Sir 11:14 via Bill): one Bible ref column width per page ----
+// Every rendered Bible ref column (.col.col-bibleref, set by publish.py from the column FORMAT) is measured at its
+// natural width, "Bible ref" heading included (an off-screen copy, so hidden slides and tabs count too). The widest
+// one wins and html gets --ew-fn-w plus class ew-fn-uniform; publish.py's Job 513 CSS then gives every Bible ref
+// column on the page that width. The text columns in the row give up the space; picture columns keep their %.
+// Re-measured on resize, font change, notes toggle and edits. Never writes data.
+(function () {
+  if (window.__ewJob513) return;
+  window.__ewJob513 = true;
+  var root = document.documentElement, timer = 0;
+  function natural(c, box) {
+    var row = c.closest ? c.closest(".para") : null;
+    var wrap = document.createElement("div");
+    wrap.className = "para";
+    if (row && row.getAttribute("data-para")) wrap.setAttribute("data-para", row.getAttribute("data-para"));
+    wrap.style.cssText = "display:block!important;width:auto!important;zoom:1";
+    var k = c.cloneNode(true);
+    k.classList.remove("col-bibleref");
+    k.removeAttribute("style");
+    k.removeAttribute("contenteditable");
+    Array.prototype.forEach.call(k.querySelectorAll("[contenteditable],[id]"), function (e) { e.removeAttribute("contenteditable"); e.removeAttribute("id"); });
+    k.style.cssText = "display:block!important;position:static!important;width:max-content!important;min-width:0!important;max-width:none!important;flex:none!important;zoom:1;float:none!important";
+    wrap.appendChild(k);
+    box.appendChild(wrap);
+    return Math.ceil(k.getBoundingClientRect().width);
+  }
+  function run() {
+    timer = 0;
+    var cols = document.querySelectorAll(".col.col-bibleref");
+    if (!cols.length) return;
+    var box = document.createElement("div");
+    box.setAttribute("aria-hidden", "true");
+    box.className = "ew-job513-measure";
+    box.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;width:auto;height:auto;overflow:visible";
+    (document.querySelector("main") || document.body).appendChild(box);
+    var max = 0;
+    Array.prototype.forEach.call(cols, function (c) { try { max = Math.max(max, natural(c, box)); } catch (e) {} });
+    box.remove();
+    if (!(max > 0)) return;
+    var want = max + "px";
+    if (root.style.getPropertyValue("--ew-fn-w") !== want) root.style.setProperty("--ew-fn-w", want);
+    if (!root.classList.contains("ew-fn-uniform")) root.classList.add("ew-fn-uniform");
+    // Safety net: a column on screen that still overflows widens the page width once.
+    var over = 0;
+    Array.prototype.forEach.call(cols, function (c) {
+      if (!c.getClientRects().length) return;
+      var z = parseFloat(getComputedStyle(c).zoom) || 1;
+      if (c.scrollWidth > c.clientWidth + 1) over = Math.max(over, Math.ceil((c.scrollWidth - c.clientWidth) / (z > 0 ? 1 : 1)));
+    });
+    if (over > 0) root.style.setProperty("--ew-fn-w", (max + over) + "px");
+  }
+  function soon(ms) { if (timer) clearTimeout(timer); timer = setTimeout(run, ms == null ? 60 : ms); }
+  window.ewBibleRefWidth = run;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { soon(0); });
+  else soon(0);
+  window.addEventListener("load", function () { soon(0); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { soon(0); });
+  window.addEventListener("resize", function () { soon(120); });
+  document.addEventListener("input", function (ev) { var t = ev.target; if (t && t.closest && t.closest(".col-bibleref")) soon(300); }, true);
+  document.addEventListener("click", function () { soon(150); }, true);
+  try {
+    var lastCls = root.className, lastFont = root.style.getPropertyValue("--ew-font");
+    new MutationObserver(function () {
+      var c = root.className.replace(/\bew-fn-uniform\b/, "").trim(), f = root.style.getPropertyValue("--ew-font");
+      var lc = lastCls.replace(/\bew-fn-uniform\b/, "").trim();
+      if (c !== lc || f !== lastFont) { lastCls = root.className; lastFont = f; soon(80); }
+    }).observe(root, { attributes: true, attributeFilter: ["class", "style"] });
+  } catch (e) {}
+})();
+// ---- end Job 513 ----

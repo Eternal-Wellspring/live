@@ -208,19 +208,31 @@
     .tdesc-body:has(table) { white-space: normal; overflow-x: auto; }
     .tdesc-x {
       position: absolute;
-      top: 1px;
-      right: 1px;
-      z-index: 2;
-      width: 22px;
-      height: 22px;
+      top: 3px;
+      right: 3px;
+      z-index: 3;
+      width: 20px;
+      height: 20px;
       margin: 0;
       padding: 0;
-      border: 0;
-      background: transparent;
+      border: 1px solid #9aa8ae;
+      border-radius: 3px;
+      background: #fff;
       color: #1b3a4b;
-      font: 700 15px/22px Arial, Helvetica, sans-serif;
+      font: 700 13px/18px Arial, Helvetica, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
       cursor: pointer;
     }
+    .tdesc-x:hover { background: #eef3f5; border-color: #1b3a4b; }
+    .tdesc.tdesc-scroll { padding-top: 26px !important; }
+    .tdesc.tdesc-scroll .tdesc-body { padding-right: 0.45rem !important; overflow-y: scroll !important; }
+    .tdesc.tdesc-scroll .tdesc-body::-webkit-scrollbar { width: 10px; -webkit-appearance: none; }
+    .tdesc.tdesc-scroll .tdesc-body::-webkit-scrollbar-track { background: rgba(0,0,0,0.06); border-radius: 4px; }
+    .tdesc.tdesc-scroll .tdesc-body::-webkit-scrollbar-thumb { background: rgba(27,58,75,0.48); border-radius: 4px; border: 2px solid transparent; background-clip: content-box; }
+    .tdesc.tdesc-scroll .tdesc-body::-webkit-scrollbar-thumb:hover { background: rgba(27,58,75,0.72); background-clip: content-box; }
     .tdesc-body[contenteditable="false"] { cursor: default; background: transparent; }
     .tverse-wrap {
       position: absolute;
@@ -240,33 +252,32 @@
       position: relative;
       z-index: 6;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.2rem 0.4rem;
+      gap: 0.25rem;
+      padding: 0.18rem 0.3rem;
       border-bottom: 1px solid var(--line);
       background: var(--panel);
       overflow: visible;
     }
     .tverse-bar-left {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 0.35rem;
-      min-width: 0;
-      flex: 1 1 auto;
+      gap: 0.2rem;
+      flex: 0 0 auto;
     }
     .tverse-nav {
       display: flex;
       align-items: center;
-      gap: 0.28rem;
+      gap: 0.18rem;
       flex: 0 0 auto;
     }
     .tverse-bar-right {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.22rem;
       margin-left: auto;
       flex: 0 0 auto;
       max-width: 100%;
@@ -288,10 +299,18 @@
       border: 1px solid var(--line);
       background: #fff;
       color: var(--ink);
-      font: 600 13px/1.2 Arial, Helvetica, sans-serif;
+      font: 600 12px/1.2 Arial, Helvetica, sans-serif;
       cursor: pointer;
-      padding: 0.22rem 0.65rem;
+      padding: 0.18rem 0.4rem;
       border-radius: 4px;
+      white-space: nowrap;
+    }
+    .tverse-bar .ew-tr-now {
+      font: 600 12px/1.2 Arial, Helvetica, sans-serif;
+      padding: 0.18rem 0.36rem;
+    }
+    .tverse-bar .ew-ver-title {
+      font: 600 12px/1.2 Arial, Helvetica, sans-serif;
     }
     .tverse-bar button.ew-ch-nkjv:hover {
       border-color: var(--title);
@@ -309,6 +328,8 @@
       font: 600 13px/1.2 Arial, Helvetica, sans-serif;
       white-space: nowrap;
     }
+    .ew-ch-prev[hidden],
+    .ew-ch-next[hidden] { display: none !important; }
     .ew-ch-prev,
     .ew-ch-next {
       position: relative;
@@ -498,12 +519,12 @@
       flex: 0 0 auto;
       display: inline-block;
       margin: 0;
-      padding: 0.22rem 0.55rem;
+      padding: 0.18rem 0.36rem;
       border: 1px solid var(--line);
       border-radius: 4px;
       background: #fff;
       color: var(--ink);
-      font: 600 13px/1.2 Arial, Helvetica, sans-serif;
+      font: 600 12px/1.2 Arial, Helvetica, sans-serif;
       white-space: nowrap;
       cursor: pointer;
     }
@@ -703,6 +724,7 @@
       border-radius: 6px;
       box-shadow: 0 8px 24px rgba(24, 48, 56, 0.18);
     }
+      .tbox.drop-target { outline: 2px solid #1b3a4b; outline-offset: 1px; background: #e6f0f4 !important; }
   </style>
 </head>
 <body>
@@ -733,6 +755,6 @@
   <script>window.ewOwnChapter=true;</script>
   <script src="ew-long-press.js?v=2"></script>
   <script src="/bible.js?v=c3756f13"></script>
-  <script src="topics-tree.js?v=457"></script>
+  <script src="topics-tree.js?v=470"></script>
 </body>
 </html>

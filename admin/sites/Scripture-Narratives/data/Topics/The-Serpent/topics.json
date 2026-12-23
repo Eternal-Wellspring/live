@@ -1,0 +1,98 @@
+[
+  {
+    "id": 838,
+    "lecture_id": 1,
+    "level": 1,
+    "seq": 628,
+    "kind": "period",
+    "title": "The Serpent",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 839,
+    "lecture_id": 1,
+    "level": 2,
+    "seq": 629,
+    "kind": "period",
+    "title": "Garden of Eden Serpent",
+    "notes": "",
+    "description": "<div>The Serpent in the Garden that deceived Eve</div>",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 840,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 630,
+    "kind": "period",
+    "title": "nâchâsh - serpent snake",
+    "notes": "",
+    "description": "<div><br></div>",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 841,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 631,
+    "kind": "period",
+    "title": "A beast of the field",
+    "notes": "",
+    "description": "<div><br></div>",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 843,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 632,
+    "kind": "period",
+    "title": "The serpent speaks",
+    "notes": "",
+    "description": "<div><br></div>",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 844,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 633,
+    "kind": "period",
+    "title": "Enmity with the Woman\nand between their Seeds",
+    "notes": "",
+    "description": "<div><br></div>",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 842,
+    "lecture_id": 1,
+    "level": 2,
+    "seq": 634,
+    "kind": "period",
+    "title": "The people spoke against\nGod and Moses",
+    "notes": "",
+    "description": "<div><br></div>",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 845,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 635,
+    "kind": "period",
+    "title": "Yahweh sent \nfiery serpents",
+    "notes": "",
+    "description": "<div>Fiery: Śârâph \n\nserpent, fiery serpent\n1a) poisonous serpent (fiery from burning effect of poison)\n2) seraph, seraphim\n2a) majestic beings with 6 wings, human hands or voices in attendance upon God\n</div>",
+    "duration": "",
+    "live": true
+  }
+]

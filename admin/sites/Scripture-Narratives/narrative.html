@@ -29,6 +29,19 @@
       background: #f6f7eb;
       row-gap: 0;
       align-items: start;
+      overflow: hidden;
+    }
+    header.top .ew-mark {
+      top: 4px !important;
+      bottom: 11px !important;
+      max-height: calc(100% - 15px) !important;
+      align-items: center !important;
+      overflow: hidden !important;
+    }
+    header.top .ew-mark img {
+      max-height: 100% !important;
+      width: auto !important;
+      object-fit: contain !important;
     }
     header.top .brand-row,
     .who {
@@ -466,70 +479,15 @@
       overflow: visible;
     }
     #tabs-top, #tabs-end { display: flex; width: 100%; }
-    #tabs-top > .tab-settings, #tabs-end > .tab-settings { margin-left: auto; }
-  
-    .sn-qa-burger-wrap {
-      display: none;
-      position: absolute;
-      top: 50%;
-      right: 12px;
-      transform: translateY(-50%);
-      z-index: 60;
-    }
-    html.sn-qa-layout .sn-qa-burger-wrap { display: block; }
-    html.sn-qa-layout header.top { position: relative; }
-    .sn-qa-burger-btn {
-      display: inline-flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 4px;
-      width: 36px;
-      height: 34px;
-      padding: 6px;
-      border: 1px solid #1f6f78;
-      border-radius: 6px;
-      background: #1f6f78;
-      color: #fff;
-      cursor: pointer;
-    }
-    .sn-qa-burger-btn span {
-      display: block;
-      width: 18px;
-      height: 2px;
-      background: currentColor;
-      border-radius: 1px;
-    }
-    .sn-qa-burger-menu {
-      position: absolute;
-      top: calc(100% + 6px);
-      right: 0;
-      min-width: 150px;
-      background: #fff;
-      border: 1px solid #c5d0d4;
-      border-radius: 8px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
-      padding: 6px;
-      z-index: 80;
-    }
-    .sn-qa-burger-menu[hidden] { display: none !important; }
-    .sn-qa-burger-menu button {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 8px 10px;
-      border: 0;
-      border-radius: 5px;
-      background: transparent;
-      color: #1f2933;
-      font: 400 15px/1.25 Arial, Helvetica, sans-serif;
-      cursor: pointer;
-    }
-    .sn-qa-burger-menu button:hover {
-      background: #eef4f5;
-      color: #1f6f78;
-    }
-    html.sn-qa-layout .tab-settings { display: none !important; }
+    header.top { position: relative; }
+    header.top .ew-burger { position: absolute; top: 0.4rem; right: 0.5rem; z-index: 60; font-style: normal; font-weight: 400; font-size: 16px; line-height: normal; font-family: Arial, Helvetica, sans-serif; }
+    header.top .ew-burger-btn { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; box-sizing: border-box; width: 2.2rem; height: 2.2rem; margin: 0; padding: 0; border: 1px solid var(--ew-btn-menu, #166534); border-radius: 6px; background: var(--ew-btn-menu, #166534); color: #fff; cursor: pointer; }
+    header.top .ew-burger-btn span { display: block; width: 1.15rem; height: 2px; background: #fff; border-radius: 1px; }
+    header.top .ew-burger-btn:focus-visible { outline: 3px solid #1f6f78; outline-offset: 2px; }
+    header.top .ew-burger-menu { position: absolute; top: calc(100% + 0.3rem); right: 0; min-width: 9rem; box-sizing: border-box; padding: 0.25rem 0; border: 1px solid #9aa8ae; border-radius: 6px; background: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22); z-index: 80; }
+    header.top .ew-burger-menu[hidden] { display: none !important; }
+    header.top .ew-burger-item { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 0.6rem 1rem; border: 0; background: #fff; color: #1b3a4b; font: 700 16px/1.2 Arial, Helvetica, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+    header.top .ew-burger-item:hover, header.top .ew-burger-item:focus { background: #e7ead8; }
     .qa-tdesc-pop {
       max-height: 48vh !important;
       overflow-y: auto;
@@ -554,12 +512,13 @@
               <h1 id="page-title">Topics</h1>
             </div>
           </div>
-          <div class="sn-qa-burger-wrap" id="sn-qa-burger-wrap">
-            <button type="button" class="sn-qa-burger-btn" id="sn-qa-burger-btn" aria-label="Menu" aria-expanded="false">
+          <div class="ew-burger">
+            <button type="button" class="ew-burger-btn ew-btn-menu" title="Menu" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
               <span></span><span></span><span></span>
             </button>
-            <div class="sn-qa-burger-menu" id="sn-qa-burger-menu" hidden>
-              <button type="button" id="sn-qa-burger-settings" data-settings-open="1">Settings</button>
+            <div class="ew-burger-menu" role="menu" hidden>
+              <button type="button" class="ew-burger-item" role="menuitem" data-settings-open="1">Settings</button>
+              <a class="ew-burger-item" role="menuitem" href="about.html">About</a>
             </div>
           </div>
         </header>
@@ -664,7 +623,6 @@
         tabsHtml +=
           '<button type="button" class="tab" data-tab="s-hierarchy" data-sec="s-hierarchy">Hierarchy</button>';
       }
-      tabsHtml += '<button type="button" class="tab tab-settings" data-settings-open="1" style="margin-left:auto">Settings</button>';
       document.getElementById("tabs-top").innerHTML = tabsHtml;
       document.getElementById("tabs-end").innerHTML = tabsHtml;
     }
@@ -675,33 +633,31 @@
       if (isQa) document.documentElement.classList.add("sn-qa-layout");
     }
     applyQaBurgerMode(id);
-    (function bindQaBurger() {
-      var btn = document.getElementById("sn-qa-burger-btn");
-      var menu = document.getElementById("sn-qa-burger-menu");
-      var setBtn = document.getElementById("sn-qa-burger-settings");
+    (function bindEwBurger() {
+      var btn = document.querySelector("header.top .ew-burger-btn");
+      var menu = document.querySelector("header.top .ew-burger-menu");
       if (!btn || !menu) return;
+      function setOpen(on) {
+        menu.hidden = !on;
+        btn.setAttribute("aria-expanded", on ? "true" : "false");
+      }
       btn.addEventListener("click", function (ev) {
         ev.preventDefault();
         ev.stopPropagation();
-        var open = menu.hidden;
-        menu.hidden = !open;
-        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        setOpen(menu.hidden);
       });
-      if (setBtn) {
-        setBtn.addEventListener("click", function () {
-          menu.hidden = true;
-          btn.setAttribute("aria-expanded", "false");
-        });
-      }
+      menu.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest(".ew-burger-item")) setOpen(false);
+      });
       document.addEventListener("click", function (ev) {
-        if (!menu.hidden && !menu.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) {
-          menu.hidden = true;
-          btn.setAttribute("aria-expanded", "false");
-        }
+        if (!menu.hidden && !menu.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) setOpen(false);
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && !menu.hidden) setOpen(false);
       });
     })();
     function treeUrl() {
-      return "topics-tree.html?id=" + encodeURIComponent(frameId || "") + "&v=457";
+      return "topics-tree.html?id=" + encodeURIComponent(frameId || "") + "&v=469";
     }
     function verseUrl() {
       return "topics-verse.html?id=" + encodeURIComponent(frameId || "") + "&v=457";
@@ -1172,12 +1128,25 @@
       if (btn.getAttribute("data-l1") === "yes" && t) { hideL1Menu(); deleteL1(t); return; }
       if (btn.getAttribute("data-l1") === "no") { hideL1Menu(); return; }
     });
-    document.addEventListener("mousedown", function (ev) {
-      var m = document.getElementById("sn-l1-menu");
-      if (!m || m.hidden) return;
-      if (ev.target && ev.target.closest && ev.target.closest("#sn-l1-menu")) return;
-      hideL1Menu();
-    });
+    (function () {
+      function bindL1Close(doc) {
+        if (!doc) return;
+        function onDown(ev) {
+          if (ev.button === 2) return;
+          var m = document.getElementById("sn-l1-menu");
+          if (!m || m.hidden) return;
+          if (ev.target && ev.target.closest && ev.target.closest("#sn-l1-menu")) return;
+          hideL1Menu();
+        }
+        doc.addEventListener("pointerdown", onDown, true);
+        doc.addEventListener("mousedown", onDown, true);
+        doc.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") hideL1Menu();
+        }, true);
+      }
+      bindL1Close(document);
+      try { if (window.top && window.top !== window && window.top.document) bindL1Close(window.top.document); } catch (e) {}
+    })();
   </script>
   <script>window.ewFolder="Scripture-Narratives"</script>
   <script src="ew-long-press.js?v=2"></script>

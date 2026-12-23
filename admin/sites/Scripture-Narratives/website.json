@@ -12,7 +12,7 @@
   "keyPhrases": "",
   "category": "Exploring Topics & Scriptures",
   "showOnTest": false,
-  "showOnLive": true,
+  "showOnLive": false,
   "numberContents": true,
   "showOnWeb": false,
   "formatFonts": {
@@ -271,7 +271,12 @@
       "61": {
         "font": "Arial, Helvetica, sans-serif"
       }
+    },
+    "contentsMenu": {
+      "2189": {
+        "font": "Arial, Helvetica, sans-serif"
+      }
     }
   },
-  "editedAt": 1797889971834
+  "editedAt": 1797961263625
 }

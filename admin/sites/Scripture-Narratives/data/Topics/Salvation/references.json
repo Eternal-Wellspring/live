@@ -1,0 +1,512 @@
+[
+  {
+    "topic_id": 189,
+    "ref": "Mrk 1:14-15",
+    "from": 14,
+    "to": 15
+  },
+  {
+    "topic_id": 189,
+    "ref": "Luk 3:7-14",
+    "from": 7,
+    "to": 14
+  },
+  {
+    "topic_id": 189,
+    "ref": "Act 2:36-42",
+    "from": 36,
+    "to": 42
+  },
+  {
+    "topic_id": 189,
+    "ref": "2Co 7:9-11",
+    "from": 9,
+    "to": 11
+  },
+  {
+    "topic_id": 190,
+    "ref": "Rom 12:2",
+    "from": 2,
+    "to": 2
+  },
+  {
+    "topic_id": 198,
+    "ref": "2Co 7:10",
+    "from": 10,
+    "to": 10
+  },
+  {
+    "topic_id": 201,
+    "ref": "Rom 12:2",
+    "from": 2,
+    "to": 2
+  },
+  {
+    "topic_id": 205,
+    "ref": "1Jn 1:9",
+    "from": 9,
+    "to": 9
+  },
+  {
+    "topic_id": 206,
+    "ref": "1Jn 1:9",
+    "from": 9,
+    "to": 9
+  },
+  {
+    "topic_id": 211,
+    "ref": "Luk 3:8",
+    "from": 8,
+    "to": 8
+  },
+  {
+    "topic_id": 211,
+    "ref": "Act 26:20",
+    "from": 20,
+    "to": 20
+  },
+  {
+    "topic_id": 212,
+    "ref": "Luk 3:8",
+    "from": 8,
+    "to": 8
+  },
+  {
+    "topic_id": 213,
+    "ref": "Luk 19:8-9",
+    "from": 8,
+    "to": 9
+  },
+  {
+    "topic_id": 215,
+    "ref": "Luk 12:4-5",
+    "from": 4,
+    "to": 5
+  },
+  {
+    "topic_id": 216,
+    "ref": "Luk 12:4-5",
+    "from": 4,
+    "to": 5
+  },
+  {
+    "topic_id": 220,
+    "ref": "1Co 15:1-4",
+    "from": 1,
+    "to": 4
+  },
+  {
+    "topic_id": 220,
+    "ref": "Jhn 6:28-29",
+    "from": 28,
+    "to": 29
+  },
+  {
+    "topic_id": 220,
+    "ref": "Jhn 14:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 220,
+    "ref": "Jhn 14:15",
+    "from": 15,
+    "to": 15
+  },
+  {
+    "topic_id": 220,
+    "ref": "Rom 10:9-13",
+    "from": 9,
+    "to": 13
+  },
+  {
+    "topic_id": 220,
+    "ref": "Jas 2:14-26",
+    "from": 14,
+    "to": 26
+  },
+  {
+    "topic_id": 220,
+    "ref": "Gal 2:20",
+    "from": 20,
+    "to": 20
+  },
+  {
+    "topic_id": 220,
+    "ref": "2Ti 4:7",
+    "from": 7,
+    "to": 7
+  },
+  {
+    "topic_id": 220,
+    "ref": "Heb 11:1-40",
+    "from": 1,
+    "to": 40
+  },
+  {
+    "topic_id": 221,
+    "ref": "1Co 15:1-4",
+    "from": 1,
+    "to": 4
+  },
+  {
+    "topic_id": 225,
+    "ref": "Jhn 6:28-29",
+    "from": 28,
+    "to": 29
+  },
+  {
+    "topic_id": 225,
+    "ref": "Jhn 14:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 225,
+    "ref": "Jhn 14:15",
+    "from": 15,
+    "to": 15
+  },
+  {
+    "topic_id": 226,
+    "ref": "Jhn 14:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 226,
+    "ref": "Jhn 14:15",
+    "from": 15,
+    "to": 15
+  },
+  {
+    "topic_id": 228,
+    "ref": "Rom 10:9-13",
+    "from": 9,
+    "to": 13
+  },
+  {
+    "topic_id": 230,
+    "ref": "Rom 10:9-10",
+    "from": 9,
+    "to": 10
+  },
+  {
+    "topic_id": 231,
+    "ref": "Jas 2:14-26",
+    "from": 14,
+    "to": 26
+  },
+  {
+    "topic_id": 233,
+    "ref": "Jas 2:17",
+    "from": 17,
+    "to": 17
+  },
+  {
+    "topic_id": 234,
+    "ref": "Gal 2:20",
+    "from": 20,
+    "to": 20
+  },
+  {
+    "topic_id": 234,
+    "ref": "2Ti 4:7",
+    "from": 7,
+    "to": 7
+  },
+  {
+    "topic_id": 234,
+    "ref": "Heb 11:1-40",
+    "from": 1,
+    "to": 40
+  },
+  {
+    "topic_id": 237,
+    "ref": "Mat 28:19",
+    "from": 19,
+    "to": 19
+  },
+  {
+    "topic_id": 237,
+    "ref": "Mrk 16:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 237,
+    "ref": "Act 2:38",
+    "from": 38,
+    "to": 38
+  },
+  {
+    "topic_id": 237,
+    "ref": "Act 22:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 237,
+    "ref": "1Pe 3:21",
+    "from": 21,
+    "to": 21
+  },
+  {
+    "topic_id": 237,
+    "ref": "Rom 6:3-4",
+    "from": 3,
+    "to": 4
+  },
+  {
+    "topic_id": 237,
+    "ref": "Col 2:12",
+    "from": 12,
+    "to": 12
+  },
+  {
+    "topic_id": 238,
+    "ref": "Mat 28:19",
+    "from": 19,
+    "to": 19
+  },
+  {
+    "topic_id": 239,
+    "ref": "1Pe 3:20-21",
+    "from": 20,
+    "to": 21
+  },
+  {
+    "topic_id": 239,
+    "ref": "Col 2:12",
+    "from": 12,
+    "to": 12
+  },
+  {
+    "topic_id": 239,
+    "ref": "Rom 6:3-4",
+    "from": 3,
+    "to": 4
+  },
+  {
+    "topic_id": 240,
+    "ref": "Act 22:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 240,
+    "ref": "1Pe 3:21",
+    "from": 21,
+    "to": 21
+  },
+  {
+    "topic_id": 241,
+    "ref": "Rom 6:3-4",
+    "from": 3,
+    "to": 4
+  },
+  {
+    "topic_id": 241,
+    "ref": "Col 2:12",
+    "from": 12,
+    "to": 12
+  },
+  {
+    "topic_id": 242,
+    "ref": "Rom 6:4",
+    "from": 4,
+    "to": 4
+  },
+  {
+    "topic_id": 243,
+    "ref": "Mrk 16:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 243,
+    "ref": "Jhn 3:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 243,
+    "ref": "Act 2:38",
+    "from": 38,
+    "to": 38
+  },
+  {
+    "topic_id": 244,
+    "ref": "Act 2:38",
+    "from": 38,
+    "to": 38
+  },
+  {
+    "topic_id": 245,
+    "ref": "1Pe 3:21",
+    "from": 21,
+    "to": 21
+  },
+  {
+    "topic_id": 245,
+    "ref": "Mrk 16:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 2:37-42",
+    "from": 37,
+    "to": 42
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 8:12",
+    "from": 12,
+    "to": 12
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 8:36-38",
+    "from": 36,
+    "to": 38
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 10:47-48",
+    "from": 47,
+    "to": 48
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 16:13-15",
+    "from": 13,
+    "to": 15
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 16:32-34",
+    "from": 32,
+    "to": 34
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 18:8",
+    "from": 8,
+    "to": 8
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 19:4-5",
+    "from": 4,
+    "to": 5
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 22:12-16",
+    "from": 12,
+    "to": 16
+  },
+  {
+    "topic_id": 248,
+    "ref": "Act 2:38",
+    "from": 38,
+    "to": 38
+  },
+  {
+    "topic_id": 248,
+    "ref": "Act 8:14-17",
+    "from": 14,
+    "to": 17
+  },
+  {
+    "topic_id": 248,
+    "ref": "Act 19:1-6",
+    "from": 1,
+    "to": 6
+  },
+  {
+    "topic_id": 248,
+    "ref": "Jhn 3:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 248,
+    "ref": "Jhn 14:15-17",
+    "from": 15,
+    "to": 17
+  },
+  {
+    "topic_id": 248,
+    "ref": "Luk 11:13",
+    "from": 13,
+    "to": 13
+  },
+  {
+    "topic_id": 248,
+    "ref": "Gal 3:2",
+    "from": 2,
+    "to": 2
+  },
+  {
+    "topic_id": 249,
+    "ref": "Act 8:14-17",
+    "from": 14,
+    "to": 17
+  },
+  {
+    "topic_id": 249,
+    "ref": "Act 19:1-6",
+    "from": 1,
+    "to": 6
+  },
+  {
+    "topic_id": 250,
+    "ref": "Act 8:17",
+    "from": 17,
+    "to": 17
+  },
+  {
+    "topic_id": 250,
+    "ref": "Act 19:6",
+    "from": 6,
+    "to": 6
+  },
+  {
+    "topic_id": 251,
+    "ref": "Act 19:6",
+    "from": 6,
+    "to": 6
+  },
+  {
+    "topic_id": 252,
+    "ref": "Jhn 3:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 252,
+    "ref": "Luk 11:13",
+    "from": 13,
+    "to": 13
+  },
+  {
+    "topic_id": 253,
+    "ref": "Luk 11:13",
+    "from": 13,
+    "to": 13
+  },
+  {
+    "topic_id": 255,
+    "ref": "Jhn 3:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 258,
+    "ref": "Gal 3:2",
+    "from": 2,
+    "to": 2
+  }
+]
