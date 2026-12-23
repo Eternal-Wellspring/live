@@ -4,28 +4,61 @@ const path = require("path");
 const TOPIC_FILE = /^topic-(\d+)\.json$/;
 const REF_FILE = /^ref-(\d+)-(\d+)\.json$/;
 
-function dataDir() {
-  const names = [
-    path.join(process.cwd(), "sites", "Scripture-Narratives", "data"),
-    path.join(__dirname, "..", "sites", "Scripture-Narratives", "data"),
-  ];
+function isAdminReq(req) {
+  const q = (req && req.query) || {};
+  if (String(q.env || "").toLowerCase() === "admin") return true;
+  const headers = (req && req.headers) || {};
+  const ref = String(headers.referer || headers.referrer || "");
+  return /\/admin(\/|$|\?)/i.test(ref);
+}
+
+function dataDir(isAdmin) {
+  const names = isAdmin
+    ? [
+        path.join(process.cwd(), "admin", "sites", "Scripture-Narratives", "data"),
+        path.join(__dirname, "..", "admin", "sites", "Scripture-Narratives", "data"),
+      ]
+    : [
+        path.join(process.cwd(), "sites", "Scripture-Narratives", "data"),
+        path.join(__dirname, "..", "sites", "Scripture-Narratives", "data"),
+      ];
   for (let i = 0; i < names.length; i++) {
     if (fs.existsSync(names[i])) return names[i];
   }
   return names[0];
 }
 
-function topicDirs() {
-  const root = dataDir();
+function topicDirs(root) {
   if (!fs.existsSync(root)) return [];
-  return fs
-    .readdirSync(root, { withFileTypes: true })
-    .filter(function (d) {
-      return d.isDirectory() && d.name.charAt(0) !== "." && d.name !== "BU";
-    })
-    .map(function (d) {
-      return path.join(root, d.name);
+  const dirs = [];
+  const seen = new Set();
+  const addDir = function (p) {
+    if (seen.has(p) || !fs.existsSync(p)) return;
+    seen.add(p);
+    dirs.push(p);
+  };
+  const topicsRoot = path.join(root, "Topics");
+  if (fs.existsSync(topicsRoot)) {
+    fs.readdirSync(topicsRoot, { withFileTypes: true }).forEach(function (d) {
+      if (d.isDirectory() && d.name.charAt(0) !== "." && d.name !== "BU") {
+        addDir(path.join(topicsRoot, d.name));
+      }
     });
+  }
+  const leading = path.join(root, "_leading");
+  if (fs.existsSync(leading)) addDir(leading);
+  fs.readdirSync(root, { withFileTypes: true }).forEach(function (d) {
+    if (
+      d.isDirectory() &&
+      d.name.charAt(0) !== "." &&
+      d.name !== "BU" &&
+      d.name !== "Topics" &&
+      d.name !== "_leading"
+    ) {
+      addDir(path.join(root, d.name));
+    }
+  });
+  return dirs;
 }
 
 function readJson(file) {
@@ -36,9 +69,25 @@ function readJson(file) {
   }
 }
 
-function loadTopics() {
+function loadTopics(root) {
   const rows = [];
-  topicDirs().forEach(function (folder) {
+  topicDirs(root).forEach(function (folder) {
+    const combined = path.join(folder, "topics.json");
+    if (fs.existsSync(combined)) {
+      const data = readJson(combined);
+      const list = Array.isArray(data)
+        ? data
+        : data && Array.isArray(data.topics)
+          ? data.topics
+          : [];
+      list.forEach(function (item) {
+        if (!item || typeof item !== "object" || item.id == null) return;
+        const row = Object.assign({}, item);
+        if (!row.folder) row.folder = path.basename(folder);
+        rows.push(row);
+      });
+      return;
+    }
     let names = [];
     try {
       names = fs.readdirSync(folder);
@@ -62,15 +111,35 @@ function loadTopics() {
   return rows;
 }
 
-function loadRefs() {
+function loadRefs(root) {
   const seq = {};
-  loadTopics().forEach(function (topic) {
+  loadTopics(root).forEach(function (topic) {
     const id = Number(topic.id);
     if (!Number.isFinite(id)) return;
     seq[id] = Number(topic.seq) || 0;
   });
   const rows = [];
-  topicDirs().forEach(function (folder) {
+  topicDirs(root).forEach(function (folder) {
+    const combined = path.join(folder, "references.json");
+    if (fs.existsSync(combined)) {
+      const data = readJson(combined);
+      const list = Array.isArray(data)
+        ? data
+        : data && Array.isArray(data.references)
+          ? data.references
+          : data && Array.isArray(data.refs)
+            ? data.refs
+            : [];
+      list.forEach(function (item, idx) {
+        if (!item || typeof item !== "object") return;
+        const ref = String(item.ref || "").trim();
+        if (item.topic_id == null || !ref) return;
+        const row = Object.assign({}, item);
+        row._n = idx + 1;
+        rows.push(row);
+      });
+      return;
+    }
     let names = [];
     try {
       names = fs.readdirSync(folder);
@@ -103,8 +172,8 @@ function loadRefs() {
   return rows;
 }
 
-function loadSections() {
-  const file = path.join(dataDir(), "sections.json");
+function loadSections(root) {
+  const file = path.join(root, "sections.json");
   const data = readJson(file);
   return data && typeof data === "object" && !Array.isArray(data) ? data : {};
 }
@@ -125,14 +194,15 @@ module.exports = function handler(req, res) {
     res.status(405).json({ error: "GET only." });
     return;
   }
+  const root = dataDir(isAdminReq(req));
   const part = partOf(req);
   if (part === "refs" || part === "topic-refs") {
-    res.status(200).json(loadRefs());
+    res.status(200).json(loadRefs(root));
     return;
   }
   if (part === "sections") {
-    res.status(200).json(loadSections());
+    res.status(200).json(loadSections(root));
     return;
   }
-  res.status(200).json(loadTopics());
+  res.status(200).json(loadTopics(root));
 };

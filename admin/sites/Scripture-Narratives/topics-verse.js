@@ -1326,8 +1326,9 @@
     var topic = scripturesTopic();
     if (!topic) return Promise.resolve([]);
     if (localEditedTopic === topic && localEditedRows) return Promise.resolve(localEditedRows);
-    var url = "/sites/" + encodeURIComponent(siteFolder()) + "/data/Topics/" + encodeURIComponent(topic) + "/scriptures.json?t=" + Date.now();
-    var fallback = "/sites/" + encodeURIComponent(siteFolder()) + "/data/" + encodeURIComponent(topic) + "/scriptures.json?t=" + Date.now();
+    var adminPrefix = /^\/admin(\/|$)/.test(location.pathname) ? "/admin" : "";
+    var url = adminPrefix + "/sites/" + encodeURIComponent(siteFolder()) + "/data/Topics/" + encodeURIComponent(topic) + "/scriptures.json?t=" + Date.now();
+    var fallback = adminPrefix + "/sites/" + encodeURIComponent(siteFolder()) + "/data/" + encodeURIComponent(topic) + "/scriptures.json?t=" + Date.now();
     return fetch(url, { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : fetch(fallback, { cache: "no-store" }).then(function (r2) { return r2.ok ? r2.json() : {}; }); })
       .then(function (data) {

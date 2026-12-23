@@ -1001,7 +1001,7 @@
       "includeFiles": "sites/*/scriptures.json"
     },
     "api/dotl.js": {
-      "includeFiles": "sites/Scripture-Narratives/data/**"
+      "includeFiles": "{sites,admin/sites}/Scripture-Narratives/data/**"
     }
   }
 }

@@ -241,7 +241,7 @@
         }
       ],
       "showOnLive": false,
-      "showOnTest": false
+      "showOnTest": true
     },
     {
       "folder": "Videos",
