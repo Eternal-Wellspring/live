@@ -706,8 +706,9 @@
       document.getElementById("page-nav-name-end").textContent = title;
     }
 
+    var isAdminEnv = /^\/admin(\/|$)/.test(location.pathname);
     function shownL1() {
-      if (!isLive) return allL1;
+      if (!isLive || isAdminEnv) return allL1;
       return allL1.filter(function (t) { return t.live !== false; });
     }
     function liveOn(t) {
