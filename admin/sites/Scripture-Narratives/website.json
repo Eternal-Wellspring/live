@@ -11,7 +11,7 @@
   "searchDescription": "",
   "keyPhrases": "",
   "category": "Exploring Topics & Scriptures",
-  "showOnTest": false,
+  "showOnTest": true,
   "showOnLive": false,
   "numberContents": true,
   "showOnWeb": false,
@@ -278,5 +278,5 @@
       }
     }
   },
-  "editedAt": 1797961263625
+  "editedAt": 1798031380601
 }
