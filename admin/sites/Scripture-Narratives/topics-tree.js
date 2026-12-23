@@ -2868,6 +2868,34 @@
     }
   }
 
+  function reportL2Title(items) {
+    try {
+      if (!window.parent || window.parent === window) return;
+      var l1 = items && items.length ? items[0] : null;
+      var l2Level = l1 ? (l1.level || 1) + 1 : 2;
+      var curIdx = -1;
+      var i;
+      if (sel) {
+        for (i = 0; i < items.length; i++) {
+          if (sid(items[i].id) === sid(sel)) { curIdx = i; break; }
+        }
+      }
+      var l2 = null;
+      if (curIdx >= 0) {
+        for (i = curIdx; i >= 0; i--) {
+          var lv = items[i].level || 1;
+          if (lv === l2Level) { l2 = items[i]; break; }
+          if (lv < l2Level) break;
+        }
+      }
+      if (!l2 && l1) {
+        var topKids = alphaTopics(kids(items, l1));
+        if (topKids.length) l2 = topKids[0];
+      }
+      window.parent.postMessage({ type: "sn-l2", title: l2 ? String(l2.title || "") : "" }, "*");
+    } catch (e) {}
+  }
+
   function paint() {
     var board = document.getElementById("board");
     var st = document.getElementById("status");
@@ -2907,6 +2935,7 @@
     var l1 = items[0];
     if (!sel) openFirstTopic();
     pruneToSel();
+    reportL2Title(items);
     var colLists = [{ list: alphaTopics(kids(items, l1)), parent: null }];
     var iOpen, o, par, nxt;
     for (iOpen = 0; iOpen < openStack.length; iOpen++) {
