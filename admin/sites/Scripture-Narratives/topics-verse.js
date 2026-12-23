@@ -1589,8 +1589,8 @@
   }
   function loadTopics(done) {
     Promise.all([
-      fetch("/dotl/topics?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }),
-      fetch("/dotl/topic-refs?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
+      fetch("/dotl/topics?t=" + Date.now() + (/^\/admin(\/|$)/.test(location.pathname) ? "&env=admin" : ""), { cache: "no-store" }).then(function (r) { return r.json(); }),
+      fetch("/dotl/topic-refs?t=" + Date.now() + (/^\/admin(\/|$)/.test(location.pathname) ? "&env=admin" : ""), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
       fetch("data/sections.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ]).then(function (pair) {
       var sections = pair[2];

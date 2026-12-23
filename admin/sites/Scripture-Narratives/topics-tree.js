@@ -4758,8 +4758,8 @@
   function loadTopics(done) {
     saveWait.then(function () {
       return Promise.all([
-      fetch("/dotl/topics?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }),
-      fetch("/dotl/topic-refs?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      fetch("/dotl/topics?t=" + Date.now() + (/^\/admin(\/|$)/.test(location.pathname) ? "&env=admin" : ""), { cache: "no-store" }).then(function (r) { return r.json(); }),
+      fetch("/dotl/topic-refs?t=" + Date.now() + (/^\/admin(\/|$)/.test(location.pathname) ? "&env=admin" : ""), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
     ]);
     }).then(function (pair) {
       topics = pair[0] || [];

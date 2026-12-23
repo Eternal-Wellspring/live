@@ -657,7 +657,7 @@
       });
     })();
     function treeUrl() {
-      return "topics-tree.html?id=" + encodeURIComponent(frameId || "") + "&v=471";
+      return "topics-tree.html?id=" + encodeURIComponent(frameId || "") + "&v=472";
     }
     function verseUrl() {
       return "topics-verse.html?id=" + encodeURIComponent(frameId || "") + "&v=457";
@@ -707,6 +707,7 @@
     }
 
     var isAdminEnv = /^\/admin(\/|$)/.test(location.pathname);
+    var dotlEnvQ = isAdminEnv ? "&env=admin" : "";
     function shownL1() {
       if (!isLive || isAdminEnv) return allL1;
       return allL1.filter(function (t) { return t.live !== false; });
@@ -715,7 +716,7 @@
       return t && t.live !== false;
     }
     function saveLiveFlag(topic, on) {
-      fetch("/dotl/topics?t=" + Date.now(), { cache: "no-store" })
+      fetch("/dotl/topics?t=" + Date.now() + dotlEnvQ, { cache: "no-store" })
         .then(function (r) { return r.json(); })
         .then(function (rows) {
           var i, hit, lv;
@@ -780,7 +781,7 @@
       m.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + "px";
     }
     function loadTopicsFile() {
-      return fetch("/dotl/topics?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); });
+      return fetch("/dotl/topics?t=" + Date.now() + dotlEnvQ, { cache: "no-store" }).then(function (r) { return r.json(); });
     }
     function postTopics(rows) {
       return fetch("/dotl/topics", {
@@ -955,7 +956,7 @@
         rows.forEach(function (x, k) { x.seq = k + 1; });
         keep = rows;
         return postTopics(keep).then(function () {
-          return fetch("/dotl/topic-refs?t=" + Date.now(), { cache: "no-store" })
+          return fetch("/dotl/topic-refs?t=" + Date.now() + dotlEnvQ, { cache: "no-store" })
             .then(function (r) { return r.ok ? r.json() : []; })
             .catch(function () { return []; })
             .then(function (refs) {
@@ -1094,7 +1095,7 @@
         var newBtn = document.getElementById("new-l1");
         if (newBtn) newBtn.hidden = isLive;
         paintTabs();
-        return fetch("/dotl/topics?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); });
+        return fetch("/dotl/topics?t=" + Date.now() + dotlEnvQ, { cache: "no-store" }).then(function (r) { return r.json(); });
       })
       .then(function (rows) {
         var hide = {
