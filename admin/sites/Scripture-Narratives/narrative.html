@@ -792,7 +792,8 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
       position: relative;
     }
     #s-tree.active,
-    #s-verse.active {
+    #s-verse.active,
+    #s-bubble.active {
       display: flex !important;
       flex-direction: column;
       flex: 1 1 auto;
@@ -1128,7 +1129,42 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
       border-radius: 6px;
       box-shadow: 0 8px 24px rgba(24, 48, 56, 0.18);
     }
-  </style>
+  
+    .page-frame.bubble-full {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+    }
+    .page-frame.bubble-full .date-updated {
+      display: none !important;
+    }
+    .page-frame.bubble-full main {
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+    }
+    .page-frame.bubble-full #s-bubble {
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-bottom: 0 !important;
+      border-radius: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    #s-bubble .topics-frame {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: 0;
+      display: block;
+    }
+</style>
 </head>
 <body>
   <div class="page-frame">
@@ -1173,6 +1209,9 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
       <div class="tab-panel" id="s-verse" data-sec="s-verse">
         <iframe class="topics-frame" id="verse-frame" title="By Verse"></iframe>
       </div>
+      <div class="tab-panel" id="s-bubble" data-sec="s-bubble">
+        <iframe class="topics-frame" id="bubble-frame" title="Bubble"></iframe>
+      </div>
       <div class="tab-panel" id="s-hierarchy" data-sec="s-hierarchy">
         <iframe class="topics-frame" id="topics-frame" title="Hierarchy"></iframe>
       </div>
@@ -1216,9 +1255,12 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
         p.classList.toggle("active", p.id === id);
       });
       var frame = document.querySelector(".page-frame");
-      if (frame) frame.classList.toggle("hide-end-tabs", id === "s-tree" || id === "s-verse");
+      if (frame) {
+        frame.classList.toggle("hide-end-tabs", id === "s-tree" || id === "s-verse" || id === "s-bubble");
+        frame.classList.toggle("bubble-full", id === "s-bubble");
+      }
       if (id === "s-l1") { setTitle("Topics"); setSubTitle(""); }
-      else { setTitle(chosenTitle || "Topics"); setSubTitle(id === "s-tree" ? currentL2 : ""); }
+      else { setTitle(chosenTitle || "Topics"); setSubTitle((id === "s-tree" || id === "s-bubble") ? currentL2 : ""); }
       if (id !== "s-tree") {
         try {
           var treeFr = document.getElementById("tree-frame");
@@ -1227,6 +1269,7 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
       }
       if (id === "s-tree") showTree();
       if (id === "s-verse") showVerse();
+      if (id === "s-bubble") showBubble();
     }
     document.addEventListener("click", function (ev) {
       var btn = ev.target.closest && ev.target.closest(".tab[data-tab]");
@@ -1244,7 +1287,8 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
       var tabsHtml =
         '<button type="button" class="tab" data-tab="s-l1" data-sec="s-l1">Home</button>' +
         '<button type="button" class="tab" data-tab="s-tree" data-sec="s-tree">By Topic</button>' +
-        '<button type="button" class="tab" data-tab="s-verse" data-sec="s-verse">By Verse</button>';
+        '<button type="button" class="tab" data-tab="s-verse" data-sec="s-verse">By Verse</button>' +
+        '<button type="button" class="tab" data-tab="s-bubble" data-sec="s-bubble">Bubble</button>';
       if (!isLive) {
         tabsHtml +=
           '<button type="button" class="tab" data-tab="s-hierarchy" data-sec="s-hierarchy">Hierarchy</button>';
@@ -1288,6 +1332,9 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
     function verseUrl() {
       return "topics-verse.html?id=" + encodeURIComponent(frameId || "") + "&v=482";
     }
+    function bubbleUrl() {
+      return "topics-bubble.html?id=" + encodeURIComponent(frameId || "") + "&v=4";
+    }
     function showTree() {
       var fr = document.getElementById("tree-frame");
       if (!fr || !frameId) return;
@@ -1324,6 +1371,20 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
         }
       } catch (err) {}
     }
+    function showBubble() {
+      var fr = document.getElementById("bubble-frame");
+      if (!fr || !frameId) return;
+      var want = bubbleUrl();
+      if (fr.getAttribute("src") !== want) {
+        fr.src = want;
+        return;
+      }
+      try {
+        if (fr.contentWindow && typeof fr.contentWindow.snReloadBubble === "function") {
+          fr.contentWindow.snReloadBubble();
+        }
+      } catch (err) {}
+    }
     var currentL2 = "";
     function setSubTitle(sub) {
       sub = String(sub || "").trim();
@@ -1335,7 +1396,7 @@ html.ew-phone .who #ew-sec-line .title-sign{width:auto;margin:0 0.15em}
     }
     window.addEventListener("message", function (ev) {
       if (!ev || !ev.data || ev.data.type !== "sn-l2") return;
-      var onTree = document.getElementById("s-tree") && document.getElementById("s-tree").classList.contains("active");
+      var onTree = (document.getElementById("s-tree") && document.getElementById("s-tree").classList.contains("active")) || (document.getElementById("s-bubble") && document.getElementById("s-bubble").classList.contains("active"));
       if (onTree) setSubTitle(ev.data.title || "");
       else currentL2 = String(ev.data.title || "").trim();
     });

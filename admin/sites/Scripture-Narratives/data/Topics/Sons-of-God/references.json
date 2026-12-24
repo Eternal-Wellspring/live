@@ -64,184 +64,753 @@
   },
   {
     "topic_id": 888,
+    "ref": "Job 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>The sons of God present themselves before Yahweh, with Satan among them: heavenly beings in His council.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Job 38:7",
+    "from": 7,
+    "to": 7,
+    "description": "<div>The sons of God shouted for joy when the earth was founded, identifying them as heavenly beings present at creation.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Psa 82:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>\"You are gods, and all of you are children of the Most High\": the rulers judged in the council are called sons of the Most High.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Gen 6:2",
+    "from": 2,
+    "to": 2,
+    "description": "<div>The sons of God saw the daughters of men: the same phrase used for heavenly beings elsewhere in the Old Testament.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Psa 89:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>None among the sons of the mighty in the heavens can be compared to Yahweh.</div>"
+  },
+  {
+    "topic_id": 889,
+    "ref": "Jhn 1:12-13",
+    "from": 12,
+    "to": 13,
+    "description": "<div>Those who receive Christ are given the right to become children (<i>tekna</i>) of God, born of God.</div>"
+  },
+  {
+    "topic_id": 889,
+    "ref": "Gal 3:26-28",
+    "from": 26,
+    "to": 28,
+    "description": "<div>\"You are all sons of God through faith in Christ Jesus\": men and women alike receive the legal title of the heir.</div>"
+  },
+  {
+    "topic_id": 889,
+    "ref": "Rom 8:14-15",
+    "from": 14,
+    "to": 15,
+    "description": "<div>Those led by the Spirit are sons (<i>huioi</i>); they received the Spirit of adoption (<i>huiothesia</i>) and cry \"Abba, Father\".</div>"
+  },
+  {
+    "topic_id": 889,
+    "ref": "1Jn 3:1",
+    "from": 1,
+    "to": 1,
+    "description": "<div>The Father's love is shown in believers being called children (<i>tekna</i>) of God, which is what they are.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Jhn 1:14",
+    "from": 14,
+    "to": 14,
+    "description": "<div>The Word became flesh, the glory as of the only begotten (<i>monogenes</i>) of the Father.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Jhn 3:16",
+    "from": 16,
+    "to": 16,
+    "description": "<div>God gave His only begotten Son, so that whoever believes in Him should not perish but have everlasting life.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Jhn 1:18",
+    "from": 18,
+    "to": 18,
+    "description": "<div>The only begotten Son, who is in the bosom of the Father, has declared Him.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Rom 8:29",
+    "from": 29,
+    "to": 29,
+    "description": "<div>Believers are predestined to be conformed to the image of His Son, that He might be the firstborn among many brethren.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Col 1:15",
+    "from": 15,
+    "to": 15,
+    "description": "<div>Christ is the image of the invisible God, the firstborn over all creation.</div>"
+  },
+  {
+    "topic_id": 892,
     "ref": "Job 38:4-7",
     "from": 4,
     "to": 7,
     "description": "<div>The morning stars sang together and all the sons of God shouted for joy at the laying of the earth's foundations.</div>"
   },
   {
-    "topic_id": 888,
+    "topic_id": 892,
     "ref": "Job 1:6",
     "from": 6,
     "to": 6,
     "description": "<div>The sons of God present themselves before Yahweh in His heavenly court, showing sonship as standing in His council.</div>"
   },
   {
-    "topic_id": 889,
+    "topic_id": 893,
     "ref": "Gen 6:1-4",
     "from": 1,
     "to": 4,
     "description": "<div>The sons of God transgressed their proper domain before the flood, bringing corruption and judgment on the earth.</div>"
   },
   {
-    "topic_id": 889,
+    "topic_id": 893,
+    "ref": "2Pe 2:4",
+    "from": 4,
+    "to": 4,
+    "description": "<div>God did not spare the angels who sinned, but cast them down to hell and delivered them into chains of darkness.</div>"
+  },
+  {
+    "topic_id": 893,
+    "ref": "Jud 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>The angels who did not keep their proper domain are reserved in everlasting chains under darkness for the judgment of the great day.</div>"
+  },
+  {
+    "topic_id": 894,
+    "ref": "Gen 11:1-9",
+    "from": 1,
+    "to": 9,
+    "description": "<div>Humanity united at Babel to make a name for itself; Yahweh confused their language and scattered them over the face of the earth.</div>"
+  },
+  {
+    "topic_id": 894,
     "ref": "Deu 32:8-9",
     "from": 8,
     "to": 9,
-    "description": "<div>At Babel, Yahweh divided the nations according to the number of the sons of God, keeping Jacob/Israel as His own portion.</div>"
+    "description": "<div>When the Most High divided the nations, He set the boundaries of the peoples (NKJV: \"according to the number of the children of Israel\"; Dead Sea Scrolls and Septuagint: \"sons of God\"), while Yahweh's portion is His people Jacob.</div>"
   },
   {
-    "topic_id": 889,
+    "topic_id": 895,
     "ref": "Psa 82:1-8",
     "from": 1,
     "to": 8,
     "description": "<div>Yahweh judges the corrupt heavenly \"sons of the Most High\" in the divine council for ruling unjustly and declares that He will inherit all the nations.</div>"
   },
   {
-    "topic_id": 891,
+    "topic_id": 896,
+    "ref": "Eph 1:9-10",
+    "from": 9,
+    "to": 10,
+    "description": "<div>God's good pleasure is to gather together in one all things in Christ, both which are in heaven and which are on earth.</div>"
+  },
+  {
+    "topic_id": 896,
+    "ref": "Col 1:19-20",
+    "from": 19,
+    "to": 20,
+    "description": "<div>Through Christ God reconciles all things to Himself, having made peace through the blood of His cross, whether things on earth or things in heaven.</div>"
+  },
+  {
+    "topic_id": 896,
+    "ref": "Col 2:15",
+    "from": 15,
+    "to": 15,
+    "description": "<div>Having disarmed principalities and powers, Christ made a public spectacle of them, triumphing over them in the cross.</div>"
+  },
+  {
+    "topic_id": 897,
+    "ref": "Heb 2:5-10",
+    "from": 5,
+    "to": 10,
+    "description": "<div>The world to come is not subjected to angels, but to the Son of Man, who brings \"many sons to glory.\"</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 8:3-8",
+        "from": 3,
+        "to": 8,
+        "description": "<div>Gazing at the heavens, David marvels, \"What is man that You are mindful of him,\" yet God made him a little lower than the angels, crowned him with glory and honor, and put all things under his feet. Hebrews quotes this psalm and applies it to Jesus, the Son of Man, who was made lower than the angels for the suffering of death and is now crowned with glory and honor, bringing many sons to glory.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 897,
+    "ref": "1Co 6:2-3",
+    "from": 2,
+    "to": 3,
+    "description": "<div>The saints will judge the world and will judge angels, sharing the governing role of glorified sons.</div>"
+  },
+  {
+    "topic_id": 899,
     "ref": "Gen 1:26-28",
     "from": 26,
     "to": 28,
     "description": "<div>Made in God's image and likeness, humanity is commissioned to multiply, fill the earth, and exercise dominion on His behalf.</div>"
   },
   {
-    "topic_id": 891,
+    "topic_id": 899,
     "ref": "Luk 3:38",
     "from": 38,
     "to": 38,
     "description": "<div>Luke closes his genealogy by calling Adam \"the son of God,\" linking human image-bearing directly to sonship.</div>"
   },
   {
-    "topic_id": 891,
+    "topic_id": 899,
     "ref": "Psa 8:4-6",
     "from": 4,
     "to": 6,
     "description": "<div>Humanity was crowned with glory and honor and placed over the works of Yahweh's hands, a calling restored in Christ.</div>"
   },
   {
-    "topic_id": 892,
+    "topic_id": 901,
+    "ref": "Gen 4:25",
+    "from": 25,
+    "to": 25,
+    "description": "<div>Eve bore Seth, \"For God has appointed another seed for me instead of Abel, whom Cain killed.\"</div>"
+  },
+  {
+    "topic_id": 902,
+    "ref": "Gen 21:12",
+    "from": 12,
+    "to": 12,
+    "description": "<div>\"In Isaac your seed shall be called\": the covenant heir is the chosen son, not the natural firstborn.</div>"
+  },
+  {
+    "topic_id": 903,
+    "ref": "Gen 25:23",
+    "from": 23,
+    "to": 23,
+    "description": "<div>Two nations were in Rebekah's womb, and \"the older shall serve the younger.\"</div>"
+  },
+  {
+    "topic_id": 903,
+    "ref": "Gen 25:31-34",
+    "from": 31,
+    "to": 34,
+    "description": "<div>Esau sold his birthright to Jacob for bread and stew, and so despised his birthright.</div>"
+  },
+  {
+    "topic_id": 904,
+    "ref": "1Ch 5:1-2",
+    "from": 1,
+    "to": 2,
+    "description": "<div>Reuben lost the birthright to Joseph's sons, yet Judah prevailed and from him came the ruler.</div>"
+  },
+  {
+    "topic_id": 905,
+    "ref": "Gen 48:17-20",
+    "from": 17,
+    "to": 20,
+    "description": "<div>Jacob deliberately set Ephraim, the younger, before Manasseh, the firstborn, in blessing.</div>"
+  },
+  {
+    "topic_id": 906,
     "ref": "Exo 4:22-23",
     "from": 22,
     "to": 23,
     "description": "<div>Yahweh tells Pharaoh, \"Israel is My son, My firstborn,\" demanding their release to serve Him.</div>"
   },
   {
-    "topic_id": 892,
+    "topic_id": 906,
     "ref": "Deu 14:1-2",
     "from": 1,
     "to": 2,
     "description": "<div>As children of Yahweh their God, Israel is set apart as a holy people chosen above all nations on earth.</div>"
   },
   {
-    "topic_id": 892,
+    "topic_id": 906,
     "ref": "Hos 11:1",
     "from": 1,
     "to": 1,
     "description": "<div>\"When Israel was a child, I loved him, and out of Egypt I called My son,\" a pattern later fulfilled in Jesus.</div>"
   },
   {
-    "topic_id": 893,
+    "topic_id": 907,
+    "ref": "2Sa 7:14",
+    "from": 14,
+    "to": 14,
+    "description": "<div>Yahweh promises of David's heir, \"I will be his Father, and he shall be My son.\"</div>"
+  },
+  {
+    "topic_id": 907,
+    "ref": "Psa 2:7-9",
+    "from": 7,
+    "to": 9,
+    "description": "<div>\"You are My Son, today I have begotten You\": the royal Son is given the nations for His inheritance.</div>"
+  },
+  {
+    "topic_id": 907,
+    "ref": "Psa 89:26-27",
+    "from": 26,
+    "to": 27,
+    "description": "<div>David will cry \"You are my Father\", and Yahweh makes him \"My firstborn, the highest of the kings of the earth.\"</div>"
+  },
+  {
+    "topic_id": 908,
     "ref": "Mat 3:16-17",
     "from": 16,
     "to": 17,
     "description": "<div>At His baptism, the Father declares from heaven, \"This is My beloved Son, in whom I am well pleased.\"</div>"
   },
   {
-    "topic_id": 893,
-    "ref": "Heb 1:1-4",
+    "topic_id": 908,
+    "ref": "Heb 1:1-6",
     "from": 1,
-    "to": 4,
-    "description": "<div>God has spoken in His Son, appointed heir of all things, the exact express image of His person, superior to the angels.</div>"
+    "to": 6,
+    "description": "<div>God has spoken in His Son, appointed heir of all things and the express image of His person; He is the firstborn brought into the world, whom the angels worship.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 2:6-9",
+        "from": 6,
+        "to": 9,
+        "description": "<div>Yahweh sets His King on Zion and declares the decree: \"You are My Son, today I have begotten You,\" giving Him the nations as His inheritance. Hebrews quotes verse 7 to show that the Son is far superior to the angels, the royal Son and appointed heir of all things.</div>"
+      },
+      {
+        "ref": "2Sa 7:12-16",
+        "from": 12,
+        "to": 16,
+        "description": "<div>In the Davidic covenant Yahweh promises David a seed whose throne He will establish forever: \"I will be his Father, and he shall be My son,\" and even when he commits iniquity He will chasten him as a father. Hebrews quotes verse 14 as God's word to the Son, fulfilled in Jesus, the promised heir whose throne is established forever.</div>"
+      },
+      {
+        "ref": "Deu 32:41-43",
+        "from": 41,
+        "to": 43,
+        "description": "<div>The Song of Moses closes with Yahweh's judgment and His call, \"Rejoice, O Gentiles, with His people.\" The Greek Old Testament (Septuagint) of verse 43 adds \"let all the angels of God worship Him,\" the wording Hebrews quotes to show that when the firstborn is brought into the world, even the angels worship the Son.</div>"
+      },
+      {
+        "ref": "Psa 97:6-9",
+        "from": 6,
+        "to": 9,
+        "description": "<div>A psalm celebrating Yahweh's reign over all the earth, which calls on the heavenly beings: \"Worship Him, all you gods.\" Many see Hebrews 1:6 drawing on this verse as well, so that the worship due to Yahweh is given to the Son, who is \"most high above all.\"</div>"
+      }
+    ]
   },
   {
-    "topic_id": 893,
-    "ref": "Heb 2:5-10",
-    "from": 5,
-    "to": 10,
-    "description": "<div>The world to come is not subjected to angels, but to the Son of Man, who brings \"many sons to glory.\"</div>"
+    "topic_id": 908,
+    "ref": "Col 1:15-18",
+    "from": 15,
+    "to": 18,
+    "description": "<div>Christ is the firstborn over all creation and the firstborn from the dead, that in all things He may have the pre-eminence.</div>"
   },
   {
-    "topic_id": 895,
+    "topic_id": 908,
+    "ref": "Rom 8:29",
+    "from": 29,
+    "to": 29,
+    "description": "<div>Believers are conformed to the image of His Son, that He might be the firstborn among many brethren.</div>"
+  },
+  {
+    "topic_id": 909,
+    "ref": "Heb 12:22-24",
+    "from": 22,
+    "to": 24,
+    "description": "<div>Believers come to the heavenly Jerusalem and to the church of the firstborn registered in heaven, and to Jesus the Mediator of the new covenant.</div>"
+  },
+  {
+    "topic_id": 911,
     "ref": "Jhn 1:12-13",
     "from": 12,
     "to": 13,
     "description": "<div>To all who receive Christ and believe in His name, He gives the right to become children of God, born of God.</div>"
   },
   {
-    "topic_id": 895,
+    "topic_id": 911,
     "ref": "Gal 3:26-29",
     "from": 26,
     "to": 29,
     "description": "<div>Through faith in Christ Jesus, all believers are sons of God, Abraham's seed, and heirs according to the promise.</div>"
   },
   {
-    "topic_id": 895,
+    "topic_id": 911,
+    "ref": "Gal 4:4-7",
+    "from": 4,
+    "to": 7,
+    "description": "<div>God sent forth His Son to redeem those under the law, that we might receive the adoption as sons.</div>"
+  },
+  {
+    "topic_id": 911,
     "ref": "Eph 1:4-5",
     "from": 4,
     "to": 5,
     "description": "<div>Before the foundation of the world, God predestined believers to adoption as sons by Jesus Christ to Himself.</div>"
   },
   {
-    "topic_id": 896,
-    "ref": "Rom 8:15-16",
-    "from": 15,
+    "topic_id": 912,
+    "ref": "Rom 8:14-16",
+    "from": 14,
     "to": 16,
     "description": "<div>The Spirit Himself bears witness with our spirit that we are children of God, freeing us from the spirit of bondage and fear.</div>"
   },
   {
-    "topic_id": 896,
+    "topic_id": 912,
     "ref": "Gal 4:6",
     "from": 6,
     "to": 6,
     "description": "<div>Because believers are sons, God has sent the Spirit of His Son into their hearts, crying out, \"Abba, Father!\"</div>"
   },
   {
-    "topic_id": 897,
+    "topic_id": 913,
+    "ref": "Gen 3:15",
+    "from": 15,
+    "to": 15,
+    "description": "<div>God puts enmity between the serpent and the woman, and between his seed and her Seed, who will bruise the serpent's head.</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Mat 13:38",
+    "from": 38,
+    "to": 38,
+    "description": "<div>The good seeds are the sons of the kingdom, but the tares are the sons of the wicked one.</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Jhn 12:36",
+    "from": 36,
+    "to": 36,
+    "description": "<div>\"Believe in the light, that you may become sons of light.\"</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "1Th 5:5",
+    "from": 5,
+    "to": 5,
+    "description": "<div>Believers are all sons of light and sons of the day, not of the night nor of darkness.</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Eph 2:2",
+    "from": 2,
+    "to": 2,
+    "description": "<div>Before faith, believers walked according to the prince of the power of the air, the spirit who now works in the sons of disobedience.</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Eph 5:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>Because of sinful practices the wrath of God comes upon the sons of disobedience.</div>"
+  },
+  {
+    "topic_id": 914,
+    "ref": "Jhn 8:39-44",
+    "from": 39,
+    "to": 44,
+    "description": "<div>Jesus tells His opponents that their desire to kill Him shows they are of their father the devil; true children do the works of their father.</div>"
+  },
+  {
+    "topic_id": 914,
+    "ref": "1Jn 3:9-10",
+    "from": 9,
+    "to": 10,
+    "description": "<div>Whoever has been born of God does not sin; in this the children of God and the children of the devil are manifest.</div>"
+  },
+  {
+    "topic_id": 916,
+    "ref": "Mat 4:1-11",
+    "from": 1,
+    "to": 11,
+    "description": "<div>The devil tempts Jesus, \"If You are the Son of God\", but Jesus answers each temptation with Scripture.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Deu 8:1-5",
+        "from": 1,
+        "to": 5,
+        "description": "<div>Moses recalls how Yahweh humbled Israel, His son (compare Deuteronomy 8:5, \"as a man chastens his son\"), through forty years in the wilderness and fed them with manna, \"that He might make you know that man shall not live by bread alone.\" In the wilderness, after forty days of fasting, Jesus the Son answers the tempter with this verse, trusting His Father's word rather than turning stones into bread.</div>"
+      },
+      {
+        "ref": "Psa 91:9-16",
+        "from": 9,
+        "to": 16,
+        "description": "<div>A psalm of protection for the one who makes Yahweh, the Most High, his dwelling place: \"He shall give His angels charge over you... In their hands they shall bear you up, lest you dash your foot against a stone.\" The devil quotes these verses to Jesus on the pinnacle of the temple, twisting a promise of trust into a dare; the Son refuses to test His Father.</div>"
+      },
+      {
+        "ref": "Deu 6:12-17",
+        "from": 12,
+        "to": 17,
+        "description": "<div>Moses warns Israel, newly brought out of Egypt, not to forget Yahweh, to fear and serve Him alone, and \"You shall not tempt the LORD [Yahweh] your God as you tempted Him in Massah.\" Jesus answers the second and third temptations with these commands, showing the faithful Son's undivided loyalty to His Father where Israel failed.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 916,
+    "ref": "Mat 27:40-43",
+    "from": 40,
+    "to": 43,
+    "description": "<div>At the cross the mockers repeat the challenge, \"If You are the Son of God, come down from the cross.\"</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 22:6-11",
+        "from": 6,
+        "to": 11,
+        "description": "<div>David, despised and mocked, hears the scorners say, \"He trusted in the LORD [Yahweh], let Him rescue Him; let Him deliver Him, since He delights in Him!\" Yet he recalls that God took him from the womb and has been his God from birth. Matthew shows the mockers at the cross repeating these very words against Jesus, the Son who suffers and trusts His Father.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 916,
+    "ref": "Heb 5:8-9",
+    "from": 8,
+    "to": 9,
+    "description": "<div>Though He was a Son, Jesus learned obedience by the things which He suffered, and became the author of eternal salvation.</div>"
+  },
+  {
+    "topic_id": 917,
+    "ref": "Rom 8:15",
+    "from": 15,
+    "to": 15,
+    "description": "<div>Believers have received the Spirit of adoption, by whom they cry out, \"Abba, Father.\"</div>"
+  },
+  {
+    "topic_id": 917,
+    "ref": "Rom 8:23",
+    "from": 23,
+    "to": 23,
+    "description": "<div>Those who have the firstfruits of the Spirit groan within themselves, eagerly waiting for the adoption, the redemption of the body.</div>"
+  },
+  {
+    "topic_id": 917,
+    "ref": "1Jn 3:1-2",
+    "from": 1,
+    "to": 2,
+    "description": "<div>Now we are children of God; it has not yet been revealed what we shall be, but we know that when He is revealed we shall be like Him.</div>"
+  },
+  {
+    "topic_id": 918,
+    "ref": "Rom 8:17",
+    "from": 17,
+    "to": 17,
+    "description": "<div>If children, then heirs, joint heirs with Christ, if indeed we suffer with Him, that we may also be glorified together.</div>"
+  },
+  {
+    "topic_id": 918,
+    "ref": "2Ti 2:12",
+    "from": 12,
+    "to": 12,
+    "description": "<div>\"If we endure, we shall also reign with Him.\"</div>"
+  },
+  {
+    "topic_id": 919,
     "ref": "Heb 12:5-11",
     "from": 5,
     "to": 11,
-    "description": "<div>The Father's discipline is proof of legitimate sonship, producing the peaceable fruit of righteousness in those trained by it.</div>"
+    "description": "<div>The Father's discipline is proof of legitimate sonship, producing the peaceable fruit of righteousness in those trained by it.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Pro 3:5-12",
+        "from": 5,
+        "to": 12,
+        "description": "<div>A father teaches his son to trust Yahweh with all his heart and not to despise His chastening: \"For whom the LORD [Yahweh] loves He corrects, just as a father the son in whom he delights.\" Hebrews quotes these verses as an exhortation spoken to believers \"as to sons,\" showing that the Father's discipline is proof of true sonship.</div>"
+      }
+    ]
   },
   {
-    "topic_id": 899,
+    "topic_id": 919,
+    "ref": "Pro 3:11-12",
+    "from": 11,
+    "to": 12,
+    "description": "<div>Yahweh corrects the one He loves, as a father the son in whom he delights; quoted in Hebrews 12:5-6.</div>"
+  },
+  {
+    "topic_id": 920,
+    "ref": "Rev 21:7",
+    "from": 7,
+    "to": 7,
+    "description": "<div>\"He who overcomes shall inherit all things, and I will be his God and he shall be My son.\"</div>",
+    "ot_quotes": [
+      {
+        "ref": "2Sa 7:12-16",
+        "from": 12,
+        "to": 16,
+        "description": "<div>In the Davidic covenant Yahweh promises of David's offspring, \"I will be his Father, and he shall be My son.\" Revelation 21:7 echoes this sonship promise and extends it to every overcomer: \"I will be his God and he shall be My son.\"</div>"
+      },
+      {
+        "ref": "Lev 26:11-13",
+        "from": 11,
+        "to": 13,
+        "description": "<div>Yahweh promises Israel, His redeemed people brought out of Egypt, \"I will walk among you and be your God, and you shall be My people.\" Revelation 21:7 draws on this covenant formula, joining it to the promise of sonship for the one who overcomes.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 922,
     "ref": "Rom 8:18-23",
     "from": 18,
     "to": 23,
     "description": "<div>Creation eagerly waits for the revealing of the sons of God, when believers receive the redemption of their bodies and creation is freed from corruption.</div>"
   },
   {
-    "topic_id": 899,
-    "ref": "1Jn 3:1-2",
-    "from": 1,
+    "topic_id": 923,
+    "ref": "1Jn 3:2",
+    "from": 2,
     "to": 2,
-    "description": "<div>We are already children of God, and when Christ is revealed, we shall be like Him, for we shall see Him as He is.</div>"
+    "description": "<div>When He is revealed, we shall be like Him, for we shall see Him as He is.</div>"
   },
   {
-    "topic_id": 900,
+    "topic_id": 923,
+    "ref": "Php 3:20-21",
+    "from": 20,
+    "to": 21,
+    "description": "<div>Christ will transform our lowly body that it may be conformed to His glorious body.</div>"
+  },
+  {
+    "topic_id": 924,
     "ref": "Luk 20:35-36",
     "from": 35,
     "to": 36,
     "description": "<div>Those counted worthy of the resurrection can no longer die, are equal to the angels, and are \"sons of God, being sons of the resurrection.\"</div>"
   },
   {
-    "topic_id": 900,
+    "topic_id": 925,
     "ref": "1Co 6:2-3",
     "from": 2,
     "to": 3,
     "description": "<div>Paul reminds believers that the saints will judge the world and even judge angels, reflecting their elevated authority in Christ.</div>"
   },
   {
-    "topic_id": 900,
+    "topic_id": 925,
     "ref": "Rev 2:26-27",
     "from": 26,
     "to": 27,
-    "description": "<div>Christ shares the Psalm 2 royal inheritance with overcomers, giving them authority over the nations.</div>"
+    "description": "<div>Christ shares the Psalm 2 royal inheritance with overcomers, giving them authority over the nations.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 2:7-9",
+        "from": 7,
+        "to": 9,
+        "description": "<div>Yahweh declares His Son and promises Him the nations as His inheritance: \"You shall break them with a rod of iron; You shall dash them to pieces like a potter's vessel.\" Christ quotes this royal promise to the overcomer in Thyatira, sharing His own authority over the nations with those who overcome, \"as I also have received from My Father.\"</div>"
+      }
+    ]
   },
   {
-    "topic_id": 901,
+    "topic_id": 925,
+    "ref": "Rev 3:21",
+    "from": 21,
+    "to": 21,
+    "description": "<div>To him who overcomes, Christ grants to sit with Him on His throne, as He overcame and sat down with His Father on His throne.</div>"
+  },
+  {
+    "topic_id": 926,
     "ref": "Rev 21:7",
     "from": 7,
     "to": 7,
-    "description": "<div>\"He who overcomes shall inherit all things, and I will be his God and he shall be My son.\"</div>"
+    "description": "<div>\"He who overcomes shall inherit all things, and I will be his God and he shall be My son.\"</div>",
+    "ot_quotes": [
+      {
+        "ref": "2Sa 7:12-16",
+        "from": 12,
+        "to": 16,
+        "description": "<div>In the Davidic covenant Yahweh promises of David's offspring, \"I will be his Father, and he shall be My son.\" Revelation 21:7 echoes this sonship promise and extends it to every overcomer: \"I will be his God and he shall be My son.\"</div>"
+      },
+      {
+        "ref": "Lev 26:11-13",
+        "from": 11,
+        "to": 13,
+        "description": "<div>Yahweh promises Israel, His redeemed people brought out of Egypt, \"I will walk among you and be your God, and you shall be My people.\" Revelation 21:7 draws on this covenant formula, joining it to the promise of sonship for the one who overcomes.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 928,
+    "ref": "Jhn 1:12-13",
+    "from": 12,
+    "to": 13,
+    "description": "<div>The right to become children of God is given to as many as received Him, who were born of God.</div>"
+  },
+  {
+    "topic_id": 928,
+    "ref": "Jhn 8:42-44",
+    "from": 42,
+    "to": 44,
+    "description": "<div>Jesus tells those claiming God as their Father that they are of their father the devil, distinguishing creation from covenant sonship.</div>"
+  },
+  {
+    "topic_id": 928,
+    "ref": "Gal 3:26",
+    "from": 26,
+    "to": 26,
+    "description": "<div>\"You are all sons of God through faith in Christ Jesus\": sonship comes through faith in Christ.</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "Gen 6:1-4",
+    "from": 1,
+    "to": 4,
+    "description": "<div>The sons of God saw that the daughters of men were beautiful and took wives; the passage at the centre of the debate.</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "Job 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>The sons of God present themselves before Yahweh: a clear heavenly use of the phrase.</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "Job 38:7",
+    "from": 7,
+    "to": 7,
+    "description": "<div>The sons of God shouted for joy at creation, before humanity existed.</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "2Pe 2:4",
+    "from": 4,
+    "to": 4,
+    "description": "<div>Peter places the angels who sinned alongside the flood of Noah's day (verse 5).</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "Jud 1:6-7",
+    "from": 6,
+    "to": 7,
+    "description": "<div>The angels who did not keep their proper domain are compared with Sodom and Gomorrah, which likewise went after strange flesh.</div>"
+  },
+  {
+    "topic_id": 930,
+    "ref": "Gal 4:1-7",
+    "from": 1,
+    "to": 7,
+    "description": "<div>The son who comes of age is \"no longer a slave but a son, and if a son, then an heir of God through Christ.\"</div>"
+  },
+  {
+    "topic_id": 930,
+    "ref": "Rom 8:17-19",
+    "from": 17,
+    "to": 19,
+    "description": "<div>Children are heirs, and creation eagerly waits for the revealing of the sons of God.</div>"
+  },
+  {
+    "topic_id": 930,
+    "ref": "Heb 2:5-10",
+    "from": 5,
+    "to": 10,
+    "description": "<div>The world to come is not subjected to angels; Christ brings many sons to glory.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 8:3-8",
+        "from": 3,
+        "to": 8,
+        "description": "<div>Gazing at the heavens, David marvels, \"What is man that You are mindful of him,\" yet God made him a little lower than the angels, crowned him with glory and honor, and put all things under his feet. Hebrews quotes this psalm and applies it to Jesus, the Son of Man, who was made lower than the angels for the suffering of death and is now crowned with glory and honor, bringing many sons to glory.</div>"
+      }
+    ]
   }
 ]

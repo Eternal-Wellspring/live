@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bubble View — Scripture Narratives</title>
+  <style>
+    :root {
+      --ink: #1b3a4b;
+      --muted: #5a6a72;
+      --line: #c5d0d4;
+      --paper: #f6f7eb;
+      --panel: #ffffff;
+      --title: #005eb8;
+      --ew-font: 1;
+      --sec-accent: #1f6f78;
+      --sec-bg: #eef6f7;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper);
+    }
+    body {
+      font: 400 calc(14px * var(--ew-font, 1))/1.4 Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      position: relative;
+    }
+    .b-app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.74) 0%, rgba(246,247,235,0.38) 68%, rgba(197,208,212,0.18) 100%);
+    }
+
+    /* Full-screen Radial Bubble Stage */
+    .b-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .b-links {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .b-link-line {
+      stroke: #b5c3c8;
+      stroke-width: 2;
+      stroke-dasharray: 4 4;
+      opacity: 0.45;
+    }
+    .b-link-line.ref-link {
+      stroke: #005eb8;
+      stroke-width: 2;
+      stroke-dasharray: 2 5;
+      opacity: 0.55;
+    }
+    .b-link-line.ot-link {
+      stroke: #b45309;
+      stroke-width: 2.2;
+      stroke-dasharray: 3 5;
+      opacity: 0.62;
+    }
+    .b-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Smooth oval bubbles for titles (wider than tall, border-radius: 50%) */
+    .b-node {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 50%;
+      border: 2.5px solid var(--node-color, #1f6f78);
+      background: var(--node-bg, #ffffff);
+      color: var(--ink);
+      padding: 15px 28px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(27, 58, 75, 0.13);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      z-index: 4;
+    }
+    .b-node:hover {
+      transform: translate(-50%, -50%) scale(1.045);
+      box-shadow: 0 11px 28px rgba(27, 58, 75, 0.22);
+      z-index: 12;
+    }
+    .b-node.b-active {
+      box-shadow: 0 0 0 4px rgba(0, 94, 184, 0.26), 0 10px 26px rgba(27, 58, 75, 0.22);
+      z-index: 14;
+    }
+    .b-node.b-center {
+      z-index: 10;
+      border-width: 3.5px;
+      border-radius: 50%;
+      padding: 20px 36px;
+      box-shadow: 0 12px 34px rgba(27, 58, 75, 0.2);
+    }
+
+    /* Distinct Scripture / Bible ref oval bubbles */
+    .b-node.b-ref-node {
+      border: 2.5px dashed #005eb8;
+      background: linear-gradient(180deg, #ffffff 0%, #e7f2fc 100%);
+      color: #0b3c6e;
+      padding: 13px 24px;
+      box-shadow: 0 6px 18px rgba(0, 94, 184, 0.16);
+    }
+    .b-node.b-ref-node.b-center {
+      border: 3.5px dashed #005eb8;
+      padding: 18px 34px;
+      box-shadow: 0 12px 32px rgba(0, 94, 184, 0.24);
+    }
+    .b-node.b-ref-node:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #d8eafa 100%);
+      box-shadow: 0 10px 26px rgba(0, 94, 184, 0.26);
+    }
+    .b-node.b-ref-node .b-node-title {
+      color: #004c97;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .b-node.b-ref-node.b-center .b-node-title { font-size: 17px; }
+
+    /* Distinct Warm Amber / Parchment OT Quote Sub-Ref Oval Bubbles */
+    .b-node.b-ot-node {
+      border: 2.5px dashed #b45309;
+      background: linear-gradient(180deg, #fffdf7 0%, #fdecc8 100%);
+      color: #7c2d12;
+      padding: 13px 24px;
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.18);
+    }
+    .b-node.b-ot-node:hover {
+      background: linear-gradient(180deg, #fffdf7 0%, #fbdca0 100%);
+      box-shadow: 0 10px 26px rgba(180, 83, 9, 0.28);
+    }
+    .b-node.b-ot-node .b-node-title {
+      color: #7c2d12;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    @keyframes bPopIn {
+      from { transform: translate(-50%, -50%) scale(0.88); }
+      to   { transform: translate(-50%, -50%) scale(1); }
+    }
+    .b-node.b-child {
+      animation: bPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .b-node-title {
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--ink);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+    .b-node.b-center .b-node-title { font-size: 16.5px; }
+    .b-node.b-child .b-node-title { font-size: 13.5px; font-weight: 600; }
+    .b-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .b-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(27, 58, 75, 0.22);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .b-badge.refs {
+      color: #005eb8;
+      border-color: #6aa3dc;
+      background: #e8f2fc;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+    .b-badge.refs:hover {
+      background: #005eb8;
+      border-color: #005eb8;
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+    .b-badge.nkjv {
+      color: #005eb8;
+      border-color: rgba(0, 94, 184, 0.35);
+      background: #ffffff;
+    }
+    .b-badge.ot-badge {
+      color: #9a3412;
+      border-color: #d97706;
+      background: #fef3c7;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+    .b-badge.ot-badge:hover {
+      background: #b45309;
+      border-color: #b45309;
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+    .b-badge.ot-nkjv {
+      color: #9a3412;
+      border-color: rgba(180, 83, 9, 0.38);
+      background: #fffdf7;
+    }
+
+    /* Mode switcher pill when a topic has both sub-topics and Bible refs */
+    .b-mode-bar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid rgba(197, 208, 212, 0.95);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 5px 16px rgba(27, 58, 75, 0.12);
+    }
+    .b-mode-bar[hidden] { display: none; }
+    .b-mode-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      background: transparent;
+      color: var(--ink);
+      font: 700 12px/1.2 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    .b-mode-btn:hover { background: #edf4fb; }
+    .b-mode-btn.active { background: var(--sec-accent, #1f6f78); color: #ffffff; }
+    .b-mode-btn.refs-mode.active { background: #005eb8; color: #ffffff; }
+
+    /* Floating Higher-Level Ancestor Side Menu (top-left overlay) */
+    .b-nav {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      width: 230px;
+      max-height: calc(100% - 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid rgba(197, 208, 212, 0.95);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(27, 58, 75, 0.12);
+      overflow-y: auto;
+    }
+    .b-nav[hidden] { display: none; }
+    .b-nav-head {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .b-root-btn, .b-up-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--title);
+      font: 600 12px/1.25 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    .b-root-btn:hover, .b-up-btn:hover { background: #edf4fb; border-color: #8ab4dc; }
+    .b-up-btn { color: var(--ink); background: #f8fafb; }
+    .b-steps { display: flex; flex-direction: column; gap: 5px; }
+    .b-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--step-color, var(--sec-accent));
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      font: 400 12px/1.3 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    .b-step:hover { background: #f3f8fb; }
+    .b-step.current {
+      background: var(--step-bg, #eef6f7);
+      border-color: var(--step-color, var(--sec-accent));
+      font-weight: 700;
+      cursor: default;
+    }
+    .b-step-lv {
+      flex: 0 0 auto;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--step-color, var(--sec-accent));
+      border-radius: 999px;
+      padding: 1px 5px;
+      margin-top: 1px;
+    }
+    .b-step-title { flex: 1 1 auto; min-width: 0; word-break: break-word; }
+
+    .b-stage-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(197, 208, 212, 0.85);
+      border-radius: 999px;
+      padding: 3px 12px;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    /* Pop-up Speech Bubble Callout on Tap (Topics, Bible Refs, and OT Quotes) */
+    .b-speech-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: rgba(15, 29, 38, 0.14);
+    }
+    .b-speech-scrim[hidden] { display: none; }
+
+    .b-speech {
+      position: absolute;
+      z-index: 50;
+      width: min(465px, calc(100vw - 24px));
+      max-height: min(78vh, calc(100% - 28px));
+      display: flex;
+      flex-direction: column;
+      border: 2.5px solid var(--pop-color, var(--sec-accent));
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 16px 42px rgba(27, 58, 75, 0.28);
+      overflow: visible;
+    }
+    .b-speech[hidden] { display: none; }
+
+    .b-speech-tail {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: #fafbf6;
+      border-left: 2.5px solid var(--pop-color, var(--sec-accent));
+      border-top: 2.5px solid var(--pop-color, var(--sec-accent));
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .b-speech-tail[hidden] { display: none; }
+    .b-speech-tail.side-left { left: -10px; transform: rotate(-45deg); background: #ffffff; }
+    .b-speech-tail.side-right { right: -10px; transform: rotate(135deg); background: #ffffff; }
+    .b-speech-tail.side-top { top: -10px; transform: rotate(45deg); background: #fafbf6; }
+    .b-speech-tail.side-bottom { bottom: -10px; transform: rotate(225deg); background: #ffffff; }
+
+    .b-speech-inner {
+      display: flex;
+      flex-direction: column;
+      max-height: inherit;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .b-speech-head {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid #e1e8eb;
+      background: #fafbf6;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .b-speech-head-text { flex: 1 1 auto; min-width: 0; }
+    .b-speech-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .b-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--pop-color, var(--sec-accent));
+    }
+    .b-sec-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .b-speech-title {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .b-speech-x {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .b-speech-x:hover { background: #e8eef6; border-color: #005eb8; color: #005eb8; }
+
+    /* Action bar */
+    .b-speech-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #e6ecef;
+      background: #f5f8f9;
+    }
+    .b-speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border: 1px solid #9cc0e4;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #005eb8;
+      font: 700 12.5px/1.15 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    .b-speak-btn:hover { background: #eaf3fc; border-color: #005eb8; }
+    .b-speak-btn.speaking {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+    .b-voice-sel {
+      max-width: 145px;
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      font: 400 11.5px/1.2 Arial, Helvetica, sans-serif;
+    }
+    .b-action-group {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .b-explore-btn, .b-fanrefs-btn, .b-ot-btn, .b-fullchap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font: 700 12px/1.15 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    .b-explore-btn {
+      border: 1.5px solid var(--pop-color, var(--sec-accent));
+      background: var(--pop-color, var(--sec-accent));
+      color: #ffffff;
+    }
+    .b-explore-btn:hover { filter: brightness(1.1); }
+    .b-fanrefs-btn {
+      border: 1.5px solid #005eb8;
+      background: #eaf3fc;
+      color: #005eb8;
+    }
+    .b-fanrefs-btn:hover { background: #005eb8; color: #ffffff; }
+    .b-ot-btn {
+      border: 1.5px solid #b45309;
+      background: #fef3c7;
+      color: #9a3412;
+    }
+    .b-ot-btn:hover { background: #b45309; color: #ffffff; }
+    .b-fullchap-btn {
+      border: 1.5px solid #005eb8;
+      background: #005eb8;
+      color: #ffffff;
+    }
+    .b-fullchap-btn:hover { filter: brightness(1.1); }
+    .b-explore-btn[hidden], .b-fanrefs-btn[hidden], .b-ot-btn[hidden], .b-fullchap-btn[hidden] { display: none; }
+
+    .b-speech-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 13px 15px 16px;
+    }
+    .b-verse-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #c9ddf0;
+      background: #f6f9fd;
+      font-size: calc(14.5px * var(--ew-font, 1));
+      line-height: 1.55;
+      color: #1f2933;
+      margin-bottom: 12px;
+    }
+    .b-verse-box.ot-box {
+      border-color: #e6c28b;
+      background: #fffaf0;
+    }
+    .b-desc {
+      font-size: calc(13.5px * var(--ew-font, 1));
+      line-height: 1.5;
+      color: #253640;
+      margin-bottom: 12px;
+    }
+    .b-desc div { margin-bottom: 0.45em; }
+    .b-desc-empty {
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+    .b-refs-head {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 6px 0 8px;
+      padding-top: 10px;
+      border-top: 1px solid #e6ecef;
+    }
+    .b-ref-list { display: flex; flex-direction: column; gap: 9px; }
+    .b-ref-card {
+      border: 1px solid #d7e1e5;
+      border-radius: 8px;
+      background: #fafcf9;
+      padding: 9px 10px;
+    }
+    .b-ref-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .b-ref-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border: 1px solid #9cc0e4;
+      border-radius: 999px;
+      background: #eaf3fc;
+      color: #005eb8;
+      font: 700 12.5px/1.2 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    .b-ref-btn:hover { background: #d8e9fa; border-color: #005eb8; }
+    .b-ref-desc {
+      margin-top: 6px;
+      font-size: calc(13px * var(--ew-font, 1));
+      line-height: 1.45;
+      color: #2f414b;
+    }
+    .b-ref-desc div { margin-bottom: 0.35em; }
+    .b-refs-empty { font-size: 12.5px; color: var(--muted); font-style: italic; }
+
+    /* NKJV Scripture Pop-up */
+    .ew-note { color: #6e6e6e; font-weight: normal; font-style: normal; }
+    #b-verse-pop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(15, 29, 38, 0.42);
+    }
+    #b-verse-pop[hidden] { display: none; }
+    .b-vpop-card {
+      width: min(560px, 94vw);
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 2px solid #0058B0;
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+      overflow: hidden;
+    }
+    .b-vpop-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.7);
+    }
+    .b-vpop-ref { font-size: 16px; font-weight: 700; color: #005eb8; }
+    .b-vpop-tr {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #e8eef6;
+      color: #005eb8;
+      border: 1px solid var(--line);
+    }
+    .b-vpop-x {
+      margin-left: auto;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .b-vpop-x:hover { background: #e8eef6; border-color: #005eb8; color: #005eb8; }
+    .b-vpop-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      font-size: calc(15px * var(--ew-font, 1));
+      line-height: 1.55;
+      color: #222;
+    }
+    .b-vpop-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: calc(13.5px * var(--ew-font, 1));
+      color: #2f414b;
+      line-height: 1.45;
+    }
+    .b-vpop-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .b-vpop-foot button {
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: #005eb8;
+      font: 600 12.5px/1.2 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    .b-vpop-foot button:hover { background: #e8eef6; border-color: #005eb8; }
+
+    /* Mobile / Phone responsive overrides */
+    @media (max-width: 780px) {
+      .b-nav {
+        top: 6px;
+        left: 6px;
+        right: 6px;
+        width: auto;
+        max-height: none;
+        flex-direction: row;
+        align-items: center;
+        padding: 6px 8px;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+      }
+      .b-nav-head, .b-up-btn { display: none; }
+      .b-root-btn { width: auto; flex: 0 0 auto; padding: 5px 8px; font-size: 11.5px; }
+      .b-steps { flex-direction: row; gap: 5px; }
+      .b-step { width: auto !important; margin-left: 0 !important; flex: 0 0 auto; padding: 5px 8px; font-size: 11.5px; align-items: center; }
+      .b-step-title { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .b-mode-bar { top: auto; bottom: 8px; right: 8px; }
+      .b-stage-hint { display: none; }
+      .b-node { padding: 10px 18px; border-radius: 50%; }
+      .b-node.b-center { padding: 12px 22px; border-radius: 50%; }
+      .b-node.b-center .b-node-title { font-size: 13px; }
+      .b-node.b-child .b-node-title { font-size: 11px; }
+      .b-node.b-ref-node .b-node-title, .b-node.b-ot-node .b-node-title { font-size: 12px; }
+      .b-badges { margin-top: 4px; gap: 3px; }
+      .b-badge { font-size: 9px; padding: 2px 6px; }
+      .b-speech {
+        left: 8px !important;
+        right: 8px !important;
+        top: auto !important;
+        bottom: 8px !important;
+        width: auto !important;
+        max-height: 76vh !important;
+      }
+      .b-speech-tail { display: none !important; }
+      .b-voice-sel { max-width: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="b-app" id="b-app">
+    <section class="b-stage" id="b-stage" aria-label="Radial topic bubbles">
+      <svg class="b-links" id="b-links"></svg>
+      <div class="b-canvas" id="b-canvas"></div>
+      <div class="b-stage-hint" id="b-stage-hint"></div>
+    </section>
+
+    <aside class="b-nav" id="b-nav" aria-label="Higher levels navigation" hidden></aside>
+    <div class="b-mode-bar" id="b-mode-bar" hidden></div>
+
+    <div class="b-speech-scrim" id="b-speech-scrim" hidden></div>
+    <div class="b-speech" id="b-speech" role="dialog" aria-modal="false" hidden>
+      <div class="b-speech-tail" id="b-speech-tail"></div>
+      <div class="b-speech-inner">
+        <div class="b-speech-head">
+          <div class="b-speech-head-text" id="b-speech-head"></div>
+          <button type="button" class="b-speech-x" id="b-speech-x" aria-label="Close">×</button>
+        </div>
+        <div class="b-speech-actions" id="b-speech-actions">
+          <button type="button" class="b-speak-btn" id="b-speak-btn">🔊 Speak</button>
+          <select class="b-voice-sel" id="b-voice-sel" aria-label="Voice"></select>
+          <div class="b-action-group">
+            <button type="button" class="b-fanrefs-btn" id="b-fanrefs-btn" hidden>📖 Bible ref bubbles →</button>
+            <button type="button" class="b-ot-btn" id="b-ot-btn" hidden>📜 OT Context bubbles →</button>
+            <button type="button" class="b-explore-btn" id="b-explore-btn" hidden>Explore sub-topics →</button>
+            <button type="button" class="b-fullchap-btn" id="b-fullchap-btn" hidden>Full chapter</button>
+          </div>
+        </div>
+        <div class="b-speech-body" id="b-speech-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="b-verse-pop" hidden>
+    <div class="b-vpop-card" role="dialog" aria-modal="true" aria-labelledby="b-vpop-ref">
+      <div class="b-vpop-bar">
+        <span class="b-vpop-ref" id="b-vpop-ref"></span>
+        <span class="b-vpop-tr" id="b-vpop-tr">NKJV</span>
+        <button type="button" class="b-vpop-x" id="b-vpop-x" aria-label="Close">×</button>
+      </div>
+      <div class="b-vpop-body" id="b-vpop-body"></div>
+      <div class="b-vpop-foot">
+        <button type="button" id="b-vpop-chap">Full chapter</button>
+        <button type="button" id="b-vpop-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>window.ewFolder = "Scripture-Narratives";</script>
+  <script src="/bible.js?v=c3756f13"></script>
+  <script src="topics-bubble.js?v=7"></script>
+</body>
+</html>
