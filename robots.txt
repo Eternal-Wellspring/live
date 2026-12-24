@@ -1,1 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /Admin.html
+
 Sitemap: https://www.eternalwellspring.com/sitemap.xml
