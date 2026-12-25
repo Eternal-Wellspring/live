@@ -1,22 +1,39 @@
 (function () {
   "use strict";
 
-  var PALETTE = [
-    { color: "#1f6f78", bg: "#eaf5f6" }, // Teal
-    { color: "#005eb8", bg: "#eaf3fc" }, // Royal Blue
-    { color: "#b45309", bg: "#fef5e7" }, // Warm Amber
-    { color: "#2d6a4f", bg: "#ebf6f0" }, // Forest Green
-    { color: "#9b2c2c", bg: "#fdf0f0" }, // Deep Crimson
-    { color: "#6d28d9", bg: "#f3eefc" }, // Royal Violet
-    { color: "#c2410c", bg: "#fff1eb" }, // Terracotta
-    { color: "#0f766e", bg: "#e6f7f5" }  // Deep Jade
+  /* Strictly ONE shared graduated rainbow style per hierarchy level (zero blue on topic bubbles; blue reserved for Bible refs) */
+  var LEVEL_STYLES = [
+    { color: "#C64B4B", bg: "radial-gradient(ellipse 68% 48% at 32% 24%, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #FCDADA 0%, #FCE2C9 100%)", text: "#4A1818" }, // Level 1
+    { color: "#CC6938", bg: "radial-gradient(ellipse 68% 48% at 32% 24%, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #FDE5CC 0%, #FDF0B4 100%)", text: "#4A2506" }, // Level 2
+    { color: "#B3832D", bg: "radial-gradient(ellipse 68% 48% at 32% 24%, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #FEF5B7 0%, #C9F7D6 100%)", text: "#3B2305" }, // Level 3
+    { color: "#3E945D", bg: "radial-gradient(ellipse 68% 48% at 32% 24%, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #D2F8DF 0%, #E7E2FE 100%)", text: "#14532D" }, // Level 4 (skipping blue)
+    { color: "#844EB5", bg: "radial-gradient(ellipse 68% 48% at 32% 24%, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #EFE1FE 0%, #F8D6FB 100%)", text: "#3B0764" }, // Level 5
+    { color: "#B24874", bg: "radial-gradient(ellipse 68% 48% at 32% 24%, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #F8DFFE 0%, #FCDFEF 100%)", text: "#500724" }  // Level 6+
   ];
-
-  var ROOT_STYLE = { color: "#1b3a4b", bg: "#ffffff" };
+  var IS_SCRIPTURE_BUBBLES = /Scripture-Bubbles/i.test(location.pathname) ||
+    (function () {
+      try {
+        if (/Scripture-Bubbles/i.test(window.parent.location.pathname || "")) return true;
+        if (/Scripture\s*Bubbles/i.test((window.parent.document && window.parent.document.title) || "")) return true;
+      } catch (e) {}
+      return /Scripture-Bubbles/i.test(document.referrer || "");
+    })();
+  function styleForLevel(lv) {
+    var idx = Math.max(0, (Number(lv) || 1) - 1);
+    return LEVEL_STYLES[Math.min(idx, LEVEL_STYLES.length - 1)];
+  }
+  var IS_DEVELOP = /^\/develop(\/|$)/.test(location.pathname) ||
+    ((location.hostname === "127.0.0.1" || location.hostname === "localhost" || /^192\.168\./.test(location.hostname)) && !/^\/admin(\/|$)/.test(location.pathname));
   var VOICE_PREF_KEY = "ew_bubble_voice_v1";
 
   var navEl = document.getElementById("b-nav");
   var modeBarEl = document.getElementById("b-mode-bar");
+  var toolbarEl = document.getElementById("b-toolbar");
+  var devToolsEl = document.getElementById("b-dev-tools");
+  var isTopicsHomeMode = false;
+  var rawRefsList = [];
+  var pendingRenameId = null;
+  var lastDragEndedAt = 0;
   var stageEl = document.getElementById("b-stage");
   var linksEl = document.getElementById("b-links");
   var canvasEl = document.getElementById("b-canvas");
@@ -26,9 +43,8 @@
   var speechEl = document.getElementById("b-speech");
   var speechTailEl = document.getElementById("b-speech-tail");
   var speechHeadEl = document.getElementById("b-speech-head");
+  var speechActionsEl = document.getElementById("b-speech-actions");
   var speechXEl = document.getElementById("b-speech-x");
-  var speakBtnEl = document.getElementById("b-speak-btn");
-  var voiceSelEl = document.getElementById("b-voice-sel");
   var fanRefsBtnEl = document.getElementById("b-fanrefs-btn");
   var otBtnEl = document.getElementById("b-ot-btn");
   var exploreBtnEl = document.getElementById("b-explore-btn");
@@ -46,18 +62,24 @@
   var rootNode = null;
   var nodeById = {};
   var focusedNode = null;
+  var rawTopicsList = [];
+  var besideRefsNodeId = null;
+  var selectedDescNodeId = null;
+  var descPanelEl = document.getElementById("b-desc-panel");
+  var descTitleEl = document.getElementById("b-desc-title");
+  var descBodyEl = document.getElementById("b-desc-body");
+  var descFootEl = document.getElementById("b-desc-foot");
+  var descCloseEl = document.getElementById("b-desc-close");
   var orbitMode = "topics"; // "topics" | "refs" | "ot"
   var focusedRefIdx = -1;
+  var focusedOtIdx = -1;
   var verseMap = {};
   var scriptureTr = "NKJV";
   var activePopupRef = "";
 
   var openSpeechKey = null; // "topic:<id>" | "ref:<idx>" | "ot:<idx>"
-  var currentSpeakText = "";
 
   var voices = [];
-  var selectedVoiceURI = "";
-  var isSpeaking = false;
 
   function qparam(name) {
     var q = location.search.replace(/^\?/, "").split("&");
@@ -141,8 +163,27 @@
 
   function notifyParentL2(node) {
     try {
-      var l2 = node ? node.l2Section : null;
-      window.parent.postMessage({ type: "sn-l2", title: l2 ? l2.title : "" }, "*");
+      var hdr = "";
+      if (node && Number(node.level) > 0) {
+        var cur = node;
+        var l2 = null;
+        while (cur && Number(cur.level) > 0) {
+          if (Number(cur.level) === 2) { l2 = cur; break; }
+          cur = cur.parent;
+        }
+        var target = l2 || node;
+        hdr = String(target.title || "").replace(/\s*\n\s*/g, " ").trim();
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "sn-l2", title: hdr }, "*");
+        try {
+          var pTitle = window.parent.document && window.parent.document.getElementById("page-title");
+          if (pTitle) pTitle.textContent = hdr || "Topics";
+        } catch (e2) {}
+      } else {
+        var selfTitle = document.getElementById("page-title");
+        if (selfTitle) selfTitle.textContent = hdr || "Topics";
+      }
     } catch (e) {}
   }
 
@@ -169,96 +210,302 @@
     return score;
   }
 
-  function populateVoices() {
-    if (!("speechSynthesis" in window) || !voiceSelEl) {
-      if (speakBtnEl) speakBtnEl.hidden = true;
-      if (voiceSelEl) voiceSelEl.hidden = true;
-      return;
-    }
-    var raw = [];
-    try { raw = window.speechSynthesis.getVoices() || []; } catch (e) {}
-    if (!raw.length) {
-      voiceSelEl.innerHTML = '<option value="">System voice</option>';
-      return;
-    }
-
-    var sorted = raw.slice().sort(function (a, b) {
-      var diff = voiceScore(b) - voiceScore(a);
-      if (diff !== 0) return diff;
-      return (a.name || "").localeCompare(b.name || "");
-    });
-
-    var enVoices = sorted.filter(function (v) { return /^en\b/i.test(v.lang || ""); });
-    var list = enVoices.length ? enVoices : sorted;
-    voices = list;
-
-    var saved = "";
-    try { saved = localStorage.getItem(VOICE_PREF_KEY) || ""; } catch (e) {}
-    var hasSaved = saved && list.some(function (v) { return v.voiceURI === saved; });
-    selectedVoiceURI = hasSaved ? saved : (list[0] ? list[0].voiceURI : "");
-
-    voiceSelEl.innerHTML = "";
-    for (var i = 0; i < list.length; i++) {
-      var v = list[i];
-      var opt = document.createElement("option");
-      opt.value = v.voiceURI;
-      opt.textContent = (v.name || "Voice") + (v.lang ? " (" + v.lang + ")" : "");
-      if (v.voiceURI === selectedVoiceURI) opt.selected = true;
-      voiceSelEl.appendChild(opt);
-    }
-  }
-
-  function setSpeakingUI(on) {
-    isSpeaking = !!on;
-    if (!speakBtnEl) return;
-    if (isSpeaking) {
-      speakBtnEl.classList.add("speaking");
-      speakBtnEl.textContent = "⏹ Stop";
-    } else {
-      speakBtnEl.classList.remove("speaking");
-      speakBtnEl.textContent = "🔊 Speak";
-    }
-  }
-
-  function stopSpeaking() {
-    if ("speechSynthesis" in window) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-    }
-    setSpeakingUI(false);
-  }
-
-  function speakText(text) {
-    if (!("speechSynthesis" in window) || !text) return;
-    stopSpeaking();
-
-    var utter = new SpeechSynthesisUtterance(text);
-    var chosen = null;
-    if (selectedVoiceURI && voices.length) {
-      for (var i = 0; i < voices.length; i++) {
-        if (voices[i].voiceURI === selectedVoiceURI) { chosen = voices[i]; break; }
-      }
-    }
-    if (!chosen && voices.length) chosen = voices[0];
-    if (chosen) {
-      utter.voice = chosen;
-      utter.lang = chosen.lang || "en-GB";
-    } else {
-      utter.lang = "en-GB";
-    }
-    utter.rate = 0.98;
-    utter.onstart = function () { setSpeakingUI(true); };
-    utter.onend = function () { setSpeakingUI(false); };
-    utter.onerror = function () { setSpeakingUI(false); };
-
-    setSpeakingUI(true);
-    try {
-      window.speechSynthesis.speak(utter);
-    } catch (e) {
-      setSpeakingUI(false);
-    }
-  }
 
   /* ---------- Tree & Scripture Loading ---------- */
+  function shiftSubtreeLevels(node, delta) {
+    if (!node) return;
+    node.level = (Number(node.level) || 1) + delta;
+    node.style = styleForLevel(node.level);
+    for (var i = 0; i < (node.children || []).length; i++) {
+      shiftSubtreeLevels(node.children[i], delta);
+    }
+  }
+
+  function recalcSubtreeTotals(node) {
+    var totalRefs = (node.refs || []).length;
+    var totalDesc = 0;
+    for (var i = 0; i < (node.children || []).length; i++) {
+      recalcSubtreeTotals(node.children[i]);
+      totalRefs += node.children[i].totalRefs;
+      totalDesc += 1 + node.children[i].totalDescendants;
+    }
+    node.totalRefs = totalRefs;
+    node.totalDescendants = totalDesc;
+  }
+
+  function buildHomeTree(allTopics, allRefs) {
+    var rows = (allTopics || []).slice().sort(function (a, b) {
+      return (Number(a.seq) || 0) - (Number(b.seq) || 0) || (Number(a.id) || 0) - (Number(b.id) || 0);
+    });
+    var refsByTopic = {};
+    for (var i = 0; i < (allRefs || []).length; i++) {
+      var rf = allRefs[i];
+      if (!rf || rf.topic_id == null) continue;
+      var k = String(rf.topic_id);
+      if (!refsByTopic[k]) refsByTopic[k] = [];
+      refsByTopic[k].push(rf);
+    }
+
+    nodeById = {};
+    var home = {
+      id: "topics-home",
+      rawId: "topics-home",
+      isTopicsHome: true,
+      level: null,
+      seq: 0,
+      title: "Scripture Bubbles",
+      description: "",
+      notes: "",
+      folder: "",
+      live: true,
+      sequence: false,
+      parent: null,
+      children: [],
+      refs: [],
+      totalRefs: 0,
+      totalDescendants: 0,
+      l2Section: null,
+      style: { color: "#D47A7A", bg: "radial-gradient(ellipse 68% 48% at 32% 24%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #FEF8F4 0%, #FDF0EB 100%)", text: "#4A2020" }
+    };
+    nodeById[home.id] = home;
+
+    var stack = [];
+    var skipping = true;
+
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var lv = Number(r.level) || 1;
+      if (lv === 1) {
+        stack = [];
+        skipping = false;
+      } else if (skipping || !stack.length) {
+        continue;
+      }
+      var node = {
+        id: String(r.id),
+        rawId: r.id,
+        level: lv,
+        seq: Number(r.seq) || 0,
+        title: String(r.title || "Untitled"),
+        description: String(r.description || ""),
+        notes: String(r.notes || ""),
+        folder: String(r.folder || ""),
+        live: r.live !== false,
+        sequence: !!r.sequence,
+        grouped: !!r.grouped,
+        parent: null,
+        children: [],
+        refs: refsByTopic[String(r.id)] || [],
+        totalRefs: 0,
+        totalDescendants: 0,
+        l2Section: null,
+        style: styleForLevel(lv)
+      };
+      nodeById[node.id] = node;
+      if (lv === 2) {
+        node.l2Section = node;
+      } else if (lv > 2) {
+        var ancU = stack.length ? stack[stack.length - 1] : null;
+        while (ancU && ancU.level > 2) ancU = ancU.parent;
+        node.l2Section = (ancU && ancU.level === 2) ? ancU : null;
+      }
+      if (lv === 1) {
+        node.parent = home;
+        home.children.push(node);
+      } else {
+        while (stack.length && stack[stack.length - 1].level >= lv) stack.pop();
+        var par = stack.length ? stack[stack.length - 1] : home;
+        node.parent = par;
+        par.children.push(node);
+      }
+      stack.push(node);
+    }
+
+    recalcSubtreeTotals(home);
+    return home;
+  }
+
+  function isGroupedContainer(node) {
+    if (!node || node.isTopicsHome) return false;
+    var isEmpty = (!node.children || node.children.length === 0) && (!node.refs || node.refs.length === 0);
+    return !!(node.grouped || node.title === "New topic" || Number(node.level) === 1 || isEmpty);
+  }
+
+  var dropPillEl = null;
+  function showDropPill(targetNode, targetEl) {
+    if (!targetNode || !targetEl) { hideDropPill(); return; }
+    if (!dropPillEl) {
+      dropPillEl = document.createElement("div");
+      dropPillEl.id = "b-drop-pill";
+      document.body.appendChild(dropPillEl);
+    }
+    var cleanTitle = String(targetNode.title || "").replace(/\s+/g, " ").trim();
+    dropPillEl.textContent = isGroupedContainer(targetNode)
+      ? ('Add into "' + cleanTitle + '"')
+      : ('Group with "' + cleanTitle + '"');
+    var tr = targetEl.getBoundingClientRect();
+    dropPillEl.style.left = (tr.left + tr.width / 2).toFixed(1) + "px";
+    dropPillEl.style.top = Math.max(28, tr.top - 8).toFixed(1) + "px";
+    dropPillEl.style.display = "block";
+  }
+  function hideDropPill() {
+    if (dropPillEl) dropPillEl.style.display = "none";
+  }
+
+  function groupTwoSubtopics(parentNode, draggedNode, targetNode) {
+    if (!parentNode || !draggedNode || !targetNode || draggedNode.id === targetNode.id) return;
+    var list = rawTopicsList.slice().sort(function (a, b) {
+      return (Number(a.seq) || 0) - (Number(b.seq) || 0) || (Number(a.id) || 0) - (Number(b.id) || 0);
+    });
+    function findSpan(idStr) {
+      var start = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (String(list[i].id) === String(idStr)) { start = i; break; }
+      }
+      if (start < 0) return null;
+      var baseLv = Number(list[start].level) || 1;
+      var end = start + 1;
+      while (end < list.length && (Number(list[end].level) || 1) > baseLv) end++;
+      return { start: start, end: end, baseLv: baseLv };
+    }
+    var dragSpan = findSpan(draggedNode.id);
+    var targSpan = findSpan(targetNode.id);
+    if (!dragSpan || !targSpan) return;
+
+    // Case A: Dropping onto an existing grouped container (or empty topic) -> insert directly inside it as next child
+    if (isGroupedContainer(targetNode)) {
+      list[targSpan.start] = Object.assign({}, list[targSpan.start], { grouped: true });
+      var delta = (targSpan.baseLv + 1) - dragSpan.baseLv;
+      var movedRows = list.slice(dragSpan.start, dragSpan.end).map(function (r) {
+        return Object.assign({}, r, { level: (Number(r.level) || 1) + delta });
+      });
+      var removeDrag = {};
+      for (var rdi = dragSpan.start; rdi < dragSpan.end; rdi++) removeDrag[String(list[rdi].id)] = true;
+      var nextA = [];
+      for (var ki = 0; ki < list.length; ki++) {
+        if (ki === targSpan.end) {
+          for (var mi2 = 0; mi2 < movedRows.length; mi2++) nextA.push(movedRows[mi2]);
+        }
+        if (removeDrag[String(list[ki].id)]) continue;
+        nextA.push(list[ki]);
+      }
+      if (targSpan.end >= list.length) {
+        for (var mi3 = 0; mi3 < movedRows.length; mi3++) nextA.push(movedRows[mi3]);
+      }
+      for (var sa = 0; sa < nextA.length; sa++) nextA[sa].seq = sa + 1;
+      rawTopicsList = nextA;
+      rebuildAfterDataChange(String(parentNode.id), "topics");
+      persistTopics();
+      return;
+    }
+
+    // Case B: Dropping onto a normal sibling -> create ONE new parent container above both
+    var maxId = 0;
+    for (var mi = 0; mi < list.length; mi++) {
+      var nid = Number(list[mi].id) || 0;
+      if (nid > maxId) maxId = nid;
+    }
+    var newId = maxId + 1;
+    var targetRow = list[targSpan.start];
+    var newParent = {
+      id: newId,
+      level: targSpan.baseLv,
+      title: "New topic",
+      folder: String(targetRow.folder || parentNode.folder || ""),
+      live: true,
+      sequence: false,
+      grouped: true,
+      seq: 0,
+      description: ""
+    };
+    var dragRows = list.slice(dragSpan.start, dragSpan.end).map(function (r) {
+      return Object.assign({}, r, { level: (Number(r.level) || 1) + 1 });
+    });
+    var targRows = list.slice(targSpan.start, targSpan.end).map(function (r) {
+      return Object.assign({}, r, { level: (Number(r.level) || 1) + 1 });
+    });
+    var removeIds = {};
+    for (var di = dragSpan.start; di < dragSpan.end; di++) removeIds[String(list[di].id)] = true;
+    for (var ti = targSpan.start; ti < targSpan.end; ti++) removeIds[String(list[ti].id)] = true;
+    var nextList = [];
+    var inserted = false;
+    for (var k = 0; k < list.length; k++) {
+      var idK = String(list[k].id);
+      if (idK === String(targetNode.id) && !inserted) {
+        inserted = true;
+        nextList.push(newParent);
+        for (var a = 0; a < targRows.length; a++) nextList.push(targRows[a]);
+        for (var b = 0; b < dragRows.length; b++) nextList.push(dragRows[b]);
+        continue;
+      }
+      if (removeIds[idK]) continue;
+      nextList.push(list[k]);
+    }
+    for (var s = 0; s < nextList.length; s++) nextList[s].seq = s + 1;
+    rawTopicsList = nextList;
+    pendingRenameId = String(newId);
+    rebuildAfterDataChange(String(parentNode.id), "topics");
+    persistTopics();
+  }
+
+  function startInlineRename(node, bubbleEl) {
+    if (!IS_DEVELOP || !node || node.isTopicsHome || !bubbleEl) return;
+    var titleEl = bubbleEl.querySelector(".b-node-title");
+    if (!titleEl || titleEl.querySelector(".b-rename-input")) return;
+    var orig = String(node.title || "");
+    var inp = document.createElement("textarea");
+    inp.className = "b-rename-input";
+    inp.rows = Math.max(2, orig.split("\n").length);
+    inp.value = orig;
+    titleEl.textContent = "";
+    titleEl.appendChild(inp);
+    function autosize() {
+      inp.style.height = "auto";
+      inp.style.height = Math.max(36, inp.scrollHeight) + "px";
+    }
+    autosize();
+    inp.focus();
+    inp.select();
+
+    var finished = false;
+    function finish(save) {
+      if (finished) return;
+      finished = true;
+      var val = String(inp.value || "").replace(/\r\n?/g, "\n").trim();
+      if (save && val && val !== orig) {
+        node.title = val;
+        for (var j = 0; j < rawTopicsList.length; j++) {
+          if (String(rawTopicsList[j].id) === String(node.id)) {
+            rawTopicsList[j].title = val;
+            break;
+          }
+        }
+        persistTopics();
+      }
+      renderNav();
+      renderStage();
+    }
+    inp.addEventListener("input", autosize);
+    inp.addEventListener("click", function (e) { e.stopPropagation(); });
+    inp.addEventListener("dblclick", function (e) { e.stopPropagation(); });
+    inp.addEventListener("mousedown", function (e) { e.stopPropagation(); });
+    inp.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    inp.addEventListener("touchstart", function (e) { e.stopPropagation(); });
+    inp.addEventListener("keypress", function (e) { e.stopPropagation(); });
+    inp.addEventListener("keydown", function (e) {
+      e.stopPropagation();
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); finish(true); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    });
+    inp.addEventListener("keyup", function (e) {
+      e.stopPropagation();
+      if (e.key === " " || e.code === "Space" || e.keyCode === 32) {
+        e.preventDefault();
+      }
+    });
+    inp.addEventListener("blur", function () { finish(true); });
+  }
+
   function buildTree(allTopics, allRefs, wantId) {
     var rows = (allTopics || []).slice().sort(function (a, b) {
       return (Number(a.seq) || 0) - (Number(b.seq) || 0) || (Number(a.id) || 0) - (Number(b.id) || 0);
@@ -316,13 +563,14 @@
         notes: String(r.notes || ""),
         folder: String(r.folder || ""),
         live: r.live !== false,
+        grouped: !!r.grouped,
         parent: null,
         children: [],
         refs: refsByTopic[String(r.id)] || [],
         totalRefs: 0,
         totalDescendants: 0,
         l2Section: null,
-        style: ROOT_STYLE
+        style: LEVEL_STYLES[0]
       };
       nodeById[node.id] = node;
 
@@ -337,18 +585,17 @@
       }
       stack.push(node);
 
+      node.sequence = !!r.sequence;
+      node.style = styleForLevel(level);
       if (level === 1) {
-        node.style = ROOT_STYLE;
         node.l2Section = null;
       } else if (level === 2) {
-        node.style = PALETTE[l2Index % PALETTE.length];
         node.l2Section = node;
         l2Index++;
       } else {
         var anc = node.parent;
         while (anc && anc.level > 2) anc = anc.parent;
         node.l2Section = anc && anc.level === 2 ? anc : null;
-        node.style = node.l2Section ? node.l2Section.style : PALETTE[0];
       }
     }
 
@@ -367,23 +614,255 @@
     return root;
   }
 
+  var BIBLE_TRANSLATIONS = [
+    { id: "NKJV", label: "NKJV", full: "New King James Version" },
+    { id: "ESV", label: "ESV", full: "English Standard Version" },
+    { id: "AV", label: "AV", slug: "KJV", full: "Authorised Version" },
+    { id: "KJV", label: "KJV", full: "King James Version" },
+    { id: "NIV", label: "NIV", full: "New International Version" },
+    { id: "NASB", label: "NASB", full: "New American Standard Bible" },
+    { id: "NLT", label: "NLT", full: "New Living Translation" },
+    { id: "WEB", label: "WEB", full: "World English Bible" },
+    { id: "ASV", label: "ASV", full: "American Standard Version" },
+    { id: "NET", label: "NET", full: "New English Translation" },
+    { id: "RSV", label: "RSV", full: "Revised Standard Version" },
+    { id: "YLT", label: "YLT", full: "Young's Literal Translation" },
+    { id: "LSB", label: "LSB", full: "Legacy Standard Bible" },
+    { id: "GNT", label: "GNT", full: "Good News Bible" }
+  ];
+
+  var BIBLE_BOOKS = [
+    [1, ["genesis","gen","ge","gn"]], [2, ["exodus","exod","exo","ex"]], [3, ["leviticus","lev","le","lv"]],
+    [4, ["numbers","num","nu","nm"]], [5, ["deuteronomy","deut","deu","dt"]], [6, ["joshua","josh","jos"]],
+    [7, ["judges","judg","jdg"]], [8, ["ruth","rut","ru"]],
+    [9, ["1 samuel","1samuel","1sam","1sa","1 sam","1 sa"]], [10, ["2 samuel","2samuel","2sam","2sa","2 sam","2 sa"]],
+    [11, ["1 kings","1kings","1kgs","1ki","1 kgs","1 ki"]], [12, ["2 kings","2kings","2kgs","2ki","2 kgs","2 ki"]],
+    [13, ["1 chronicles","1chronicles","1chr","1ch","1 chr","1 ch"]], [14, ["2 chronicles","2chronicles","2chr","2ch","2 chr","2 ch"]],
+    [15, ["ezra","ezr"]], [16, ["nehemiah","neh","ne"]], [17, ["esther","esth","est"]],
+    [18, ["job"]], [19, ["psalms","psalm","psa","ps"]], [20, ["proverbs","prov","pro","pr"]],
+    [21, ["ecclesiastes","eccl","ecc","ec"]], [22, ["song of solomon","song of songs","song","sos","sng","sol"]],
+    [23, ["isaiah","isa","is"]], [24, ["jeremiah","jer","je"]], [25, ["lamentations","lam","la"]],
+    [26, ["ezekiel","ezek","eze","ezk"]], [27, ["daniel","dan","da","dn"]], [28, ["hosea","hos","ho"]],
+    [29, ["joel","joe","jl"]], [30, ["amos","amo","am"]], [31, ["obadiah","obad","oba","ob"]],
+    [32, ["jonah","jon"]], [33, ["micah","mic","mi"]], [34, ["nahum","nah","na"]],
+    [35, ["habakkuk","hab"]], [36, ["zephaniah","zeph","zep"]], [37, ["haggai","hag"]],
+    [38, ["zechariah","zech","zec"]], [39, ["malachi","mal"]],
+    [40, ["matthew","matt","mat","mt"]], [41, ["mark","mar","mrk","mk"]], [42, ["luke","luk","lk"]],
+    [43, ["john","joh","jhn","jn"]], [44, ["acts","act","ac"]], [45, ["romans","rom","ro","rm"]],
+    [46, ["1 corinthians","1corinthians","1cor","1co","1 cor","1 co"]], [47, ["2 corinthians","2corinthians","2cor","2co","2 cor","2 co"]],
+    [48, ["galatians","gal","ga"]], [49, ["ephesians","eph"]], [50, ["philippians","phil","php","phi"]],
+    [51, ["colossians","col"]],
+    [52, ["1 thessalonians","1thessalonians","1thess","1th","1 thess","1 th"]], [53, ["2 thessalonians","2thessalonians","2thess","2th","2 thess","2 th"]],
+    [54, ["1 timothy","1timothy","1tim","1ti","1 tim","1 ti"]], [55, ["2 timothy","2timothy","2tim","2ti","2 tim","2 ti"]],
+    [56, ["titus","tit"]], [57, ["philemon","phlm","phm"]], [58, ["hebrews","heb"]],
+    [59, ["james","jas","jam"]], [60, ["1 peter","1peter","1pet","1pe","1pt","1 pet","1 pe"]], [61, ["2 peter","2peter","2pet","2pe","2pt","2 pet","2 pe"]],
+    [62, ["1 john","1john","1jn","1jo","1 jn","1 jo"]], [63, ["2 john","2john","2jn","2jo","2 jn","2 jo"]], [64, ["3 john","3john","3jn","3jo","3 jn","3 jo"]],
+    [65, ["jude","jud"]], [66, ["revelation","revelations","rev","re"]],
+    [90, ["jubilees","jub"]], [91, ["1 enoch","1enoch","enoch"]]
+  ];
+
+  var BOOK_NUM_BY_ALIAS = {};
+  for (var bi = 0; bi < BIBLE_BOOKS.length; bi++) {
+    var bnum = BIBLE_BOOKS[bi][0];
+    var aliases = BIBLE_BOOKS[bi][1];
+    for (var ai = 0; ai < aliases.length; ai++) {
+      BOOK_NUM_BY_ALIAS[aliases[ai]] = bnum;
+    }
+  }
+
+  function getSelectedTranslation() {
+    try {
+      var saved = localStorage.getItem("ew.bible");
+      if (saved && BIBLE_TRANSLATIONS.some(function (t) { return t.id === saved; })) return saved;
+    } catch (e) {}
+    return scriptureTr || "NKJV";
+  }
+
+  function setSelectedTranslation(trId) {
+    try { localStorage.setItem("ew.bible", trId); } catch (e) {}
+  }
+
+  function translationSlug(trId) {
+    for (var i = 0; i < BIBLE_TRANSLATIONS.length; i++) {
+      if (BIBLE_TRANSLATIONS[i].id === trId) return BIBLE_TRANSLATIONS[i].slug || BIBLE_TRANSLATIONS[i].id;
+    }
+    return "NKJV";
+  }
+
+  function parseBibleRef(raw) {
+    var s = String(raw || "").trim().replace(/[–—]/g, "-");
+    var m = s.match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z.\s]*?)\s+(\d{1,3})(?:\s*:\s*(\d{1,3})(?:\s*-\s*(?:(\d{1,3})\s*:\s*)?(\d{1,3}))?)?$/);
+    if (!m) return null;
+    var bookKey = m[1].replace(/\./g, "").replace(/\s+/g, " ").trim().toLowerCase();
+    var bookNum = BOOK_NUM_BY_ALIAS[bookKey];
+    if (!bookNum) return null;
+    var ch1 = parseInt(m[2], 10);
+    var vs1 = m[3] ? parseInt(m[3], 10) : 1;
+    var ch2 = m[4] ? parseInt(m[4], 10) : ch1;
+    var vs2 = m[5] ? parseInt(m[5], 10) : (m[3] ? vs1 : 999);
+    return { book: bookNum, ch1: ch1, vs1: vs1, ch2: ch2, vs2: vs2 };
+  }
+
+  function addYahwehNotesIfNkjv(html, trId) {
+    if (trId !== "NKJV") return html;
+    return String(html || "").replace(/(LORD|GOD)(?!\s*\[Yahweh\])/g, "$1 [Yahweh]");
+  }
+
+  function fetchChapterRows(slug, book, ch) {
+    var localUrl = "/bible?tr=" + encodeURIComponent(slug) + "&book=" + book + "&chapter=" + ch;
+    var remoteUrl = "https://bolls.life/get-text/" + encodeURIComponent(slug) + "/" + book + "/" + ch + "/";
+    return fetch(localUrl)
+      .then(function (r) {
+        if (!r.ok) throw new Error("local");
+        return r.json();
+      })
+      .catch(function () {
+        return fetch(remoteUrl).then(function (r) {
+          if (!r.ok) throw new Error("remote");
+          return r.json();
+        });
+      });
+  }
+
+  function fetchLiveVerseHtml(refText, trId) {
+    var parsed = parseBibleRef(refText);
+    if (!parsed) return Promise.resolve(null);
+    var slug = translationSlug(trId);
+    var jobs = [];
+    for (var ch = parsed.ch1; ch <= parsed.ch2; ch++) {
+      jobs.push(fetchChapterRows(slug, parsed.book, ch));
+    }
+    return Promise.all(jobs).then(function (chapters) {
+      var lines = [];
+      for (var i = 0; i < chapters.length; i++) {
+        var ch = parsed.ch1 + i;
+        var rows = Array.isArray(chapters[i]) ? chapters[i] : [];
+        for (var j = 0; j < rows.length; j++) {
+          var row = rows[j];
+          var vnum = Number(row.verse);
+          var fromV = (ch === parsed.ch1) ? parsed.vs1 : 1;
+          var toV = (ch === parsed.ch2) ? parsed.vs2 : 999;
+          if (vnum >= fromV && vnum <= toV) {
+            var txt = addYahwehNotesIfNkjv(String(row.text || "").trim(), trId);
+            lines.push('<span class="b-vnum">' + vnum + "</span>" + withEwNotes(txt));
+          }
+        }
+      }
+      if (!lines.length) return null;
+      return lines.join("<br>");
+    });
+  }
+
+  var BIBLE_BOOK_CHAPTERS = [
+    0,
+    50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,
+    28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22
+  ];
+
+  function fetchLiveChapterHtml(refText, trId, overrideCh) {
+    var parsed = parseBibleRef(refText);
+    if (!parsed) return Promise.resolve(null);
+    var slug = translationSlug(trId);
+    var targetCh = (overrideCh != null && overrideCh >= 1) ? overrideCh : parsed.ch1;
+    var isOrigCh = (targetCh === parsed.ch1);
+    var hlFrom = parsed.vs1 || 1;
+    var hlTo = (parsed.ch2 === parsed.ch1) ? (parsed.vs2 || hlFrom) : 999;
+    return fetchChapterRows(slug, parsed.book, targetCh).then(function (rows) {
+      rows = Array.isArray(rows) ? rows : [];
+      var lines = [];
+      for (var j = 0; j < rows.length; j++) {
+        var row = rows[j];
+        var vnum = Number(row.verse);
+        var txt = addYahwehNotesIfNkjv(String(row.text || "").trim(), trId);
+        var isHl = isOrigCh && (vnum >= hlFrom && vnum <= hlTo);
+        lines.push(
+          '<span class="b-verse-line' + (isHl ? " b-verse-hl" : "") + '" data-verse="' + vnum + '">' +
+          '<span class="b-vnum">' + vnum + "</span>" + withEwNotes(txt) +
+          "</span>"
+        );
+      }
+      if (!lines.length) return null;
+      return lines.join("");
+    });
+  }
+
+  function renderChapterIntoBox(refText, trId, boxEl, overrideCh) {
+    if (!boxEl) return;
+    boxEl.scrollTop = 0;
+    boxEl.textContent = "Loading " + trId + " chapter…";
+    fetchLiveChapterHtml(refText, trId, overrideCh)
+      .then(function (html) {
+        if (!boxEl.isConnected) return;
+        boxEl.innerHTML = html || "Chapter text not available.";
+        requestAnimationFrame(function () {
+          var hl = boxEl.querySelectorAll(".b-verse-hl");
+          if (hl.length) {
+            var first = hl[0];
+            var last = hl[hl.length - 1];
+            var mid = (first.offsetTop + (last.offsetTop + last.offsetHeight)) / 2;
+            boxEl.scrollTop = Math.max(0, mid - boxEl.clientHeight / 2);
+          }
+        });
+      })
+      .catch(function () {
+        if (!boxEl.isConnected) return;
+        boxEl.textContent = "Unable to load " + trId + " chapter.";
+      });
+  }
+
+  function buildVersionSelectHtml(selectedTr) {
+    var opts = "";
+    for (var i = 0; i < BIBLE_TRANSLATIONS.length; i++) {
+      var t = BIBLE_TRANSLATIONS[i];
+      opts += '<option value="' + escHtml(t.id) + '"' + (t.id === selectedTr ? " selected" : "") + ' title="' + escHtml(t.full) + '">' + escHtml(t.label) + "</option>";
+    }
+    return '<select class="b-tr-sel" id="b-tr-sel" aria-label="Bible version">' + opts + "</select>";
+  }
+
+  function renderVerseIntoBox(refText, trId, boxEl) {
+    if (!boxEl) return;
+    if (trId === (scriptureTr || "NKJV")) {
+      var cached = formatVerseHtml(refText);
+      if (cached) {
+        boxEl.innerHTML = cached.html;
+        return;
+      }
+    }
+    boxEl.textContent = "Loading " + trId + " verse…";
+    fetchLiveVerseHtml(refText, trId)
+      .then(function (html) {
+        if (!boxEl.isConnected) return;
+        boxEl.innerHTML = html || "Verse text not available.";
+      })
+      .catch(function () {
+        if (!boxEl.isConnected) return;
+        boxEl.textContent = "Unable to load " + trId + " text.";
+      });
+  }
+
+  function mergeScriptureList(data) {
+    if (!data) return;
+    if (data.translation) scriptureTr = String(data.translation);
+    var list = data.verses || [];
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (v && v.reference) verseMap[normRef(v.reference)] = v;
+    }
+  }
+
   function loadScriptures(folder) {
     verseMap = {};
     scriptureTr = "NKJV";
-    if (!folder) return Promise.resolve();
-    var url = "data/Topics/" + encodeURIComponent(folder) + "/scriptures.json?t=" + Date.now();
-    return fetch(url, { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data) return;
-        if (data.translation) scriptureTr = String(data.translation);
-        var list = data.verses || [];
-        for (var i = 0; i < list.length; i++) {
-          var v = list[i];
-          if (v && v.reference) verseMap[normRef(v.reference)] = v;
-        }
-      })
-      .catch(function () {});
+    var t = Date.now();
+    var siteUrl = "scriptures.json?t=" + t;
+    var topicUrl = folder ? ("data/Topics/" + encodeURIComponent(folder) + "/scriptures.json?t=" + t) : null;
+    return Promise.all([
+      fetch(siteUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      topicUrl ? fetch(topicUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null)
+    ]).then(function (res) {
+      mergeScriptureList(res[0]);
+      mergeScriptureList(res[1]);
+    });
   }
 
   /* ---------- Secondary NKJV Modal ---------- */
@@ -425,69 +904,191 @@
     return chain;
   }
 
+  function persistTopics() {
+    if (!IS_DEVELOP || !rawTopicsList.length) return Promise.resolve();
+    var payload = JSON.stringify({ topics: rawTopicsList });
+    function sendOnce() {
+      return fetch("/dotl/topics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload
+      }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r;
+      });
+    }
+    return sendOnce().catch(function () {
+      return new Promise(function (resolve) {
+        setTimeout(function () { resolve(sendOnce().catch(function (err) { console.error("persistTopics failed:", err); })); }, 500);
+      });
+    });
+  }
+
+  function reorderChildrenAndSave(parentNode, fromIdx, toIdx) {
+    if (!parentNode || !parentNode.children || fromIdx === toIdx) return;
+    if (fromIdx < 0 || toIdx < 0 || fromIdx >= parentNode.children.length || toIdx >= parentNode.children.length) return;
+    var moved = parentNode.children.splice(fromIdx, 1)[0];
+    parentNode.children.splice(toIdx, 0, moved);
+
+
+
+    var idSet = {};
+    function collectIds(n, out) {
+      out.push(String(n.id));
+      idSet[String(n.id)] = true;
+      for (var k = 0; k < n.children.length; k++) collectIds(n.children[k], out);
+    }
+    var orderedIds = [];
+    for (var i = 0; i < parentNode.children.length; i++) {
+      collectIds(parentNode.children[i], orderedIds);
+    }
+    var rowById = {};
+    var slots = [];
+    for (var r = 0; r < rawTopicsList.length; r++) {
+      var rid = String(rawTopicsList[r].id);
+      if (idSet[rid]) {
+        rowById[rid] = rawTopicsList[r];
+        slots.push(r);
+      }
+    }
+    if (slots.length === orderedIds.length) {
+      for (var s = 0; s < slots.length; s++) {
+        var rowObj = rowById[orderedIds[s]];
+        if (rowObj) rawTopicsList[slots[s]] = rowObj;
+      }
+      for (var q = 0; q < rawTopicsList.length; q++) {
+        rawTopicsList[q].seq = q + 1;
+      }
+      persistTopics();
+    }
+  }
+
   function renderNav() {
-    if (!focusedNode || !rootNode || (focusedNode.level <= 1 && orbitMode === "topics")) {
+    if (!focusedNode || !rootNode) {
       navEl.hidden = true;
       navEl.innerHTML = "";
       return;
     }
     var chain = ancestorsOf(focusedNode);
-    var l2Chain = chain.filter(function (n) { return n.level >= 2; });
 
-    var html = '<div class="b-nav-head">Higher Levels</div>';
-    html +=
-      '<button type="button" class="b-root-btn" data-jump="' + escHtml(rootNode.id) + '">' +
-      "<span>↑</span><span>" + escHtml(rootNode.title) + "</span></button>";
-
-    if (orbitMode === "ot") {
-      html +=
-        '<button type="button" class="b-up-btn" data-back-refs="1">' +
-        "<span>←</span><span>Back to " + escHtml(focusedNode.title) + " refs</span></button>";
-    } else if (focusedNode.parent && focusedNode.level >= 3) {
-      html +=
-        '<button type="button" class="b-up-btn" data-jump="' + escHtml(focusedNode.parent.id) + '">' +
-        "<span>←</span><span>Up: " + escHtml(focusedNode.parent.title) + "</span></button>";
-    }
-
-    html += '<div class="b-steps">';
-    for (var i = 0; i < l2Chain.length; i++) {
-      var n = l2Chain[i];
-      var isCur = (n.id === focusedNode.id && orbitMode !== "ot");
-      var indent = Math.min((n.level - 2) * 10, 30);
+    var LEVEL_RAMP = [
+      ["#FFFFFF", "#FDE2E2"],
+      ["#FDE2E2", "#FFEDD5"],
+      ["#FFEDD5", "#FEF9C3"],
+      ["#FEF9C3", "#DCFCE7"],
+      ["#DCFCE7", "#F3E8FF"],
+      ["#F3E8FF", "#FCE7F3"],
+      ["#FCE7F3", "#FDE2E2"]
+    ];
+    var html = '<div class="b-nav-head">Levels</div><div class="b-steps">';
+    for (var i = 0; i < chain.length; i++) {
+      var n = chain[i];
+      var isCur = (n.id === focusedNode.id);
+      var lvIdx = Math.max(0, Math.min(LEVEL_RAMP.length - 1, Number(n.level) || 0));
+      var ramp = LEVEL_RAMP[lvIdx];
       html +=
         '<button type="button" class="b-step' + (isCur ? " current" : "") + '"' +
         ' data-jump="' + escHtml(n.id) + '"' +
-        ' style="--step-color:' + n.style.color + ";--step-bg:" + n.style.bg + ";margin-left:" + indent + "px;width:calc(100% - " + indent + 'px);">' +
-        '<span class="b-step-lv">L' + n.level + "</span>" +
+        ' title="' + escHtml(n.title) + '"' +
+        ' style="--step-color:' + n.style.color + ";--step-top:" + ramp[0] + ";--step-bot:" + ramp[1] + ';">' +
+        (n.level !== null && n.level !== undefined ? '<span class="b-step-num">' + n.level + "</span>" : "") +
         '<span class="b-step-title">' + escHtml(n.title) + "</span>" +
-        "</button>";
-    }
-    if (orbitMode === "ot" && focusedNode.refs[focusedRefIdx]) {
-      var curRef = focusedNode.refs[focusedRefIdx];
-      var rIndent = Math.min(l2Chain.length * 10, 30);
-      html +=
-        '<button type="button" class="b-step current"' +
-        ' style="--step-color:#005eb8;--step-bg:#eaf3fc;margin-left:' + rIndent + "px;width:calc(100% - " + rIndent + 'px);">' +
-        '<span class="b-step-lv">OT</span>' +
-        '<span class="b-step-title">📖 ' + escHtml(curRef.ref) + "</span>" +
         "</button>";
     }
     html += "</div>";
     navEl.innerHTML = html;
     navEl.hidden = false;
+    function maxAdditionalFocusableDepth(node) {
+      if (!node || !node.children || !node.children.length) return 0;
+      var best = 0;
+      for (var k = 0; k < node.children.length; k++) {
+        var child = node.children[k];
+        if (child && child.children && child.children.length > 0) {
+          var d = 1 + maxAdditionalFocusableDepth(child);
+          if (d > best) best = d;
+        }
+      }
+      return best;
+    }
+    var maxRows = (chain.length <= 1)
+      ? 2
+      : (chain.length + maxAdditionalFocusableDepth(focusedNode));
+    var firstStep = navEl.querySelector(".b-step");
+    var headEl = navEl.querySelector(".b-nav-head");
+    var rowH = firstStep ? firstStep.getBoundingClientRect().height : 24;
+    var headH = headEl ? headEl.getBoundingClientRect().height : 14;
+    var targetH = Math.ceil(headH + 2 + 18 + 2 + maxRows * rowH);
+    navEl.style.height = targetH + "px";
+    navEl.style.minHeight = targetH + "px";
+    navEl.style.maxHeight = targetH + "px";
   }
 
   function renderModeBar() {
-    if (!focusedNode || orbitMode === "ot" || !(focusedNode.children.length > 0 && focusedNode.refs.length > 0)) {
+    if (modeBarEl) {
       modeBarEl.hidden = true;
       modeBarEl.innerHTML = "";
+    }
+    renderDevTools();
+  }
+
+  function syncToolbarVisibility() {
+    if (!toolbarEl) return;
+    var showMode = modeBarEl && !modeBarEl.hidden;
+    var showDev = devToolsEl && !devToolsEl.hidden;
+    toolbarEl.hidden = !(showMode || showDev);
+  }
+
+  function getHostHeaderActionsEl() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.document) {
+        return window.parent.document.getElementById("sb-header-actions");
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function renderDevTools() {
+    var hostEl = getHostHeaderActionsEl();
+    var targetEl = hostEl || devToolsEl;
+    if (!targetEl) return;
+    if (hostEl && devToolsEl) {
+      devToolsEl.hidden = true;
+      devToolsEl.innerHTML = "";
+    }
+    if (!IS_DEVELOP || !focusedNode || orbitMode !== "topics" || focusedNode.children.length < 2) {
+      targetEl.innerHTML = "";
+      if (!hostEl) targetEl.hidden = true;
+      syncToolbarVisibility();
       return;
     }
-    modeBarEl.style.setProperty("--sec-accent", focusedNode.style.color);
-    modeBarEl.innerHTML =
-      '<button type="button" class="b-mode-btn' + (orbitMode === "topics" ? " active" : "") + '" data-mode="topics">Sub-topics (' + focusedNode.children.length + ")</button>" +
-      '<button type="button" class="b-mode-btn refs-mode' + (orbitMode === "refs" ? " active" : "") + '" data-mode="refs">📖 Bible refs (' + focusedNode.refs.length + ")</button>";
-    modeBarEl.hidden = false;
+    var seqOn = !!focusedNode.sequence;
+    targetEl.innerHTML =
+      '<button type="button" class="b-tool-btn' + (seqOn ? " active" : "") + '" id="b-seq-toggle" title="Sequence" aria-label="Sequence" aria-pressed="' + (seqOn ? "true" : "false") + '">' +
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M 12.40 4.60 A 7.2 7.2 0 1 1 7.97 17.47" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>' +
+          '<polygon points="4.48,12.84 4.85,20.32 11.56,15.27" fill="currentColor"></polygon>' +
+        "</svg>" +
+      "</button>";
+    if (!hostEl) targetEl.hidden = false;
+    syncToolbarVisibility();
+    var seqBtn = targetEl.querySelector("#b-seq-toggle");
+    if (seqBtn) {
+      seqBtn.addEventListener("click", function () {
+        focusedNode.sequence = !focusedNode.sequence;
+        if (!focusedNode.isTopicsHome) {
+          for (var i = 0; i < rawTopicsList.length; i++) {
+            if (String(rawTopicsList[i].id) === String(focusedNode.id)) {
+              if (focusedNode.sequence) rawTopicsList[i].sequence = true;
+              else delete rawTopicsList[i].sequence;
+              break;
+            }
+          }
+          persistTopics();
+        }
+        renderDevTools();
+        renderStage();
+      });
+    }
   }
 
   /* ---------- Pop-up Speech Bubble Callout (Topics, Bible Refs, AND OT Quotes) ---------- */
@@ -585,14 +1186,13 @@
 
   function openTopicSpeechBubble(node, anchorEl) {
     if (!node) return;
-    stopSpeaking();
     openSpeechKey = "topic:" + node.id;
     highlightActiveBubble(anchorEl);
     resetActionButtons();
+    if (speechActionsEl) speechActionsEl.hidden = false;
 
     var titleText = String(node.title || "").trim();
     var descPlain = stripHtml(node.description || "");
-    currentSpeakText = descPlain ? (titleText + ". " + descPlain) : titleText;
 
     speechEl.style.setProperty("--pop-color", node.style.color);
 
@@ -677,7 +1277,13 @@
 
   function openRefSpeechBubble(refObj, refIdx, anchorEl) {
     if (!refObj) return;
-    stopSpeaking();
+    var directRef = String(refObj.ref || "").trim();
+    if (directRef && typeof window.ewOpenPopup === "function") {
+      closeSpeechBubble();
+      highlightActiveBubble(anchorEl);
+      window.ewOpenPopup(directRef);
+      return;
+    }
     openSpeechKey = "ref:" + refIdx;
     highlightActiveBubble(anchorEl);
     resetActionButtons();
@@ -685,16 +1291,19 @@
     var refText = String(refObj.ref || "").trim();
     var refDesc = String(refObj.description || "").trim();
     var otList = getOtQuotes(refObj);
-    var v = formatVerseHtml(refText);
+    var activeTr = getSelectedTranslation();
+    var v = (activeTr === (scriptureTr || "NKJV")) ? formatVerseHtml(refText) : null;
 
     speechEl.style.setProperty("--pop-color", "#005eb8");
 
     speechHeadEl.innerHTML =
       '<div class="b-speech-meta">' +
-        '<span class="b-pill">' + escHtml(scriptureTr || "NKJV") + "</span>" +
         (focusedNode ? '<span class="b-sec-label">' + escHtml(focusedNode.title) + "</span>" : "") +
       "</div>" +
-      '<h2 class="b-speech-title">📖 ' + escHtml(v ? v.reference : refText) + "</h2>";
+      '<div class="b-speech-title-row">' +
+        '<h2 class="b-speech-title">📖 ' + escHtml(v ? v.reference : refText) + "</h2>" +
+        buildVersionSelectHtml(activeTr) +
+      "</div>";
 
     if (otList.length > 0 && orbitMode !== "ot") {
       otBtnEl.hidden = false;
@@ -711,38 +1320,27 @@
       };
     }
 
-    var bodyHtml = "";
-    if (v) {
-      bodyHtml += '<div class="b-verse-box">' + v.html + "</div>";
-    } else {
-      bodyHtml += '<div class="b-verse-box" id="b-live-verse">Loading NKJV verse…</div>';
+    if (speechActionsEl) {
+      speechActionsEl.hidden = (otBtnEl.hidden && fullChapBtnEl.hidden && exploreBtnEl.hidden && fanRefsBtnEl.hidden);
     }
+
+    var bodyHtml = '<div class="b-verse-box" id="b-live-verse"></div>';
     if (refDesc) {
       bodyHtml += '<div class="b-desc">' + withEwNotes(refDesc) + "</div>";
     }
     speechBodyEl.innerHTML = bodyHtml;
     speechBodyEl.scrollTop = 0;
 
-    var speakParts = [v ? v.reference : refText];
-    if (v && v.plain) speakParts.push(v.plain);
-    if (refDesc) speakParts.push(stripHtml(refDesc));
-    currentSpeakText = speakParts.join(". ");
+    var liveBox = document.getElementById("b-live-verse");
+    renderVerseIntoBox(refText, activeTr, liveBox);
 
-    if (!v) {
-      fetch("/bible?tr=NKJV&ref=" + encodeURIComponent(refText))
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          var box = document.getElementById("b-live-verse");
-          var txt = (d && (d.html || d.text)) || "Verse text not available.";
-          if (box) box.innerHTML = withEwNotes(txt);
-          var parts = [refText, stripHtml(txt)];
-          if (refDesc) parts.push(stripHtml(refDesc));
-          currentSpeakText = parts.join(". ");
-        })
-        .catch(function () {
-          var box = document.getElementById("b-live-verse");
-          if (box) box.textContent = "Unable to load NKJV text.";
-        });
+    var trSel = document.getElementById("b-tr-sel");
+    if (trSel) {
+      trSel.addEventListener("change", function () {
+        var nextTr = trSel.value;
+        setSelectedTranslation(nextTr);
+        renderVerseIntoBox(refText, nextTr, liveBox);
+      });
     }
 
     scrimEl.hidden = false;
@@ -752,23 +1350,33 @@
 
   function openOtSpeechBubble(otObj, otIdx, parentRefObj, anchorEl) {
     if (!otObj) return;
-    stopSpeaking();
+    var directOtRef = String(otObj.ref || "").trim();
+    if (directOtRef && typeof window.ewOpenPopup === "function") {
+      closeSpeechBubble();
+      highlightActiveBubble(anchorEl);
+      window.ewOpenPopup(directOtRef);
+      return;
+    }
     openSpeechKey = "ot:" + otIdx;
     highlightActiveBubble(anchorEl);
     resetActionButtons();
 
     var otRefText = String(otObj.ref || "").trim();
     var otDesc = String(otObj.description || "").trim();
-    var v = formatVerseHtml(otRefText);
+    var activeTr = getSelectedTranslation();
+    var v = (activeTr === (scriptureTr || "NKJV")) ? formatVerseHtml(otRefText) : null;
 
     speechEl.style.setProperty("--pop-color", "#b45309");
 
     speechHeadEl.innerHTML =
       '<div class="b-speech-meta">' +
-        '<span class="b-pill">OT Context · ' + escHtml(scriptureTr || "NKJV") + "</span>" +
+        '<span class="b-pill">OT Context</span>' +
         (parentRefObj ? '<span class="b-sec-label">Quoted in ' + escHtml(parentRefObj.ref) + "</span>" : "") +
       "</div>" +
-      '<h2 class="b-speech-title">📜 ' + escHtml(v ? v.reference : otRefText) + "</h2>";
+      '<div class="b-speech-title-row">' +
+        '<h2 class="b-speech-title">📜 ' + escHtml(v ? v.reference : otRefText) + "</h2>" +
+        buildVersionSelectHtml(activeTr) +
+      "</div>";
 
     if (typeof window.ewOpenPopup === "function") {
       fullChapBtnEl.hidden = false;
@@ -777,38 +1385,27 @@
       };
     }
 
-    var bodyHtml = "";
-    if (v) {
-      bodyHtml += '<div class="b-verse-box ot-box">' + v.html + "</div>";
-    } else {
-      bodyHtml += '<div class="b-verse-box ot-box" id="b-live-verse">Loading NKJV OT passage…</div>';
+    if (speechActionsEl) {
+      speechActionsEl.hidden = (otBtnEl.hidden && fullChapBtnEl.hidden && exploreBtnEl.hidden && fanRefsBtnEl.hidden);
     }
+
+    var bodyHtml = '<div class="b-verse-box ot-box" id="b-live-verse"></div>';
     if (otDesc) {
       bodyHtml += '<div class="b-desc">' + withEwNotes(otDesc) + "</div>";
     }
     speechBodyEl.innerHTML = bodyHtml;
     speechBodyEl.scrollTop = 0;
 
-    var speakParts = [v ? v.reference : otRefText];
-    if (v && v.plain) speakParts.push(v.plain);
-    if (otDesc) speakParts.push(stripHtml(otDesc));
-    currentSpeakText = speakParts.join(". ");
+    var liveBox = document.getElementById("b-live-verse");
+    renderVerseIntoBox(otRefText, activeTr, liveBox);
 
-    if (!v) {
-      fetch("/bible?tr=NKJV&ref=" + encodeURIComponent(otRefText))
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          var box = document.getElementById("b-live-verse");
-          var txt = (d && (d.html || d.text)) || "Passage text not available.";
-          if (box) box.innerHTML = withEwNotes(txt);
-          var parts = [otRefText, stripHtml(txt)];
-          if (otDesc) parts.push(stripHtml(otDesc));
-          currentSpeakText = parts.join(". ");
-        })
-        .catch(function () {
-          var box = document.getElementById("b-live-verse");
-          if (box) box.textContent = "Unable to load NKJV passage.";
-        });
+    var trSel = document.getElementById("b-tr-sel");
+    if (trSel) {
+      trSel.addEventListener("change", function () {
+        var nextTr = trSel.value;
+        setSelectedTranslation(nextTr);
+        renderVerseIntoBox(otRefText, nextTr, liveBox);
+      });
     }
 
     scrimEl.hidden = false;
@@ -816,68 +1413,1597 @@
     positionSpeechBubble(anchorEl);
   }
 
+
+  function formatDescriptionHtml(raw) {
+    var txt = String(raw || "").trim();
+    if (!txt) return '<p class="b-desc-empty">No description yet.</p>';
+    // Convert plain text / lightweight div-br markup into clean paragraphs
+    var clean = txt
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/div>\s*<div>/gi, "\n\n")
+      .replace(/<\/?div[^>]*>/gi, "\n")
+      .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+      .replace(/<\/?p[^>]*>/gi, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/\r\n?/g, "\n");
+    var paras = clean.split(/\n\s*\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (!paras.length) return '<p class="b-desc-empty">No description yet.</p>';
+    return paras.map(function (p) {
+      return "<p>" + escHtml(p).replace(/\n/g, "<br>") + "</p>";
+    }).join("");
+  }
+
+  function syncSelectedHighlight() {
+    var allNodes = canvasEl.querySelectorAll(".b-node");
+    for (var i = 0; i < allNodes.length; i++) {
+      var k = allNodes[i].getAttribute("data-speech-key");
+      if (selectedDescNodeId && k === ("topic:" + selectedDescNodeId)) {
+        allNodes[i].classList.add("b-selected");
+      } else {
+        allNodes[i].classList.remove("b-selected");
+      }
+    }
+  }
+
+  var currentCol4Cite = "";
+  var currentCol4Desc = "";
+  var col4ChapterMode = false;
+  var col4ChapterNum = null;
+
+  function renderCurrentCol4() {
+    var col4Cite = document.getElementById("b-col4-cite");
+    var col4Text = document.getElementById("b-col4-text");
+    var chapBtn = document.getElementById("b-col4-chap-btn");
+    var verSel = document.getElementById("b-col4-ver-sel");
+    if (!currentCol4Cite || !col4Text) return;
+    var activeTr = getSelectedTranslation();
+    if (verSel) verSel.value = activeTr;
+    if (chapBtn) chapBtn.textContent = col4ChapterMode ? "Bible reference" : "Chapter";
+    if (col4ChapterMode) {
+      var parsed = parseBibleRef(currentCol4Cite);
+      var origCh = parsed ? parsed.ch1 : 1;
+      var maxCh = (parsed && BIBLE_BOOK_CHAPTERS[parsed.book]) ? BIBLE_BOOK_CHAPTERS[parsed.book] : 150;
+      var viewCh = (col4ChapterNum != null) ? Math.max(1, Math.min(maxCh, col4ChapterNum)) : origCh;
+      col4ChapterNum = viewCh;
+      var chapLabel = currentCol4Cite.replace(/:.*$/, "").trim();
+      var bookPart = chapLabel.replace(/\s+\d+\s*$/, "").trim();
+      if (col4Cite) {
+        col4Cite.innerHTML =
+          escHtml(bookPart) +
+          '<span class="b-chap-nav">' +
+            '<button type="button" class="b-chap-arrow" id="b-chap-prev" title="Previous chapter" aria-label="Previous chapter"' + (viewCh <= 1 ? " disabled" : "") + ">&lt;</button>" +
+            '<span class="b-chap-num">' + viewCh + "</span>" +
+            '<button type="button" class="b-chap-arrow" id="b-chap-next" title="Next chapter" aria-label="Next chapter"' + (viewCh >= maxCh ? " disabled" : "") + ">&gt;</button>" +
+          "</span>";
+        var prevBtn = document.getElementById("b-chap-prev");
+        var nextBtn = document.getElementById("b-chap-next");
+        if (prevBtn) prevBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (col4ChapterNum > 1) { col4ChapterNum--; renderCurrentCol4(); }
+        });
+        if (nextBtn) nextBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (col4ChapterNum < maxCh) { col4ChapterNum++; renderCurrentCol4(); }
+        });
+      }
+      renderChapterIntoBox(currentCol4Cite, activeTr, col4Text, viewCh);
+    } else {
+      col4ChapterNum = null;
+      var isEsv = activeTr === "NKJV" && /^Deu(?:t)?\.?\s*32:8\b/i.test(currentCol4Cite);
+      if (col4Cite) col4Cite.textContent = currentCol4Cite + (isEsv ? " (ESV)" : "");
+      renderVerseIntoBox(currentCol4Cite, activeTr, col4Text);
+    }
+  }
+
+  function initCol4Controls() {
+    var sel = document.getElementById("b-col4-ver-sel");
+    if (sel && !sel._ewWired) {
+      sel._ewWired = true;
+      sel.innerHTML = BIBLE_TRANSLATIONS.map(function (t) {
+        return '<option value="' + escHtml(t.id) + '" title="' + escHtml(t.full) + '">' + escHtml(t.label) + '</option>';
+      }).join("");
+      sel.value = getSelectedTranslation();
+      sel.addEventListener("change", function () {
+        var nextTr = sel.value || "NKJV";
+        setSelectedTranslation(nextTr);
+        renderCurrentCol4();
+      });
+    }
+    var chapBtn = document.getElementById("b-col4-chap-btn");
+    if (chapBtn && !chapBtn._ewWired) {
+      chapBtn._ewWired = true;
+      chapBtn.addEventListener("click", function () {
+        col4ChapterMode = !col4ChapterMode;
+        renderCurrentCol4();
+      });
+    }
+  }
+
+  var currentDescNode = null;
+  var isEditingCol1Desc = false;
+  var isEditingCol3Ref = false;
+  var activeCol3RefFinish = null;
+  var currentCol4RefObj = null;
+  var currentCol4Node = null;
+  var isEditingCol4RefDesc = false;
+  var activeCol4RefDescFinish = null;
+
+  function renderCol4RefDescDisplay(col4RefDesc) {
+    if (!col4RefDesc) return;
+    var canEdit = !!(IS_DEVELOP && currentCol4RefObj && !(currentCol4Node && currentCol4Node.isTopicsHome));
+    col4RefDesc.classList.remove("is-editing");
+    col4RefDesc.classList.toggle("is-editable", canEdit);
+    if (canEdit) {
+      col4RefDesc.title = "Click to edit description";
+      var rawDesc = String(currentCol4Desc || "").trim();
+      col4RefDesc.innerHTML = rawDesc
+        ? formatDescriptionHtml(currentCol4Desc)
+        : '<span class="b-col4-refdesc-empty">Click to add description...</span>';
+      if (!col4RefDesc.__bub016Bound) {
+        col4RefDesc.__bub016Bound = true;
+        col4RefDesc.addEventListener("mousedown", function (ev) {
+          if (ev.button !== 0) return;
+          if (!IS_DEVELOP || isEditingCol4RefDesc || !currentCol4RefObj) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          startCol4RefDescEdit(true);
+        });
+        col4RefDesc.addEventListener("click", function (ev) {
+          if (!IS_DEVELOP || isEditingCol4RefDesc || !currentCol4RefObj) return;
+          ev.stopPropagation();
+          startCol4RefDescEdit(true);
+        });
+      }
+    } else {
+      col4RefDesc.removeAttribute("title");
+      col4RefDesc.innerHTML = formatDescriptionHtml(currentCol4Desc);
+    }
+  }
+
+  function startCol4RefDescEdit(fromPointer) {
+    if (!IS_DEVELOP || !currentCol4RefObj || isEditingCol4RefDesc) return;
+    var col4RefDesc = document.getElementById("b-col4-refdesc");
+    if (!col4RefDesc) return;
+    var refObj = currentCol4RefObj;
+    var node = currentCol4Node;
+    var oldPlain = htmlDescToPlain(refObj.description || "");
+    var refCite = String(refObj.ref || "").trim();
+
+    isEditingCol4RefDesc = true;
+    col4RefDesc.classList.add("is-editing");
+    col4RefDesc.innerHTML = "";
+
+    var ta = document.createElement("textarea");
+    ta.className = "b-col1-desc-editor";
+    ta.setAttribute("aria-label", "Edit Bible reference description");
+    ta.placeholder = "Enter description...";
+    ta.value = oldPlain;
+
+    var actions = document.createElement("div");
+    actions.className = "b-col1-desc-edit-actions";
+
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "b-col1-desc-edit-btn";
+    cancelBtn.textContent = "Cancel";
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "b-col1-desc-edit-btn primary";
+    saveBtn.textContent = "Save";
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(saveBtn);
+    col4RefDesc.appendChild(ta);
+    col4RefDesc.appendChild(actions);
+
+    var finished = false;
+    function finish(mode) {
+      if (finished) return;
+      finished = true;
+      isEditingCol4RefDesc = false;
+      if (activeCol4RefDescFinish === finish) activeCol4RefDescFinish = null;
+      col4RefDesc.classList.remove("is-editing");
+
+      var nextText = String(ta.value || "").replace(/\r\n/g, "\n").trim();
+      var doSave = (mode === true) || (mode === "blur" && nextText !== oldPlain);
+      if (doSave) {
+        refObj.description = nextText;
+        var matchedRaw = false;
+        for (var i = 0; i < rawRefsList.length; i++) {
+          if (rawRefsList[i] === refObj) {
+            rawRefsList[i].description = nextText;
+            matchedRaw = true;
+            break;
+          }
+        }
+        if (!matchedRaw && node) {
+          for (var j = 0; j < rawRefsList.length; j++) {
+            var rr = rawRefsList[j];
+            if (rr && String(rr.topic_id) === String(node.id) && String(rr.ref || "").trim() === refCite) {
+              rr.description = nextText;
+              break;
+            }
+          }
+        }
+        if (currentCol4RefObj === refObj) {
+          currentCol4Desc = nextText;
+        }
+        persistTopicRefs();
+      }
+      if (currentCol4RefObj === refObj) {
+        renderCol4RefDescDisplay(col4RefDesc);
+      }
+    }
+    activeCol4RefDescFinish = finish;
+
+    ["mousedown", "pointerdown", "touchstart"].forEach(function (evName) {
+      cancelBtn.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+      saveBtn.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+    });
+    ["dblclick", "mouseup", "pointerup", "selectstart", "contextmenu"].forEach(function (evName) {
+      cancelBtn.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+      saveBtn.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+      actions.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+    });
+    ["click", "mousedown", "pointerdown", "touchstart"].forEach(function (evName) {
+      actions.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+    });
+
+    cancelBtn.addEventListener("touchend", function (ev) { ev.preventDefault(); ev.stopPropagation(); finish(false); });
+    saveBtn.addEventListener("touchend", function (ev) { ev.preventDefault(); ev.stopPropagation(); finish(true); });
+    cancelBtn.addEventListener("click", function (ev) { ev.stopPropagation(); finish(false); });
+    saveBtn.addEventListener("click", function (ev) { ev.stopPropagation(); finish(true); });
+
+    ["click", "dblclick", "mousedown", "pointerdown", "mouseup", "pointerup", "selectstart", "touchstart", "contextmenu"].forEach(function (evName) {
+      ta.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+    });
+    ta.addEventListener("keydown", function (ev) {
+      ev.stopPropagation();
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        finish(false);
+      } else if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+        ev.preventDefault();
+        finish(true);
+      }
+    });
+    ta.addEventListener("blur", function () {
+      setTimeout(function () {
+        if (document.activeElement === ta) return;
+        finish("blur");
+      }, 0);
+    });
+
+    ta.focus();
+    if (!fromPointer) {
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+  }
+
+  function clearCol4Passage() {
+    if (typeof activeCol4RefDescFinish === "function") {
+      try { activeCol4RefDescFinish(false); } catch (e) {}
+    }
+    isEditingCol4RefDesc = false;
+    activeCol4RefDescFinish = null;
+    currentCol4RefObj = null;
+    currentCol4Node = null;
+    currentCol4Cite = "";
+    currentCol4Desc = "";
+    col4ChapterNum = null;
+    var col4Panel = document.getElementById("b-col4-panel");
+    var col4Cite = document.getElementById("b-col4-cite");
+    var col4Text = document.getElementById("b-col4-text");
+    var col4RefDesc = document.getElementById("b-col4-refdesc");
+    var chapBtn = document.getElementById("b-col4-chap-btn");
+    if (col4Cite) col4Cite.textContent = "";
+    if (col4Text) col4Text.innerHTML = "";
+    if (col4RefDesc) {
+      col4RefDesc.innerHTML = "";
+      col4RefDesc.classList.remove("is-editable", "is-editing");
+      col4RefDesc.removeAttribute("title");
+    }
+    if (chapBtn) chapBtn.textContent = "Chapter";
+    if (col4Panel) col4Panel.hidden = true;
+  }
+
+  function showCol4Passage(cite, activeBtn, refDescHtml) {
+    var col4Panel = document.getElementById("b-col4-panel");
+    var col4Cite = document.getElementById("b-col4-cite");
+    var col4Text = document.getElementById("b-col4-text");
+    var col4RefDesc = document.getElementById("b-col4-refdesc");
+    if (!col4Panel || !col4Cite || !col4Text) return;
+    if (typeof activeCol4RefDescFinish === "function") {
+      try { activeCol4RefDescFinish("blur"); } catch (e) {}
+    }
+    initCol4Controls();
+    currentCol4RefObj = (activeBtn && activeBtn.__col3Ref) ? activeBtn.__col3Ref : null;
+    currentCol4Node = (activeBtn && activeBtn.__col3Node) ? activeBtn.__col3Node : currentDescNode;
+    currentCol4Cite = cite;
+    currentCol4Desc = currentCol4RefObj ? String(currentCol4RefObj.description || "") : String(refDescHtml || "");
+    col4ChapterNum = null;
+    var descRefsEl = document.getElementById("b-desc-refs");
+    if (descRefsEl) {
+      descRefsEl.querySelectorAll(".b-col3-ref-item").forEach(function (el) {
+        el.classList.toggle("b-col3-ref-active", el === activeBtn);
+      });
+    }
+    renderCol4RefDescDisplay(col4RefDesc);
+    col4Panel.hidden = false;
+    renderCurrentCol4();
+  }
+
+  function htmlDescToPlain(raw) {
+    var s = String(raw || "");
+    if (!s) return "";
+    s = s.replace(/<\s*br\s*\/?>/gi, "\n")
+         .replace(/<\/\s*(div|p|li|h[1-6])\s*>/gi, "\n")
+         .replace(/<\s*(div|p|li)[^>]*>/gi, "");
+    var tmp = document.createElement("div");
+    tmp.innerHTML = s;
+    return (tmp.textContent || tmp.innerText || "").replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function startCol1DescEdit(node, fromPointer) {
+    if (!IS_DEVELOP || !node || node.isTopicsHome || isEditingCol1Desc) return;
+    var c1B = document.getElementById("b-col1-desc-body");
+    if (!c1B) return;
+    isEditingCol1Desc = true;
+    c1B.classList.add("is-editing");
+    c1B.innerHTML = "";
+    var ta = document.createElement("textarea");
+    ta.className = "b-col1-desc-editor";
+    ta.setAttribute("aria-label", "Edit description");
+    ta.placeholder = "Enter description...";
+    ta.value = htmlDescToPlain(node.description || "");
+    var actions = document.createElement("div");
+    actions.className = "b-col1-desc-edit-actions";
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "b-col1-desc-edit-btn";
+    cancelBtn.textContent = "Cancel";
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "b-col1-desc-edit-btn primary";
+    saveBtn.textContent = "Save";
+    actions.appendChild(cancelBtn);
+    actions.appendChild(saveBtn);
+    c1B.appendChild(ta);
+    c1B.appendChild(actions);
+
+    var finished = false;
+    function finish(doSave) {
+      if (finished) return;
+      finished = true;
+      isEditingCol1Desc = false;
+      c1B.classList.remove("is-editing");
+      if (doSave) {
+        var nextText = String(ta.value || "").replace(/\r\n/g, "\n").trim();
+        node.description = nextText;
+        for (var i = 0; i < rawTopicsList.length; i++) {
+          if (String(rawTopicsList[i].id) === String(node.id)) {
+            rawTopicsList[i].description = nextText;
+            break;
+          }
+        }
+        persistTopics();
+      }
+      c1B.innerHTML = formatDescriptionHtml(node.description || "");
+    }
+
+    ["mousedown", "pointerdown", "touchstart"].forEach(function (evName) {
+      cancelBtn.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+      saveBtn.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+    });
+    cancelBtn.addEventListener("touchend", function (ev) { ev.preventDefault(); ev.stopPropagation(); finish(false); });
+    saveBtn.addEventListener("touchend", function (ev) { ev.preventDefault(); ev.stopPropagation(); finish(true); });
+    cancelBtn.addEventListener("click", function (ev) { ev.stopPropagation(); finish(false); });
+    saveBtn.addEventListener("click", function (ev) { ev.stopPropagation(); finish(true); });
+    ["click", "dblclick", "mousedown", "pointerdown", "mouseup", "pointerup", "selectstart", "touchstart", "contextmenu"].forEach(function (evName) {
+      ta.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+    });
+    ta.addEventListener("keydown", function (ev) {
+      ev.stopPropagation();
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        finish(false);
+      } else if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+        ev.preventDefault();
+        finish(true);
+      }
+    });
+    ta.addEventListener("blur", function () {
+      setTimeout(function () {
+        if (document.activeElement === ta) return;
+        finish(true);
+      }, 0);
+    });
+    ta.focus();
+    if (!fromPointer) {
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+  }
+
+  function closeDescPanel() {
+    isEditingCol1Desc = false;
+    if (typeof activeCol3RefFinish === "function") {
+      try { activeCol3RefFinish(false); } catch (e) {}
+    }
+    isEditingCol3Ref = false;
+    activeCol3RefFinish = null;
+    currentDescNode = null;
+    selectedDescNodeId = null;
+    if (descPanelEl) descPanelEl.hidden = true;
+    var descRefsEl = document.getElementById("b-desc-refs");
+    if (descRefsEl) descRefsEl.innerHTML = "";
+    clearCol4Passage();
+    var c1T = document.getElementById("b-col1-desc-title");
+    var c1B = document.getElementById("b-col1-desc-body");
+    if (c1T) c1T.textContent = "";
+    if (c1B) {
+      c1B.innerHTML = "";
+      c1B.classList.remove("is-editable", "is-editing");
+      c1B.removeAttribute("title");
+    }
+    syncSelectedHighlight();
+  }
+
+  function openDescPanel(node) {
+    if (!node) return;
+    if (isEditingCol1Desc || isEditingCol3Ref || isEditingCol4RefDesc) return;
+    currentDescNode = node;
+    selectedDescNodeId = node.id;
+    closeSpeechBubble();
+    var cleanTitle = String(node.title || "").replace(/\s*\n\s*/g, " ").trim();
+    var cleanBodyHtml = formatDescriptionHtml(node.description || "");
+    var c1T = document.getElementById("b-col1-desc-title");
+    var c1B = document.getElementById("b-col1-desc-body");
+    var descKind = node.isTopicsHome ? "home" : ((node.children && node.children.length > 0) ? "group" : "topic");
+    if (c1T) {
+      c1T.textContent = cleanTitle;
+      c1T.setAttribute("data-desc-kind", descKind);
+    }
+    if (c1B) {
+      c1B.setAttribute("data-desc-kind", descKind);
+      c1B.innerHTML = cleanBodyHtml;
+      var canEdit = !!(IS_DEVELOP && !node.isTopicsHome);
+      c1B.classList.toggle("is-editable", canEdit);
+      if (canEdit) {
+        c1B.title = "Click to edit description";
+        if (!c1B.__bub001Bound) {
+          c1B.__bub001Bound = true;
+          // BUB-011: Open on mousedown so even a direct double-click on a word lands its 2nd click on the textarea and selects the word natively in Safari/WebKit
+          c1B.addEventListener("mousedown", function (ev) {
+            if (ev.button !== 0) return;
+            if (!IS_DEVELOP || isEditingCol1Desc || !currentDescNode || currentDescNode.isTopicsHome) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            startCol1DescEdit(currentDescNode, true);
+          });
+          c1B.addEventListener("click", function (ev) {
+            if (!IS_DEVELOP || isEditingCol1Desc || !currentDescNode || currentDescNode.isTopicsHome) return;
+            ev.stopPropagation();
+            startCol1DescEdit(currentDescNode, true);
+          });
+        }
+      } else {
+        c1B.removeAttribute("title");
+      }
+    }
+    openCol3Refs(node);
+    syncSelectedHighlight();
+  }
+
+  function startCol3RefEdit(item, refObj, node, rDescRaw) {
+    if (!IS_DEVELOP || !item || !refObj || !node || node.isTopicsHome) return;
+    if (item.classList.contains("is-editing")) return;
+    if (typeof activeCol3RefFinish === "function") {
+      activeCol3RefFinish("blur");
+    }
+    var oldCite = String(refObj.ref || "").trim();
+    isEditingCol3Ref = true;
+    item.classList.add("is-editing", "b-col3-ref-active");
+    item.innerHTML = "";
+
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "b-col3-ref-editor";
+    input.setAttribute("aria-label", "Edit Bible reference");
+    input.placeholder = "e.g. Lev 23:4-5";
+    input.value = oldCite;
+
+    var actions = document.createElement("div");
+    actions.className = "b-col3-ref-edit-actions";
+
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "b-col1-desc-edit-btn";
+    cancelBtn.textContent = "Cancel";
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "b-col1-desc-edit-btn primary";
+    saveBtn.textContent = "Save";
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(saveBtn);
+    item.appendChild(input);
+    item.appendChild(actions);
+
+    var finished = false;
+    function finish(mode) {
+      if (finished) return;
+      var doSave = (mode === true || mode === "blur");
+      var nextCite = String(input.value || "").trim();
+      if (doSave) {
+        if (!nextCite) {
+          if (mode === true) {
+            input.classList.add("is-invalid");
+            input.setAttribute("aria-invalid", "true");
+            input.focus();
+            return;
+          }
+          doSave = false;
+        } else if (nextCite === oldCite) {
+          doSave = false;
+        }
+      }
+      finished = true;
+      isEditingCol3Ref = false;
+      if (activeCol3RefFinish === finish) activeCol3RefFinish = null;
+      item.classList.remove("is-editing");
+
+      var finalCite = oldCite;
+      if (doSave) {
+        finalCite = nextCite;
+        refObj.ref = nextCite;
+        var matchedRaw = false;
+        for (var i = 0; i < rawRefsList.length; i++) {
+          if (rawRefsList[i] === refObj) {
+            rawRefsList[i].ref = nextCite;
+            matchedRaw = true;
+            break;
+          }
+        }
+        if (!matchedRaw) {
+          for (var j = 0; j < rawRefsList.length; j++) {
+            var rr = rawRefsList[j];
+            if (rr && String(rr.topic_id) === String(node.id) && String(rr.ref || "").trim() === oldCite) {
+              rr.ref = nextCite;
+              break;
+            }
+          }
+        }
+        item.__col3Cite = nextCite;
+        item.innerHTML = '<span class="b-col3-ref-cite">' + escHtml(nextCite) + "</span>";
+        showCol4Passage(nextCite, item, String(refObj.description || ''));
+        persistTopicRefs();
+      } else {
+        item.__col3Cite = finalCite;
+        item.innerHTML = '<span class="b-col3-ref-cite">' + escHtml(finalCite) + "</span>";
+      }
+    }
+    activeCol3RefFinish = finish;
+
+    ["mousedown", "pointerdown", "touchstart"].forEach(function (evName) {
+      cancelBtn.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+      saveBtn.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+    });
+    ["dblclick", "mouseup", "pointerup", "selectstart", "contextmenu"].forEach(function (evName) {
+      cancelBtn.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+      saveBtn.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+      actions.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+    });
+    actions.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    actions.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
+    actions.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+    actions.addEventListener("touchstart", function (ev) { ev.stopPropagation(); });
+
+    cancelBtn.addEventListener("touchend", function (ev) { ev.preventDefault(); ev.stopPropagation(); finish(false); });
+    saveBtn.addEventListener("touchend", function (ev) { ev.preventDefault(); ev.stopPropagation(); finish(true); });
+    cancelBtn.addEventListener("click", function (ev) { ev.stopPropagation(); finish(false); });
+    saveBtn.addEventListener("click", function (ev) { ev.stopPropagation(); finish(true); });
+
+    ["click", "dblclick", "mousedown", "pointerdown", "mouseup", "pointerup", "selectstart", "touchstart", "contextmenu"].forEach(function (evName) {
+      input.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+    });
+    input.addEventListener("input", function () {
+      if (input.classList.contains("is-invalid") && String(input.value || "").trim()) {
+        input.classList.remove("is-invalid");
+        input.removeAttribute("aria-invalid");
+      }
+    });
+    input.addEventListener("keydown", function (ev) {
+      ev.stopPropagation();
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        finish(false);
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        finish(true);
+      }
+    });
+    input.addEventListener("blur", function () {
+      setTimeout(function () {
+        if (document.activeElement === input) return;
+        finish("blur");
+      }, 0);
+    });
+
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+
+  function openCol3Refs(node) {
+    if (!descPanelEl || !node) return;
+    if (typeof activeCol3RefFinish === "function") {
+      try { activeCol3RefFinish(false); } catch (e) {}
+    }
+    isEditingCol3Ref = false;
+    activeCol3RefFinish = null;
+    closeSpeechBubble();
+    var descRefsEl = document.getElementById("b-desc-refs");
+    if (!descRefsEl) return;
+    descRefsEl.innerHTML = "";
+    var refs = (node.refs && node.refs.length) ? node.refs : [];
+    var firstItem = null;
+    var firstCite = "";
+    var firstDesc = "";
+    var canEditRefs = !!(IS_DEVELOP && !node.isTopicsHome);
+    for (var ri = 0; ri < refs.length; ri++) {
+      (function (refObj) {
+        var item = document.createElement("div");
+        item.setAttribute("role", "button");
+        item.tabIndex = 0;
+        item.className = "b-col3-ref-item" + (canEditRefs ? " is-editable" : "");
+        if (canEditRefs) item.title = "Click to edit reference";
+        item.__col3Ref = refObj;
+        item.__col3Node = node;
+        var cite = String(refObj.ref || "").trim();
+        var rDescRaw = String(refObj.description || "");
+        item.__col3Cite = cite;
+        item.innerHTML = '<span class="b-col3-ref-cite">' + escHtml(cite) + "</span>";
+        var lastPointerType = "mouse";
+        var lastTouchTs = 0;
+        var wasActiveOnDown = false;
+        item.addEventListener("pointerdown", function (ev) {
+          lastPointerType = ev.pointerType || "mouse";
+          if (lastPointerType === "touch") lastTouchTs = Date.now();
+          wasActiveOnDown = item.classList.contains("b-col3-ref-active");
+        });
+        item.addEventListener("touchstart", function () {
+          lastPointerType = "touch";
+          lastTouchTs = Date.now();
+          wasActiveOnDown = item.classList.contains("b-col3-ref-active");
+        }, { passive: true });
+        item.addEventListener("pointerenter", function (ev) {
+          if (ev && ev.pointerType && ev.pointerType !== "mouse") return;
+          if (Date.now() - lastTouchTs < 700) return;
+          if (isEditingCol3Ref || isEditingCol4RefDesc) return;
+          var curCite = String(refObj.ref || "").trim();
+          var curDesc = String(refObj.description || "");
+          if (item.classList.contains("b-col3-ref-active") && currentCol4Cite === curCite) return;
+          showCol4Passage(curCite, item, curDesc);
+        });
+        item.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (item.classList.contains("is-editing")) return;
+          var curCite = String(refObj.ref || "").trim();
+          var curDesc = String(refObj.description || "");
+          var isTouch = (lastPointerType === "touch") || (Date.now() - lastTouchTs < 700);
+          var wasActive = isTouch ? wasActiveOnDown : item.classList.contains("b-col3-ref-active");
+          showCol4Passage(curCite, item, curDesc);
+          if (canEditRefs) {
+            if (!isTouch || wasActive) {
+              startCol3RefEdit(item, refObj, node, curDesc);
+            }
+          }
+        });
+        item.addEventListener("keydown", function (ev) {
+          if (item.classList.contains("is-editing")) return;
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            var curCite = String(refObj.ref || "").trim();
+            var curDesc = String(refObj.description || "");
+            showCol4Passage(curCite, item, curDesc);
+            if (canEditRefs) {
+              startCol3RefEdit(item, refObj, node, curDesc);
+            }
+          }
+        });
+        descRefsEl.appendChild(item);
+        if (!firstItem && cite) {
+          firstItem = item;
+          firstCite = cite;
+          firstDesc = rDescRaw;
+        }
+      })(refs[ri]);
+    }
+    descPanelEl.hidden = refs.length === 0;
+    if (firstItem && firstCite) {
+      showCol4Passage(firstCite, firstItem, firstDesc);
+    } else {
+      clearCol4Passage();
+    }
+  }
+
+  if (descCloseEl) {
+    descCloseEl.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      closeDescPanel();
+    });
+  }
+
   function closeSpeechBubble() {
-    stopSpeaking();
     openSpeechKey = null;
-    currentSpeakText = "";
     speechEl.hidden = true;
     scrimEl.hidden = true;
     highlightActiveBubble(null);
   }
 
+
+  /* ---------- Develop Right-Click Context Menu (#sn-ref-menu) ---------- */
+  if (typeof window.ewBindLongPress === "function") { window.ewBindLongPress(document, { enabled: function () { return IS_DEVELOP; } }); }
+  var rhmEl = null;
+
+  function persistTopicRefs() {
+    if (!IS_DEVELOP) return Promise.resolve();
+    var payload = JSON.stringify({ refs: rawRefsList });
+    function sendOnce() {
+      return fetch("/dotl/topic-refs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload
+      }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r;
+      });
+    }
+    return sendOnce().catch(function () {
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          resolve(sendOnce().catch(function (err) {
+            console.error("persistTopicRefs failed:", err);
+            try {
+              alert("Could not save Bible reference changes (" + (err && err.message ? err.message : "network error") + "). Please try again.");
+            } catch (e) {}
+          }));
+        }, 500);
+      });
+    });
+  }
+
+  function allocNewTopicId() {
+    return fetch("/dotl/next-topic-id", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }).then(function (r) {
+      if (!r.ok) throw new Error("Could not allocate topic id");
+      return r.json();
+    }).then(function (d) {
+      var n = Number(d && d.id);
+      if (!n) throw new Error("Invalid topic id");
+      return n;
+    });
+  }
+
+  function closeBubbleMenu() {
+    if (rhmEl) {
+      rhmEl.hidden = true;
+      rhmEl.className = "";
+      rhmEl.innerHTML = "";
+    }
+  }
+
+  function ensureBubbleMenuEl() {
+    if (rhmEl) return rhmEl;
+    rhmEl = document.createElement("div");
+    rhmEl.id = "sn-ref-menu";
+    rhmEl.setAttribute("role", "menu");
+    rhmEl.hidden = true;
+    rhmEl.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    rhmEl.addEventListener("click", function (e) { e.stopPropagation(); });
+    rhmEl.addEventListener("contextmenu", function (e) { e.preventDefault(); e.stopPropagation(); });
+    document.body.appendChild(rhmEl);
+    document.addEventListener("pointerdown", function (e) {
+      if (rhmEl && !rhmEl.hidden && !rhmEl.contains(e.target)) closeBubbleMenu();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && rhmEl && !rhmEl.hidden) closeBubbleMenu();
+    });
+    window.addEventListener("resize", closeBubbleMenu);
+    return rhmEl;
+  }
+
+  function positionBubbleMenu(x, y) {
+    var m = ensureBubbleMenuEl();
+    m.hidden = false;
+    m.style.left = "0px";
+    m.style.top = "0px";
+    var mw = m.offsetWidth || 160;
+    var mh = m.offsetHeight || 120;
+    var left = Math.min(Math.max(8, x), Math.max(8, window.innerWidth - mw - 8));
+    var top = Math.min(Math.max(8, y), Math.max(8, window.innerHeight - mh - 8));
+    m.style.left = Math.round(left) + "px";
+    m.style.top = Math.round(top) + "px";
+  }
+
+  function showBubbleConfirm(x, y, question, onYes) {
+    var m = ensureBubbleMenuEl();
+    m.className = "ask";
+    m.innerHTML = "";
+    var tit = document.createElement("div");
+    tit.className = "sn-rhm-title";
+    tit.textContent = question;
+    m.appendChild(tit);
+    var bYes = document.createElement("button");
+    bYes.type = "button";
+    bYes.setAttribute("data-yes", "1");
+    bYes.textContent = "Yes";
+    bYes.addEventListener("click", function () {
+      closeBubbleMenu();
+      onYes();
+    });
+    var bNo = document.createElement("button");
+    bNo.type = "button";
+    bNo.setAttribute("data-no", "1");
+    bNo.textContent = "No";
+    bNo.addEventListener("click", function () { closeBubbleMenu(); });
+    m.appendChild(bYes);
+    m.appendChild(bNo);
+    positionBubbleMenu(x, y);
+  }
+
+  function showAddRefPrompt(x, y, topicId, onDone) {
+    var m = ensureBubbleMenuEl();
+    m.className = "";
+    m.innerHTML = "";
+    var tit = document.createElement("div");
+    tit.className = "sn-rhm-title";
+    tit.textContent = "Add Ref";
+    m.appendChild(tit);
+    var form = document.createElement("div");
+    form.className = "sn-rhm-form";
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.placeholder = "e.g. Rom 8:1-4";
+    var btns = document.createElement("div");
+    btns.className = "sn-rhm-form-btns";
+    var okBtn = document.createElement("button");
+    okBtn.type = "button";
+    okBtn.setAttribute("data-ok", "1");
+    okBtn.textContent = "Add";
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.textContent = "Cancel";
+    function submitRef() {
+      var val = String(inp.value || "").trim();
+      if (!val) { inp.focus(); return; }
+      rawRefsList.push({
+        topic_id: Number(topicId),
+        ref: val,
+        from: 0,
+        to: 0,
+        description: ""
+      });
+      closeBubbleMenu();
+      persistTopicRefs().then(function () {
+        if (onDone) onDone(val);
+      });
+    }
+    okBtn.addEventListener("click", submitRef);
+    cancelBtn.addEventListener("click", closeBubbleMenu);
+    inp.addEventListener("keydown", function (e) {
+      e.stopPropagation();
+      if (e.key === "Enter") { e.preventDefault(); submitRef(); }
+      else if (e.key === "Escape") { e.preventDefault(); closeBubbleMenu(); }
+    });
+    inp.addEventListener("keyup", function (e) { e.stopPropagation(); });
+    btns.appendChild(okBtn);
+    btns.appendChild(cancelBtn);
+    form.appendChild(inp);
+    form.appendChild(btns);
+    m.appendChild(form);
+    positionBubbleMenu(x, y);
+    inp.focus();
+  }
+
+  function rebuildAfterDataChange(keepFocusId, keepMode) {
+    if (isTopicsHomeMode) {
+      rootNode = buildHomeTree(rawTopicsList, rawRefsList);
+    } else {
+      rootNode = buildTree(rawTopicsList, rawRefsList, (rootNode && rootNode.id) || keepFocusId);
+    }
+    var target = (keepFocusId && nodeById[String(keepFocusId)]) ? String(keepFocusId) : rootNode.id;
+    focusTopic(target, keepMode || "topics");
+  }
+
+  function sortedRawTopics() {
+    return (rawTopicsList || []).slice().sort(function (a, b) {
+      return (Number(a.seq) || 0) - (Number(b.seq) || 0) || (Number(a.id) || 0) - (Number(b.id) || 0);
+    });
+  }
+
+  function getSubtreeTopicIds(topicId) {
+    var list = sortedRawTopics();
+    var start = -1, lv = 1, i;
+    for (i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(topicId)) {
+        start = i;
+        lv = Number(list[i].level) || 1;
+        break;
+      }
+    }
+    if (start < 0) return [String(topicId)];
+    var ids = [String(list[start].id)];
+    for (i = start + 1; i < list.length; i++) {
+      if ((Number(list[i].level) || 1) <= lv) break;
+      ids.push(String(list[i].id));
+    }
+    return ids;
+  }
+
+  function addTopicUnderNode(node) {
+    allocNewTopicId().then(function (newId) {
+      var list = sortedRawTopics();
+      var newRow;
+      var focusTarget;
+      if (node.isTopicsHome) {
+        newRow = {
+          id: newId,
+          level: 1,
+          title: "New topic",
+          seq: list.length + 1,
+          description: ""
+        };
+        list.push(newRow);
+        for (var i = 0; i < list.length; i++) list[i].seq = i + 1;
+        rawTopicsList = list;
+        focusTarget = "topics-home";
+      } else {
+        var idx = -1, lv = Number(node.level) || 1, ins;
+        for (var j = 0; j < list.length; j++) {
+          if (String(list[j].id) === String(node.id)) { idx = j; lv = Number(list[j].level) || 1; break; }
+        }
+        ins = idx >= 0 ? idx + 1 : list.length;
+        while (ins < list.length && (Number(list[ins].level) || 1) > lv) ins++;
+        newRow = {
+          id: newId,
+          level: lv + 1,
+          title: "New topic",
+          seq: ins + 1,
+          description: ""
+        };
+        list.splice(ins, 0, newRow);
+        for (var k = 0; k < list.length; k++) list[k].seq = k + 1;
+        rawTopicsList = list;
+        focusTarget = String(node.id);
+      }
+      pendingRenameId = String(newId);
+      persistTopics().then(function () {
+        rebuildAfterDataChange(focusTarget, "topics");
+      });
+    }).catch(function () {});
+  }
+
+  function deleteTopicNode(node, x, y) {
+    if (node.isTopicsHome) return;
+
+    var subIds = getSubtreeTopicIds(node.id);
+    var subSet = {};
+    subIds.forEach(function (id) { subSet[id] = true; });
+    var affectedRefs = (rawRefsList || []).filter(function (r) { return !!subSet[String(r.topic_id)]; }).length;
+    var hasChildrenOrRefs = subIds.length > 1 || affectedRefs > 0;
+
+    function doDelete() {
+      var parentId = (node.parent && node.parent.id) ? String(node.parent.id) : rootNode.id;
+      var list = sortedRawTopics().filter(function (t) { return !subSet[String(t.id)]; });
+      for (var i = 0; i < list.length; i++) list[i].seq = i + 1;
+      rawTopicsList = list;
+      rawRefsList = (rawRefsList || []).filter(function (r) { return !subSet[String(r.topic_id)]; });
+
+      rebuildAfterDataChange(parentId, "topics");
+      Promise.all([persistTopics(), persistTopicRefs()]);
+    }
+
+    if (hasChildrenOrRefs) {
+      showBubbleConfirm(x, y, "Do you want to go ahead and delete all the subtopics and references?", doDelete);
+    } else {
+      doDelete();
+    }
+  }
+
+  function moveTopicUpOneLevel(node) {
+    if (!IS_DEVELOP || !node || node.isTopicsHome || !node.parent || node.parent.isTopicsHome || !node.parent.parent) return;
+    var parentNode = node.parent;
+    var grandParent = parentNode.parent;
+    var subSet = {};
+    function markSub(n) {
+      subSet[String(n.id)] = true;
+      for (var i = 0; i < (n.children || []).length; i++) markSub(n.children[i]);
+    }
+    markSub(node);
+
+    var parentSet = {};
+    function markParent(n) {
+      if (subSet[String(n.id)]) return;
+      parentSet[String(n.id)] = true;
+      for (var i = 0; i < (n.children || []).length; i++) markParent(n.children[i]);
+    }
+    markParent(parentNode);
+
+    var subRows = [];
+    var remaining = [];
+    for (var r = 0; r < rawTopicsList.length; r++) {
+      var row = rawTopicsList[r];
+      if (subSet[String(row.id)]) {
+        row.level = Math.max(1, (Number(row.level) || 1) - 1);
+        subRows.push(row);
+      } else {
+        remaining.push(row);
+      }
+    }
+    if (!subRows.length) return;
+
+    var insertAfterIdx = -1;
+    for (var j = 0; j < remaining.length; j++) {
+      if (parentSet[String(remaining[j].id)]) insertAfterIdx = j;
+    }
+    if (insertAfterIdx < 0) {
+      remaining = remaining.concat(subRows);
+    } else {
+      remaining.splice.apply(remaining, [insertAfterIdx + 1, 0].concat(subRows));
+    }
+    for (var q = 0; q < remaining.length; q++) {
+      remaining[q].seq = q + 1;
+    }
+    rawTopicsList = remaining;
+    persistTopics().then(function () {
+      rebuildAfterDataChange(String(grandParent.id), "topics");
+    });
+  }
+
+  function showTopicContextMenu(ev, node) {
+    if (!IS_DEVELOP || !node) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    closeSpeechBubble();
+    var x = ev.clientX, y = ev.clientY;
+    var m = ensureBubbleMenuEl();
+    m.className = "";
+    m.innerHTML = "";
+
+    var tit = document.createElement("div");
+    tit.className = "sn-rhm-title";
+    tit.textContent = "Topic";
+    m.appendChild(tit);
+
+    var bAddTopic = document.createElement("button");
+    bAddTopic.type = "button";
+    bAddTopic.setAttribute("data-add-topic", "1");
+    bAddTopic.textContent = "Add Topic";
+    bAddTopic.addEventListener("click", function () {
+      closeBubbleMenu();
+      addTopicUnderNode(node);
+    });
+    m.appendChild(bAddTopic);
+
+    if (!node.isTopicsHome) {
+      var bAddRef = document.createElement("button");
+      bAddRef.type = "button";
+      bAddRef.setAttribute("data-add-ref", "1");
+      bAddRef.textContent = "Add Ref";
+      bAddRef.addEventListener("click", function () {
+        showAddRefPrompt(x, y, node.id, function () {
+          besideRefsNodeId = null;
+          rebuildAfterDataChange(String(node.id), "refs");
+        });
+      });
+      m.appendChild(bAddRef);
+
+      if (node.parent && !node.parent.isTopicsHome && node.parent.parent) {
+        var bMoveUp = document.createElement("button");
+        bMoveUp.type = "button";
+        bMoveUp.setAttribute("data-move-up", "1");
+        bMoveUp.textContent = "Move up a level";
+        bMoveUp.addEventListener("click", function () {
+          closeBubbleMenu();
+          moveTopicUpOneLevel(node);
+        });
+        m.appendChild(bMoveUp);
+      }
+
+      if (heldRefAction && heldRefAction.refObj) {
+        var bPlaceRef = document.createElement("button");
+        bPlaceRef.type = "button";
+        if (heldRefAction.mode === "copy") {
+          bPlaceRef.setAttribute("data-paste-ref-here", "1");
+          bPlaceRef.textContent = "Paste reference here";
+          bPlaceRef.addEventListener("click", function () {
+            var h = heldRefAction;
+            heldRefAction = null;
+            closeBubbleMenu();
+            if (!h || !h.refObj) return;
+            rawRefsList.push({
+              topic_id: Number(node.id),
+              ref: String(h.refObj.ref || "").trim(),
+              from: Number(h.refObj.from) || 0,
+              to: Number(h.refObj.to) || 0,
+              description: String(h.refObj.description || "")
+            });
+            persistTopicRefs().then(function () {
+              var keepId = focusedNode ? String(focusedNode.id) : String(node.id);
+              var keepMode = orbitMode === "refs" ? "refs" : "topics";
+              rebuildAfterDataChange(keepId, keepMode);
+              var updatedTarget = nodeById[String(node.id)];
+              if (updatedTarget) openDescPanel(updatedTarget);
+            });
+          });
+        } else {
+          bPlaceRef.setAttribute("data-move-ref-here", "1");
+          bPlaceRef.textContent = "Move reference here";
+          bPlaceRef.addEventListener("click", function () {
+            var h = heldRefAction;
+            heldRefAction = null;
+            closeBubbleMenu();
+            if (!h || !h.refObj) return;
+            var moved = false;
+            var citeStr = String(h.refObj.ref || "").trim();
+            for (var ri = 0; ri < (rawRefsList || []).length; ri++) {
+              var r = rawRefsList[ri];
+              if (String(r.topic_id) === String(h.sourceTopicId) && String(r.ref || "").trim() === citeStr) {
+                r.topic_id = Number(node.id);
+                moved = true;
+                break;
+              }
+            }
+            if (!moved) {
+              rawRefsList.push({
+                topic_id: Number(node.id),
+                ref: citeStr,
+                from: Number(h.refObj.from) || 0,
+                to: Number(h.refObj.to) || 0,
+                description: String(h.refObj.description || "")
+              });
+            }
+            persistTopicRefs().then(function () {
+              var keepId = focusedNode ? String(focusedNode.id) : String(node.id);
+              var keepMode = orbitMode === "refs" ? "refs" : "topics";
+              rebuildAfterDataChange(keepId, keepMode);
+              var updatedTarget = nodeById[String(node.id)];
+              if (updatedTarget) openDescPanel(updatedTarget);
+            });
+          });
+        }
+        m.appendChild(bPlaceRef);
+      }
+
+      var bDel = document.createElement("button");
+      bDel.type = "button";
+      bDel.setAttribute("data-delete", "1");
+      bDel.setAttribute("data-danger", "1");
+      bDel.textContent = "Delete";
+      bDel.addEventListener("click", function () {
+        closeBubbleMenu();
+        deleteTopicNode(node, x, y);
+      });
+      m.appendChild(bDel);
+    }
+
+    positionBubbleMenu(x, y);
+  }
+
+  var heldRefAction = null;
+
+  function showCol3RefContextMenu(ev, refObj, sourceNode) {
+    if (!IS_DEVELOP || !refObj || !sourceNode) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+    closeSpeechBubble();
+    var x = ev.clientX, y = ev.clientY;
+    var m = ensureBubbleMenuEl();
+    m.className = "";
+    m.innerHTML = "";
+
+    var tit = document.createElement("div");
+    tit.className = "sn-rhm-title";
+    tit.textContent = String(refObj.ref || "Reference").trim();
+    m.appendChild(tit);
+
+    var bCopy = document.createElement("button");
+    bCopy.type = "button";
+    bCopy.setAttribute("data-ref-copy", "1");
+    bCopy.textContent = "Copy";
+    bCopy.addEventListener("click", function () {
+      heldRefAction = {
+        mode: "copy",
+        refObj: {
+          topic_id: Number(sourceNode.id),
+          ref: String(refObj.ref || "").trim(),
+          from: Number(refObj.from) || 0,
+          to: Number(refObj.to) || 0,
+          description: String(refObj.description || "")
+        },
+        sourceTopicId: String(sourceNode.id)
+      };
+      closeBubbleMenu();
+    });
+    m.appendChild(bCopy);
+
+    var bMove = document.createElement("button");
+    bMove.type = "button";
+    bMove.setAttribute("data-ref-move", "1");
+    bMove.textContent = "Move to";
+    bMove.addEventListener("click", function () {
+      heldRefAction = {
+        mode: "move",
+        refObj: {
+          topic_id: Number(sourceNode.id),
+          ref: String(refObj.ref || "").trim(),
+          from: Number(refObj.from) || 0,
+          to: Number(refObj.to) || 0,
+          description: String(refObj.description || "")
+        },
+        sourceTopicId: String(sourceNode.id)
+      };
+      closeBubbleMenu();
+    });
+    m.appendChild(bMove);
+
+    positionBubbleMenu(x, y);
+  }
+
+  function showRefContextMenu(ev, refObj) {
+    if (!IS_DEVELOP || !refObj) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    closeSpeechBubble();
+    var x = ev.clientX, y = ev.clientY;
+    var m = ensureBubbleMenuEl();
+    m.className = "";
+    m.innerHTML = "";
+
+    var tit = document.createElement("div");
+    tit.className = "sn-rhm-title";
+    tit.textContent = "Ref";
+    m.appendChild(tit);
+
+    var bAddRef = document.createElement("button");
+    bAddRef.type = "button";
+    bAddRef.setAttribute("data-add-ref", "1");
+    bAddRef.textContent = "Add Ref";
+    bAddRef.addEventListener("click", function () {
+      showAddRefPrompt(x, y, refObj.topic_id, function () {
+        var keepId = focusedNode ? focusedNode.id : String(refObj.topic_id);
+        var keepMode = orbitMode === "refs" ? "refs" : "topics";
+        rebuildAfterDataChange(keepId, keepMode);
+      });
+    });
+    m.appendChild(bAddRef);
+
+    var bDel = document.createElement("button");
+    bDel.type = "button";
+    bDel.setAttribute("data-delete", "1");
+    bDel.setAttribute("data-danger", "1");
+    bDel.textContent = "Delete";
+    bDel.addEventListener("click", function () {
+      closeBubbleMenu();
+      var removed = false;
+      rawRefsList = (rawRefsList || []).filter(function (r) {
+        if (!removed && String(r.topic_id) === String(refObj.topic_id) && String(r.ref || "").trim() === String(refObj.ref || "").trim()) {
+          removed = true;
+          return false;
+        }
+        return true;
+      });
+      persistTopicRefs().then(function () {
+        var keepId = focusedNode ? focusedNode.id : String(refObj.topic_id);
+        var remaining = (rawRefsList || []).filter(function (r) { return String(r.topic_id) === String(keepId); }).length;
+        var nextMode = (orbitMode === "refs" && remaining > 0) ? "refs" : "topics";
+        if (besideRefsNodeId && String(besideRefsNodeId) === String(refObj.topic_id) && remaining === 0) besideRefsNodeId = null;
+        rebuildAfterDataChange(keepId, nextMode);
+      });
+    });
+    m.appendChild(bDel);
+
+    positionBubbleMenu(x, y);
+  }
+
+
+  if (IS_DEVELOP) {
+    window.addEventListener("contextmenu", function (ev) {
+      var col3Ref = ev.target && ev.target.closest ? ev.target.closest(".b-col3-ref-item") : null;
+      if (col3Ref && col3Ref.classList.contains("is-editing")) return;
+      if (col3Ref && col3Ref.__col3Ref && col3Ref.__col3Node) {
+        showCol3RefContextMenu(ev, col3Ref.__col3Ref, col3Ref.__col3Node);
+        return;
+      }
+      var target = ev.target && ev.target.closest ? ev.target.closest(".b-node") : null;
+      if (!target) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      if (target.__bubbleRef) {
+        showRefContextMenu(ev, target.__bubbleRef);
+      } else if (target.__bubbleNode) {
+        showTopicContextMenu(ev, target.__bubbleNode);
+      }
+    }, true);
+  }
+
   /* ---------- Full-Screen Radial Oval Bubble Stage ---------- */
-  function makeTopicBubbleEl(node, isCenter, x, y, widthPx, minHeightPx) {
+  function makeTopicBubbleEl(node, isCenter, x, y, widthPx, minHeightPx, orbitIndex) {
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "b-node " + (isCenter ? "b-center" : "b-child") + (openSpeechKey === ("topic:" + node.id) ? " b-active" : "");
     btn.setAttribute("data-speech-key", "topic:" + node.id);
+    btn.setAttribute("data-bubble-kind", node.isTopicsHome ? "home" : "topic");
+    if (!isCenter && typeof orbitIndex === "number") btn.setAttribute("data-orbit-idx", String(orbitIndex));
     btn.style.left = x.toFixed(1) + "px";
     btn.style.top = y.toFixed(1) + "px";
-    btn.style.width = Math.round(widthPx) + "px";
-    btn.style.minHeight = Math.round(minHeightPx) + "px";
+    var words = String(node.title || "").trim().split(/\s+/);
+    var maxWordLen = 0;
+    for (var wi = 0; wi < words.length; wi++) {
+      if (words[wi].length > maxWordLen) maxWordLen = words[wi].length;
+    }
+    var minWordW = Math.ceil(maxWordLen * 8.8 + 40);
+    var effW = Math.max(widthPx, minWordW);
+    btn.dataset.minWordW = String(minWordW);
+    var initDia = Math.round(Math.max(effW, minHeightPx));
+    btn.style.width = initDia + "px";
+    btn.style.height = initDia + "px";
+    btn.style.minHeight = initDia + "px";
     btn.style.setProperty("--node-color", node.style.color);
-    btn.style.setProperty("--node-bg", isCenter ? "#ffffff" : node.style.bg);
+    btn.style.setProperty("--node-bg", node.style.bg);
+
+    var topSlot = document.createElement("span");
+    topSlot.className = "b-slot-top";
+    var refCount = node.refs ? node.refs.length : 0;
+    if (refCount > 0) {
+      var refB = document.createElement("span");
+      refB.className = "b-badge refs";
+      refB.title = refCount + " Bible reference" + (refCount === 1 ? "" : "s");
+      refB.textContent = "📖 " + refCount;
+      refB.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        openDescPanel(node);
+      });
+      topSlot.appendChild(refB);
+    }
+    btn.appendChild(topSlot);
 
     var titleSpan = document.createElement("span");
     titleSpan.className = "b-node-title";
     titleSpan.textContent = node.title;
+    if (node.style && node.style.text) {
+      titleSpan.style.color = node.style.text;
+      btn.style.color = node.style.text;
+    }
     btn.appendChild(titleSpan);
 
-    var badgesWrap = document.createElement("span");
-    badgesWrap.className = "b-badges";
-    var hasBadge = false;
-
-    if (isCenter) {
-      var lvB = document.createElement("span");
-      lvB.className = "b-badge";
-      lvB.textContent = "Level " + node.level;
-      badgesWrap.appendChild(lvB);
-      hasBadge = true;
-    }
-    if (node.children.length > 0) {
+    var botSlot = document.createElement("span");
+    botSlot.className = "b-slot-bot";
+    if (!isCenter && node.children.length > 0) {
+      botSlot.classList.add("has-topics");
       var subB = document.createElement("span");
-      subB.className = "b-badge";
-      subB.textContent = node.children.length + " sub" + (isCenter ? "-topic" + (node.children.length === 1 ? "" : "s") : "");
-      badgesWrap.appendChild(subB);
-      hasBadge = true;
-    }
-    if (node.refs.length > 0) {
-      var refB = document.createElement("span");
-      refB.className = "b-badge refs";
-      refB.title = "Fan out Bible ref bubbles";
-      refB.textContent = "📖 " + node.refs.length + " ref" + (node.refs.length === 1 ? "" : "s");
-      refB.addEventListener("click", function (ev) {
+      subB.className = "b-badge topics-badge";
+      subB.title = "Open " + node.children.length + " child topic" + (node.children.length === 1 ? "" : "s");
+      subB.textContent = node.children.length + " Topic" + (node.children.length === 1 ? "" : "s");
+      subB.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        focusTopic(node.id, "refs");
+        ev.preventDefault();
+        selectedDescNodeId = null; besideRefsNodeId = null; focusTopic(node.id);
       });
-      badgesWrap.appendChild(refB);
-      hasBadge = true;
+      botSlot.appendChild(subB);
     }
-    if (hasBadge) btn.appendChild(badgesWrap);
+    btn.appendChild(botSlot);
 
+    if (IS_DEVELOP && !node.isTopicsHome) {
+      var devAct = document.createElement("span");
+      devAct.className = "b-dev-actions";
+      var renBtn = document.createElement("button");
+      renBtn.type = "button";
+      renBtn.className = "b-mini-btn";
+      renBtn.title = "Rename";
+      renBtn.setAttribute("aria-label", "Rename");
+      renBtn.textContent = "✎";
+      renBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      renBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        startInlineRename(node, btn);
+      });
+      devAct.appendChild(renBtn);
+
+      btn.appendChild(devAct);
+      btn.addEventListener("dblclick", function (e) {
+        if (btn.querySelector(".b-rename-input")) return;
+        e.stopPropagation();
+        startInlineRename(node, btn);
+      });
+    }
+
+    var dragged = false;
+    if (IS_DEVELOP && !isCenter && typeof orbitIndex === "number" && orbitMode === "topics") {
+      btn.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".b-badge.refs, .b-badge.topics-badge, .b-dev-actions, .b-rename-input")) return;
+        var startX = ev.clientX, startY = ev.clientY;
+        var origLeft = x, origTop = y;
+        var moving = false;
+        var targetIdx = orbitIndex;
+        var groupTargetIdx = -1;
+        var dropOutToHome = false;
+        dragged = false;
+        // Snapshot FIXED slot coordinates at pointerdown so the moving dragged bubble never beats sibling slots with distance 0!
+        var slotSnapshots = [];
+        canvasEl.querySelectorAll(".b-node.b-child[data-orbit-idx]").forEach(function (p) {
+          var pi = parseInt(p.getAttribute("data-orbit-idx"), 10);
+          var pr = p.getBoundingClientRect();
+          slotSnapshots.push({
+            el: p,
+            idx: pi,
+            cx: pr.left + pr.width / 2,
+            cy: pr.top + pr.height / 2,
+            w: pr.width,
+            h: pr.height
+          });
+        });
+
+        function onMove(mv) {
+          var dx = mv.clientX - startX;
+          var dy = mv.clientY - startY;
+          if (!moving && Math.hypot(dx, dy) > 6) {
+            moving = true;
+            dragged = true;
+            btn.classList.add("b-dragging");
+          }
+          if (!moving) return;
+          btn.style.left = (origLeft + dx).toFixed(1) + "px";
+          btn.style.top = (origTop + dy).toFixed(1) + "px";
+          var bestIdx = orbitIndex;
+          var bestDist = Infinity;
+          groupTargetIdx = -1;
+          dropOutToHome = false;
+          navEl.querySelectorAll(".b-step.b-drop-out").forEach(function (s) { s.classList.remove("b-drop-out"); });
+
+          for (var si = 0; si < slotSnapshots.length; si++) {
+            var s = slotSnapshots[si];
+            s.el.classList.remove("b-drop-target");
+            s.el.classList.remove("b-group-target");
+            var d = Math.hypot(mv.clientX - s.cx, mv.clientY - s.cy);
+            if (d < bestDist) { bestDist = d; bestIdx = s.idx; }
+            if (focusedNode && s.idx !== orbitIndex) {
+              var rx = Math.max(s.w * 0.55, 34);
+              var ry = Math.max(s.h * 0.55, 28);
+              var norm = Math.hypot((mv.clientX - s.cx) / rx, (mv.clientY - s.cy) / ry);
+              if (norm <= 1.0) {
+                groupTargetIdx = s.idx;
+              }
+            }
+          }
+          targetIdx = bestIdx;
+          if (groupTargetIdx >= 0) {
+            var ghit = canvasEl.querySelector('.b-node.b-child[data-orbit-idx="' + groupTargetIdx + '"]');
+            if (ghit) {
+              ghit.classList.add("b-group-target");
+              showDropPill(focusedNode && focusedNode.children[groupTargetIdx], ghit);
+            }
+          } else {
+            hideDropPill();
+            if (!dropOutToHome && targetIdx !== orbitIndex) {
+              var hit = canvasEl.querySelector('.b-node.b-child[data-orbit-idx="' + targetIdx + '"]');
+              if (hit) hit.classList.add("b-drop-target");
+            }
+          }
+        }
+
+        function onUp() {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+          btn.classList.remove("b-dragging");
+          hideDropPill();
+          canvasEl.querySelectorAll(".b-drop-target, .b-group-target").forEach(function (p) {
+            p.classList.remove("b-drop-target");
+            p.classList.remove("b-group-target");
+          });
+          navEl.querySelectorAll(".b-step.b-drop-out").forEach(function (s) { s.classList.remove("b-drop-out"); });
+          if (moving) {
+            lastDragEndedAt = Date.now();
+            if (groupTargetIdx >= 0 && focusedNode && focusedNode.children[groupTargetIdx]) {
+              groupTwoSubtopics(focusedNode, node, focusedNode.children[groupTargetIdx]);
+              return;
+            }
+            if (targetIdx !== orbitIndex) {
+              reorderChildrenAndSave(focusedNode, orbitIndex, targetIdx);
+            }
+            renderStage();
+          }
+        }
+
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+    }
+
+    btn.addEventListener("keyup", function (ev) {
+      if (btn.querySelector(".b-rename-input") || (ev.target && ev.target.closest && ev.target.closest(".b-rename-input"))) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    });
+    if (IS_DEVELOP) {
+      btn.__bubbleNode = node;
+    }
+    // Fix 72: ONLY clicking the 'X topics' badge navigates into a child topic.
+    if (!isCenter) {
+      var onBubbleHover = function () {
+        if (dragged) return;
+        if (btn.querySelector(".b-rename-input")) return;
+        if (selectedDescNodeId !== node.id) openDescPanel(node);
+      };
+      btn.addEventListener("mouseenter", onBubbleHover);
+      btn.addEventListener("pointerenter", onBubbleHover);
+    }
+    var longPressed = false;
+    if (!isCenter && node.children && node.children.length > 0) {
+      var lpTimer = null;
+      var lpStartX = 0, lpStartY = 0;
+      var cancelLp = function () {
+        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+        window.removeEventListener("pointermove", onLpMove);
+        window.removeEventListener("pointerup", cancelLp);
+        window.removeEventListener("pointercancel", cancelLp);
+      };
+      var onLpMove = function (ev) {
+        if (!lpTimer) return;
+        if (Math.hypot(ev.clientX - lpStartX, ev.clientY - lpStartY) > 18) cancelLp();
+      };
+      btn.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".b-dev-actions, .b-rename-input")) return;
+        longPressed = false;
+        lpStartX = ev.clientX;
+        lpStartY = ev.clientY;
+        cancelLp();
+        window.addEventListener("pointermove", onLpMove);
+        window.addEventListener("pointerup", cancelLp);
+        window.addEventListener("pointercancel", cancelLp);
+        lpTimer = setTimeout(function () {
+          cancelLp();
+          if (dragged) return;
+          longPressed = true;
+          selectedDescNodeId = null;
+          besideRefsNodeId = null;
+          focusTopic(node.id);
+        }, 380);
+      });
+    }
     btn.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      openTopicSpeechBubble(node, btn);
+      if (btn.querySelector(".b-rename-input") || (ev.target && ev.target.closest && ev.target.closest(".b-rename-input"))) return;
+      if (ev.target && ev.target.closest && ev.target.closest(".b-badge.refs, .b-badge.topics-badge")) return;
+      if (longPressed) { longPressed = false; return; }
+      if (dragged) { dragged = false; return; }
+      if (!isCenter && selectedDescNodeId === node.id && node.children && node.children.length > 0) {
+        selectedDescNodeId = null;
+        besideRefsNodeId = null;
+        focusTopic(node.id);
+        return;
+      }
+      openDescPanel(node);
     });
     return btn;
   }
@@ -887,10 +3013,13 @@
     btn.type = "button";
     btn.className = "b-node " + (isCenter ? "b-center " : "b-child ") + "b-ref-node" + (openSpeechKey === ("ref:" + idx) ? " b-active" : "");
     btn.setAttribute("data-speech-key", "ref:" + idx);
+    btn.setAttribute("data-bubble-kind", "ref");
     btn.style.left = x.toFixed(1) + "px";
     btn.style.top = y.toFixed(1) + "px";
-    btn.style.width = Math.round(widthPx) + "px";
-    btn.style.minHeight = Math.round(minHeightPx) + "px";
+    var initDiaRO = Math.round(Math.max(widthPx, minHeightPx));
+    btn.style.width = initDiaRO + "px";
+    btn.style.height = initDiaRO + "px";
+    btn.style.minHeight = initDiaRO + "px";
 
     var refText = String(refObj.ref || "").trim();
     var otList = getOtQuotes(refObj);
@@ -900,14 +3029,17 @@
     titleSpan.textContent = "📖 " + refText;
     btn.appendChild(titleSpan);
 
-    var badgesWrap = document.createElement("span");
-    badgesWrap.className = "b-badges";
-    var trB = document.createElement("span");
-    trB.className = "b-badge nkjv";
-    trB.textContent = scriptureTr || "NKJV";
-    badgesWrap.appendChild(trB);
+    var descPlain = stripHtml(refObj.description || "").trim();
+    if (descPlain) {
+      var descSpan = document.createElement("span");
+      descSpan.className = "b-ref-desc";
+      descSpan.textContent = descPlain;
+      btn.appendChild(descSpan);
+    }
 
     if (otList.length > 0) {
+      var badgesWrap = document.createElement("span");
+      badgesWrap.className = "b-badges";
       var otB = document.createElement("span");
       otB.className = "b-badge ot-badge";
       otB.title = "Fan out OT Context bubbles";
@@ -919,25 +3051,31 @@
         });
       }
       badgesWrap.appendChild(otB);
+      btn.appendChild(badgesWrap);
     }
-    btn.appendChild(badgesWrap);
 
     btn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       openRefSpeechBubble(refObj, idx, btn);
     });
+    if (IS_DEVELOP) {
+      btn.__bubbleRef = refObj;
+    }
     return btn;
   }
 
-  function makeOtBubbleEl(otObj, otIdx, parentRefObj, x, y, widthPx, minHeightPx) {
+  function makeOtBubbleEl(otObj, otIdx, parentRefObj, isCenter, x, y, widthPx, minHeightPx) {
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "b-node b-child b-ot-node" + (openSpeechKey === ("ot:" + otIdx) ? " b-active" : "");
+    btn.className = "b-node " + (isCenter ? "b-center " : "b-child ") + "b-ot-node" + (openSpeechKey === ("ot:" + otIdx) ? " b-active" : "");
     btn.setAttribute("data-speech-key", "ot:" + otIdx);
+    btn.setAttribute("data-bubble-kind", "ref");
     btn.style.left = x.toFixed(1) + "px";
     btn.style.top = y.toFixed(1) + "px";
-    btn.style.width = Math.round(widthPx) + "px";
-    btn.style.minHeight = Math.round(minHeightPx) + "px";
+    var initDiaRO = Math.round(Math.max(widthPx, minHeightPx));
+    btn.style.width = initDiaRO + "px";
+    btn.style.height = initDiaRO + "px";
+    btn.style.minHeight = initDiaRO + "px";
 
     var otRef = String(otObj.ref || "").trim();
     btn.innerHTML =
@@ -946,7 +3084,15 @@
 
     btn.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      openOtSpeechBubble(otObj, otIdx, parentRefObj, btn);
+      if (isCenter) {
+        if (openSpeechKey === ("ot:" + otIdx) && !speechEl.hidden) {
+          closeSpeechBubble();
+        } else {
+          openOtSpeechBubble(otObj, otIdx, parentRefObj, btn);
+        }
+      } else {
+        focusSingleOt(focusedNode.id, focusedRefIdx, otIdx);
+      }
     });
     return btn;
   }
@@ -959,69 +3105,140 @@
     var isPhone = w < 780;
     var navVisible = !navEl.hidden;
 
-    var leftSafe = (!isPhone && navVisible) ? 248 : 16;
-    var rightSafe = 16;
-    var topSafe = (isPhone && navVisible) ? 54 : 16;
-    var bottomSafe = isPhone ? 44 : 38;
+    var col1W = isPhone ? 0 : Math.round(Math.max(180, Math.min(210, w * 0.17)));
+    var leftSafe = isPhone ? 16 : (col1W + 14);
+    var col2Right = isPhone ? (w - 16) : (Math.round(w * 0.69) - 10);
+    var panelReserveW = isPhone ? 16 : (w - col2Right);
+    var rightSafe = panelReserveW;
+    var topSafe = (isPhone && navVisible) ? 54 : (isPhone ? 24 : 46);
+    var bottomSafe = isPhone ? 36 : 20;
 
-    var availW = Math.max(240, w - leftSafe - rightSafe);
+    var availW = Math.max(240, col2Right - leftSafe);
     var availH = Math.max(240, h - topSafe - bottomSafe);
     var cx = leftSafe + availW / 2;
     var cy = topSafe + availH / 2;
 
-    var showingOt = (orbitMode === "ot" && focusedNode.refs[focusedRefIdx]);
-    var showingRefs = (!showingOt && orbitMode === "refs" && focusedNode.refs.length > 0);
+    var showingSingleOt = (orbitMode === "ot-single" && focusedNode.refs[focusedRefIdx] && getOtQuotes(focusedNode.refs[focusedRefIdx])[focusedOtIdx]);
+    var showingSingleRef = (!showingSingleOt && orbitMode === "ref" && focusedNode.refs[focusedRefIdx]);
+    var showingOt = (!showingSingleOt && !showingSingleRef && orbitMode === "ot" && focusedNode.refs[focusedRefIdx]);
+    var showingRefs = (!showingSingleOt && !showingSingleRef && !showingOt && orbitMode === "refs" && focusedNode.refs.length > 0);
 
-    var parentRefObj = showingOt ? focusedNode.refs[focusedRefIdx] : null;
-    var orbitItems = showingOt
-      ? getOtQuotes(parentRefObj)
-      : (showingRefs ? focusedNode.refs : (focusedNode.children || []));
+    var parentRefObj = (showingOt || showingSingleRef || showingSingleOt) ? focusedNode.refs[focusedRefIdx] : null;
+    var orbitItems = (showingSingleOt || showingSingleRef || showingRefs)
+      ? []
+      : (showingOt
+          ? getOtQuotes(parentRefObj)
+          : (focusedNode.children || []));
     var count = orbitItems.length;
 
-    var centerW = isPhone
-      ? Math.max(175, Math.min(225, availW * 0.56))
-      : Math.max(255, Math.min(330, availW * 0.28));
-    var centerH = isPhone ? 96 : 126;
-
-    var childW, childH;
-    if (showingOt || showingRefs) {
-      if (isPhone) {
-        childW = count <= 5 ? 156 : 138;
-        childH = 78;
-      } else {
-        childW = count <= 6 ? 220 : 192;
-        childH = 96;
+    /* Dynamic scale factor so all topic & ref bubbles shrink cleanly on phone, iPad, or crowded views */
+    var visibleRefTopics = 0;
+    if (!showingRefs && !showingOt && !showingSingleRef && !showingSingleOt) {
+      if (focusedNode.refs && focusedNode.refs.length > 0) visibleRefTopics++;
+      for (var vrt = 0; vrt < orbitItems.length; vrt++) {
+        if (orbitItems[vrt] && orbitItems[vrt].refs && orbitItems[vrt].refs.length > 0) visibleRefTopics++;
       }
-    } else if (isPhone) {
-      childW = count <= 5 ? Math.min(165, availW * 0.43) : Math.min(144, availW * 0.38);
-      childH = 78;
-    } else if (count <= 5) {
-      childW = Math.max(230, Math.min(285, availW * 0.24));
-      childH = 108;
-    } else if (count <= 8) {
-      childW = Math.max(210, Math.min(260, availW * 0.22));
-      childH = 100;
-    } else {
-      childW = Math.max(185, Math.min(225, availW * 0.18));
-      childH = 88;
     }
+    var refExtra = visibleRefTopics > 0 ? 1 : 0;
+    var wScale = Math.min(1, availW / (isPhone ? 430 : 920));
+    var hScale = Math.min(1, availH / (isPhone ? 620 : 680));
+    var densityScale = count >= 8 ? 0.90 : 1;
+    var bScale = isPhone ? Math.max(0.72, Math.min(0.95, Math.min(wScale, hScale) * densityScale)) : densityScale;
+    stageEl.style.setProperty("--b-scale", bScale.toFixed(3));
 
-    var maxRx = Math.max(centerW * 0.52 + childW * 0.48, availW / 2 - childW / 2 - 6);
-    var maxRy = Math.max(childH * 0.95, availH / 2 - childH / 2 - 6);
-    var rx = Math.min(maxRx, availW * (count <= 4 ? 0.34 : 0.39));
-    var ry = Math.min(maxRy, availH * (count <= 4 ? 0.34 : 0.38));
+    /* Symmetrical equal-radius circular ring centred in the visible stage */
+    var centerW = isPhone
+      ? Math.max(132, Math.min(176, availW * 0.42))
+      : Math.max(210, Math.min(285, availW * 0.28));
+    var centerH = isPhone ? 78 : Math.max(106, Math.min(130, availH * 0.20));
+
+    var pad = isPhone ? 10 : 16;
+    var edgePad = isPhone ? 8 : 14;
+    var childW, childH, rx, ry;
+    if (count === 0) {
+      childW = 200; childH = 96; rx = 0; ry = 0;
+    } else if (count <= 9) {
+      var ringN = Math.max(count, 2);
+      var baseChildW = isPhone
+        ? (count <= 4 ? Math.min(136, availW * 0.36) : Math.min(118, availW * 0.31))
+        : Math.max(168, Math.min(248, (availW * 0.74) / Math.max(2.5, Math.sqrt(count) * 1.42)));
+      var baseChildH = isPhone
+        ? (count <= 4 ? 70 : 62)
+        : Math.max(84, Math.min(112, availH * (count <= 5 ? 0.185 : 0.155)));
+
+      // Compute exact angle extents for equal angular spacing starting at 12 o'clock (-pi/2)
+      var maxAbsCos = 0, maxAbsSin = 0;
+      for (var ai = 0; ai < count; ai++) {
+        var angA = -Math.PI / 2 + (2 * Math.PI * ai) / count;
+        var ac = Math.abs(Math.cos(angA));
+        var as = Math.abs(Math.sin(angA));
+        if (ac > maxAbsCos) maxAbsCos = ac;
+        if (as > maxAbsSin) maxAbsSin = as;
+      }
+
+      // Compute true circular radius R = min(maxRx, maxRy) with zero overlap & zero clipping
+      function computeCircleR(cW, cH, kW, kH) {
+        var mRx = maxAbsCos > 0.01 ? (availW / 2 - kW / 2 - edgePad) / maxAbsCos : Infinity;
+        var mRy = maxAbsSin > 0.01 ? (availH / 2 - kH / 2 - edgePad) / maxAbsSin : Infinity;
+        var maxFit = Math.min(mRx, mRy);
+        var minClear = 0;
+        var semiA = cW * 0.5 + kW * 0.5 + pad;
+        var semiB = cH * 0.5 + kH * 0.5 + pad;
+        for (var ci = 0; ci < count; ci++) {
+          var angC = -Math.PI / 2 + (2 * Math.PI * ci) / count;
+          var req = 1 / Math.hypot(Math.cos(angC) / semiA, Math.sin(angC) / semiB);
+          if (req > minClear) minClear = req;
+        }
+        return { maxFit: maxFit, minClear: minClear };
+      }
+
+      var fit = computeCircleR(centerW, centerH, baseChildW, baseChildH);
+      // If bubbles are too large to clear the centre inside the viewport circle, scale down cleanly
+      for (var step = 0; step < 6 && fit.minClear > fit.maxFit; step++) {
+        centerW = Math.max(96, Math.round(centerW * 0.92));
+        centerH = Math.max(54, Math.round(centerH * 0.92));
+        baseChildW = Math.max(92, Math.round(baseChildW * 0.92));
+        baseChildH = Math.max(50, Math.round(baseChildH * 0.92));
+        fit = computeCircleR(centerW, centerH, baseChildW, baseChildH);
+      }
+
+      var R = Math.max(76, Math.min(fit.maxFit, Math.max(fit.minClear * 1.08, fit.maxFit * (isPhone ? 0.96 : 0.92))));
+
+      // Ensure equal-spaced adjacent chords along circle R fit outer ovals without overlap
+      var chordPerItem = (2 * Math.PI * R) / ringN;
+      var maxOvalSpan = Math.max(88, chordPerItem - pad);
+      if (baseChildW > maxOvalSpan * 1.15) {
+        var shrink = (maxOvalSpan * 1.15) / baseChildW;
+        baseChildW = Math.max(92, Math.round(baseChildW * shrink));
+        baseChildH = Math.max(50, Math.round(baseChildH * shrink));
+        fit = computeCircleR(centerW, centerH, baseChildW, baseChildH);
+        R = Math.max(76, Math.min(fit.maxFit, Math.max(fit.minClear * 1.08, fit.maxFit * (isPhone ? 0.96 : 0.92))));
+      }
+
+      rx = R;
+      ry = R;
+      childW = baseChildW;
+      childH = baseChildH;
+    } else {
+      childW = isPhone ? 116 : Math.max(160, Math.min(205, availW * 0.17));
+      childH = isPhone ? 58 : 80;
+      var Rbig = Math.max(90, Math.min(availW / 2 - childW / 2 - 10, availH / 2 - childH / 2 - 10));
+      rx = Rbig;
+      ry = Rbig;
+    }
 
     canvasEl.innerHTML = "";
     linksEl.innerHTML = "";
     linksEl.setAttribute("viewBox", "0 0 " + w + " " + h);
 
     var positions = [];
+    var angles = [];
     var i;
     if (count > 0 && count <= 9) {
       var startAng = -Math.PI / 2;
-      if (count === 2) startAng = 0;
       for (i = 0; i < count; i++) {
         var ang = startAng + (2 * Math.PI * i) / count;
+        angles.push(ang);
         positions.push({
           x: cx + Math.cos(ang) * rx,
           y: cy + Math.sin(ang) * ry
@@ -1032,51 +3249,836 @@
       var outerN = count - innerN;
       for (i = 0; i < innerN; i++) {
         var a1 = -Math.PI / 2 + (2 * Math.PI * i) / innerN;
-        positions.push({ x: cx + Math.cos(a1) * rx * 0.64, y: cy + Math.sin(a1) * ry * 0.64 });
+        angles.push(a1);
+        positions.push({ x: cx + Math.cos(a1) * rx * 0.62, y: cy + Math.sin(a1) * ry * 0.62 });
       }
       for (i = 0; i < outerN; i++) {
         var a2 = -Math.PI / 2 + Math.PI / outerN + (2 * Math.PI * i) / outerN;
+        angles.push(a2);
         positions.push({ x: cx + Math.cos(a2) * rx, y: cy + Math.sin(a2) * ry });
       }
     }
 
     var svgNS = "http://www.w3.org/2000/svg";
-    for (i = 0; i < positions.length; i++) {
-      var line = document.createElementNS(svgNS, "line");
-      line.setAttribute("class", showingOt ? "b-link-line ot-link" : (showingRefs ? "b-link-line ref-link" : "b-link-line"));
-      line.setAttribute("x1", cx.toFixed(1));
-      line.setAttribute("y1", cy.toFixed(1));
-      line.setAttribute("x2", positions[i].x.toFixed(1));
-      line.setAttribute("y2", positions[i].y.toFixed(1));
-      if (!showingOt && !showingRefs) line.style.stroke = orbitItems[i].style.color;
-      linksEl.appendChild(line);
+    var isSeqCluster = (!showingRefs && !showingOt && !!focusedNode.sequence && count >= 2);
+    if (!isSeqCluster) {
+      for (i = 0; i < positions.length; i++) {
+        var line = document.createElementNS(svgNS, "line");
+        line.setAttribute("class", showingOt ? "b-link-line ot-link" : (showingRefs ? "b-link-line ref-link" : "b-link-line"));
+        line.setAttribute("x1", cx.toFixed(1));
+        line.setAttribute("y1", cy.toFixed(1));
+        line.setAttribute("x2", positions[i].x.toFixed(1));
+        line.setAttribute("y2", positions[i].y.toFixed(1));
+        if (!showingOt && !showingRefs) line.style.stroke = orbitItems[i].style.color;
+        linksEl.appendChild(line);
+      }
     }
 
-    if (showingOt) {
+    function drawContinuousSequencePath(cPt, pts, cHalfW, cHalfH, oBoxes) {
+      linksEl.querySelectorAll(".b-seq-line, .b-seq-arrow").forEach(function (el) { el.remove(); });
+      if (!pts || pts.length < 2) return;
+
+      function addStraightSeqLink(fromPt, toPt, fromHW, fromHH, toHW, toHH, segRole) {
+        var ln = document.createElementNS(svgNS, "line");
+        ln.setAttribute("class", "b-seq-line");
+        ln.setAttribute("data-seq-seg", segRole);
+        ln.setAttribute("x1", fromPt.x.toFixed(1));
+        ln.setAttribute("y1", fromPt.y.toFixed(1));
+        ln.setAttribute("x2", toPt.x.toFixed(1));
+        ln.setAttribute("y2", toPt.y.toFixed(1));
+        linksEl.appendChild(ln);
+
+        var dx = toPt.x - fromPt.x, dy = toPt.y - fromPt.y;
+        var dist = Math.hypot(dx, dy) || 1;
+        var ux = dx / dist, uy = dy / dist;
+        // Edge intersection distance on ellipse with semi-axes (hw, hh)
+        function edgeDist(hw, hh) {
+          var a = Math.max(12, hw || 40), b = Math.max(12, hh || 22);
+          return 1 / Math.hypot(ux / a, uy / b);
+        }
+        var d1 = edgeDist(fromHW, fromHH);
+        var d2 = edgeDist(toHW, toHH);
+        var midD = (d1 + (dist - d2)) * 0.5;
+        if (!isFinite(midD) || midD <= 0 || midD >= dist) midD = dist * 0.5;
+        var ax = fromPt.x + ux * midD;
+        var ay = fromPt.y + uy * midD;
+        var deg = Math.atan2(dy, dx) * 180 / Math.PI;
+        var arr = document.createElementNS(svgNS, "polygon");
+        arr.setAttribute("class", "b-seq-arrow");
+        arr.setAttribute("data-seq-seg", segRole);
+        arr.setAttribute("points", "11,0 -7,-7 -4.5,0 -7,7");
+        arr.setAttribute("transform", "translate(" + ax.toFixed(1) + "," + ay.toFixed(1) + ") rotate(" + deg.toFixed(1) + ")");
+        linksEl.appendChild(arr);
+      }
+
+      // 1. Centre -> First bubble
+      var b0 = oBoxes && oBoxes[0];
+      addStraightSeqLink(cPt, pts[0], cHalfW, cHalfH, b0 ? b0.hw : childW * 0.5, b0 ? b0.hh : childH * 0.5, "start");
+
+      // 2. First -> ... -> Last bubble along outer ring using quadratic Bezier with exact B(0.5) midpoint & B'(0.5) tangent
+      for (var si = 0; si < pts.length - 1; si++) {
+        var sp1 = pts[si], sp2 = pts[si + 1];
+        var r1 = Math.hypot(sp1.x - cPt.x, sp1.y - cPt.y);
+        var r2 = Math.hypot(sp2.x - cPt.x, sp2.y - cPt.y);
+        var rAvg = (r1 + r2) * 0.5;
+        var aS = Math.atan2(sp1.y - cPt.y, sp1.x - cPt.x);
+        var aE = Math.atan2(sp2.y - cPt.y, sp2.x - cPt.x);
+        var dA = aE - aS;
+        while (dA <= 0) dA += Math.PI * 2;
+        var aM = aS + dA * 0.5;
+        var midTargetX = cPt.x + Math.cos(aM) * rAvg;
+        var midTargetY = cPt.y + Math.sin(aM) * rAvg;
+        // Control point P1 so quadratic Bezier passes through midTarget at t=0.5: B(0.5) = 0.25*P0 + 0.5*P1 + 0.25*P2
+        var ctrlX = 2 * midTargetX - 0.5 * (sp1.x + sp2.x);
+        var ctrlY = 2 * midTargetY - 0.5 * (sp1.y + sp2.y);
+
+        var sPath = document.createElementNS(svgNS, "path");
+        sPath.setAttribute("class", "b-seq-line");
+        sPath.setAttribute("data-seq-seg", "step-" + si);
+        sPath.setAttribute(
+          "d",
+          "M " + sp1.x.toFixed(1) + " " + sp1.y.toFixed(1) +
+          " Q " + ctrlX.toFixed(1) + " " + ctrlY.toFixed(1) + " " +
+          sp2.x.toFixed(1) + " " + sp2.y.toFixed(1)
+        );
+        linksEl.appendChild(sPath);
+
+        // Exact Bezier midpoint B(0.5) and exact tangent B'(0.5) = P2 - P0
+        var mx = 0.25 * sp1.x + 0.5 * ctrlX + 0.25 * sp2.x;
+        var my = 0.25 * sp1.y + 0.5 * ctrlY + 0.25 * sp2.y;
+        var deg = Math.atan2(sp2.y - sp1.y, sp2.x - sp1.x) * 180 / Math.PI;
+        var arr = document.createElementNS(svgNS, "polygon");
+        arr.setAttribute("class", "b-seq-arrow");
+        arr.setAttribute("data-seq-seg", "step-" + si);
+        arr.setAttribute("points", "11,0 -7,-7 -4.5,0 -7,7");
+        arr.setAttribute("transform", "translate(" + mx.toFixed(2) + "," + my.toFixed(2) + ") rotate(" + deg.toFixed(2) + ")");
+        linksEl.appendChild(arr);
+      }
+
+      // 3. Last bubble -> Centre
+      var bLast = oBoxes && oBoxes[pts.length - 1];
+      addStraightSeqLink(pts[pts.length - 1], cPt, bLast ? bLast.hw : childW * 0.5, bLast ? bLast.hh : childH * 0.5, cHalfW, cHalfH, "end");
+    }
+
+    if (showingSingleOt) {
+      var singleOtObj = getOtQuotes(parentRefObj)[focusedOtIdx];
+      canvasEl.appendChild(makeOtBubbleEl(singleOtObj, focusedOtIdx, parentRefObj, true, cx, cy, centerW, centerH));
+      if (hintEl) hintEl.textContent = "Tap the centre OT oval to toggle reading • Use Higher Levels to step back";
+    } else if (showingSingleRef) {
+      canvasEl.appendChild(makeRefBubbleEl(parentRefObj, focusedRefIdx, true, cx, cy, centerW, centerH));
+      if (hintEl) hintEl.textContent = "Tap the centre Bible ref oval to toggle reading • Use Higher Levels to step back";
+    } else if (showingOt) {
       canvasEl.appendChild(makeRefBubbleEl(parentRefObj, focusedRefIdx, true, cx, cy, centerW, centerH));
       for (i = 0; i < count; i++) {
-        var otEl = makeOtBubbleEl(orbitItems[i], i, parentRefObj, positions[i].x, positions[i].y, childW, childH);
+        var otEl = makeOtBubbleEl(orbitItems[i], i, parentRefObj, false, positions[i].x, positions[i].y, childW, childH);
         otEl.style.animationDelay = Math.min(i * 22, 160) + "ms";
         canvasEl.appendChild(otEl);
       }
-      if (hintEl) hintEl.textContent = "Tap any OT quote bubble to read NKJV OT context, listen, or open full chapter";
+      if (hintEl) hintEl.textContent = "Tap an outer OT oval to centre & read • Tap the centre ref to read & listen";
     } else {
+      /* Clockwise circular/elliptical Sequence dotted arc (0 -> 1 -> ... -> count-1, stopping open at last) */
+      if (isSeqCluster) {
+        drawContinuousSequencePath({ x: cx, y: cy }, positions, centerW * 0.5, centerH * 0.5, null);
+      }
+
       canvasEl.appendChild(makeTopicBubbleEl(focusedNode, true, cx, cy, centerW, centerH));
       for (i = 0; i < count; i++) {
         var oEl = showingRefs
           ? makeRefBubbleEl(orbitItems[i], i, false, positions[i].x, positions[i].y, childW, childH)
-          : makeTopicBubbleEl(orbitItems[i], false, positions[i].x, positions[i].y, childW, childH);
+          : makeTopicBubbleEl(orbitItems[i], false, positions[i].x, positions[i].y, childW, childH, i);
         oEl.style.animationDelay = Math.min(i * 22, 160) + "ms";
         canvasEl.appendChild(oEl);
+
+      }
+      /* Post-render zero-overlap & even-spread solver across centre, outer topics, and opened Bible refs */
+      var symRingSettled = false;
+      (function resolveNonOverlap() {
+        var stageR = stageEl.getBoundingClientRect();
+        var padEdge = 6;
+        var minLeft = (isPhone ? 8 : (col1W + 8));
+        var maxRight = (!isPhone && w >= 780) ? (w - panelReserveW) : (w - padEdge);
+        var minTop = topSafe;
+        var maxBottom = h - bottomSafe;
+        var gap = isPhone ? 6 : 10;
+        var nodes = Array.from(canvasEl.querySelectorAll(".b-node"));
+        if (!nodes.length) return;
+
+        // BUB-006: Single true-circle path — no oval origW/origH snapshots
+        var curScale = bScale;
+
+        function measureBoxes() {
+          var sr = stageEl.getBoundingClientRect();
+          return nodes.map(function (nd) {
+            var r = nd.getBoundingClientRect();
+            return {
+              el: nd,
+              isCenter: nd.classList.contains("b-center"),
+              isRef: nd.classList.contains("b-ref-node"),
+              cx: parseFloat(nd.style.left) || (r.left - sr.left + r.width / 2),
+              cy: parseFloat(nd.style.top) || (r.top - sr.top + r.height / 2),
+              hw: r.width / 2,
+              hh: r.height / 2,
+              r: Math.max(r.width, r.height) / 2
+            };
+          });
+        }
+
+        function countOverlaps(boxes) {
+          var ov = 0;
+          for (var a = 0; a < boxes.length; a++) {
+            for (var b = a + 1; b < boxes.length; b++) {
+              var dist = Math.hypot(boxes[b].cx - boxes[a].cx, boxes[b].cy - boxes[a].cy);
+              if (dist < (boxes[a].r + boxes[b].r + gap - 1)) {
+                ov++;
+              }
+            }
+          }
+          return ov;
+        }
+
+        function applyBoxes(boxes) {
+          for (var k = 0; k < boxes.length; k++) {
+            boxes[k].el.style.left = boxes[k].cx.toFixed(1) + "px";
+            boxes[k].el.style.top = boxes[k].cy.toFixed(1) + "px";
+          }
+        }
+
+        function relax(boxes, iters) {
+          for (var it = 0; it < iters; it++) {
+            var moved = false;
+            for (var a = 0; a < boxes.length; a++) {
+              for (var b = a + 1; b < boxes.length; b++) {
+                var A = boxes[a], B = boxes[b];
+                var dx = B.cx - A.cx;
+                var dy = B.cy - A.cy;
+                var dist = Math.hypot(dx, dy);
+                var need = A.r + B.r + gap;
+                if (dist < need) {
+                  moved = true;
+                  var pen = need - dist;
+                  var ux, uy;
+                  if (dist < 0.01) {
+                    var ang = (a * 1.7 + b * 2.3);
+                    ux = Math.cos(ang);
+                    uy = Math.sin(ang);
+                  } else {
+                    ux = dx / dist;
+                    uy = dy / dist;
+                  }
+                  var wA = A.isCenter ? 0.15 : (A.isRef ? 0.65 : 0.5);
+                  var wB = B.isCenter ? 0.15 : (B.isRef ? 0.65 : 0.5);
+                  var wSum = wA + wB || 1;
+                  wA /= wSum; wB /= wSum;
+                  A.cx -= ux * pen * wA;
+                  A.cy -= uy * pen * wA;
+                  B.cx += ux * pen * wB;
+                  B.cy += uy * pen * wB;
+                }
+              }
+            }
+            // Clamp all bubbles strictly inside safe viewport bounds
+            for (var k = 0; k < boxes.length; k++) {
+              var bx = boxes[k];
+              bx.cx = Math.max(minLeft + bx.hw, Math.min(maxRight - bx.hw, bx.cx));
+              bx.cy = Math.max(minTop + bx.hh, Math.min(maxBottom - bx.hh, bx.cy));
+            }
+            if (!moved) break;
+          }
+          applyBoxes(boxes);
+        }
+
+        function circleBoundaryRadius(rx, ry) { return Math.max(rx, ry); }
+
+        // BUB-006: Every bubble is a true circle (width === height, border-radius: 50%).
+        // Inner (centre) circle sizes independently as small as it needs;
+        // all outer bubbles share ONE uniform diameter matching the largest outer bubble needed.
+        function applyCircleSize(el, d) {
+          var dia = Math.round(d);
+          // Inscribed-square horizontal padding (~14.65% of diameter) keeps wrapped lines inside the circle chord
+          var padPx = Math.max(12, Math.round(dia * 0.15));
+          el.style.width = dia + "px";
+          el.style.minWidth = dia + "px";
+          el.style.maxWidth = dia + "px";
+          el.style.height = dia + "px";
+          el.style.minHeight = dia + "px";
+          el.style.maxHeight = dia + "px";
+          el.style.padding = padPx + "px";
+          return padPx;
+        }
+
+        // BUB-012: Measure minimum true-circle diameter using exact inscribed circular chord geometry
+        // so every visible slot (top, title, divider, bottom) sits strictly inside the circle border.
+        function measureMinCircleDiameter(el, minD, maxD) {
+          var topEl = el.querySelector(".b-slot-top");
+          var titEl = el.querySelector(".b-node-title");
+          var botEl = el.querySelector(".b-slot-bot");
+          var slots = [];
+          if (topEl && topEl.children.length) slots.push(topEl);
+          if (titEl) slots.push(titEl);
+          if (botEl && botEl.children.length) slots.push(botEl);
+
+          var lo = Math.round(minD);
+          var hi = Math.round(maxD);
+          var best = hi;
+          while (lo <= hi) {
+            var mid = (lo + hi) >> 1;
+            applyCircleSize(el, mid);
+            var fits = (el.scrollWidth <= el.clientWidth + 1) && (el.scrollHeight <= el.clientHeight + 1) &&
+                       (Math.abs(el.offsetWidth - mid) <= 1) && (Math.abs(el.offsetHeight - mid) <= 1) &&
+                       (!titEl || titEl.scrollWidth <= titEl.clientWidth + 1);
+            // BUB-014: Limit bubble titles to at most 3 wrapped lines so circles grow wider instead of stacking 1-2 words per line
+            if (fits && titEl) {
+              var csTit = window.getComputedStyle(titEl);
+              var titLh = parseFloat(csTit.lineHeight);
+              if (!titLh || isNaN(titLh)) titLh = (parseFloat(csTit.fontSize) || 14) * 1.25;
+              var titLines = Math.round(titEl.offsetHeight / titLh);
+              if (titLines > 3) fits = false;
+            }
+            if (fits) {
+              var er = el.getBoundingClientRect();
+              var scaleX = (er.width > 0 && el.offsetWidth > 0) ? (er.width / el.offsetWidth) : 1;
+              var R = (el.offsetWidth * 0.5) - 6; // inner radius inside border + comfortable margin
+              var cyEl = er.top + er.height * 0.5;
+              for (var si = 0; si < slots.length; si++) {
+                var sl = slots[si];
+                var sr = sl.getBoundingClientRect();
+                var yTop = (sr.top - cyEl) / scaleX;
+                var yBot = (sr.bottom - cyEl) / scaleX;
+                var maxAbsY = Math.max(Math.abs(yTop), Math.abs(yBot));
+                // Measure tightest actual content width (badge or text) so full-width flex boxes don't over-report
+                var contentW = sr.width / scaleX;
+                if (sl === botEl || sl === topEl) {
+                  var maxChildW = 0;
+                  for (var ci = 0; ci < sl.children.length; ci++) {
+                    var cr = sl.children[ci].getBoundingClientRect();
+                    var cw = cr.width / scaleX;
+                    if (cw > maxChildW) maxChildW = cw;
+                  }
+                  if (maxChildW > 0) contentW = Math.min(contentW, maxChildW + 8);
+                } else if (sl === titEl) {
+                  contentW = Math.max(sl.scrollWidth, sr.width / scaleX);
+                }
+                var hw = contentW * 0.5;
+                if (maxAbsY >= R || Math.hypot(hw, maxAbsY) > R) {
+                  fits = false;
+                  break;
+                }
+              }
+            }
+            if (fits) {
+              best = mid;
+              hi = mid - 1;
+            } else {
+              lo = mid + 1;
+            }
+          }
+          var finalD = Math.min(maxD, best + 8);
+          applyCircleSize(el, finalD);
+          return finalD;
+        }
+
+        var centerElNode = Array.prototype.find.call(nodes, function (n) { return n.classList.contains("b-center"); });
+        var outerElNodes = Array.prototype.filter.call(nodes, function (n) {
+          return !n.classList.contains("b-center");
+        });
+
+        function sizeTrueCircles() {
+          var minCenterD = isPhone ? 74 : 92;
+          var minOuterD = isPhone ? 78 : 96;
+          var maxCircleD = isPhone ? 220 : 320;
+          var dCenter = centerElNode ? measureMinCircleDiameter(centerElNode, minCenterD, maxCircleD) : 96;
+          var dOuter = minOuterD;
+          for (var oi = 0; oi < outerElNodes.length; oi++) {
+            var needed = measureMinCircleDiameter(outerElNodes[oi], minOuterD, maxCircleD);
+            if (needed > dOuter) dOuter = needed;
+          }
+          for (var oj = 0; oj < outerElNodes.length; oj++) {
+            applyCircleSize(outerElNodes[oj], dOuter);
+          }
+          return { dCenter: dCenter, dOuter: dOuter };
+        }
+
+        var isSingleSymRing = (count > 0 && count <= 9 && angles.length === count && outerElNodes.length === count && centerElNode);
+        if (isSingleSymRing) {
+          var minAdjGapTarget = isPhone ? 12 : 16;
+          var circleSizes = sizeTrueCircles();
+
+          function evalCircleRing(dC, dO) {
+            var rC = dC * 0.5;
+            var rO = dO * 0.5;
+            var rMinCenter = rC + rO + gap;
+            var rMinAdj = count >= 2 ? (dO + minAdjGapTarget) / (2 * Math.sin(Math.PI / count)) : 0;
+            var rMin = Math.max(rMinCenter, rMinAdj);
+
+            // Exact regular symmetric angles: 360° / N starting at 12 o'clock (-pi/2)
+            var th = [];
+            var maxAbsC = 0, maxAbsS = 0;
+            for (var i0 = 0; i0 < count; i0++) {
+              var a0 = -Math.PI / 2 + (2 * Math.PI * i0) / count;
+              th.push(a0);
+              var ac0 = Math.abs(Math.cos(a0));
+              var as0 = Math.abs(Math.sin(a0));
+              if (ac0 > maxAbsC) maxAbsC = ac0;
+              if (as0 > maxAbsS) maxAbsS = as0;
+            }
+
+            var availLeft = cx - minLeft - rO;
+            var availRight = maxRight - cx - rO;
+            var availTop = cy - minTop - rO;
+            var availBot = maxBottom - cy - rO;
+            var rMaxX = maxAbsC > 0.001 ? Math.min(availLeft, availRight) / maxAbsC : Infinity;
+            var rMaxY = maxAbsS > 0.001 ? Math.min(availTop, availBot) / maxAbsS : Infinity;
+            var rMax = Math.min(rMaxX, rMaxY);
+            return { th: th, rMin: rMin, rMinCenter: rMinCenter, rMax: rMax, fits: (rMin <= rMax) };
+          }
+
+          var ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuter);
+          for (var sAttempt = 0; sAttempt < 12 && !ringFit.fits; sAttempt++) {
+            curScale = Math.max(0.42, curScale * 0.90);
+            stageEl.style.setProperty("--b-scale", curScale.toFixed(3));
+            circleSizes = sizeTrueCircles();
+            ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuter);
+          }
+
+          var R_final;
+          if (ringFit.fits) {
+            var desiredR = ringFit.rMinCenter + (isPhone ? 8 : 22);
+            R_final = Math.max(ringFit.rMin, Math.min(ringFit.rMax, desiredR));
+          } else {
+            R_final = Math.max(ringFit.rMinCenter, ringFit.rMax);
+          }
+
+          centerElNode.style.left = cx.toFixed(1) + "px";
+          centerElNode.style.top = cy.toFixed(1) + "px";
+          var settledPts = [];
+          var settledBoxes = [];
+          var rOuterHalf = circleSizes.dOuter * 0.5;
+          for (var i1 = 0; i1 < count; i1++) {
+            angles[i1] = ringFit.th[i1];
+            var px = cx + Math.cos(angles[i1]) * R_final;
+            var py = cy + Math.sin(angles[i1]) * R_final;
+            outerElNodes[i1].style.left = px.toFixed(1) + "px";
+            outerElNodes[i1].style.top = py.toFixed(1) + "px";
+            settledPts.push({ x: px, y: py });
+            settledBoxes.push({ hw: rOuterHalf, hh: rOuterHalf });
+          }
+
+          var spokeSel = (showingRefs || showingOt) ? "line.b-link-line:not(.ref-stack-link)" : "line.b-link-line:not(.ref-link):not(.ref-stack-link)";
+          var allSpokes = linksEl.querySelectorAll(spokeSel);
+          for (var ls = 0; ls < Math.min(allSpokes.length, count); ls++) {
+            allSpokes[ls].setAttribute("x1", cx.toFixed(1));
+            allSpokes[ls].setAttribute("y1", cy.toFixed(1));
+            allSpokes[ls].setAttribute("x2", settledPts[ls].x.toFixed(1));
+            allSpokes[ls].setAttribute("y2", settledPts[ls].y.toFixed(1));
+          }
+
+          if (isSeqCluster) {
+            drawContinuousSequencePath({ x: cx, y: cy }, settledPts, circleSizes.dCenter * 0.5, circleSizes.dCenter * 0.5, settledBoxes);
+          }
+          if (countOverlaps(measureBoxes()) === 0) {
+            symRingSettled = true;
+          }
+        } else {
+          sizeTrueCircles();
+          var boxes = measureBoxes();
+          relax(boxes, 36);
+
+          // If any overlap still remains (crowded phone/iPad or many open refs), scale down smoothly and re-relax
+          for (var attempt = 0; attempt < 5; attempt++) {
+            boxes = measureBoxes();
+            if (countOverlaps(boxes) === 0) break;
+            curScale = Math.max(0.46, curScale * 0.87);
+            stageEl.style.setProperty("--b-scale", curScale.toFixed(3));
+            // BUB-006: keep every bubble a true circle (width === height) even when scaling down
+            sizeTrueCircles();
+            boxes = measureBoxes();
+            relax(boxes, 44);
+          }
+        }
+
+        // Resync SVG spoke lines so every line connects cleanly to the settled bubble centers
+        var centerNode = canvasEl.querySelector(".b-node.b-center");
+        var childNodes = Array.from(canvasEl.querySelectorAll(".b-node.b-child:not(.b-ref-node)"));
+        if (centerNode && childNodes.length) {
+          var ccx = parseFloat(centerNode.style.left) || cx;
+          var ccy = parseFloat(centerNode.style.top) || cy;
+          if (isSeqCluster) {
+            var cRect = centerNode.getBoundingClientRect();
+            var rPts = childNodes.map(function (cn) { return { x: parseFloat(cn.style.left) || 0, y: parseFloat(cn.style.top) || 0 }; });
+            var rBoxes = childNodes.map(function (cn) { var cr = cn.getBoundingClientRect(); return { hw: cr.width * 0.5, hh: cr.height * 0.5 }; });
+            drawContinuousSequencePath({ x: ccx, y: ccy }, rPts, cRect.width * 0.5, cRect.height * 0.5, rBoxes);
+          } else {
+            var spokeLines = linksEl.querySelectorAll("line.b-link-line:not(.ref-link)");
+            for (var li = 0; li < Math.min(spokeLines.length, childNodes.length); li++) {
+              spokeLines[li].setAttribute("x1", ccx.toFixed(1));
+              spokeLines[li].setAttribute("y1", ccy.toFixed(1));
+              spokeLines[li].setAttribute("x2", (parseFloat(childNodes[li].style.left) || 0).toFixed(1));
+              spokeLines[li].setAttribute("y2", (parseFloat(childNodes[li].style.top) || 0).toFixed(1));
+            }
+          }
+        }
+        // Resync ref connector lines when refs are fanned beside an outer bubble
+        if (!showingRefs && besideRefsNodeId) {
+          var hostNode = canvasEl.querySelector('.b-node[data-speech-key="topic:' + besideRefsNodeId + '"]');
+          var refNodes = Array.from(canvasEl.querySelectorAll(".b-node.b-ref-node"));
+          var refLines = linksEl.querySelectorAll("line.b-link-line.ref-link");
+          if (hostNode && refNodes.length && refLines.length) {
+            var hx = parseFloat(hostNode.style.left) || 0;
+            var hy = parseFloat(hostNode.style.top) || 0;
+            for (var rli = 0; rli < Math.min(refLines.length, refNodes.length); rli++) {
+              refLines[rli].setAttribute("x1", hx.toFixed(1));
+              refLines[rli].setAttribute("y1", hy.toFixed(1));
+              refLines[rli].setAttribute("x2", (parseFloat(refNodes[rli].style.left) || 0).toFixed(1));
+              refLines[rli].setAttribute("y2", (parseFloat(refNodes[rli].style.top) || 0).toFixed(1));
+            }
+          }
+        }
+      })();
+
+      /* Unified zero-overlap always-visible stacked rectangular Bible reference blocks */
+      function measureAllBubbleRects() {
+        var stageRect0 = stageEl.getBoundingClientRect();
+        var arr = [];
+        canvasEl.querySelectorAll(".b-node").forEach(function (nd) {
+          var r = nd.getBoundingClientRect();
+          arr.push({
+            left: r.left - stageRect0.left,
+            right: r.right - stageRect0.left,
+            top: r.top - stageRect0.top,
+            bottom: r.bottom - stageRect0.top
+          });
+        });
+        return arr;
+      }
+
+      function renderRefStackFor(parentEl, refsList, preferOuterFromCenter, placedRects, compactMode) {
+        if (!parentEl || !refsList || !refsList.length) return;
+        var stageRect = stageEl.getBoundingClientRect();
+
+        var stackEl = document.createElement("div");
+        stackEl.className = "b-ref-stack" + (compactMode ? " b-ref-compact" : "");
+        stackEl.setAttribute("role", "list");
+        for (var bfi = 0; bfi < refsList.length; bfi++) {
+          (function (refObj, rIdx) {
+            var rowBtn = document.createElement("button");
+            rowBtn.type = "button";
+            rowBtn.className = "b-ref-row" + (openSpeechKey === ("ref:" + rIdx) ? " b-active" : "");
+            rowBtn.setAttribute("data-speech-key", "ref:" + rIdx);
+            rowBtn.setAttribute("data-bubble-kind", "ref");
+            var refTxt = String(refObj.ref || "").trim();
+            var descTxt = stripHtml(refObj.description || "").trim();
+            rowBtn.innerHTML =
+              '<strong class="b-ref-cite">' + escHtml(refTxt) + "</strong>" +
+              (descTxt ? '<span class="b-ref-sep"> — </span><span class="b-ref-txt">' + escHtml(descTxt) + "</span>" : "");
+            rowBtn.title = descTxt ? (refTxt + " — " + descTxt) : refTxt;
+            rowBtn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              openRefSpeechBubble(refObj, rIdx, rowBtn);
+            });
+            if (IS_DEVELOP) rowBtn.__bubbleRef = refObj;
+            stackEl.appendChild(rowBtn);
+          })(refsList[bfi], bfi);
+        }
+        canvasEl.appendChild(stackEl);
+
+        var gapPx = compactMode ? 12 : 16;
+        var minX = leftSafe;
+        var maxX = col2Right;
+        var minY = topSafe;
+        var maxY = h - bottomSafe;
+
+        function overlapArea(sx, sy, sw, sh, rects) {
+          var area = 0;
+          var padOv = 4;
+          for (var ni = 0; ni < rects.length; ni++) {
+            var nr = rects[ni];
+            var ox = Math.max(0, Math.min(sx + sw + padOv, nr.right) - Math.max(sx - padOv, nr.left));
+            var oy = Math.max(0, Math.min(sy + sh + padOv, nr.bottom) - Math.max(sy - padOv, nr.top));
+            area += ox * oy;
+          }
+          return area;
+        }
+
+        var sRect = stackEl.getBoundingClientRect();
+        var sw = sRect.width;
+        var sh = sRect.height;
+
+        var pRect = parentEl.getBoundingClientRect();
+        var pCx = pRect.left - stageRect.left + pRect.width / 2;
+        var pCy = pRect.top - stageRect.top + pRect.height / 2;
+        var pHw = pRect.width / 2;
+        var pHh = pRect.height / 2;
+
+        var order;
+        if (!preferOuterFromCenter) {
+          order = isPhone ? ["bottom", "right", "left", "top"] : ["right", "left", "bottom", "top"];
+        } else {
+          var dxDir = pCx - cx;
+          var dyDir = pCy - cy;
+          if (Math.abs(dxDir) >= Math.abs(dyDir) * 0.65) {
+            order = dxDir >= 0 ? ["right", "top", "bottom", "left"] : ["left", "top", "bottom", "right"];
+          } else {
+            order = dyDir < 0
+              ? ((maxX - (pCx + pHw) >= (pCx - pHw) - minX) ? ["right", "left", "top", "bottom"] : ["left", "right", "top", "bottom"])
+              : ((maxX - (pCx + pHw) >= (pCx - pHw) - minX) ? ["right", "left", "bottom", "top"] : ["left", "right", "bottom", "top"]);
+          }
+        }
+
+        function makeCandidate(side, nudge) {
+          var sx, sy, x1, y1, x2, y2, fits = true;
+          if (side === "right") {
+            sx = pCx + pHw + gapPx;
+            if (sx + sw > maxX) fits = false;
+            sx = Math.min(maxX - sw, Math.max(minX, sx));
+            sy = Math.max(minY, Math.min(maxY - sh, pCy - sh / 2 + nudge));
+            x1 = pCx + pHw; y1 = pCy;
+            x2 = sx; y2 = Math.max(sy + 8, Math.min(sy + sh - 8, pCy));
+          } else if (side === "left") {
+            sx = pCx - pHw - gapPx - sw;
+            if (sx < minX) fits = false;
+            sx = Math.max(minX, Math.min(maxX - sw, sx));
+            sy = Math.max(minY, Math.min(maxY - sh, pCy - sh / 2 + nudge));
+            x1 = pCx - pHw; y1 = pCy;
+            x2 = sx + sw; y2 = Math.max(sy + 8, Math.min(sy + sh - 8, pCy));
+          } else if (side === "top") {
+            sx = Math.max(minX, Math.min(maxX - sw, pCx - sw / 2 + nudge));
+            sy = pCy - pHh - gapPx - sh;
+            if (sy < minY) fits = false;
+            sy = Math.max(minY, Math.min(maxY - sh, sy));
+            x1 = pCx; y1 = pCy - pHh;
+            x2 = Math.max(sx + 8, Math.min(sx + sw - 8, pCx)); y2 = sy + sh;
+          } else {
+            sx = Math.max(minX, Math.min(maxX - sw, pCx - sw / 2 + nudge));
+            sy = pCy + pHh + gapPx;
+            if (sy + sh > maxY) fits = false;
+            sy = Math.min(maxY - sh, Math.max(minY, sy));
+            x1 = pCx; y1 = pCy + pHh;
+            x2 = Math.max(sx + 8, Math.min(sx + sw - 8, pCx)); y2 = sy;
+          }
+          var ov = overlapArea(sx, sy, sw, sh, placedRects);
+          var dist = Math.hypot((sx + sw / 2) - pCx, (sy + sh / 2) - pCy);
+          return { side: side, sx: sx, sy: sy, x1: x1, y1: y1, x2: x2, y2: y2, fits: fits, ov: ov, dist: dist };
+        }
+
+        var nudges = [0, -36, 36, -78, 78, -120, 120];
+        var best = null;
+        for (var oi = 0; oi < order.length; oi++) {
+          for (var ni2 = 0; ni2 < nudges.length; ni2++) {
+            var cand = makeCandidate(order[oi], nudges[ni2]);
+            if (cand.fits && cand.ov === 0) {
+              best = cand;
+              break;
+            }
+            if (!best || (cand.ov < best.ov) || (cand.ov === best.ov && cand.fits && !best.fits) || (cand.ov === best.ov && cand.fits === best.fits && cand.dist < best.dist)) {
+              best = cand;
+            }
+          }
+          if (best && best.fits && best.ov === 0) break;
+        }
+
+        stackEl.style.left = best.sx.toFixed(1) + "px";
+        stackEl.style.top = best.sy.toFixed(1) + "px";
+        placedRects.push({
+          left: best.sx,
+          right: best.sx + sw,
+          top: best.sy,
+          bottom: best.sy + sh
+        });
+
+        var connLine = document.createElementNS(svgNS, "line");
+        connLine.setAttribute("class", "b-link-line ref-stack-link");
+        connLine.setAttribute("x1", best.x1.toFixed(1));
+        connLine.setAttribute("y1", best.y1.toFixed(1));
+        connLine.setAttribute("x2", best.x2.toFixed(1));
+        connLine.setAttribute("y2", best.y2.toFixed(1));
+        linksEl.appendChild(connLine);
+      }
+
+      // Post-layout DOM getBoundingClientRect() zero-overlap guarantee (all cluster sizes including count > 9)
+      (function enforceZeroDomOverlap() {
+        var MIN_CLEAR = 12;
+        var allEls = Array.from(canvasEl.querySelectorAll(".b-node"));
+        if (allEls.length < 2) return;
+        var padEdge = 6;
+        var minLeft = (isPhone ? 8 : (col1W + 8));
+        var maxRight = (!isPhone && w >= 780) ? (w - panelReserveW) : (w - padEdge);
+        var minTop = topSafe;
+        var maxBottom = h - 10;
+        function measureDom() {
+          var cr = canvasEl.getBoundingClientRect();
+          return allEls.map(function (el) {
+            var r = el.getBoundingClientRect();
+            return {
+              el: el,
+              isCenter: el.classList.contains("b-center"),
+              cx: (r.left - cr.left) + r.width / 2,
+              cy: (r.top - cr.top) + r.height / 2,
+              hw: r.width / 2,
+              hh: r.height / 2,
+              r: Math.max(r.width, r.height) / 2
+            };
+          });
+        }
+        function countOverlaps(list) {
+          var n = 0;
+          for (var i = 0; i < list.length; i++) {
+            for (var j = i + 1; j < list.length; j++) {
+              var a = list[i], b = list[j];
+              if (Math.hypot(b.cx - a.cx, b.cy - a.cy) < (a.r + b.r + MIN_CLEAR - 0.5)) {
+                n++;
+              }
+            }
+          }
+          return n;
+        }
+        var curBoxes = measureDom();
+        // BUB-006: when isSingleSymRing laid out exact 360/N circles with zero circle-to-circle overlap, never push or shrink them
+        if (symRingSettled || countOverlaps(curBoxes) === 0) return;
+
+        var cNode = curBoxes.find(function (b) { return b.isCenter; });
+        var fx = cNode ? cNode.cx : cx;
+        var fy = cNode ? cNode.cy : cy;
+        var domScale = parseFloat(stageEl.style.getPropertyValue("--b-scale")) || 1;
+        var baseDiameters = allEls.map(function (el) { return Math.max(parseFloat(el.style.width) || el.offsetWidth || 96, parseFloat(el.style.height) || el.offsetHeight || 96); });
+        var initialDomScale = domScale;
+
+        for (var outer = 0; outer < 10; outer++) {
+          curBoxes = measureDom();
+          if (countOverlaps(curBoxes) === 0) break;
+          // Separate overlapping outer bubbles inside Column 2 using true circle-to-circle radial push while keeping centre hub fixed at (fx, fy)
+          for (var iter = 0; iter < 55; iter++) {
+            var moved = false;
+            for (var i = 0; i < curBoxes.length; i++) {
+              for (var j = i + 1; j < curBoxes.length; j++) {
+                var a = curBoxes[i], b = curBoxes[j];
+                var dx = b.cx - a.cx;
+                var dy = b.cy - a.cy;
+                var dist = Math.hypot(dx, dy);
+                var need = a.r + b.r + MIN_CLEAR;
+                if (dist < need) {
+                  moved = true;
+                  var pen = (need - dist) + 1.5;
+                  var ux, uy;
+                  if (dist < 0.01) {
+                    var ang = (i * 1.7 + j * 2.3);
+                    ux = Math.cos(ang);
+                    uy = Math.sin(ang);
+                  } else {
+                    ux = dx / dist;
+                    uy = dy / dist;
+                  }
+                  var pushX = ux * pen;
+                  var pushY = uy * pen;
+                  if (a.isCenter) {
+                    b.cx += pushX;
+                    b.cy += pushY;
+                  } else if (b.isCenter) {
+                    a.cx -= pushX;
+                    a.cy -= pushY;
+                  } else {
+                    a.cx -= pushX * 0.5;
+                    a.cy -= pushY * 0.5;
+                    b.cx += pushX * 0.5;
+                    b.cy += pushY * 0.5;
+                  }
+                }
+              }
+            }
+            for (var k = 0; k < curBoxes.length; k++) {
+              var bk = curBoxes[k];
+              if (bk.isCenter) {
+                bk.cx = fx;
+                bk.cy = fy;
+              } else {
+                bk.cx = Math.max(minLeft + bk.hw, Math.min(maxRight - bk.hw, bk.cx));
+                bk.cy = Math.max(minTop + bk.hh, Math.min(maxBottom - bk.hh, bk.cy));
+              }
+            }
+            if (!moved) break;
+          }
+          for (var u = 0; u < curBoxes.length; u++) {
+            curBoxes[u].el.style.left = curBoxes[u].cx.toFixed(1) + "px";
+            curBoxes[u].el.style.top = curBoxes[u].cy.toFixed(1) + "px";
+          }
+          if (countOverlaps(measureDom()) === 0) break;
+          // Gently scale down bubbles if Column 2 space is tight, then retry separation
+          domScale = Math.max(0.36, domScale * 0.88);
+          stageEl.style.setProperty("--b-scale", domScale.toFixed(3));
+          var ratio = domScale / initialDomScale;
+          // BUB-006: scale circle diameters uniformly while preserving true circles (width === height)
+          var maxOuterScaled = 0;
+          for (var s = 0; s < allEls.length; s++) {
+            var baseD = baseDiameters[s] || 96;
+            var scaledD = Math.max(72, Math.round(baseD * ratio));
+            if (allEls[s].classList.contains("b-center")) {
+              allEls[s].style.width = scaledD + "px";
+              allEls[s].style.height = scaledD + "px";
+              allEls[s].style.minHeight = scaledD + "px";
+            } else if (scaledD > maxOuterScaled) {
+              maxOuterScaled = scaledD;
+            }
+          }
+          if (maxOuterScaled > 0) {
+            for (var s2 = 0; s2 < allEls.length; s2++) {
+              if (!allEls[s2].classList.contains("b-center")) {
+                allEls[s2].style.width = maxOuterScaled + "px";
+                allEls[s2].style.height = maxOuterScaled + "px";
+                allEls[s2].style.minHeight = maxOuterScaled + "px";
+              }
+            }
+          }
+        }
+        // Resync connector spokes to final settled bubble centres
+        var finalBoxes = measureDom();
+        var fCenter = finalBoxes.find(function (b) { return b.isCenter; });
+        var fKids = finalBoxes.filter(function (b) { return !b.isCenter; });
+        var spokeSel2 = (showingRefs || showingOt) ? "line.b-link-line:not(.ref-stack-link)" : "line.b-link-line:not(.ref-link):not(.ref-stack-link)";
+        var allSpokes2 = linksEl.querySelectorAll(spokeSel2);
+        if (fCenter) {
+          for (var ls2 = 0; ls2 < Math.min(allSpokes2.length, fKids.length); ls2++) {
+            allSpokes2[ls2].setAttribute("x1", fCenter.cx.toFixed(1));
+            allSpokes2[ls2].setAttribute("y1", fCenter.cy.toFixed(1));
+            allSpokes2[ls2].setAttribute("x2", fKids[ls2].cx.toFixed(1));
+            allSpokes2[ls2].setAttribute("y2", fKids[ls2].cy.toFixed(1));
+          }
+        }
+      })();
+
+      var placedRects = measureAllBubbleRects();
+      if (!IS_SCRIPTURE_BUBBLES) {
+        if (showingRefs && focusedNode && focusedNode.refs && focusedNode.refs.length > 0) {
+          var centerElForRefs = canvasEl.querySelector(".b-node.b-center");
+          renderRefStackFor(centerElForRefs, focusedNode.refs, false, placedRects, false);
+        } else if (!showingRefs && !showingOt && !showingSingleRef && !showingSingleOt && focusedNode) {
+          var compactRefs = visibleRefTopics >= 2;
+          for (var bpi = 0; bpi < orbitItems.length; bpi++) {
+            if (orbitItems[bpi] && orbitItems[bpi].refs && orbitItems[bpi].refs.length > 0) {
+              var bParentEl = canvasEl.querySelector('.b-node.b-child[data-orbit-idx="' + bpi + '"]');
+              renderRefStackFor(bParentEl, orbitItems[bpi].refs, true, placedRects, compactRefs);
+            }
+          }
+          if (focusedNode.refs && focusedNode.refs.length > 0) {
+            var centerElAlways = canvasEl.querySelector(".b-node.b-center");
+            renderRefStackFor(centerElAlways, focusedNode.refs, false, placedRects, compactRefs);
+          }
+        }
+      }
+
+      if (!selectedDescNodeId && orbitMode === "topics" && orbitItems && orbitItems.length > 0 && orbitItems[0]) {
+        openDescPanel(orbitItems[0]);
+      } else {
+        syncSelectedHighlight();
       }
       if (hintEl) {
-        if (showingRefs) {
-          hintEl.textContent = "Tap any Bible ref bubble to read & listen • Tap 📜 OT quote to fan out OT context";
-        } else if (count > 0) {
-          hintEl.textContent = "Tap any oval to read & listen • Tap 📖 refs on a bubble to fan out Bible ref bubbles";
-        } else {
-          hintEl.textContent = "Tap the oval to read & listen, or use Higher Levels to step back";
-        }
+        hintEl.textContent = "";
+      }
+    }
+    if (pendingRenameId) {
+      var rid = pendingRenameId;
+      pendingRenameId = null;
+      var newEl = canvasEl.querySelector('[data-speech-key="topic:' + rid + '"]');
+      if (newEl && nodeById[rid]) {
+        setTimeout(function () { startInlineRename(nodeById[rid], newEl); }, 40);
       }
     }
   }
@@ -1085,8 +4087,11 @@
     var next = nodeById[String(id)];
     if (!next) return;
     closeSpeechBubble();
+    closeDescPanel();
     focusedNode = next;
     focusedRefIdx = -1;
+    besideRefsNodeId = null;
+    focusedOtIdx = -1;
     if (requestedMode === "refs" && next.refs.length > 0) {
       orbitMode = "refs";
     } else if (requestedMode === "topics" && next.children.length > 0) {
@@ -1109,6 +4114,7 @@
     closeSpeechBubble();
     focusedNode = next;
     focusedRefIdx = refIdx;
+    focusedOtIdx = -1;
     orbitMode = "ot";
     renderNav();
     renderModeBar();
@@ -1116,9 +4122,44 @@
     notifyParentL2(focusedNode);
   }
 
+  function focusSingleRef(topicId, refIdx) {
+    var next = nodeById[String(topicId)];
+    if (!next || !next.refs[refIdx]) return;
+    closeSpeechBubble();
+    focusedNode = next;
+    focusedRefIdx = refIdx;
+    focusedOtIdx = -1;
+    orbitMode = "ref";
+    renderNav();
+    renderModeBar();
+    renderStage();
+    notifyParentL2(focusedNode);
+    var anchor = canvasEl.querySelector('[data-speech-key="ref:' + refIdx + '"]');
+    if (anchor) openRefSpeechBubble(next.refs[refIdx], refIdx, anchor);
+  }
+
+  function focusSingleOt(topicId, refIdx, otIdx) {
+    var next = nodeById[String(topicId)];
+    if (!next || !next.refs[refIdx]) return;
+    var ots = getOtQuotes(next.refs[refIdx]);
+    if (!ots[otIdx]) return;
+    closeSpeechBubble();
+    focusedNode = next;
+    focusedRefIdx = refIdx;
+    focusedOtIdx = otIdx;
+    orbitMode = "ot-single";
+    renderNav();
+    renderModeBar();
+    renderStage();
+    notifyParentL2(focusedNode);
+    var anchor = canvasEl.querySelector('[data-speech-key="ot:' + otIdx + '"]');
+    if (anchor) openOtSpeechBubble(ots[otIdx], otIdx, next.refs[refIdx], anchor);
+  }
+
   function loadAll() {
     syncFontFromParent();
     var wantId = qparam("id");
+    isTopicsHomeMode = (qparam("home") === "1" || !wantId);
     var isAdminEnv = /^\/admin(\/|$)/.test(location.pathname);
     var envQ = isAdminEnv ? "&env=admin" : "";
     var t = Date.now();
@@ -1128,7 +4169,12 @@
       fetch("/dotl/topic-refs?t=" + t + envQ, { cache: "no-store" }).then(function (r) { return r.json(); })
     ])
       .then(function (res) {
-        rootNode = buildTree(res[0], res[1], wantId);
+        rawTopicsList = Array.isArray(res[0]) ? res[0] : [];
+        rawRefsList = Array.isArray(res[1]) ? res[1] : [];
+
+        rootNode = isTopicsHomeMode
+          ? buildHomeTree(rawTopicsList, rawRefsList)
+          : buildTree(rawTopicsList, rawRefsList, wantId);
         if (!rootNode) {
           canvasEl.innerHTML = '<div style="padding:24px;color:#5a6a72;">No topics found for this narrative.</div>';
           return;
@@ -1145,6 +4191,11 @@
 
   /* ---------- Event Wiring ---------- */
   navEl.addEventListener("click", function (ev) {
+    var backOtBtn = ev.target && ev.target.closest && ev.target.closest("[data-back-ot]");
+    if (backOtBtn && focusedNode && focusedRefIdx >= 0) {
+      focusOtQuotes(focusedNode.id, focusedRefIdx);
+      return;
+    }
     var backBtn = ev.target && ev.target.closest && ev.target.closest("[data-back-refs]");
     if (backBtn && focusedNode) {
       focusTopic(focusedNode.id, "refs");
@@ -1167,24 +4218,33 @@
     }
   });
 
+  stageEl.addEventListener("click", function (ev) {
+    if (Date.now() - lastDragEndedAt < 250) return;
+    if (canvasEl.querySelector(".b-rename-input")) return;
+    if (isEditingCol1Desc) return;
+    if (ev.target && ev.target.closest && ev.target.closest(".b-node, .b-ref-stack, .b-desc-panel, .b-col1-desc, .b-nav, .b-toolbar, .b-speech, .b-vpop, button, a, input, textarea, select")) return;
+    if (versePopEl && !versePopEl.hidden) { closeScripturePopup(); return; }
+    if (rhmEl && !rhmEl.hidden) { closeBubbleMenu(); return; }
+    if (speechEl && !speechEl.hidden) { closeSpeechBubble(); return; }
+    if (descPanelEl && !descPanelEl.hidden) { closeDescPanel(); return; }
+    if (besideRefsNodeId) { besideRefsNodeId = null; renderStage(); return; }
+    if (orbitMode === "refs" && focusedNode && focusedNode.children && focusedNode.children.length > 0) { focusTopic(focusedNode.id, "topics"); return; }
+    if (!focusedNode) return;
+    if (orbitMode === "ot-single" || orbitMode === "ot") {
+      focusTopic(focusedNode.id, "refs");
+      return;
+    }
+    if (orbitMode === "ref" || orbitMode === "refs") {
+      focusTopic(focusedNode.id, "topics");
+      return;
+    }
+    if (focusedNode.parent) {
+      focusTopic(focusedNode.parent.id, "topics");
+    }
+  });
+
   speechXEl.addEventListener("click", closeSpeechBubble);
   scrimEl.addEventListener("click", closeSpeechBubble);
-
-  speakBtnEl.addEventListener("click", function () {
-    if (isSpeaking) {
-      stopSpeaking();
-    } else if (currentSpeakText) {
-      speakText(currentSpeakText);
-    }
-  });
-
-  voiceSelEl.addEventListener("change", function () {
-    selectedVoiceURI = voiceSelEl.value || "";
-    try { localStorage.setItem(VOICE_PREF_KEY, selectedVoiceURI); } catch (e) {}
-    if (isSpeaking && currentSpeakText) {
-      speakText(currentSpeakText);
-    }
-  });
 
   vpopXEl.addEventListener("click", closeScripturePopup);
   vpopCloseEl.addEventListener("click", closeScripturePopup);
@@ -1206,9 +4266,6 @@
     }
   });
 
-  window.addEventListener("beforeunload", stopSpeaking);
-  window.addEventListener("pagehide", stopSpeaking);
-
   window.addEventListener("message", function (ev) {
     if (ev && ev.data && ev.data.type === "ew-font" && ev.data.value) {
       document.documentElement.style.setProperty("--ew-font", String(ev.data.value));
@@ -1219,6 +4276,7 @@
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      if (isEditingCol1Desc) return;
       renderStage();
       if (openSpeechKey) {
         var anchor = canvasEl.querySelector('[data-speech-key="' + openSpeechKey + '"]');
@@ -1226,14 +4284,6 @@
       }
     }, 90);
   });
-
-  if ("speechSynthesis" in window) {
-    populateVoices();
-    try { window.speechSynthesis.onvoiceschanged = populateVoices; } catch (e) {}
-  } else {
-    speakBtnEl.hidden = true;
-    voiceSelEl.hidden = true;
-  }
 
   loadAll();
 })();

@@ -1,0 +1,3200 @@
+[
+  {
+    "topic_id": 183,
+    "ref": "Rev 1:7",
+    "from": 7,
+    "to": 7,
+    "description": "He is coming with clouds."
+  },
+  {
+    "topic_id": 184,
+    "ref": "Mat 24:30",
+    "from": 30,
+    "to": 30,
+    "description": "The Son of Man coming on the clouds of heaven."
+  },
+  {
+    "topic_id": 189,
+    "ref": "Mrk 1:14-15",
+    "from": 14,
+    "to": 15
+  },
+  {
+    "topic_id": 189,
+    "ref": "Luk 3:7-14",
+    "from": 7,
+    "to": 14
+  },
+  {
+    "topic_id": 189,
+    "ref": "Act 2:36-42",
+    "from": 36,
+    "to": 42
+  },
+  {
+    "topic_id": 189,
+    "ref": "2Co 7:9-11",
+    "from": 9,
+    "to": 11
+  },
+  {
+    "topic_id": 190,
+    "ref": "Rom 12:2",
+    "from": 2,
+    "to": 2
+  },
+  {
+    "topic_id": 198,
+    "ref": "2Co 7:10",
+    "from": 10,
+    "to": 10
+  },
+  {
+    "topic_id": 201,
+    "ref": "Rom 12:2",
+    "from": 2,
+    "to": 2
+  },
+  {
+    "topic_id": 205,
+    "ref": "1Jn 1:9",
+    "from": 9,
+    "to": 9
+  },
+  {
+    "topic_id": 206,
+    "ref": "1Jn 1:9",
+    "from": 9,
+    "to": 9
+  },
+  {
+    "topic_id": 211,
+    "ref": "Luk 3:8",
+    "from": 8,
+    "to": 8
+  },
+  {
+    "topic_id": 211,
+    "ref": "Act 26:20",
+    "from": 20,
+    "to": 20
+  },
+  {
+    "topic_id": 212,
+    "ref": "Luk 3:8",
+    "from": 8,
+    "to": 8
+  },
+  {
+    "topic_id": 213,
+    "ref": "Luk 19:8-9",
+    "from": 8,
+    "to": 9
+  },
+  {
+    "topic_id": 215,
+    "ref": "Luk 12:4-5",
+    "from": 4,
+    "to": 5
+  },
+  {
+    "topic_id": 216,
+    "ref": "Luk 12:4-5",
+    "from": 4,
+    "to": 5
+  },
+  {
+    "topic_id": 220,
+    "ref": "1Co 15:1-4",
+    "from": 1,
+    "to": 4
+  },
+  {
+    "topic_id": 220,
+    "ref": "Jhn 6:28-29",
+    "from": 28,
+    "to": 29
+  },
+  {
+    "topic_id": 220,
+    "ref": "Jhn 14:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 220,
+    "ref": "Jhn 14:15",
+    "from": 15,
+    "to": 15
+  },
+  {
+    "topic_id": 220,
+    "ref": "Rom 10:9-13",
+    "from": 9,
+    "to": 13
+  },
+  {
+    "topic_id": 220,
+    "ref": "Jas 2:14-26",
+    "from": 14,
+    "to": 26
+  },
+  {
+    "topic_id": 220,
+    "ref": "Gal 2:20",
+    "from": 20,
+    "to": 20
+  },
+  {
+    "topic_id": 220,
+    "ref": "2Ti 4:7",
+    "from": 7,
+    "to": 7
+  },
+  {
+    "topic_id": 220,
+    "ref": "Heb 11:1-40",
+    "from": 1,
+    "to": 40
+  },
+  {
+    "topic_id": 221,
+    "ref": "1Co 15:1-4",
+    "from": 1,
+    "to": 4
+  },
+  {
+    "topic_id": 225,
+    "ref": "Jhn 6:28-29",
+    "from": 28,
+    "to": 29
+  },
+  {
+    "topic_id": 225,
+    "ref": "Jhn 14:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 225,
+    "ref": "Jhn 14:15",
+    "from": 15,
+    "to": 15
+  },
+  {
+    "topic_id": 226,
+    "ref": "Jhn 14:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 226,
+    "ref": "Jhn 14:15",
+    "from": 15,
+    "to": 15
+  },
+  {
+    "topic_id": 228,
+    "ref": "Rom 10:9-13",
+    "from": 9,
+    "to": 13
+  },
+  {
+    "topic_id": 230,
+    "ref": "Rom 10:9-10",
+    "from": 9,
+    "to": 10
+  },
+  {
+    "topic_id": 231,
+    "ref": "Jas 2:14-26",
+    "from": 14,
+    "to": 26
+  },
+  {
+    "topic_id": 233,
+    "ref": "Jas 2:17",
+    "from": 17,
+    "to": 17
+  },
+  {
+    "topic_id": 234,
+    "ref": "Gal 2:20",
+    "from": 20,
+    "to": 20
+  },
+  {
+    "topic_id": 234,
+    "ref": "2Ti 4:7",
+    "from": 7,
+    "to": 7
+  },
+  {
+    "topic_id": 234,
+    "ref": "Heb 11:1-40",
+    "from": 1,
+    "to": 40
+  },
+  {
+    "topic_id": 237,
+    "ref": "Mat 28:19",
+    "from": 19,
+    "to": 19
+  },
+  {
+    "topic_id": 237,
+    "ref": "Mrk 16:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 237,
+    "ref": "Act 2:38",
+    "from": 38,
+    "to": 38
+  },
+  {
+    "topic_id": 237,
+    "ref": "Act 22:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 237,
+    "ref": "1Pe 3:21",
+    "from": 21,
+    "to": 21
+  },
+  {
+    "topic_id": 237,
+    "ref": "Rom 6:3-4",
+    "from": 3,
+    "to": 4
+  },
+  {
+    "topic_id": 237,
+    "ref": "Col 2:12",
+    "from": 12,
+    "to": 12
+  },
+  {
+    "topic_id": 238,
+    "ref": "Mat 28:19",
+    "from": 19,
+    "to": 19
+  },
+  {
+    "topic_id": 239,
+    "ref": "1Pe 3:20-21",
+    "from": 20,
+    "to": 21
+  },
+  {
+    "topic_id": 239,
+    "ref": "Col 2:12",
+    "from": 12,
+    "to": 12
+  },
+  {
+    "topic_id": 239,
+    "ref": "Rom 6:3-4",
+    "from": 3,
+    "to": 4
+  },
+  {
+    "topic_id": 240,
+    "ref": "Act 22:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 240,
+    "ref": "1Pe 3:21",
+    "from": 21,
+    "to": 21
+  },
+  {
+    "topic_id": 241,
+    "ref": "Rom 6:3-4",
+    "from": 3,
+    "to": 4
+  },
+  {
+    "topic_id": 241,
+    "ref": "Col 2:12",
+    "from": 12,
+    "to": 12
+  },
+  {
+    "topic_id": 242,
+    "ref": "Rom 6:4",
+    "from": 4,
+    "to": 4
+  },
+  {
+    "topic_id": 243,
+    "ref": "Mrk 16:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 243,
+    "ref": "Jhn 3:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 243,
+    "ref": "Act 2:38",
+    "from": 38,
+    "to": 38
+  },
+  {
+    "topic_id": 244,
+    "ref": "Act 2:38",
+    "from": 38,
+    "to": 38
+  },
+  {
+    "topic_id": 245,
+    "ref": "1Pe 3:21",
+    "from": 21,
+    "to": 21
+  },
+  {
+    "topic_id": 245,
+    "ref": "Mrk 16:16",
+    "from": 16,
+    "to": 16
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 2:37-42",
+    "from": 37,
+    "to": 42
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 8:12",
+    "from": 12,
+    "to": 12
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 8:36-38",
+    "from": 36,
+    "to": 38
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 10:47-48",
+    "from": 47,
+    "to": 48
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 16:13-15",
+    "from": 13,
+    "to": 15
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 16:32-34",
+    "from": 32,
+    "to": 34
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 18:8",
+    "from": 8,
+    "to": 8
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 19:4-5",
+    "from": 4,
+    "to": 5
+  },
+  {
+    "topic_id": 247,
+    "ref": "Act 22:12-16",
+    "from": 12,
+    "to": 16
+  },
+  {
+    "topic_id": 248,
+    "ref": "Act 2:38",
+    "from": 38,
+    "to": 38
+  },
+  {
+    "topic_id": 248,
+    "ref": "Act 8:14-17",
+    "from": 14,
+    "to": 17
+  },
+  {
+    "topic_id": 248,
+    "ref": "Act 19:1-6",
+    "from": 1,
+    "to": 6
+  },
+  {
+    "topic_id": 248,
+    "ref": "Jhn 3:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 248,
+    "ref": "Jhn 14:15-17",
+    "from": 15,
+    "to": 17
+  },
+  {
+    "topic_id": 248,
+    "ref": "Luk 11:13",
+    "from": 13,
+    "to": 13
+  },
+  {
+    "topic_id": 248,
+    "ref": "Gal 3:2",
+    "from": 2,
+    "to": 2
+  },
+  {
+    "topic_id": 249,
+    "ref": "Act 8:14-17",
+    "from": 14,
+    "to": 17
+  },
+  {
+    "topic_id": 249,
+    "ref": "Act 19:1-6",
+    "from": 1,
+    "to": 6
+  },
+  {
+    "topic_id": 250,
+    "ref": "Act 8:17",
+    "from": 17,
+    "to": 17
+  },
+  {
+    "topic_id": 250,
+    "ref": "Act 19:6",
+    "from": 6,
+    "to": 6
+  },
+  {
+    "topic_id": 251,
+    "ref": "Act 19:6",
+    "from": 6,
+    "to": 6
+  },
+  {
+    "topic_id": 252,
+    "ref": "Jhn 3:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 252,
+    "ref": "Luk 11:13",
+    "from": 13,
+    "to": 13
+  },
+  {
+    "topic_id": 253,
+    "ref": "Luk 11:13",
+    "from": 13,
+    "to": 13
+  },
+  {
+    "topic_id": 255,
+    "ref": "Jhn 3:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 258,
+    "ref": "Gal 3:2",
+    "from": 2,
+    "to": 2
+  },
+  {
+    "topic_id": 650,
+    "ref": "Deu 32:8-9",
+    "from": 8,
+    "to": 9
+  },
+  {
+    "topic_id": 651,
+    "ref": "Psa 82:1-8",
+    "from": 1,
+    "to": 8
+  },
+  {
+    "topic_id": 652,
+    "ref": "1Ki 22:19-23",
+    "from": 19,
+    "to": 23
+  },
+  {
+    "topic_id": 652,
+    "ref": "Job 1:6-12",
+    "from": 6,
+    "to": 12
+  },
+  {
+    "topic_id": 652,
+    "ref": "Job 2:1-6",
+    "from": 1,
+    "to": 6
+  },
+  {
+    "topic_id": 653,
+    "ref": "Psa 89:5-7",
+    "from": 5,
+    "to": 7,
+    "description": "<div><b><u>Psa 89:5-7\n</u></b>\n<b>Heavens</b>— the heavenly realm itself, the location of the assembly.\n\n<b>Assembly of the saints</b> (qahal qedoshim) — the gathered company of holy beings who stand around Yahweh. “Saints” here is not human believers; the parallel in verse 6 with “sons of the mighty” and the setting “in the heavens” mark them as members of the divine council.\n\n<b>Sons of the mighty</b> (bene elim) — the same class of lesser divine beings. Elim is the plural of El (god or mighty one - never mankind); the phrase identifies them as gods / sons of God under Yahweh, not as human rulers.\n\nThe three terms describe one scene: \n1. Yahweh is incomparable among the heavenly beings who form his council. \n2. No member of that assembly is his equal. \n3. The passage places the divine court in the heavens and distinguishes its members from Yahweh himself.<br></div>"
+  },
+  {
+    "topic_id": 653,
+    "ref": "Isa 6:1-3",
+    "from": 1,
+    "to": 3
+  },
+  {
+    "topic_id": 655,
+    "ref": "Psa 82:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 656,
+    "ref": "Job 1:6",
+    "from": 6,
+    "to": 6
+  },
+  {
+    "topic_id": 656,
+    "ref": "Job 2:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 657,
+    "ref": "1Ki 22:19-23",
+    "from": 19,
+    "to": 23
+  },
+  {
+    "topic_id": 658,
+    "ref": "Psa 82:6-7",
+    "from": 6,
+    "to": 7
+  },
+  {
+    "topic_id": 660,
+    "ref": "Isa 6:1-8",
+    "from": 1,
+    "to": 8
+  },
+  {
+    "topic_id": 661,
+    "ref": "Job 1:6-12",
+    "from": 6,
+    "to": 12
+  },
+  {
+    "topic_id": 661,
+    "ref": "Job 2:1-6",
+    "from": 1,
+    "to": 6
+  },
+  {
+    "topic_id": 662,
+    "ref": "1Ki 22:19-23",
+    "from": 19,
+    "to": 23
+  },
+  {
+    "topic_id": 663,
+    "ref": "Psa 82:6-7",
+    "from": 6,
+    "to": 7
+  },
+  {
+    "topic_id": 665,
+    "ref": "Psa 82:1-8",
+    "from": 1,
+    "to": 8,
+    "description": "<div>v7 \"You shall die like men\" implies that they are not men\nv8 \"O God, judge the earth;  For You shall inherit all nations\" refers to when authority over the nations is taken back by the Messiah - the Son of God and given to His regenerated sons of God</div>"
+  },
+  {
+    "topic_id": 666,
+    "ref": "Job 1:6-12",
+    "from": 6,
+    "to": 12
+  },
+  {
+    "topic_id": 666,
+    "ref": "Job 2:1-6",
+    "from": 1,
+    "to": 6
+  },
+  {
+    "topic_id": 667,
+    "ref": "1Ki 22:19-23",
+    "from": 19,
+    "to": 23
+  },
+  {
+    "topic_id": 668,
+    "ref": "Isa 6:1-8",
+    "from": 1,
+    "to": 8
+  },
+  {
+    "topic_id": 669,
+    "ref": "Dan 7:9-10",
+    "from": 9,
+    "to": 10
+  },
+  {
+    "topic_id": 669,
+    "ref": "Dan 7:13-14",
+    "from": 13,
+    "to": 14
+  },
+  {
+    "topic_id": 670,
+    "ref": "Deu 32:8-9",
+    "from": 8,
+    "to": 9
+  },
+  {
+    "topic_id": 671,
+    "ref": "Zec 3:1-5",
+    "from": 1,
+    "to": 5
+  },
+  {
+    "topic_id": 847,
+    "ref": "1Pe 5:8",
+    "from": 8,
+    "to": 8
+  },
+  {
+    "topic_id": 676,
+    "ref": "Gen 31:30",
+    "from": 30,
+    "to": 30,
+    "description": "<div>Laban's gods / idols</div><!--ewg:\n30:(gods | my elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 676,
+    "ref": "Gen 35:2, 4",
+    "from": 2,
+    "to": 2,
+    "description": "<div>Foreign gods are synonymous with idols</div>"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 12:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 15:11",
+    "from": 11,
+    "to": 11,
+    "description": "<!--ewg:\n11:(gods | among elim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 18:11",
+    "from": 11,
+    "to": 11,
+    "description": "gods behaved proudly<!--ewg:\n11:(gods | the elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 20:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 20:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(gods | elohim of / theos) (gods | and elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 22:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(god | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 23:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 23:24",
+    "from": 24,
+    "to": 24,
+    "description": "<!--ewg:\n24:(gods | to their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 23:32",
+    "from": 32,
+    "to": 32,
+    "description": "<!--ewg:\n32:(gods | and to their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 23:33",
+    "from": 33,
+    "to": 33,
+    "description": "<!--ewg:\n33:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 32:1",
+    "from": 1,
+    "to": 1,
+    "description": "<!--ewg:\n1:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 32:4",
+    "from": 4,
+    "to": 4,
+    "description": "<!--ewg:\n4:(god | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 32:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(god | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 32:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 32:31",
+    "from": 31,
+    "to": 31,
+    "description": "<!--ewg:\n31:(god | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 677,
+    "ref": "Exo 34:11-17",
+    "from": 11,
+    "to": 17,
+    "description": "<!--ewg:\n15:(gods | their elohim / theos) (gods | to their elohim / theos)\n16:(gods | their elohim / theos) (gods | their elohim / theos)\n17:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 678,
+    "ref": "Lev 19:4",
+    "from": 4,
+    "to": 4,
+    "description": "<!--ewg:\n4:(gods | and elohim of / theos) (God | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 679,
+    "ref": "Num 25:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(gods | their elohim / eidōlon) (gods | to their elohim / eidōlon)\n-->"
+  },
+  {
+    "topic_id": 679,
+    "ref": "Num 33:4",
+    "from": 4,
+    "to": 4,
+    "description": "<!--ewg:\n4:(gods | and in their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 4:28",
+    "from": 28,
+    "to": 28,
+    "description": "<!--ewg:\n28:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 6:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(gods | elohim / theos) (gods | from elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 7:4",
+    "from": 4,
+    "to": 4,
+    "description": "<!--ewg:\n4:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 7:16",
+    "from": 16,
+    "to": 16,
+    "description": "<!--ewg:\n16:(God | your elohim / theos) (gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 7:25",
+    "from": 25,
+    "to": 25,
+    "description": "<!--ewg:\n25:(gods | their elohim / theos) (God | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 8:19",
+    "from": 19,
+    "to": 19,
+    "description": "<!--ewg:\n19:(God | your elohim / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 11:16",
+    "from": 16,
+    "to": 16,
+    "description": "<!--ewg:\n16:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 11:28",
+    "from": 28,
+    "to": 28,
+    "description": "<!--ewg:\n28:(God | your elohim / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 12:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 12:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 12:30",
+    "from": 30,
+    "to": 30,
+    "description": "<!--ewg:\n30:(gods | to their elohim / theos) (gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 12:31",
+    "from": 31,
+    "to": 31,
+    "description": "<!--ewg:\n31:(God | your elohim / theos) (gods | to their elohim / theos) (gods | to their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 13:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 13:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 13:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 17:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 18:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 20:18",
+    "from": 18,
+    "to": 18,
+    "description": "<!--ewg:\n18:(gods | to their elohim / theos) (God | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 28:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 28:36",
+    "from": 36,
+    "to": 36,
+    "description": "<!--ewg:\n36:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 28:64",
+    "from": 64,
+    "to": 64,
+    "description": "<!--ewg:\n64:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 29:18",
+    "from": 18,
+    "to": 18,
+    "description": "<!--ewg:\n18:(God | our elohim / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 29:26",
+    "from": 26,
+    "to": 26,
+    "description": "<!--ewg:\n26:(gods | elohim / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 30:17",
+    "from": 17,
+    "to": 17,
+    "description": "<!--ewg:\n17:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 31:16",
+    "from": 16,
+    "to": 16,
+    "description": "<!--ewg:\n16:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 31:18",
+    "from": 18,
+    "to": 18,
+    "description": "<!--ewg:\n18:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 31:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 32:17",
+    "from": 17,
+    "to": 17,
+    "description": "<!--ewg:\n17:(God | eloah / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 680,
+    "ref": "Deu 32:37",
+    "from": 37,
+    "to": 37,
+    "description": "<!--ewg:\n37:(gods | his elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 681,
+    "ref": "Jos 23:7",
+    "from": 7,
+    "to": 7,
+    "description": "<!--ewg:\n7:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 681,
+    "ref": "Jos 23:16",
+    "from": 16,
+    "to": 16,
+    "description": "<!--ewg:\n16:(God | your elohim / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 681,
+    "ref": "Jos 24:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(God | elohim of / theos) (gods | elohim / —)\n-->"
+  },
+  {
+    "topic_id": 681,
+    "ref": "Jos 24:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 681,
+    "ref": "Jos 24:15",
+    "from": 15,
+    "to": 15,
+    "description": "<!--ewg:\n15:(gods | elohim / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 681,
+    "ref": "Jos 24:16",
+    "from": 16,
+    "to": 16,
+    "description": "<!--ewg:\n16:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 681,
+    "ref": "Jos 24:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 681,
+    "ref": "Jos 24:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(gods | elohim of / theos) (God | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 2:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(gods | and their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 2:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(God | elohim of / theos) (gods | elohim / theos) (gods | from elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 2:17",
+    "from": 17,
+    "to": 17,
+    "description": "<!--ewg:\n17:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 2:19",
+    "from": 19,
+    "to": 19,
+    "description": "<!--ewg:\n19:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 3:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 6:10",
+    "from": 10,
+    "to": 10,
+    "description": "<!--ewg:\n10:(God | your elohim / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 8:33",
+    "from": 33,
+    "to": 33,
+    "description": "<!--ewg:\n33:(god | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 10:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(gods | elohim of / theos) (gods | elohim of / theos) (gods | elohim of / theos) (gods | elohim of / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 10:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 10:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(gods | the elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 16:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(god | their elohim / theos) (god | our elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 16:24",
+    "from": 24,
+    "to": 24,
+    "description": "<!--ewg:\n24:(god | their elohim / theos) (god | our elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 682,
+    "ref": "Jdg 18:24",
+    "from": 24,
+    "to": 24,
+    "description": "<!--ewg:\n24:(gods | my elohim / glypton)\n-->"
+  },
+  {
+    "topic_id": 683,
+    "ref": "1Sa 5:7",
+    "from": 7,
+    "to": 7,
+    "description": "<!--ewg:\n7:(God | elohim of / theos) (god | our elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 683,
+    "ref": "1Sa 6:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(God | to elohim of / kyrios) (gods | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 683,
+    "ref": "1Sa 7:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 683,
+    "ref": "1Sa 8:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 683,
+    "ref": "1Sa 26:19",
+    "from": 19,
+    "to": 19,
+    "description": "<!--ewg:\n19:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 684,
+    "ref": "2Sa 7:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(God | elohim / theos) (gods | and his elohim / skēnōma)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 9:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 9:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(God | their elohim / theos) (gods | in elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 11:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(gods | their elohim / eidōlon)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 11:4",
+    "from": 4,
+    "to": 4,
+    "description": "<!--ewg:\n4:(gods | elohim / theos) (God | his elohim / —)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 11:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(goddess | elohim of / bdelygma)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 11:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(gods | to their elohim / eidōlon)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 11:10",
+    "from": 10,
+    "to": 10,
+    "description": "<!--ewg:\n10:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 11:33",
+    "from": 33,
+    "to": 33,
+    "description": "<!--ewg:\n33:(goddess | elohim of / bdelygma) (god | elohim of / eidōlon) (god | elohim of / —)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 12:28",
+    "from": 28,
+    "to": 28,
+    "description": "<!--ewg:\n28:(gods | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 14:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(gods | elohim / —)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 18:25",
+    "from": 25,
+    "to": 25,
+    "description": "<!--ewg:\n25:(god | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 18:27",
+    "from": 27,
+    "to": 27,
+    "description": "<!--ewg:\n27:(god | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 20:10",
+    "from": 10,
+    "to": 10,
+    "description": "<!--ewg:\n10:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 685,
+    "ref": "1Ki 20:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(gods | elohim of / theos) (gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 1:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(god | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 1:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(God | elohim / theos) (god | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(God | elohim / theos) (god | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 1:16",
+    "from": 16,
+    "to": 16,
+    "description": "<!--ewg:\n16:(god | elohim of / theos) (God | elohim / —)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 5:17",
+    "from": 17,
+    "to": 17,
+    "description": "<!--ewg:\n17:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 17:7",
+    "from": 7,
+    "to": 7,
+    "description": "<!--ewg:\n7:(God | their elohim / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 17:29",
+    "from": 29,
+    "to": 29,
+    "description": "<!--ewg:\n29:(gods | his elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 17:31",
+    "from": 31,
+    "to": 31,
+    "description": "<!--ewg:\n31:(gods | eloah / —)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 17:33",
+    "from": 33,
+    "to": 33,
+    "description": "<!--ewg:\n33:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 17:35",
+    "from": 35,
+    "to": 35,
+    "description": "<!--ewg:\n35:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 17:37",
+    "from": 37,
+    "to": 37,
+    "description": "<!--ewg:\n37:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 17:38",
+    "from": 38,
+    "to": 38,
+    "description": "<!--ewg:\n38:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 18:34",
+    "from": 34,
+    "to": 34,
+    "description": "<!--ewg:\n34:(gods | elohim of / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 18:35",
+    "from": 35,
+    "to": 35,
+    "description": "<!--ewg:\n35:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 19:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 19:18",
+    "from": 18,
+    "to": 18,
+    "description": "<!--ewg:\n18:(gods | their elohim / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 686,
+    "ref": "2Ki 22:17",
+    "from": 17,
+    "to": 17,
+    "description": "<!--ewg:\n17:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 687,
+    "ref": "1Ch 5:25",
+    "from": 25,
+    "to": 25,
+    "description": "<!--ewg:\n25:(God | in elohim of / theos) (gods | elohim of / theos) (God | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 687,
+    "ref": "1Ch 10:10",
+    "from": 10,
+    "to": 10,
+    "description": "<!--ewg:\n10:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 687,
+    "ref": "1Ch 14:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 687,
+    "ref": "1Ch 16:26",
+    "from": 26,
+    "to": 26,
+    "description": "<!--ewg:\n26:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 7:19",
+    "from": 19,
+    "to": 19,
+    "description": "<!--ewg:\n19:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 7:22",
+    "from": 22,
+    "to": 22,
+    "description": "<!--ewg:\n22:(God | elohim of / theos) (gods | in elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 13:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 13:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 25:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(gods | elohim of / theos) (gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 25:15",
+    "from": 15,
+    "to": 15,
+    "description": "<!--ewg:\n15:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 25:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(God | from the elohim / kyrios) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 28:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(gods | to elohim of / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 28:25",
+    "from": 25,
+    "to": 25,
+    "description": "<!--ewg:\n25:(gods | to elohim / theos) (God | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 32:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 32:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(gods | elohim of / theos) (God | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 32:17",
+    "from": 17,
+    "to": 17,
+    "description": "<!--ewg:\n17:(God | elohim of / theos) (gods | like elohim of / theos) (God | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 32:19",
+    "from": 19,
+    "to": 19,
+    "description": "<!--ewg:\n19:(God | elohim of / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 32:21",
+    "from": 21,
+    "to": 21,
+    "description": "<!--ewg:\n21:(god | his elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 33:15",
+    "from": 15,
+    "to": 15,
+    "description": "<!--ewg:\n15:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 688,
+    "ref": "2Ch 34:25",
+    "from": 25,
+    "to": 25,
+    "description": "<!--ewg:\n25:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 689,
+    "ref": "Ezr 1:7",
+    "from": 7,
+    "to": 7,
+    "description": "<!--ewg:\n7:(gods | his elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 44:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(God | our elohim / theos) (god | to el / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 81:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(god | el / theos) (god | to el / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 86:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(gods | among elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 95:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(God | el / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 96:4",
+    "from": 4,
+    "to": 4,
+    "description": "<!--ewg:\n4:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 96:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 97:7",
+    "from": 7,
+    "to": 7,
+    "description": "<!--ewg:\n7:(gods | elohim / angelos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 97:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 135:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 136:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(God | to elohim of / theos) (gods | the elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 692,
+    "ref": "Psa 138:1",
+    "from": 1,
+    "to": 1,
+    "description": "<!--ewg:\n1:(gods | elohim / angelos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 21:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(gods | her elohim / agalma)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 36:18",
+    "from": 18,
+    "to": 18,
+    "description": "<!--ewg:\n18:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 36:19",
+    "from": 19,
+    "to": 19,
+    "description": "<!--ewg:\n19:(gods | elohim of / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 36:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 37:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 37:19",
+    "from": 19,
+    "to": 19,
+    "description": "<!--ewg:\n19:(gods | their elohim / eidōlon) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 37:38",
+    "from": 38,
+    "to": 38,
+    "description": "<!--ewg:\n38:(god | his elohim / patrarchon)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 41:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 42:17",
+    "from": 17,
+    "to": 17,
+    "description": "<!--ewg:\n17:(gods | our elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 43:10",
+    "from": 10,
+    "to": 10,
+    "description": "<!--ewg:\n10:(God | el / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 43:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(god | el / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 44:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(God | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 44:10",
+    "from": 10,
+    "to": 10,
+    "description": "<!--ewg:\n10:(god | el / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 44:15",
+    "from": 15,
+    "to": 15,
+    "description": "<!--ewg:\n15:(god | el / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 44:17",
+    "from": 17,
+    "to": 17,
+    "description": "<!--ewg:\n17:(god | to el / theos) (god | my el / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 45:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(God | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 45:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(God | el / theos) (God | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 45:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(god | el / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 45:21",
+    "from": 21,
+    "to": 21,
+    "description": "<!--ewg:\n21:(God | elohim / theos) (God | el / theos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 46:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(god | el / cheiropoiētos)\n-->"
+  },
+  {
+    "topic_id": 693,
+    "ref": "Isa 57:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(gods | among elim / eidōlon)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 1:16",
+    "from": 16,
+    "to": 16,
+    "description": "<!--ewg:\n16:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 2:11",
+    "from": 11,
+    "to": 11,
+    "description": "<!--ewg:\n11:(gods | elohim / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 2:28",
+    "from": 28,
+    "to": 28,
+    "description": "<!--ewg:\n28:(gods | your elohim / theos) (gods | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 5:7",
+    "from": 7,
+    "to": 7,
+    "description": "<!--ewg:\n7:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 5:19",
+    "from": 19,
+    "to": 19,
+    "description": "<!--ewg:\n19:(God | our elohim / theos) (gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 7:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 7:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 7:18",
+    "from": 18,
+    "to": 18,
+    "description": "<!--ewg:\n18:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 10:11",
+    "from": 11,
+    "to": 11,
+    "description": "<!--ewg:\n11:(gods | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 11:10",
+    "from": 10,
+    "to": 10,
+    "description": "<!--ewg:\n10:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 11:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(gods | the elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 11:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(gods | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 13:10",
+    "from": 10,
+    "to": 10,
+    "description": "<!--ewg:\n10:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 16:11",
+    "from": 11,
+    "to": 11,
+    "description": "<!--ewg:\n11:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 16:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 16:20",
+    "from": 20,
+    "to": 20,
+    "description": "<!--ewg:\n20:(gods | elohim / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 19:4",
+    "from": 4,
+    "to": 4,
+    "description": "<!--ewg:\n4:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 19:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 22:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(God | their elohim / theos) (gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 25:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 32:29",
+    "from": 29,
+    "to": 29,
+    "description": "<!--ewg:\n29:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 35:15",
+    "from": 15,
+    "to": 15,
+    "description": "<!--ewg:\n15:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 43:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 43:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(gods | elohim of / —)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 44:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 44:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 44:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(gods | to elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 44:15",
+    "from": 15,
+    "to": 15,
+    "description": "<!--ewg:\n15:(gods | to elohim / —)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 46:25",
+    "from": 25,
+    "to": 25,
+    "description": "<!--ewg:\n25:(God | elohim of / —) (gods | her elohim / —)\n-->"
+  },
+  {
+    "topic_id": 694,
+    "ref": "Jer 48:35",
+    "from": 35,
+    "to": 35,
+    "description": "<!--ewg:\n35:(gods | to his elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 695,
+    "ref": "Ezk 28:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(god | el / theos) (gods | elohim / theos) (god | el / theos) (god | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 695,
+    "ref": "Ezk 28:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(god | elohim / theos) (god | el / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 1:2",
+    "from": 2,
+    "to": 2,
+    "description": "<!--ewg:\n2:(God | the elohim / theos) (god | his elohim / theos) (god | his elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 2:11",
+    "from": 11,
+    "to": 11,
+    "description": "<!--ewg:\n11:(gods | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 2:47",
+    "from": 47,
+    "to": 47,
+    "description": "<!--ewg:\n47:(God | your elah / theos) (God | elah / theos) (gods | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 3:12",
+    "from": 12,
+    "to": 12,
+    "description": "<!--ewg:\n12:(gods | to your elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 3:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(gods | to my elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 3:18",
+    "from": 18,
+    "to": 18,
+    "description": "<!--ewg:\n18:(gods | to your elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 3:28",
+    "from": 28,
+    "to": 28,
+    "description": "<!--ewg:\n28:(God | their elah / theos) (god | elah / theos) (God | to their elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 4:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(god | my elah / theos) (God | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 4:9",
+    "from": 9,
+    "to": 9,
+    "description": "<div>Holy God or holy gods</div><!--ewg:\n9:(God | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 4:18",
+    "from": 18,
+    "to": 18,
+    "description": "<div>Holy God or holy gods?</div><!--ewg:\n18:(God | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 5:4",
+    "from": 4,
+    "to": 4,
+    "description": "<!--ewg:\n4:(gods | to elah of / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 5:11",
+    "from": 11,
+    "to": 11,
+    "description": "<!--ewg:\n11:(God | elah / theos) (gods | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 5:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(God | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 5:23",
+    "from": 23,
+    "to": 23,
+    "description": "<!--ewg:\n23:(gods | and to elah of / theos) (God | and to elah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 11:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(gods | their elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 11:36",
+    "from": 36,
+    "to": 36,
+    "description": "<!--ewg:\n36:(god | el / theos) (God | el / —) (gods | elim / —)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 11:37",
+    "from": 37,
+    "to": 37,
+    "description": "<!--ewg:\n37:(God | elohim of / theos) (god | eloah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 11:38",
+    "from": 38,
+    "to": 38,
+    "description": "<!--ewg:\n38:(god | and to eloah / theos) (god | and to eloah / theos)\n-->"
+  },
+  {
+    "topic_id": 696,
+    "ref": "Dan 11:39",
+    "from": 39,
+    "to": 39,
+    "description": "<!--ewg:\n39:(god | eloah / theos)\n-->"
+  },
+  {
+    "topic_id": 697,
+    "ref": "Hos 3:1",
+    "from": 1,
+    "to": 1,
+    "description": "<!--ewg:\n1:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 697,
+    "ref": "Hos 8:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(God | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 697,
+    "ref": "Hos 14:3",
+    "from": 3,
+    "to": 3,
+    "description": "<!--ewg:\n3:(gods | our elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 699,
+    "ref": "Amo 5:26",
+    "from": 26,
+    "to": 26,
+    "description": "<!--ewg:\n26:(gods | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 700,
+    "ref": "Jon 1:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(god | his elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 701,
+    "ref": "Mic 4:5",
+    "from": 5,
+    "to": 5,
+    "description": "<!--ewg:\n5:(god | his elohim / —) (God | our elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 702,
+    "ref": "Nam 1:14",
+    "from": 14,
+    "to": 14,
+    "description": "<!--ewg:\n14:(gods | your elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 703,
+    "ref": "Hab 1:11",
+    "from": 11,
+    "to": 11,
+    "description": "<!--ewg:\n11:(god | to his eloah / theos)\n-->"
+  },
+  {
+    "topic_id": 704,
+    "ref": "Zep 2:11",
+    "from": 11,
+    "to": 11,
+    "description": "<!--ewg:\n11:(gods | elohim of / theos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Job 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(God | the elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Job 2:1",
+    "from": 1,
+    "to": 1,
+    "description": "<!--ewg:\n1:(God | the elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Job 38:7",
+    "from": 7,
+    "to": 7,
+    "description": "<!--ewg:\n7:(God | elohim / angelos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Psa 29:1",
+    "from": 1,
+    "to": 1,
+    "description": "<!--ewg:\n1:(mighty | elim / theos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Psa 82:1",
+    "from": 1,
+    "to": 1,
+    "description": "<!--ewg:\n1:(God | elohim / theos) (mighty | el / theos) (gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Psa 82:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(gods | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Psa 89:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(mighty | elim / theos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Dan 3:25",
+    "from": 25,
+    "to": 25,
+    "description": "<!--ewg:\n25:(God | elah / theos)\n-->"
+  },
+  {
+    "topic_id": 708,
+    "ref": "Num 12:6-8",
+    "from": 6,
+    "to": 8,
+    "description": "<div>Prophets hear from God in visions, dreams, parables.\nMoses spoke face to face with God, unlike prophets.</div><div>So Moses is set apart from all other judges and rulers.\nPeople go to him to hear from Yahweh, human judges do not have that ability</div>"
+  },
+  {
+    "topic_id": 712,
+    "ref": "Psa 8:5",
+    "from": 5,
+    "to": 5,
+    "description": "<div>Angels is elohim</div><!--ewg:\n5:(angels | than elohim / angelos)\n-->"
+  },
+  {
+    "topic_id": 715,
+    "ref": "Exo 21:6",
+    "from": 6,
+    "to": 6,
+    "description": "<!--ewg:\n6:(judges | the elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 715,
+    "ref": "Exo 22:8",
+    "from": 8,
+    "to": 8,
+    "description": "<!--ewg:\n8:(judges | the elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 715,
+    "ref": "Exo 22:9",
+    "from": 9,
+    "to": 9,
+    "description": "<!--ewg:\n9:(judges | the elohim / theos) (judges | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 715,
+    "ref": "Exo 22:28",
+    "from": 28,
+    "to": 28,
+    "description": "<!--ewg:\n28:(God | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 715,
+    "ref": "1Sa 2:25",
+    "from": 25,
+    "to": 25,
+    "description": "<!--ewg:\n25:(God | elohim / kyrios)\n-->"
+  },
+  {
+    "topic_id": 718,
+    "ref": "1Sa 28:13",
+    "from": 13,
+    "to": 13,
+    "description": "<!--ewg:\n13:(spirit | elohim / theos)\n-->"
+  },
+  {
+    "topic_id": 841,
+    "ref": "Gen 3:14",
+    "from": 14,
+    "to": 14
+  },
+  {
+    "topic_id": 841,
+    "ref": "Gen 3:1",
+    "from": 1,
+    "to": 1
+  },
+  {
+    "topic_id": 843,
+    "ref": "Gen 3:1-5",
+    "from": 1,
+    "to": 5,
+    "description": "The Serpent deceives Eve to eat from the fruit from the tree of knowledge of Good and Evil"
+  },
+  {
+    "topic_id": 844,
+    "ref": "Gen 3:15",
+    "from": 15,
+    "to": 15
+  },
+  {
+    "topic_id": 842,
+    "ref": "Num 21:5",
+    "from": 5,
+    "to": 5
+  },
+  {
+    "topic_id": 845,
+    "ref": "Num 21:6",
+    "from": 6,
+    "to": 6
+  },
+  {
+    "topic_id": 883,
+    "ref": "Mat 5:9",
+    "from": 9,
+    "to": 9,
+    "description": "<div>Peacemakers are called sons of God because they mirror the character and work of their Father.</div>"
+  },
+  {
+    "topic_id": 883,
+    "ref": "Mat 5:44-45",
+    "from": 44,
+    "to": 45,
+    "description": "<div>Loving enemies proves sonship: it reflects the Father who gives sun and rain to the just and unjust alike.</div>"
+  },
+  {
+    "topic_id": 883,
+    "ref": "Luk 6:35",
+    "from": 35,
+    "to": 35,
+    "description": "<div>Merciful, unselfish love marks believers as \"sons of the Most High,\" sharing His kindness.</div>"
+  },
+  {
+    "topic_id": 884,
+    "ref": "Gal 4:1-7",
+    "from": 1,
+    "to": 7,
+    "description": "<div>Paul contrasts an underage heir, who is no different from a slave, with a son placed into full standing who cries \"Abba, Father\" and inherits through Christ.</div>"
+  },
+  {
+    "topic_id": 884,
+    "ref": "Rom 8:15-17",
+    "from": 15,
+    "to": 17,
+    "description": "<div>The Spirit of adoption gives believers the standing of sons and joint heirs with Christ, sharing both His suffering and His glory.</div>"
+  },
+  {
+    "topic_id": 885,
+    "ref": "Psa 2:7-9",
+    "from": 7,
+    "to": 9,
+    "description": "<div>Royal sonship carries the inheritance of the nations and authority to rule under Yahweh.</div>"
+  },
+  {
+    "topic_id": 885,
+    "ref": "2Sa 7:14",
+    "from": 14,
+    "to": 14,
+    "description": "<div>Yahweh's covenant with David establishes the royal heir as His son: \"I will be his Father, and he shall be My son.\"</div>"
+  },
+  {
+    "topic_id": 886,
+    "ref": "Rom 8:14",
+    "from": 14,
+    "to": 14,
+    "description": "<div>Being led by the Spirit of God is the defining mark of those who are truly sons of God.</div>"
+  },
+  {
+    "topic_id": 886,
+    "ref": "Php 2:14-15",
+    "from": 14,
+    "to": 15,
+    "description": "<div>Blameless, faithful conduct marks believers as God's children shining as lights in a crooked generation.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Job 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>The sons of God present themselves before Yahweh, with Satan among them: heavenly beings in His council.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Job 38:7",
+    "from": 7,
+    "to": 7,
+    "description": "<div>The sons of God shouted for joy when the earth was founded, identifying them as heavenly beings present at creation.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Psa 82:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>\"You are gods, and all of you are children of the Most High\": the rulers judged in the council are called sons of the Most High.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Gen 6:2",
+    "from": 2,
+    "to": 2,
+    "description": "<div>The sons of God saw the daughters of men: the same phrase used for heavenly beings elsewhere in the Old Testament.</div>"
+  },
+  {
+    "topic_id": 888,
+    "ref": "Psa 89:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>None among the sons of the mighty in the heavens can be compared to Yahweh.</div>"
+  },
+  {
+    "topic_id": 889,
+    "ref": "Jhn 1:12-13",
+    "from": 12,
+    "to": 13,
+    "description": "<div>Those who receive Christ are given the right to become children (<i>tekna</i>) of God, born of God.</div>"
+  },
+  {
+    "topic_id": 889,
+    "ref": "Gal 3:26-28",
+    "from": 26,
+    "to": 28,
+    "description": "<div>\"You are all sons of God through faith in Christ Jesus\": men and women alike receive the legal title of the heir.</div>"
+  },
+  {
+    "topic_id": 889,
+    "ref": "Rom 8:14-15",
+    "from": 14,
+    "to": 15,
+    "description": "<div>Those led by the Spirit are sons (<i>huioi</i>); they received the Spirit of adoption (<i>huiothesia</i>) and cry \"Abba, Father\".</div>"
+  },
+  {
+    "topic_id": 889,
+    "ref": "1Jn 3:1",
+    "from": 1,
+    "to": 1,
+    "description": "<div>The Father's love is shown in believers being called children (<i>tekna</i>) of God, which is what they are.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Jhn 1:14",
+    "from": 14,
+    "to": 14,
+    "description": "<div>The Word became flesh, the glory as of the only begotten (<i>monogenes</i>) of the Father.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Jhn 3:16",
+    "from": 16,
+    "to": 16,
+    "description": "<div>God gave His only begotten Son, so that whoever believes in Him should not perish but have everlasting life.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Jhn 1:18",
+    "from": 18,
+    "to": 18,
+    "description": "<div>The only begotten Son, who is in the bosom of the Father, has declared Him.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Rom 8:29",
+    "from": 29,
+    "to": 29,
+    "description": "<div>Believers are predestined to be conformed to the image of His Son, that He might be the firstborn among many brethren.</div>"
+  },
+  {
+    "topic_id": 890,
+    "ref": "Col 1:15",
+    "from": 15,
+    "to": 15,
+    "description": "<div>Christ is the image of the invisible God, the firstborn over all creation.</div>"
+  },
+  {
+    "topic_id": 892,
+    "ref": "Job 38:4-7",
+    "from": 4,
+    "to": 7,
+    "description": "<div>The morning stars sang together and all the sons of God shouted for joy at the laying of the earth's foundations.</div>"
+  },
+  {
+    "topic_id": 892,
+    "ref": "Job 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>The sons of God present themselves before Yahweh in His heavenly court, showing sonship as standing in His council.</div>"
+  },
+  {
+    "topic_id": 893,
+    "ref": "Gen 6:1-4",
+    "from": 1,
+    "to": 4,
+    "description": "<div>The sons of God transgressed their proper domain before the flood, bringing corruption and judgment on the earth.</div>"
+  },
+  {
+    "topic_id": 893,
+    "ref": "2Pe 2:4",
+    "from": 4,
+    "to": 4,
+    "description": "<div>God did not spare the angels who sinned, but cast them down to hell and delivered them into chains of darkness.</div>"
+  },
+  {
+    "topic_id": 893,
+    "ref": "Jud 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>The angels who did not keep their proper domain are reserved in everlasting chains under darkness for the judgment of the great day.</div>"
+  },
+  {
+    "topic_id": 894,
+    "ref": "Gen 11:1-9",
+    "from": 1,
+    "to": 9,
+    "description": "<div>Humanity united at Babel to make a name for itself; Yahweh confused their language and scattered them over the face of the earth.</div>"
+  },
+  {
+    "topic_id": 894,
+    "ref": "Deu 32:8-9",
+    "from": 8,
+    "to": 9,
+    "description": "<div>When the Most High divided the nations, He set the boundaries of the peoples (NKJV: \"according to the number of the children of Israel\"; Dead Sea Scrolls and Septuagint: \"sons of God\"), while Yahweh's portion is His people Jacob.</div>"
+  },
+  {
+    "topic_id": 895,
+    "ref": "Psa 82:1-8",
+    "from": 1,
+    "to": 8,
+    "description": "<div>Yahweh judges the corrupt heavenly \"sons of the Most High\" in the divine council for ruling unjustly and declares that He will inherit all the nations.</div>"
+  },
+  {
+    "topic_id": 896,
+    "ref": "Eph 1:9-10",
+    "from": 9,
+    "to": 10,
+    "description": "<div>God's good pleasure is to gather together in one all things in Christ, both which are in heaven and which are on earth.</div>"
+  },
+  {
+    "topic_id": 896,
+    "ref": "Col 1:19-20",
+    "from": 19,
+    "to": 20,
+    "description": "<div>Through Christ God reconciles all things to Himself, having made peace through the blood of His cross, whether things on earth or things in heaven.</div>"
+  },
+  {
+    "topic_id": 896,
+    "ref": "Col 2:15",
+    "from": 15,
+    "to": 15,
+    "description": "<div>Having disarmed principalities and powers, Christ made a public spectacle of them, triumphing over them in the cross.</div>"
+  },
+  {
+    "topic_id": 897,
+    "ref": "Heb 2:5-10",
+    "from": 5,
+    "to": 10,
+    "description": "<div>The world to come is not subjected to angels, but to the Son of Man, who brings \"many sons to glory.\"</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 8:3-8",
+        "from": 3,
+        "to": 8,
+        "description": "<div>Gazing at the heavens, David marvels, \"What is man that You are mindful of him,\" yet God made him a little lower than the angels, crowned him with glory and honor, and put all things under his feet. Hebrews quotes this psalm and applies it to Jesus, the Son of Man, who was made lower than the angels for the suffering of death and is now crowned with glory and honor, bringing many sons to glory.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 897,
+    "ref": "1Co 6:2-3",
+    "from": 2,
+    "to": 3,
+    "description": "<div>The saints will judge the world and will judge angels, sharing the governing role of glorified sons.</div>"
+  },
+  {
+    "topic_id": 899,
+    "ref": "Gen 1:26-28",
+    "from": 26,
+    "to": 28,
+    "description": "<div>Made in God's image and likeness, humanity is commissioned to multiply, fill the earth, and exercise dominion on His behalf.</div>"
+  },
+  {
+    "topic_id": 899,
+    "ref": "Luk 3:38",
+    "from": 38,
+    "to": 38,
+    "description": "<div>Luke closes his genealogy by calling Adam \"the son of God,\" linking human image-bearing directly to sonship.</div>"
+  },
+  {
+    "topic_id": 899,
+    "ref": "Psa 8:4-6",
+    "from": 4,
+    "to": 6,
+    "description": "<div>Humanity was crowned with glory and honor and placed over the works of Yahweh's hands, a calling restored in Christ.</div>"
+  },
+  {
+    "topic_id": 901,
+    "ref": "Gen 4:25",
+    "from": 25,
+    "to": 25,
+    "description": "<div>Eve bore Seth, \"For God has appointed another seed for me instead of Abel, whom Cain killed.\"</div>"
+  },
+  {
+    "topic_id": 902,
+    "ref": "Gen 21:12",
+    "from": 12,
+    "to": 12,
+    "description": "<div>\"In Isaac your seed shall be called\": the covenant heir is the chosen son, not the natural firstborn.</div>"
+  },
+  {
+    "topic_id": 903,
+    "ref": "Gen 25:23",
+    "from": 23,
+    "to": 23,
+    "description": "<div>Two nations were in Rebekah's womb, and \"the older shall serve the younger.\"</div>"
+  },
+  {
+    "topic_id": 903,
+    "ref": "Gen 25:31-34",
+    "from": 31,
+    "to": 34,
+    "description": "<div>Esau sold his birthright to Jacob for bread and stew, and so despised his birthright.</div>"
+  },
+  {
+    "topic_id": 904,
+    "ref": "1Ch 5:1-2",
+    "from": 1,
+    "to": 2,
+    "description": "<div>Reuben lost the birthright to Joseph's sons, yet Judah prevailed and from him came the ruler.</div>"
+  },
+  {
+    "topic_id": 905,
+    "ref": "Gen 48:17-20",
+    "from": 17,
+    "to": 20,
+    "description": "<div>Jacob deliberately set Ephraim, the younger, before Manasseh, the firstborn, in blessing.</div>"
+  },
+  {
+    "topic_id": 906,
+    "ref": "Exo 4:22-23",
+    "from": 22,
+    "to": 23,
+    "description": "<div>Yahweh tells Pharaoh, \"Israel is My son, My firstborn,\" demanding their release to serve Him.</div>"
+  },
+  {
+    "topic_id": 906,
+    "ref": "Deu 14:1-2",
+    "from": 1,
+    "to": 2,
+    "description": "<div>As children of Yahweh their God, Israel is set apart as a holy people chosen above all nations on earth.</div>"
+  },
+  {
+    "topic_id": 906,
+    "ref": "Hos 11:1",
+    "from": 1,
+    "to": 1,
+    "description": "<div>\"When Israel was a child, I loved him, and out of Egypt I called My son,\" a pattern later fulfilled in Jesus.</div>"
+  },
+  {
+    "topic_id": 907,
+    "ref": "2Sa 7:14",
+    "from": 14,
+    "to": 14,
+    "description": "<div>Yahweh promises of David's heir, \"I will be his Father, and he shall be My son.\"</div>"
+  },
+  {
+    "topic_id": 907,
+    "ref": "Psa 2:7-9",
+    "from": 7,
+    "to": 9,
+    "description": "<div>\"You are My Son, today I have begotten You\": the royal Son is given the nations for His inheritance.</div>"
+  },
+  {
+    "topic_id": 907,
+    "ref": "Psa 89:26-27",
+    "from": 26,
+    "to": 27,
+    "description": "<div>David will cry \"You are my Father\", and Yahweh makes him \"My firstborn, the highest of the kings of the earth.\"</div>"
+  },
+  {
+    "topic_id": 908,
+    "ref": "Mat 3:16-17",
+    "from": 16,
+    "to": 17,
+    "description": "<div>At His baptism, the Father declares from heaven, \"This is My beloved Son, in whom I am well pleased.\"</div>"
+  },
+  {
+    "topic_id": 908,
+    "ref": "Heb 1:1-6",
+    "from": 1,
+    "to": 6,
+    "description": "<div>God has spoken in His Son, appointed heir of all things and the express image of His person; He is the firstborn brought into the world, whom the angels worship.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 2:6-9",
+        "from": 6,
+        "to": 9,
+        "description": "<div>Yahweh sets His King on Zion and declares the decree: \"You are My Son, today I have begotten You,\" giving Him the nations as His inheritance. Hebrews quotes verse 7 to show that the Son is far superior to the angels, the royal Son and appointed heir of all things.</div>"
+      },
+      {
+        "ref": "2Sa 7:12-16",
+        "from": 12,
+        "to": 16,
+        "description": "<div>In the Davidic covenant Yahweh promises David a seed whose throne He will establish forever: \"I will be his Father, and he shall be My son,\" and even when he commits iniquity He will chasten him as a father. Hebrews quotes verse 14 as God's word to the Son, fulfilled in Jesus, the promised heir whose throne is established forever.</div>"
+      },
+      {
+        "ref": "Deu 32:41-43",
+        "from": 41,
+        "to": 43,
+        "description": "<div>The Song of Moses closes with Yahweh's judgment and His call, \"Rejoice, O Gentiles, with His people.\" The Greek Old Testament (Septuagint) of verse 43 adds \"let all the angels of God worship Him,\" the wording Hebrews quotes to show that when the firstborn is brought into the world, even the angels worship the Son.</div>"
+      },
+      {
+        "ref": "Psa 97:6-9",
+        "from": 6,
+        "to": 9,
+        "description": "<div>A psalm celebrating Yahweh's reign over all the earth, which calls on the heavenly beings: \"Worship Him, all you gods.\" Many see Hebrews 1:6 drawing on this verse as well, so that the worship due to Yahweh is given to the Son, who is \"most high above all.\"</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 908,
+    "ref": "Col 1:15-18",
+    "from": 15,
+    "to": 18,
+    "description": "<div>Christ is the firstborn over all creation and the firstborn from the dead, that in all things He may have the pre-eminence.</div>"
+  },
+  {
+    "topic_id": 908,
+    "ref": "Rom 8:29",
+    "from": 29,
+    "to": 29,
+    "description": "<div>Believers are conformed to the image of His Son, that He might be the firstborn among many brethren.</div>"
+  },
+  {
+    "topic_id": 909,
+    "ref": "Heb 12:22-24",
+    "from": 22,
+    "to": 24,
+    "description": "<div>Believers come to the heavenly Jerusalem and to the church of the firstborn registered in heaven, and to Jesus the Mediator of the new covenant.</div>"
+  },
+  {
+    "topic_id": 911,
+    "ref": "Jhn 1:12-13",
+    "from": 12,
+    "to": 13,
+    "description": "<div>To all who receive Christ and believe in His name, He gives the right to become children of God, born of God.</div>"
+  },
+  {
+    "topic_id": 911,
+    "ref": "Gal 3:26-29",
+    "from": 26,
+    "to": 29,
+    "description": "<div>Through faith in Christ Jesus, all believers are sons of God, Abraham's seed, and heirs according to the promise.</div>"
+  },
+  {
+    "topic_id": 911,
+    "ref": "Gal 4:4-7",
+    "from": 4,
+    "to": 7,
+    "description": "<div>God sent forth His Son to redeem those under the law, that we might receive the adoption as sons.</div>"
+  },
+  {
+    "topic_id": 911,
+    "ref": "Eph 1:4-5",
+    "from": 4,
+    "to": 5,
+    "description": "<div>Before the foundation of the world, God predestined believers to adoption as sons by Jesus Christ to Himself.</div>"
+  },
+  {
+    "topic_id": 912,
+    "ref": "Rom 8:14-16",
+    "from": 14,
+    "to": 16,
+    "description": "<div>The Spirit Himself bears witness with our spirit that we are children of God, freeing us from the spirit of bondage and fear.</div>"
+  },
+  {
+    "topic_id": 912,
+    "ref": "Gal 4:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>Because believers are sons, God has sent the Spirit of His Son into their hearts, crying out, \"Abba, Father!\"</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Gen 3:15",
+    "from": 15,
+    "to": 15,
+    "description": "<div>God puts enmity between the serpent and the woman, and between his seed and her Seed, who will bruise the serpent's head.</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Mat 13:38",
+    "from": 38,
+    "to": 38,
+    "description": "<div>The good seeds are the sons of the kingdom, but the tares are the sons of the wicked one.</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Jhn 12:36",
+    "from": 36,
+    "to": 36,
+    "description": "<div>\"Believe in the light, that you may become sons of light.\"</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "1Th 5:5",
+    "from": 5,
+    "to": 5,
+    "description": "<div>Believers are all sons of light and sons of the day, not of the night nor of darkness.</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Eph 2:2",
+    "from": 2,
+    "to": 2,
+    "description": "<div>Before faith, believers walked according to the prince of the power of the air, the spirit who now works in the sons of disobedience.</div>"
+  },
+  {
+    "topic_id": 913,
+    "ref": "Eph 5:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>Because of sinful practices the wrath of God comes upon the sons of disobedience.</div>"
+  },
+  {
+    "topic_id": 914,
+    "ref": "Jhn 8:39-44",
+    "from": 39,
+    "to": 44,
+    "description": "<div>Jesus tells His opponents that their desire to kill Him shows they are of their father the devil; true children do the works of their father.</div>"
+  },
+  {
+    "topic_id": 914,
+    "ref": "1Jn 3:9-10",
+    "from": 9,
+    "to": 10,
+    "description": "<div>Whoever has been born of God does not sin; in this the children of God and the children of the devil are manifest.</div>"
+  },
+  {
+    "topic_id": 916,
+    "ref": "Mat 4:1-11",
+    "from": 1,
+    "to": 11,
+    "description": "<div>The devil tempts Jesus, \"If You are the Son of God\", but Jesus answers each temptation with Scripture.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Deu 8:1-5",
+        "from": 1,
+        "to": 5,
+        "description": "<div>Moses recalls how Yahweh humbled Israel, His son (compare Deuteronomy 8:5, \"as a man chastens his son\"), through forty years in the wilderness and fed them with manna, \"that He might make you know that man shall not live by bread alone.\" In the wilderness, after forty days of fasting, Jesus the Son answers the tempter with this verse, trusting His Father's word rather than turning stones into bread.</div>"
+      },
+      {
+        "ref": "Psa 91:9-16",
+        "from": 9,
+        "to": 16,
+        "description": "<div>A psalm of protection for the one who makes Yahweh, the Most High, his dwelling place: \"He shall give His angels charge over you... In their hands they shall bear you up, lest you dash your foot against a stone.\" The devil quotes these verses to Jesus on the pinnacle of the temple, twisting a promise of trust into a dare; the Son refuses to test His Father.</div>"
+      },
+      {
+        "ref": "Deu 6:12-17",
+        "from": 12,
+        "to": 17,
+        "description": "<div>Moses warns Israel, newly brought out of Egypt, not to forget Yahweh, to fear and serve Him alone, and \"You shall not tempt the LORD [Yahweh] your God as you tempted Him in Massah.\" Jesus answers the second and third temptations with these commands, showing the faithful Son's undivided loyalty to His Father where Israel failed.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 916,
+    "ref": "Mat 27:40-43",
+    "from": 40,
+    "to": 43,
+    "description": "<div>At the cross the mockers repeat the challenge, \"If You are the Son of God, come down from the cross.\"</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 22:6-11",
+        "from": 6,
+        "to": 11,
+        "description": "<div>David, despised and mocked, hears the scorners say, \"He trusted in the LORD [Yahweh], let Him rescue Him; let Him deliver Him, since He delights in Him!\" Yet he recalls that God took him from the womb and has been his God from birth. Matthew shows the mockers at the cross repeating these very words against Jesus, the Son who suffers and trusts His Father.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 916,
+    "ref": "Heb 5:8-9",
+    "from": 8,
+    "to": 9,
+    "description": "<div>Though He was a Son, Jesus learned obedience by the things which He suffered, and became the author of eternal salvation.</div>"
+  },
+  {
+    "topic_id": 917,
+    "ref": "Rom 8:15",
+    "from": 15,
+    "to": 15,
+    "description": "<div>Believers have received the Spirit of adoption, by whom they cry out, \"Abba, Father.\"</div>"
+  },
+  {
+    "topic_id": 917,
+    "ref": "Rom 8:23",
+    "from": 23,
+    "to": 23,
+    "description": "<div>Those who have the firstfruits of the Spirit groan within themselves, eagerly waiting for the adoption, the redemption of the body.</div>"
+  },
+  {
+    "topic_id": 917,
+    "ref": "1Jn 3:1-2",
+    "from": 1,
+    "to": 2,
+    "description": "<div>Now we are children of God; it has not yet been revealed what we shall be, but we know that when He is revealed we shall be like Him.</div>"
+  },
+  {
+    "topic_id": 918,
+    "ref": "Rom 8:17",
+    "from": 17,
+    "to": 17,
+    "description": "<div>If children, then heirs, joint heirs with Christ, if indeed we suffer with Him, that we may also be glorified together.</div>"
+  },
+  {
+    "topic_id": 918,
+    "ref": "2Ti 2:12",
+    "from": 12,
+    "to": 12,
+    "description": "<div>\"If we endure, we shall also reign with Him.\"</div>"
+  },
+  {
+    "topic_id": 919,
+    "ref": "Heb 12:5-11",
+    "from": 5,
+    "to": 11,
+    "description": "<div>The Father's discipline is proof of legitimate sonship, producing the peaceable fruit of righteousness in those trained by it.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Pro 3:5-12",
+        "from": 5,
+        "to": 12,
+        "description": "<div>A father teaches his son to trust Yahweh with all his heart and not to despise His chastening: \"For whom the LORD [Yahweh] loves He corrects, just as a father the son in whom he delights.\" Hebrews quotes these verses as an exhortation spoken to believers \"as to sons,\" showing that the Father's discipline is proof of true sonship.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 919,
+    "ref": "Pro 3:11-12",
+    "from": 11,
+    "to": 12,
+    "description": "<div>Yahweh corrects the one He loves, as a father the son in whom he delights; quoted in Hebrews 12:5-6.</div>"
+  },
+  {
+    "topic_id": 920,
+    "ref": "Rev 21:7",
+    "from": 7,
+    "to": 7,
+    "description": "<div>\"He who overcomes shall inherit all things, and I will be his God and he shall be My son.\"</div>",
+    "ot_quotes": [
+      {
+        "ref": "2Sa 7:12-16",
+        "from": 12,
+        "to": 16,
+        "description": "<div>In the Davidic covenant Yahweh promises of David's offspring, \"I will be his Father, and he shall be My son.\" Revelation 21:7 echoes this sonship promise and extends it to every overcomer: \"I will be his God and he shall be My son.\"</div>"
+      },
+      {
+        "ref": "Lev 26:11-13",
+        "from": 11,
+        "to": 13,
+        "description": "<div>Yahweh promises Israel, His redeemed people brought out of Egypt, \"I will walk among you and be your God, and you shall be My people.\" Revelation 21:7 draws on this covenant formula, joining it to the promise of sonship for the one who overcomes.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 922,
+    "ref": "Rom 8:18-23",
+    "from": 18,
+    "to": 23,
+    "description": "<div>Creation eagerly waits for the revealing of the sons of God, when believers receive the redemption of their bodies and creation is freed from corruption.</div>"
+  },
+  {
+    "topic_id": 923,
+    "ref": "1Jn 3:2",
+    "from": 2,
+    "to": 2,
+    "description": "<div>When He is revealed, we shall be like Him, for we shall see Him as He is.</div>"
+  },
+  {
+    "topic_id": 923,
+    "ref": "Php 3:20-21",
+    "from": 20,
+    "to": 21,
+    "description": "<div>Christ will transform our lowly body that it may be conformed to His glorious body.</div>"
+  },
+  {
+    "topic_id": 924,
+    "ref": "Luk 20:35-36",
+    "from": 35,
+    "to": 36,
+    "description": "<div>Those counted worthy of the resurrection can no longer die, are equal to the angels, and are \"sons of God, being sons of the resurrection.\"</div>"
+  },
+  {
+    "topic_id": 925,
+    "ref": "1Co 6:2-3",
+    "from": 2,
+    "to": 3,
+    "description": "<div>Paul reminds believers that the saints will judge the world and even judge angels, reflecting their elevated authority in Christ.</div>"
+  },
+  {
+    "topic_id": 925,
+    "ref": "Rev 2:26-27",
+    "from": 26,
+    "to": 27,
+    "description": "<div>Christ shares the Psalm 2 royal inheritance with overcomers, giving them authority over the nations.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 2:7-9",
+        "from": 7,
+        "to": 9,
+        "description": "<div>Yahweh declares His Son and promises Him the nations as His inheritance: \"You shall break them with a rod of iron; You shall dash them to pieces like a potter's vessel.\" Christ quotes this royal promise to the overcomer in Thyatira, sharing His own authority over the nations with those who overcome, \"as I also have received from My Father.\"</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 925,
+    "ref": "Rev 3:21",
+    "from": 21,
+    "to": 21,
+    "description": "<div>To him who overcomes, Christ grants to sit with Him on His throne, as He overcame and sat down with His Father on His throne.</div>"
+  },
+  {
+    "topic_id": 926,
+    "ref": "Rev 21:7",
+    "from": 7,
+    "to": 7,
+    "description": "<div>\"He who overcomes shall inherit all things, and I will be his God and he shall be My son.\"</div>",
+    "ot_quotes": [
+      {
+        "ref": "2Sa 7:12-16",
+        "from": 12,
+        "to": 16,
+        "description": "<div>In the Davidic covenant Yahweh promises of David's offspring, \"I will be his Father, and he shall be My son.\" Revelation 21:7 echoes this sonship promise and extends it to every overcomer: \"I will be his God and he shall be My son.\"</div>"
+      },
+      {
+        "ref": "Lev 26:11-13",
+        "from": 11,
+        "to": 13,
+        "description": "<div>Yahweh promises Israel, His redeemed people brought out of Egypt, \"I will walk among you and be your God, and you shall be My people.\" Revelation 21:7 draws on this covenant formula, joining it to the promise of sonship for the one who overcomes.</div>"
+      }
+    ]
+  },
+  {
+    "topic_id": 928,
+    "ref": "Jhn 1:12-13",
+    "from": 12,
+    "to": 13,
+    "description": "<div>The right to become children of God is given to as many as received Him, who were born of God.</div>"
+  },
+  {
+    "topic_id": 928,
+    "ref": "Jhn 8:42-44",
+    "from": 42,
+    "to": 44,
+    "description": "<div>Jesus tells those claiming God as their Father that they are of their father the devil, distinguishing creation from covenant sonship.</div>"
+  },
+  {
+    "topic_id": 928,
+    "ref": "Gal 3:26",
+    "from": 26,
+    "to": 26,
+    "description": "<div>\"You are all sons of God through faith in Christ Jesus\": sonship comes through faith in Christ.</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "Gen 6:1-4",
+    "from": 1,
+    "to": 4,
+    "description": "<div>The sons of God saw that the daughters of men were beautiful and took wives; the passage at the centre of the debate.</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "Job 1:6",
+    "from": 6,
+    "to": 6,
+    "description": "<div>The sons of God present themselves before Yahweh: a clear heavenly use of the phrase.</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "Job 38:7",
+    "from": 7,
+    "to": 7,
+    "description": "<div>The sons of God shouted for joy at creation, before humanity existed.</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "2Pe 2:4",
+    "from": 4,
+    "to": 4,
+    "description": "<div>Peter places the angels who sinned alongside the flood of Noah's day (verse 5).</div>"
+  },
+  {
+    "topic_id": 929,
+    "ref": "Jud 1:6-7",
+    "from": 6,
+    "to": 7,
+    "description": "<div>The angels who did not keep their proper domain are compared with Sodom and Gomorrah, which likewise went after strange flesh.</div>"
+  },
+  {
+    "topic_id": 930,
+    "ref": "Gal 4:1-7",
+    "from": 1,
+    "to": 7,
+    "description": "<div>The son who comes of age is \"no longer a slave but a son, and if a son, then an heir of God through Christ.\"</div>"
+  },
+  {
+    "topic_id": 930,
+    "ref": "Rom 8:17-19",
+    "from": 17,
+    "to": 19,
+    "description": "<div>Children are heirs, and creation eagerly waits for the revealing of the sons of God.</div>"
+  },
+  {
+    "topic_id": 930,
+    "ref": "Heb 2:5-10",
+    "from": 5,
+    "to": 10,
+    "description": "<div>The world to come is not subjected to angels; Christ brings many sons to glory.</div>",
+    "ot_quotes": [
+      {
+        "ref": "Psa 8:3-8",
+        "from": 3,
+        "to": 8,
+        "description": "<div>Gazing at the heavens, David marvels, \"What is man that You are mindful of him,\" yet God made him a little lower than the angels, crowned him with glory and honor, and put all things under his feet. Hebrews quotes this psalm and applies it to Jesus, the Son of Man, who was made lower than the angels for the suffering of death and is now crowned with glory and honor, bringing many sons to glory.</div>"
+      }
+    ]
+  }
+]
