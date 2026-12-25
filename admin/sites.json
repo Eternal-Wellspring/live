@@ -224,6 +224,26 @@
       "showOnTest": true
     },
     {
+      "folder": "Scripture-Bubbles",
+      "name": "Scripture Bubbles",
+      "tagline": "Interactive Scripture Bubbles",
+      "description": "<span class=\"bit\">Find the scriptures relating to key events in History and Prophesied Events</span>",
+      "category": "Exploring Topics & Scriptures",
+      "contents": [],
+      "showOnWeb": false,
+      "href": "/admin/sites/Scripture-Bubbles/",
+      "stories": [
+        {
+          "title": "About",
+          "note": "",
+          "href": "/admin/sites/Scripture-Bubbles/about.html",
+          "onLive": true
+        }
+      ],
+      "showOnLive": false,
+      "showOnTest": true
+    },
+    {
       "folder": "Scripture-Narratives",
       "name": "Scripture Narratives",
       "tagline": "Scripture for Biblical Narratives",

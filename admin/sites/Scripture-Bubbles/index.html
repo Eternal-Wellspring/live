@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scripture Bubbles — Eternal Wellspring</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f6f7eb url("images/parchment.webp") center/cover fixed;
+      color: #213038;
+    }
+    .sb-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .sb-header {
+      flex: 0 0 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      min-height: 54px;
+      background: #ffffff;
+      border-bottom: 1px solid #d7dee2;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      z-index: 10;
+    }
+    .sb-center-head {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+    .sb-center-site {
+      display: block;
+      font-size: 16px;
+      font-weight: 400;
+      color: #1f333d;
+      line-height: 1.2;
+    }
+    .sb-center-page {
+      display: block;
+      font-size: 20px;
+      font-weight: 400;
+      color: #1b3a4b;
+      line-height: 1.2;
+    }
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #1f333d;
+    }
+    .sb-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .sb-brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .sb-sections {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sb-sec-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5dc;
+      background: #f8fafb;
+      color: #2d4f5c;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .sb-sec-link:hover {
+      background: #e8eef6;
+      border-color: #005eb8;
+      color: #005eb8;
+    }
+    .sb-frame {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+    }
+    .sb-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sb-header-actions .b-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid #c5d0d4;
+      border-radius: 5px;
+      background: #ffffff;
+      color: #1b3a4b;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(27, 58, 75, 0.08);
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .sb-header-actions .b-tool-btn:hover {
+      background: #edf4fb;
+      border-color: #8aa0a8;
+    }
+    .sb-header-actions .b-tool-btn.active {
+      background: #1b3a4b;
+      border-color: #1b3a4b;
+      color: #ffffff;
+    }
+    .sb-header-actions .b-tool-btn svg {
+      display: block;
+      width: 24px;
+      height: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sb-shell">
+    <header class="sb-header">
+      <a class="sb-brand" href="index.html">
+        <img src="images/icon.jpg" alt="" />
+      </a>
+      <div class="sb-center-head">
+        <span class="sb-center-site">Scripture Bubbles</span>
+        <span class="sb-center-page" id="sb-page-title">Topics</span>
+      </div>
+      <div class="sb-header-actions" id="sb-header-actions"></div>
+    </header>
+    <iframe class="sb-frame" src="topics-bubble.html?home=1&amp;v=124" title="Scripture Bubbles — Topics"></iframe>
+    <script>window.addEventListener("message",function(e){if(e&&e.data&&e.data.type==="sn-l2"){var h=document.getElementById("sb-page-title");if(h)h.textContent=e.data.title||"Topics";}});</script>
+  </div>
+</body>
+</html>

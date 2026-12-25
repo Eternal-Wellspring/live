@@ -1,0 +1,1 @@
+../Scripture-Narratives/ew-long-press.js

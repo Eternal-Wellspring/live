@@ -5420,10 +5420,17 @@ function ewPicSplitBit(b, range) {
     if (j707Menu) j707Close();
   });
   // ---- end Job 707 helpers ----
+  // BUB-007 (Sir, 25 Dec 2026): Disable old Website Builder page-block right-click menu
+  // (Structure, Standard formats, Text formatting) across Scripture Bubbles & Scripture Narratives.
+  function isBubblesOrNarrativesSite() {
+    var p = String((window.location && window.location.pathname) || "");
+    return /\/(Scripture-Bubbles|Scripture-Narratives)\//i.test(p) || /topics-bubble\.html/i.test(p) || !!document.getElementById("b-stage");
+  }
   document.addEventListener(
     "contextmenu",
     function (ev) {
       if (!canEditVerses()) return;
+      if (isBubblesOrNarrativesSite()) return;
       if (ev.target.closest && ev.target.closest("#ew-ref-menu, #ew-chapter, .ew-j707-menu")) return;
       // 2 Dec 2026 (Sir): right-click on a picture in the text opens its edit pop-up.
       var picBoxHit = ev.target.closest && ev.target.closest(".ew-pic-box");
@@ -5462,6 +5469,7 @@ function ewPicSplitBit(b, range) {
     "touchstart",
     function (ev) {
       if (!canEditVerses()) return;
+      if (isBubblesOrNarrativesSite()) return;
       var t = ev.touches && ev.touches[0];
       if (!t) return;
       var target = document.elementFromPoint(t.clientX, t.clientY);
@@ -6143,7 +6151,8 @@ function ewPicSplitBit(b, range) {
     running = true;
     window.requestAnimationFrame(tick);
   }
-  function later() {
+  function later(ev) {
+    if (ev && ev.target && ev.target.closest && ev.target.closest("textarea, input, [contenteditable='true']")) return;
     setTimeout(kick, 0);
     setTimeout(kick, 250);
     setTimeout(kick, 700);
@@ -6207,7 +6216,8 @@ function ewPicSplitBit(b, range) {
     }
   }
   var queued = false;
-  function soon() {
+  function soon(ev) {
+    if (ev && ev.target && ev.target.closest && ev.target.closest("textarea, input, [contenteditable='true']")) return;
     if (queued) return;
     queued = true;
     setTimeout(function () { queued = false; try { glue(); } catch (e) {} }, 30);
@@ -6247,7 +6257,8 @@ function ewPicSplitBit(b, range) {
     st.textContent +=
       "html.ew-j716-on #ew-contents-pop .ew-cp-reps[" + ATTR + "]{flex-wrap:wrap}" +
       "html.ew-j716-on #ew-contents-pop .ew-cp-reps[" + ATTR + "]::before{flex:0 0 100%;white-space:nowrap}" +
-      "html.ew-j716-on #ew-contents-pop label.ew-pop-live[" + ATTR + "]::before{display:block;white-space:nowrap}"; // Job 719
+      "html.ew-j716-on #ew-contents-pop label.ew-pop-live[" + ATTR + "]::before{display:block;white-space:nowrap}" + // Job 719
+      "html.ew-j716-on .b-node[" + ATTR + "]::before{text-align:center;font-size:11px;margin:0 0 2px 0;white-space:nowrap}";
     (document.head || document.documentElement).appendChild(st);
   }
   function colWord(c) {
@@ -6283,6 +6294,25 @@ function ewPicSplitBit(b, range) {
     // Job 724 (Sir, 18 Dec 2026): section and heading labels inside the contents pop-up.
     add(CP + ".ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-link, " + CP + ".ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-head", "Section tabName");
     add(CP + ".ew-sm-toc .ew-page-toc-headings .ew-toc-link", "Heading name");
+    // Job 1093: page header and Scripture Bubbles field labels so Labels works on every page including Scripture Bubbles.
+    add("header.top a.site", "Website title");
+    add("header.top #page-title", "Page title");
+    add("header.top #ew-sec-name", function (el) { return el.textContent.trim() ? "Section tabName" : ""; });
+    add("header.top #sb-header-actions .b-seq-btn", "Sequence");
+    add(".b-node[data-bubble-kind='home']", "Website title");
+    add(".b-node[data-bubble-kind='group']", "Group title");
+    add(".b-node[data-bubble-kind='topic']", "Topic title");
+    add(".b-node[data-bubble-kind='ref']", "Bible ref");
+    add("#b-col1-desc-title", function (el) {
+      if (!el.textContent.trim()) return "";
+      var k = el.getAttribute("data-desc-kind");
+      return k === "home" ? "Website title" : (k === "group" ? "Group title" : "Topic title");
+    });
+    add("#b-col1-desc-body", function (el) {
+      if (!el.textContent.trim() && !el.querySelector("textarea")) return "";
+      var k = el.getAttribute("data-desc-kind");
+      return k === "home" ? "Website description" : (k === "group" ? "Group description" : "Topic description");
+    });
     var keep = [];
     want.forEach(function (w) {
       if (w[1] && w[0].getAttribute(ATTR) !== w[1]) w[0].setAttribute(ATTR, w[1]);
@@ -6313,7 +6343,12 @@ function ewPicSplitBit(b, range) {
   }
   window.addEventListener("message", function (ev) {
     var m = ev.data;
-    if (m && m.type === "ew-j716-labels") apply();
+    if (m && m.type === "ew-j716-labels") {
+      apply();
+      Array.prototype.forEach.call(document.querySelectorAll("iframe"), function (fr) {
+        try { if (fr.contentWindow) fr.contentWindow.postMessage(m, "*"); } catch (e) {}
+      });
+    }
   });
   window.addEventListener("storage", function (ev) { if (ev.key === "ew-j716-labels") apply(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
