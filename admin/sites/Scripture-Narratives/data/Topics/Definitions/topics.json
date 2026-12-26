@@ -9,7 +9,8 @@
     "notes": "",
     "description": "",
     "duration": "",
-    "live": true
+    "live": true,
+    "grouped": true
   },
   {
     "id": 181,
@@ -2483,5 +2484,101 @@
     "description": "<div>Sonship is often reduced to a feeling of being loved. Scripture's emphasis is legal and vocational: the son is the heir who comes of age, the joint heir with Christ, and creation waits for the revealing of the sons of God, for the world to come is not subjected to angels but to the Son who brings many sons to glory.</div>",
     "duration": "",
     "live": true
+  },
+  {
+    "id": 935,
+    "lecture_id": 1,
+    "level": 2,
+    "seq": 364,
+    "kind": "period",
+    "title": "Q & A",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": true
+  },
+  {
+    "id": 848,
+    "lecture_id": 1,
+    "level": 3,
+    "seq": 365,
+    "kind": "period",
+    "title": "Q&A",
+    "notes": "",
+    "description": "",
+    "duration": "",
+    "live": false
+  },
+  {
+    "id": 852,
+    "lecture_id": 1,
+    "level": 4,
+    "seq": 366,
+    "kind": "period",
+    "title": "Why Did God Create Evil?",
+    "notes": "Research sources (Develop only):\nAlan Bucol, YouTube Short (the logical trap; cold as absence of heat; darkness as absence of light): https://www.youtube.com/shorts/93nMDDH2nFM\nComparison of recommended teachers with Eternal Wellspring on the origin of evil: /workspace/berean-origin-of-evil-research.md\nReal people asking this question in different ways (checked live 21 Dec 2026):\n- “If God is all good and all powerful how could he have created evil?” (Reddit, r/AskReddit): https://www.reddit.com/r/AskReddit/comments/hnt0rm/if_god_is_all_good_and_all_powerful_how_could_he/\n- “God must have created evil or evil is eternal.” (Reddit, r/DebateAChristian): https://www.reddit.com/r/DebateAChristian/comments/hrrssj/god_must_have_created_evil_or_evil_is_eternal\n- “If everything God created is good how is there evil?” (Reddit, r/OrthodoxChristianity): https://www.reddit.com/r/OrthodoxChristianity/comments/1fwzss7/if_everything_god_created_is_good_how_is_there/\n- “God created evil.” — asks which part of the argument to dispute to keep God benevolent (Reddit, r/askphilosophy): https://www.reddit.com/r/askphilosophy/comments/198796x/god_created_evil/\n- “Why does Isaiah 45:7 say that God created evil and what ‘evil’ is it referring to?” (Reddit, r/AcademicBiblical): https://www.reddit.com/r/AcademicBiblical/comments/aplk6j/why_does_isaiah_457_say_that_god_created_evil_and/\n- “Did God create evil?” (Quora): https://www.quora.com/Did-God-create-evil-I-am-asking-this-particularly-within-the-context-of-the-traditional-Western-Judeo-Christian-God\n- “Why does God allow or create evil over us?” (Quora): https://www.quora.com/Why-does-God-allow-or-create-evil-over-us\n\nDecision record — why each choice was made:\n- This description only defines the problem and lists the ways it is asked, because Sir said the question topic's description is not for the answer.\n- It opens with the logical trap from Alan Bucol's video, because that is the reasoning that makes God look guilty.\n- The rejected opening wording was not used, because Sir rejected it twice.\n- No roadmap sentence, because Sir objected to “This question is answered here…”.\n- The Evil We See has no Bible refs, because it is the hook that names real suffering in plain words so readers feel understood; the spiritual layer and the creation-groaning reference were cut by Sir.\n- The Evil God Sees turns God from the suspect into the One on our side who hates evil, then shows His standard reaches the everyday sins we excuse.\n- Where Did Evil Come From uses absence (cold, darkness, hunger) leading to “evil is the absence of love”, as Sir explained, and answers Isaiah 45:7 through the Hebrew ra (calamity).\n- God's Plan describes what God intended (the what, not the how).\n- Where Things Went Wrong turns on human choice, because real love needs real freedom.\n- Footnote numbers follow the attached refs in canonical Bible order; each ref description is a short note on why the verse applies, because the Scripture box already shows the verse.",
+    "description": "<div>If God created everything that exists, and evil exists, then it seems to follow that God must have created evil. And if a maker is judged by what he makes, then God Himself appears to be guilty.</div><div>The question comes up in everyday life in many different ways:</div><div>“Did God make evil?”</div><div>“If God is good and all-powerful, why is there so much suffering?”</div><div>“How could a loving God let innocent children suffer?”</div><div>“Where did evil come from if everything God made was good?”</div><div>“Does God bear responsibility for the evil in the world?”</div>",
+    "duration": "",
+    "live": false
+  },
+  {
+    "id": 849,
+    "lecture_id": 1,
+    "level": 5,
+    "seq": 367,
+    "kind": "period",
+    "title": "The Evil We See",
+    "notes": "",
+    "description": "<div>Evil comes in many different forms.</div><div>Some of it is deeply personal: a child suffering, betrayal by someone we trusted, adultery, disease running through a family, watching someone we love die slowly, orphans growing up in foster care, injustice that goes unpunished.</div><div>Some of it is global: war, famine, poverty, worldwide disease such as COVID, and natural disasters like floods, earthquakes and droughts.</div><div>Some of it is harder to pin down, yet we all recognise it: hatred, bigotry, racism, greed, envy.</div><div>And then there is the everyday kind, the things we might be doing ourselves and would never dream of calling evil: stealing, shoplifting, walking out without paying, finding something and keeping it instead of handing it in, getting drunk, being rude, gossiping, holding a grudge.</div><div>Who is to decide what is evil?</div>",
+    "duration": "",
+    "live": false
+  },
+  {
+    "id": 850,
+    "lecture_id": 1,
+    "level": 5,
+    "seq": 368,
+    "kind": "period",
+    "title": "The Evil God Sees",
+    "notes": "",
+    "description": "<div>God is not the one who made evil. He is on our side, and He hates it. The things we instinctively recognise as wrong — cruelty, oppression, injustice — God hates too.</div><div>But His standard does not stop at the headlines. It reaches into ordinary life, to the everyday things we excuse in ourselves.</div><div>Stealing is still stealing when it is small. [1] Keeping something we found, when it belongs to someone else, is taking what is not ours. [2] Borrowing and never paying back is wrong too. [3] So are a proud look, [4] and dishonest dealing, where the scales or the books are quietly tilted in our favour. [5] Gossip dressed up as concern, [6] and getting drunk, [7] belong on the same list.</div><div>We do not get to decide where the line falls. God draws it, and He warns those who try to swap the labels round. [8]</div><div>Refusing to forgive belongs on that list too. [9] Measured against His standard, none of us comes out clean. [10] So do rude and cutting words [11] and envy. [12]</div>",
+    "duration": "",
+    "live": false
+  },
+  {
+    "id": 851,
+    "lecture_id": 1,
+    "level": 5,
+    "seq": 369,
+    "kind": "period",
+    "title": "Where Did Evil Come From",
+    "notes": "",
+    "description": "<div>Evil is not a substance that God manufactured. It is an absence.</div><div>In a classroom exchange, a student asks whether cold exists. Only heat defines coldness. Cold is simply what remains when heat is taken away, all the way down to absolute zero, where there is no heat left at all.</div><div>Darkness works the same way. It is not something God made; it is the absence of light. The very first thing God spoke into the void was “Let there be light”. [1]</div><div>Hunger is not a thing you can put on a plate. When someone is hungry, it is simply because they have not had enough food. Even starvation proves that food is the real thing; it does not make hunger a created substance.</div><div>In the same way, evil is the absence of love. It is what fills the space when God’s love and light are pushed out.</div><div>What about Isaiah, where God speaks of creating calamity? [2] The Hebrew word there, ra, means disaster, adversity or judgment — the opposite of peace — not moral wickedness.</div><div>Light keeps shining where darkness cannot master it, [3] yet those who practise evil prefer to stay out of it. [4] Jesus calls Himself the light of the world, [5] and in God there is no darkness at all. [6]</div>",
+    "duration": "",
+    "live": false
+  },
+  {
+    "id": 853,
+    "lecture_id": 1,
+    "level": 5,
+    "seq": 370,
+    "kind": "period",
+    "title": "God's Plan",
+    "notes": "",
+    "description": "<div>To understand where evil fits, it helps to see what God set out to do in the first place. When He finished making the world, He looked at all of it and called it very good. [1]</div><div>What He intended was vast. Not a tiny household, and not a crowd of strangers, but a whole renewed world of lasting peace, where weapons are turned into tools and war is no longer learned, [2] a world of righteous justice and abundance.</div><div>It is a world filled with people who are truly family to one another, drawn from every nation, tribe and language. [3]</div><div>And God Himself will live there with His people. [4] There will be no more death, no more sorrow and no more tears. [5]</div><div>That is the world God planned from the beginning.</div>",
+    "duration": "",
+    "live": false
+  },
+  {
+    "id": 854,
+    "lecture_id": 1,
+    "level": 5,
+    "seq": 371,
+    "kind": "period",
+    "title": "Where Things Went Wrong",
+    "notes": "",
+    "description": "<div>Everything turned on human choice.</div><div>In Eden, the choice went the wrong way. Trusting the serpent’s word over God’s, the woman and then the man took what God had told them not to take. [1]</div><div>Real love requires real freedom. Forced obedience is not love. So God set life and goodness in front of mankind and left the choice genuine. [2]</div><div>Every generation since has repeated that turning away, each of us going our own way instead of God’s. [3]</div><div>That is how sin, brokenness and death came into a world that was made very good, [4] and why sin ends in death. [5]</div>",
+    "duration": "",
+    "live": false
   }
 ]

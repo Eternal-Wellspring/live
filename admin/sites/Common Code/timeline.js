@@ -232,6 +232,12 @@
     var state = {
       data: null,
       perspectiveId: opts.perspective || "master",
+      presenceData: null,
+      presenceSelectedSlug: null,
+      presenceModes: opts.modes ? opts.modes.split(",").map(function(s){return s.trim().toUpperCase();}).filter(Boolean) : ["A","B","C","D","E","F"],
+      presencePrimary: (opts.primary || "").trim().toUpperCase(),
+      presenceFrom: (opts.from || "").trim(),
+      presenceTo: (opts.to || "").trim(),
       trackGroup: "all",
       hiddenTracks: {},
       collapsedTracks: {},
@@ -345,6 +351,14 @@
       });
     }
 
+    function getActivePerspective() {
+      var list = (state.data && state.data.perspectives) || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === state.perspectiveId) return list[i];
+      }
+      return list[0] || null;
+    }
+
     function getVisibleEvents() {
       var eras = getVisibleEras();
       var eraSet = {};
@@ -352,7 +366,14 @@
       var tracks = getVisibleTracks();
       var trackSet = {};
       for (var j = 0; j < tracks.length; j++) trackSet[tracks[j].id] = true;
+      var activePersp = getActivePerspective();
+      var keySet = null;
+      if (activePersp && Array.isArray(activePersp.eventKeys) && activePersp.eventKeys.length) {
+        keySet = {};
+        for (var pk = 0; pk < activePersp.eventKeys.length; pk++) keySet[activePersp.eventKeys[pk]] = true;
+      }
       return ((state.data && state.data.events) || []).filter(function (ev) {
+        if (keySet && !keySet[ev.key]) return false;
         if (!eraSet[ev.era]) return false;
         for (var k = 0; k < ev.tracks.length; k++) {
           if (trackSet[ev.tracks[k]]) return true;
@@ -445,6 +466,7 @@
           '</div>' +
           '<aside class="tl-detail" aria-label="Event details and Scripture">' +
             '<div class="tl-detail-scroll" id="tl-detail-scroll"></div>' +
+            '<div class="tl-detail-refs-region" id="tl-detail-refs-region" style="display:none;"></div>' +
           '</aside>' +
         '</div>' +
         '<div class="tl-modal-backdrop" id="tl-contents-modal" role="dialog" aria-modal="true" aria-label="Contents">' +
@@ -460,6 +482,7 @@
       dom.perspSel = container.querySelector("#tl-perspective-sel");
       dom.groupPills = container.querySelector("#tl-group-pills");
       dom.statusLeft = container.querySelector("#tl-status-left");
+      if (new URLSearchParams(location.search).get("embed") === "1") { var appEl = container.classList.contains("tl-app") ? container : (container.querySelector(".tl-app") || document.querySelector(".tl-app")); if (appEl) appEl.classList.add("is-embed"); }
       dom.statusRight = container.querySelector("#tl-status-right");
       dom.viewport = container.querySelector("#tl-viewport");
       dom.canvas = container.querySelector("#tl-canvas");
@@ -475,6 +498,7 @@
       dom.minimapContent = container.querySelector("#tl-minimap-content");
       dom.minimapWin = container.querySelector("#tl-minimap-window");
       dom.detailScroll = container.querySelector("#tl-detail-scroll");
+      dom.detailRefs = container.querySelector("#tl-detail-refs-region");
       dom.contentsModal = container.querySelector("#tl-contents-modal");
       dom.contentsBody = container.querySelector("#tl-contents-body");
       dom.voiceBtn = container.querySelector("#tl-voice-btn");
@@ -605,6 +629,7 @@
       // Ctrl + wheel / pinch zooms toward pointer; plain wheel pans (never traps parent scroll!)
       var wheelAccum = 0;
       dom.viewport.addEventListener("wheel", function (ev) {
+        if (state.perspectiveId === "presence") return;
         if (ev.ctrlKey || ev.metaKey) {
           ev.preventDefault();
           wheelAccum += ev.deltaY;
@@ -829,8 +854,275 @@
       return { placed: placed, height: laneHeight };
     }
 
+
+    /* === TL-005 Presence of God Controller === */
+    function renderPresencePerspective() {
+      if (dom.viewport) { dom.viewport.scrollLeft = 0; dom.viewport.style.overflowX = "hidden"; }
+      if (dom.statusRight) dom.statusRight.textContent = "";
+      if (dom.edgeLeft) dom.edgeLeft.style.display = "none";
+      if (dom.edgeRight) dom.edgeRight.style.display = "none";
+      if (!state.presenceData) {
+        var po = dom.viewport.querySelector("#tl-presence-overlay"); if (!po) { po = document.createElement("div"); po.id = "tl-presence-overlay"; po.style.cssText = "position:absolute;inset:0;z-index:20;background:var(--tl-bg,#faf8f4);"; dom.viewport.appendChild(po); } po.style.display = "block"; po.innerHTML = '<div class="tl-detail-framing" style="padding:18px;">Loading Presence of God timeline…</div>';
+        fetch("data/timelines/presence-of-god.json")
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (pdata) {
+            state.presenceData = pdata;
+            renderPresencePerspective();
+          })
+          .catch(function (err) {
+            var poErr = dom.viewport.querySelector("#tl-presence-overlay"); if (poErr) poErr.innerHTML = '<div class="tl-detail-framing" style="padding:18px;">Unable to load Presence of God timeline (' + esc(err.message) + ').</div>';
+          });
+        return;
+      }
+      var pdata = state.presenceData;
+      var allM = pdata.milestones || [];
+      var modesMeta = pdata.modes || {};
+
+      // Slice by from..to slugs if provided
+      var startIdx = 0, endIdx = allM.length - 1;
+      if (state.presenceFrom) {
+        for (var fi = 0; fi < allM.length; fi++) {
+          if (allM[fi].slug === state.presenceFrom) { startIdx = fi; break; }
+        }
+      }
+      if (state.presenceTo) {
+        for (var ti = allM.length - 1; ti >= 0; ti--) {
+          if (allM[ti].slug === state.presenceTo) { endIdx = ti; break; }
+        }
+      }
+      if (endIdx < startIdx) endIdx = startIdx;
+      var sliced = allM.slice(startIdx, endIdx + 1);
+
+      // Filter by active modes
+      var activeSet = {};
+      state.presenceModes.forEach(function (m) { activeSet[m] = true; });
+      var visible = sliced.filter(function (m) {
+        return (m.modes || []).some(function (md) { return !!activeSet[md]; });
+      });
+      if (!visible.length) visible = sliced;
+
+      // Sync perspective select dropdown
+      if (dom.perspSel && dom.perspSel.value !== "presence") {
+        dom.perspSel.value = "presence";
+      }
+
+      // Build Presence mode filter pills (non-blue palette)
+      var modeOrder = ["A", "B", "C", "D", "E", "F"];
+      var pillsHtml = modeOrder.map(function (mk) {
+        var mm = modesMeta[mk] || { short: mk, color: "#8c8273", bg: "rgba(140,130,115,0.12)" };
+        var isOn = !!activeSet[mk];
+        var isPrim = state.presencePrimary === mk;
+        return '<button type="button" class="tl-mode-pill ' + (isOn ? "is-on" : "is-off") + '" data-pmode="' + mk + '" style="--mode-color:' + mm.color + ';--mode-bg:' + mm.bg + ';">' +
+          '<span class="tl-mode-dot"></span><span>' + esc(mk + " · " + mm.short) + (isPrim ? " (Primary)" : "") + '</span></button>';
+      }).join("");
+
+      // Determine visible cross-era curved arcs
+      var visSlugs = {};
+      visible.forEach(function (m, i) { visSlugs[m.slug] = i; });
+      var arcsHtml = "";
+      var activeArcs = (pdata.arcs || []).filter(function (a) {
+        return (a.fromSlug in visSlugs && a.toSlug in visSlugs) ||
+          (a.id === "prophetic-telescoping-arc" && visible.some(function(m){return m.eraNum === 12;}) && visible.some(function(m){return m.eraNum === 14;}));
+      });
+      if (activeArcs.length) {
+        var arcH = Math.max(40, activeArcs.length * 28 + 10);
+        var svgPaths = activeArcs.map(function (a, ai) {
+          var laneY = 22 + ai * 28;
+          var ctrlY = laneY - 11;
+          var x1 = 24 + ai * 18;
+          var x2 = 876 - ai * 18;
+          var rawLabelX = activeArcs.length === 1 ? 450 : (ai === 0 ? 190 : (ai === 1 ? 450 : 700));
+          var pw = Math.min(868, Math.max(84, Math.round(String(a.label || "").length * 6.4 + 26)));
+          var labelX = Math.max(12 + pw / 2, Math.min(888 - pw / 2, rawLabelX));
+          var dash = a.style === "dotted" ? ' stroke-dasharray="5,5"' : "";
+          return '<path d="M ' + x1 + ' ' + (laneY + 4) + ' Q ' + ((x1 + x2) / 2) + ' ' + ctrlY + ' ' + x2 + ' ' + (laneY + 4) + '" fill="none" stroke="' + a.color + '" stroke-width="1.8"' + dash + ' marker-end="url(#tl-arc-arrow-' + ai + ')" />' +
+            '<rect class="tl-p-arc-pill" data-ai="' + ai + '" x="' + Math.round(labelX - pw / 2) + '" y="' + (laneY - 13) + '" width="' + pw + '" height="18" rx="9" fill="#fbfaf6" fill-opacity="0.98" stroke="' + a.color + '" stroke-opacity="0.32" stroke-width="1"/>' +
+            '<text class="tl-p-arc-lbl" data-ai="' + ai + '" x="' + Math.round(labelX) + '" y="' + laneY + '" text-anchor="middle" fill="' + a.color + '" font-size="10.5" font-weight="600">' + esc(a.label) + '</text>';
+        }).join("");
+        var defs = activeArcs.map(function (a, ai) {
+          return '<marker id="tl-arc-arrow-' + ai + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + a.color + '"/></marker>';
+        }).join("");
+        arcsHtml = '<svg class="tl-presence-arcs" viewBox="0 0 900 ' + arcH + '" style="height:' + arcH + 'px" aria-label="Cross-era Presence arcs"><defs>' + defs + '</defs>' + svgPaths + '</svg>';
+      }
+
+      // Group visible milestones by eraNum
+      var eraGroups = [];
+      var byEra = {};
+      visible.forEach(function (m) {
+        if (!byEra[m.eraNum]) {
+          byEra[m.eraNum] = { eraNum: m.eraNum, eraLabel: m.eraLabel, items: [] };
+          eraGroups.push(byEra[m.eraNum]);
+        }
+        byEra[m.eraNum].items.push(m);
+      });
+
+      var hasEra12 = !!byEra[12];
+      var hasEra14 = !!byEra[14];
+      var stripHtml = "";
+
+      eraGroups.forEach(function (eg) {
+        // Insert Era 13 Hinge Gate immediately before Era 14 when Era 12 and Era 14 are both in view (Module 10 / full spine)
+        if (eg.eraNum === 14 && hasEra12 && pdata.hingeGate) {
+          var hg = pdata.hingeGate;
+          stripHtml += '<div class="tl-p-hinge" role="region" aria-label="Era 13 Hinge Gate">' +
+            '<div class="tl-p-hinge-title">' + esc(hg.title) + '</div>' +
+            '<div>' + esc(hg.text) + '</div>' +
+            '<div class="tl-p-hinge-arc-note">Prophetic telescoping across Rev 20:14: Isa 65:20-25 (Mode B renewed) ⋯→ Isa 65:17-19 / Rev 21:4 (Mode F)</div>' +
+            '</div>';
+        }
+        stripHtml += '<div class="tl-p-era-col" data-era-num="' + eg.eraNum + '">';
+        stripHtml += '<div class="tl-p-era-head">' + esc(eg.eraLabel) + '</div>';
+        eg.items.forEach(function (m) {
+          var mm = modesMeta[m.modeKey] || modesMeta[m.modes[0]] || { short: m.modes[0], color: "#8c8273", bg: "rgba(140,130,115,0.12)" };
+          var isMuted = state.presencePrimary && m.modes.indexOf(state.presencePrimary) === -1;
+          var isSel = state.presenceSelectedSlug === m.slug;
+          var glyph = m.isAngel ? "◈ " : "";
+          var badgeLabel = m.isAngel ? "B·Angel" : (m.isBRenewed ? "B renewed" : m.modes.join(" · "));
+          stripHtml += '<button type="button" class="tl-p-card' + (isSel ? " is-selected" : "") + (isMuted ? " is-muted-under" : "") + '" data-pslug="' + esc(m.slug) + '" style="--mode-color:' + mm.color + ';--mode-bg:' + mm.bg + ';">' +
+            '<div class="tl-p-card-meta"><span class="tl-p-badge">' + glyph + esc(badgeLabel) + '</span></div>' +
+            '<div>' + esc(m.title) + '</div>' +
+            '</button>';
+        });
+        // Era 12 concurrent Mode E sub-lanes (glorified saints + mortal believers)
+        if (eg.eraNum === 12 && pdata.hingeGate && pdata.hingeGate.millenniumSubLanes) {
+          stripHtml += '<div class="tl-p-sublanes">' +
+            pdata.hingeGate.millenniumSubLanes.map(function (ln) { return '<div>' + esc(ln) + '</div>'; }).join("") +
+            '</div>';
+        }
+        stripHtml += '</div>';
+      });
+
+      var poHost = dom.viewport.querySelector("#tl-presence-overlay");
+      if (!poHost) { poHost = document.createElement("div"); poHost.id = "tl-presence-overlay"; poHost.style.cssText = "position:absolute;inset:0;z-index:20;background:var(--tl-bg,#faf8f4);"; dom.viewport.appendChild(poHost); }
+      poHost.style.display = "block";
+      poHost.innerHTML =
+        '<div class="tl-presence-wrap">' +
+          '<div class="tl-presence-bar">' + pillsHtml + '</div>' +
+          arcsHtml +
+          '<div class="tl-presence-strip" id="tl-presence-strip">' + stripHtml + '</div>' +
+        '</div>';
+      try {
+        var arcSvg = poHost.querySelector('.tl-presence-arcs');
+        if (arcSvg) {
+          arcSvg.querySelectorAll('text.tl-p-arc-lbl').forEach(function (tEl) {
+            var bb = tEl.getBBox();
+            if (!bb || !bb.width) return;
+            var ai = tEl.getAttribute('data-ai');
+            var rEl = arcSvg.querySelector('rect.tl-p-arc-pill[data-ai="' + ai + '"]');
+            if (!rEl) return;
+            var dynW = Math.min(868, Math.ceil(bb.width) + 24);
+            var cx = parseFloat(tEl.getAttribute('x')) || 450;
+            cx = Math.max(12 + dynW / 2, Math.min(888 - dynW / 2, cx));
+            rEl.setAttribute('width', String(dynW));
+            rEl.setAttribute('x', String(Math.round(cx - dynW / 2)));
+            tEl.setAttribute('x', String(Math.round(cx)));
+          });
+        }
+      } catch (_e) {}
+
+      // Wire mode filter pills
+      dom.viewport.querySelectorAll("[data-pmode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var mk = btn.getAttribute("data-pmode");
+          var idx = state.presenceModes.indexOf(mk);
+          if (idx >= 0) {
+            if (state.presenceModes.length > 1) state.presenceModes.splice(idx, 1);
+          } else {
+            state.presenceModes.push(mk);
+          }
+          renderPresencePerspective();
+        });
+      });
+
+      function selectPresenceMilestone(m) {
+        state.presenceSelectedSlug = m.slug;
+        dom.viewport.querySelectorAll(".tl-p-card").forEach(function (c) {
+          c.classList.toggle("is-selected", c.getAttribute("data-pslug") === m.slug);
+        });
+        var mm = modesMeta[m.modeKey] || modesMeta[m.modes[0]] || { label: m.modes[0], color: "#8c8273", bg: "rgba(140,130,115,0.12)" };
+        var contrastHtml = "";
+        if (m.contrast) {
+          contrastHtml = '<div class="tl-p-contrast">' +
+            '<div class="tl-p-contrast-head">' + esc(m.contrast.title) + '</div>' +
+            '<div class="tl-p-contrast-col"><h4>' + esc(m.contrast.leftTitle) + '</h4><p>' + esc(m.contrast.leftBody) + '</p></div>' +
+            '<div class="tl-p-contrast-col"><h4>' + esc(m.contrast.rightTitle) + '</h4><p>' + esc(m.contrast.rightBody) + '</p></div>' +
+            '</div>';
+        }
+        dom.detailScroll.innerHTML =
+          '<div class="tl-detail-framing">' + esc(m.eraLabel) + ' · ' + esc(mm.label) + '</div>' +
+          '<h2 class="tl-detail-title">' + esc(m.title) + '</h2>' +
+          '<div class="tl-p-takeaway" style="--mode-color:' + mm.color + ';">' + esc(m.takeaway) + '</div>' +
+                  '<div class="tl-detail-summary">' + esc(m.summary) + '</div>' +
+          contrastHtml;
+        dom.detailScroll.scrollTop = 0;
+
+        // Render pinned clickable blue NKJV Bible references in #tl-detail-refs-region (TL-004 split-scroll)
+        var refs = m.refs || [];
+        dom.detailRefs.style.display = "flex";
+        if (refs.length) {
+          var refBtns = refs.map(function (r, ri) {
+            return '<button type="button" class="tl-ref-chip' + (ri === 0 ? " is-active" : "") + '" data-ref="' + esc(r) + '">' + esc(r) + '</button>';
+          }).join("");
+          dom.detailRefs.innerHTML =
+            '<div class="tl-refs-pinned"><div class="tl-refs-label">Scripture</div><div class="tl-refs-list">' + refBtns + '</div></div>' +
+            '<div class="tl-scripture-pane" id="tl-scripture-pane"></div>';
+          dom.detailRefs.querySelectorAll(".tl-ref-chip").forEach(function (rb) {
+            rb.addEventListener("click", function () {
+              dom.detailRefs.querySelectorAll(".tl-ref-chip").forEach(function (x) { x.classList.remove("is-active"); });
+              rb.classList.add("is-active");
+              if (typeof selectScriptureRef === "function") {
+                selectScriptureRef(rb.getAttribute("data-ref"));
+              }
+            });
+          });
+          if (typeof selectScriptureRef === "function") {
+            selectScriptureRef(refs[0]);
+          }
+        } else {
+          dom.detailRefs.innerHTML = '<div class="tl-detail-framing">No Scripture references attached.</div>';
+        }
+      }
+
+      // Wire sticky-hover + click selection on Presence milestone cards
+      dom.viewport.querySelectorAll(".tl-p-card").forEach(function (card) {
+        var slug = card.getAttribute("data-pslug");
+        var mObj = visible.find(function (x) { return x.slug === slug; });
+        if (!mObj) return;
+        card.addEventListener("mouseenter", function () { selectPresenceMilestone(mObj); });
+        card.addEventListener("click", function () { selectPresenceMilestone(mObj); });
+      });
+
+      if (dom.statusLeft) {
+        dom.statusLeft.textContent = "Presence of God · " + visible.length + " milestones · " + eraGroups.length + " eras · Modes " + state.presenceModes.join(", ");
+      }
+      var initial = visible.find(function (x) { return x.slug === state.presenceSelectedSlug; }) || visible[0];
+      if (initial) selectPresenceMilestone(initial);
+    }
+
     function renderAll() {
       if (!state.data) return;
+      if (!dom.perspSel.options.length) {
+        var tmsGroup = null;
+        state.data.perspectives.forEach(function (p) {
+          var o = document.createElement("option");
+          o.value = p.id;
+          o.textContent = p.name;
+          if (p.group === "Ten Minute Stories") {
+            if (!tmsGroup) {
+              tmsGroup = document.createElement("optgroup");
+              tmsGroup.label = "Ten Minute Stories";
+              dom.perspSel.appendChild(tmsGroup);
+            }
+            tmsGroup.appendChild(o);
+          } else {
+            dom.perspSel.appendChild(o);
+          }
+        });
+      }
+      dom.perspSel.value = state.perspectiveId;
+      if (state.perspectiveId === "presence") { renderPresencePerspective(); return; }
+      if (dom.viewport) dom.viewport.style.overflowX = "";
+      var poHide = dom.viewport && dom.viewport.querySelector("#tl-presence-overlay"); if (poHide) poHide.style.display = "none";
       var eras = getVisibleEras();
       var tracks = getVisibleTracks();
       var events = getVisibleEvents();
@@ -1168,6 +1460,11 @@
     }
 
     function updateMinimapAndEdges() {
+      if (state.perspectiveId === "presence") {
+        if (dom.edgeLeft) dom.edgeLeft.style.display = "none";
+        if (dom.edgeRight) dom.edgeRight.style.display = "none";
+        return;
+      }
       if (!state.layout || !dom.viewport) return;
       var L = state.layout;
       var viewW = Math.max(100, dom.viewport.clientWidth - LANE_LABEL_W);
@@ -1206,6 +1503,7 @@
       var ev = findEventByKey(state.selectedKey);
       if (!ev) {
         dom.detailScroll.innerHTML = '<div class="tl-detail-framing">Hover or click any event on the timeline to read its story and NKJV Scripture.</div>';
+        if (dom.detailRefs) { dom.detailRefs.innerHTML = ""; dom.detailRefs.style.display = "none"; }
         return;
       }
 
@@ -1273,17 +1571,36 @@
         html += "</div></div>";
       }
 
-      if (ev.scriptureRefs && ev.scriptureRefs.length) {
-        html += '<div><div class="tl-section-label">Bible references</div><div class="tl-refs-wrap" id="tl-refs-wrap">';
-        for (var ri = 0; ri < ev.scriptureRefs.length; ri++) {
-          var r = ev.scriptureRefs[ri];
-          html += '<button type="button" class="tl-ref-chip' + (r === state.selectedRef ? " is-active" : "") + '" data-ref="' + esc(r) + '">' + esc(r) + "</button>";
+      var actP = getActivePerspective();
+      var angleHtml = "";
+      if (actP && actP.angleNotes && actP.angleNotes[ev.key]) {
+        angleHtml = '<div class="tl-story-angle"><div class="tl-story-angle-label">' + esc(actP.name) + ' — Story Angle</div><div>' + esc(actP.angleNotes[ev.key]) + '</div></div>';
+        if (html.indexOf('<p class="tl-detail-summary">') !== -1) {
+          html = html.replace('<p class="tl-detail-summary">',  '<p class="tl-detail-summary">');
+        } else if (html.indexOf('<div class="tl-detail-summary">') !== -1) {
+          html = html.replace('<div class="tl-detail-summary">', angleHtml + '<div class="tl-detail-summary">');
+        } else {
+          html = html + angleHtml;
         }
-        html += "</div></div>";
-        html += '<div class="tl-scripture-pane" id="tl-scripture-pane"></div>';
       }
-
       dom.detailScroll.innerHTML = html;
+      dom.detailScroll.scrollTop = 0;
+
+      if (dom.detailRefs) {
+        if (ev.scriptureRefs && ev.scriptureRefs.length) {
+          var refsHtml = '<div class="tl-refs-pinned"><div class="tl-section-label">Bible references</div><div class="tl-refs-wrap" id="tl-refs-wrap">';
+          for (var ri = 0; ri < ev.scriptureRefs.length; ri++) {
+            var r = ev.scriptureRefs[ri];
+            refsHtml += '<button type="button" class="tl-ref-chip' + (r === state.selectedRef ? " is-active" : "") + '" data-ref="' + esc(r) + '">' + esc(r) + "</button>";
+          }
+          refsHtml += '</div></div><div class="tl-scripture-pane" id="tl-scripture-pane"></div>';
+          dom.detailRefs.innerHTML = refsHtml;
+          dom.detailRefs.style.display = "flex";
+        } else {
+          dom.detailRefs.innerHTML = "";
+          dom.detailRefs.style.display = "none";
+        }
+      }
 
       // Progressive pace toggle (Principle #7)
       var paceBtn = dom.detailScroll.querySelector("#tl-pace-toggle");
@@ -1328,7 +1645,8 @@
       });
 
       // Bible reference sticky-hover (matching Scripture Bubbles!)
-      dom.detailScroll.querySelectorAll("[data-ref]").forEach(function (b) {
+      var refRoot = dom.detailRefs || dom.detailScroll;
+      refRoot.querySelectorAll("[data-ref]").forEach(function (b) {
         var r = b.getAttribute("data-ref");
         b.addEventListener("mouseenter", function () { selectScriptureRef(r); });
         b.addEventListener("click", function () { selectScriptureRef(r); });
@@ -1338,10 +1656,11 @@
     }
 
     function renderScripturePane() {
-      var pane = dom.detailScroll.querySelector("#tl-scripture-pane");
+      var refRoot = dom.detailRefs || dom.detailScroll;
+      var pane = refRoot.querySelector("#tl-scripture-pane");
       if (!pane || !state.selectedRef) return;
 
-      dom.detailScroll.querySelectorAll("[data-ref]").forEach(function (b) {
+      refRoot.querySelectorAll("[data-ref]").forEach(function (b) {
         b.classList.toggle("is-active", b.getAttribute("data-ref") === state.selectedRef);
       });
 
@@ -1479,7 +1798,11 @@
       src: params.get("src") || "his-finished-work",
       perspective: params.get("perspective") || "master",
       era: params.get("era") || null,
-      embed: params.get("embed") === "1"
+      embed: params.get("embed") === "1",
+      modes: params.get("modes") || "",
+      primary: params.get("primary") || "",
+      from: params.get("from") || "",
+      to: params.get("to") || ""
     });
   }
 })();

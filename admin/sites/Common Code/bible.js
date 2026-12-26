@@ -475,16 +475,27 @@
       vs2: 0,
     };
   }
+  function isTenMinuteStoriesSite() {
+    try {
+      return /10[- ]minute[- ]stories|ten[- ]minute[- ]stories/i.test(String(location.pathname || "") + " " + String(document.title || ""));
+    } catch (e) { return false; }
+  }
   function nkjvYahweh(text) {
-    var s = String(text || "");
-    // Strip Strong's tags first while keeping NKJV LORD/GOD intact, then append [Yahweh] in plain upright text.
-    s = s.replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi, "");
-    s = s.replace(/<\/?S\b[^>]*>/gi, "");
+    if (!text) return text;
+    // Strip Strong's tags first; collapse any pre-existing doubled [Yahweh] tags.
+    var s = String(text).replace(/<S>\d+<\/S>/gi, "");
+    s = s.replace(/\[Yahweh\](?:'s|\u2019s)?\s*\[Yahweh\]/g, "[Yahweh]");
     var hold = "\u0000LORDOFLORDS\u0000";
     s = s.replace(/LORD OF LORDS/g, hold);
-    s = s.replace(/\b(LORD|GOD)(?:'S|'s|\u2019s)?\b(?!\s*\[Yahweh\])/g, function(m) {
-      return m + " [Yahweh]";
-    });
+    if (isTenMinuteStoriesSite()) {
+      s = s.replace(/\b(?:LORD|GOD)(?:'S|'s|\u2019s)?(?:\s*\[Yahweh\])?/g, function(m) {
+        return /(?:'S|'s|\u2019s)/i.test(m) ? "Yahweh\u2019s" : "Yahweh";
+      });
+    } else {
+      s = s.replace(/\b(LORD|GOD)(?:('S|'s|\u2019s))?(?!\s*\[Yahweh\])/g, function(m, word, poss) {
+        return word + (poss || "") + ' <span class="ew-note">[Yahweh]</span>';
+      });
+    }
     return s.replace(new RegExp(hold, "g"), "LORD OF LORDS");
   }
   function cleanVerse(html, tr) {
@@ -545,7 +556,7 @@
   }
   function fillVersionsList(list) {
     if (!list) return;
-    list.innerHTML = "";
+    list.innerHTML = '<button type="button" role="option" data-tr="NKJV"><span>NKJV</span><span class="ew-tr-year">1982</span></button>';
     versionChoices().forEach(function (t) {
       var row = document.createElement("div");
       row.setAttribute("role", "option");
@@ -1008,7 +1019,28 @@
       return '<span class="ew-note">' + br + "</span>";
     });
   }
+  function cleanPopupVerseHtml(html) {
+    var s = String(html || "");
+    if (!isTenMinuteStoriesSite()) {
+      return s.replace(/(<span[^>]*class="ew-note"[^>]*>\[Yahweh\]<\/span>)|(\[Yahweh\])/g, function(m, wrapped, bare){
+        return wrapped ? wrapped : '<span class="ew-note">[Yahweh]</span>';
+      });
+    }
+    // 10-Minute-Stories: replace LORD / GOD (even inside inline tags or followed by [Yahweh]) directly with Yahweh
+    s = s.replace(/(?:<\/?(?:strong|b|em|i|span)[^>]*>\s*)*\b(?:LORD|GOD)(['\u2019]s)?(?:\s*<\/(?:strong|b|em|i|span)>)*\s*(?:<span[^>]*class="ew-note"[^>]*>)?\s*\[Yahweh\](?:<\/span>)?/g, function(m, poss) {
+      var openStrong = /<strong\b/i.test(m) && !/<\/strong>/i.test(m) ? "<strong>" : "";
+      var closeStrong = !/<strong\b/i.test(m) && /<\/strong>/i.test(m) ? "</strong>" : "";
+      return openStrong + "Yahweh" + (poss || "") + closeStrong;
+    });
+    s = s.replace(/\b(?:LORD|GOD)(['\u2019]s)?\b/g, function(_m, poss) {
+      return "Yahweh" + (poss || "");
+    });
+    s = s.replace(/(?:<span[^>]*class="ew-note"[^>]*>)?\s*\[Yahweh\](?:<\/span>)?/g, "");
+    s = s.replace(/Yahweh(?=[A-Za-z])/g, "Yahweh ");
+    return s;
+  }
   function setPopupHtml(html) {
+    html = cleanPopupVerseHtml(html);
     html = withExtraWarning(html, currentRef);
     nkjvHtml = html;
     if (body) body.innerHTML = styleBrackets(html);
@@ -3461,7 +3493,7 @@ function ewPicSplitBit(b, range) {
           var text = document.createElement("span");
           text.className = "ew-vs-text";
           if (inHit && canEditVerses() && !chPick) text.contentEditable = "true";
-          text.innerHTML = words;
+          text.innerHTML = cleanPopupVerseHtml(words);
           el.appendChild(num);
           el.appendChild(document.createTextNode(" "));
           el.appendChild(text);
@@ -3604,8 +3636,9 @@ function ewPicSplitBit(b, range) {
     if (chTrPick) chTrPick.hidden = extra;
     if (chTrNow) {
       chTrNow.hidden = extra;
-      chTrNow.textContent = "Versions";
-      chTrNow.classList.toggle("on", !!other);
+      var curPick = trById(chView);
+      chTrNow.textContent = other ? ((curPick && curPick.label) || chView) : "NKJV";
+      chTrNow.classList.toggle("on", !extra);
     }
     var verNow = chBox && chBox.querySelector(".ew-ver-now");
     if (verNow) {
@@ -3676,12 +3709,12 @@ function ewPicSplitBit(b, range) {
 
         "#ew-chapter.ew-fn-pop .ew-extra-note{color:#0a7a22;font-weight:700;margin:0 0 .6rem}" +
         "#ew-verse{display:none!important}" +
-        "#ew-chapter.ew-fn-pop .ew-rb-tr,#ew-chapter.ew-fn-pop .ew-fn-bar .ew-rb-x,#ew-chapter.ew-fn-pop .ew-rb-foot{display:none!important}" +
-        "#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-prev,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-next,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-nkjv,#ew-chapter.ew-refbox .ew-ch-tr,#ew-chapter.ew-refbox .ew-fn-bar .ew-chapter-x{display:none!important}" +
+        "#ew-chapter.ew-fn-pop .ew-rb-tr,#ew-chapter.ew-fn-pop .ew-ch-nkjv,#ew-chapter.ew-fn-pop .ew-ver-now,#ew-chapter.ew-fn-pop .ew-fn-bar .ew-rb-x,#ew-chapter.ew-fn-pop .ew-rb-foot{display:none!important}" +
+        "#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-prev,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-next,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-nkjv,#ew-chapter.ew-refbox .ew-rb-tr,#ew-chapter.ew-refbox .ew-ver-now,#ew-chapter.ew-refbox .ew-fn-bar .ew-chapter-x{display:none!important}" +
+        "#ew-chapter.ew-refbox .ew-ch-tr{display:inline-flex!important;align-items:center;flex:0 0 auto}" +
         "#ew-chapter.ew-refbox .ew-fn-card{height:auto!important;max-height:76vh!important}" +
         "#ew-chapter.ew-refbox .ew-fn-bar{margin:0 0 .5rem}" +
         "#ew-chapter.ew-refbox .ew-chapter-title{font-weight:700}" +
-        "#ew-chapter.ew-refbox .ew-rb-tr{display:inline-block!important;font:600 12px/1.2 Arial,Helvetica,sans-serif;color:#5a6d75;white-space:nowrap}" +
         "#ew-chapter.ew-refbox .ew-fn-bar .ew-rb-x{display:inline-block!important;margin-left:auto!important;padding:0 .15rem!important;border:0!important;background:transparent!important;color:#1b3a4b;font:700 22px/1 Arial,Helvetica,sans-serif!important}" +
         "#ew-chapter.ew-refbox .ew-fn-bar .ew-fn-mod{margin-left:auto}" +
         "#ew-chapter.ew-refbox .ew-fn-bar .ew-fn-mod~.ew-rb-x{margin-left:.2rem!important}" +
@@ -4430,9 +4463,15 @@ function ewPicSplitBit(b, range) {
         var ownTitle = String(term.getAttribute("data-title") || "").trim();
         var ownBody = String(term.getAttribute("data-body") || "");
         title.textContent = ownTitle || (g && g.title) || String(term.textContent || "").trim();
-        var rawBody = ownBody || (g && g.body) || "";
-        if (/<(?:b|i|u)\b/i.test(rawBody)) body.innerHTML = String(rawBody).replace(/\n/g, "<br>");
-        else body.textContent = rawBody;
+        var rawBody = String(ownBody || (g && g.body) || "").replace(/\r\n?/g, "\n").trim();
+        var paras = rawBody ? rawBody.split(/\n\s*\n+/) : [];
+        var hasFmt = /<(?:b|i|u)\b/i.test(rawBody);
+        var escHtml = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+        body.innerHTML = paras.map(function (p, idx) {
+          var inner = hasFmt ? p.replace(/\n/g, "<br>") : escHtml(p).replace(/\n/g, "<br>");
+          var mb = idx < paras.length - 1 ? "12px" : "0";
+          return '<p style="margin:0 0 ' + mb + ' 0;line-height:1.55;font-size:18px;">' + inner + '</p>';
+        }).join("");
         nestLinkRefs(body);
       };
       var id = String(term.getAttribute("data-term") || "").trim().toLowerCase();
@@ -6542,4 +6581,26 @@ function ewPicSplitBit(b, range) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  if (typeof document !== "undefined" && !document.getElementById("ew-10ms-hide-nkjv")) {
+    var is10msDoc = false;
+    try {
+      var p = String((location && location.pathname) || "");
+      var t = String(document.title || "");
+      is10msDoc = /10[- ]minute[- ]stories|ten[- ]minute[- ]stories/i.test(p + " " + t);
+    } catch (e) {}
+    if (is10msDoc) {
+      var st10 = document.createElement("style");
+      st10.id = "ew-10ms-hide-nkjv";
+      st10.textContent = "html body #ew-chapter.ew-fn-pop .ew-versions-btn, html body #ew-chapter.ew-fn-pop .ew-ch-nkjv, html body #ew-chapter.ew-fn-pop .ew-rb-tr, html body #ew-chapter.ew-fn-pop .ew-ver-now, html body #ew-chapter.ew-refbox .ew-versions-btn, html body #ew-chapter.ew-refbox .ew-ch-nkjv, html body #ew-chapter.ew-refbox .ew-rb-tr, html body #ew-chapter.ew-refbox .ew-ver-now, html body #ew-chapter .ew-rb-tr, html body #ew-chapter .ew-ch-nkjv, html body #ew-chapter .ew-ch-tr, html body #ew-chapter .ew-tr-pick, html body #ew-chapter .ew-versions-btn, html body #ew-chapter .ew-ver-now, html body .ew-fn-pop .ew-rb-tr, html body .ew-fn-pop .ew-versions-btn, html body .ew-fn-pop .ew-ver-now, html body .ew-versions-btn, html body .ew-ver-now, html body .ew-bp-tr-now, html body .ew-bp-nkjv, html body .ew-bp-tr-tag, html body [data-ew-tr-label] { display: none !important; }";
+      (document.head || document.documentElement).appendChild(st10);
+    }
+  }
+
+  if (typeof document !== "undefined" && !document.getElementById("ew-note-popup-css")) {
+    var stn = document.createElement("style");
+    stn.id = "ew-note-popup-css";
+    stn.textContent = ".ew-note, .ew-bp .ew-note, #ew-chapter .ew-note, #ew-chapter strong .ew-note, #ew-chapter b .ew-note, .ew-fn-pop .ew-note, .ew-fn-pop strong .ew-note, .ew-verse-body .ew-note, .ew-verse-body strong .ew-note { color: rgb(110, 110, 110) !important; font-style: normal !important; font-weight: 400 !important; }";
+    (document.head || document.documentElement).appendChild(stn);
+  }
 })();

@@ -750,13 +750,31 @@ html, body {
 }
 
 .tl-detail-scroll {
-  flex: 1 1 auto;
+  flex: 1 1 46%;
   min-height: 0;
   overflow-y: auto;
   padding: 14px 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* TL-004: Dedicated pinned bottom Scripture region so Bible reference buttons never scroll out of view */
+.tl-detail-refs-region {
+  flex: 1 1 54%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--tl-line);
+  background: transparent;
+  overflow: hidden;
+}
+
+.tl-refs-pinned {
+  flex: 0 0 auto;
+  padding: 10px 16px 9px;
+  border-bottom: 1px solid var(--tl-line);
+  background: transparent;
 }
 
 .tl-detail-framing {
@@ -918,18 +936,20 @@ html, body {
 }
 
 .tl-scripture-pane {
-  border-top: 1px solid var(--tl-line);
-  padding-top: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  overflow: hidden;
 }
 
 .tl-scripture-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 8px 16px 6px;
 }
 
 .tl-scripture-cite {
@@ -945,12 +965,13 @@ html, body {
 }
 
 .tl-scripture-body {
+  flex: 1 1 auto;
+  min-height: 0;
   font-size: 15px;
   line-height: 1.6;
   color: var(--tl-ink);
-  max-height: 280px;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 4px 16px 28px;
 }
 
 .tl-vnum {
@@ -1117,4 +1138,239 @@ html, body {
     font-size: 12.5px;
     padding: 4px 8px;
   }
+}
+
+
+/* === TL-005 Presence of God Perspective === */
+.tl-presence-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.tl-presence-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(90, 74, 52, 0.16);
+  background: transparent;
+  flex: 0 0 auto;
+}
+.tl-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mode-color, #8c8273);
+  background: transparent;
+  color: #3a3126;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s;
+}
+.tl-mode-pill.is-on {
+  background: var(--mode-bg, rgba(140, 130, 115, 0.14));
+}
+.tl-mode-pill.is-off {
+  opacity: 0.4;
+}
+.tl-mode-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mode-color, #8c8273);
+  flex: 0 0 auto;
+}
+.tl-presence-arcs {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 54px;
+  border-bottom: 1px solid rgba(90, 74, 52, 0.12);
+  overflow: visible;
+  display: block;
+}
+.tl-presence-strip {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px 16px 20px 16px;
+}
+.tl-p-era-col {
+  flex: 0 0 auto;
+  min-width: 248px;
+  max-width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(90, 74, 52, 0.15);
+}
+.tl-p-era-head {
+  font-size: 14px;
+  font-weight: 600;
+  color: #5c4b37;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(90, 74, 52, 0.18);
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.tl-p-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(90, 74, 52, 0.2);
+  border-left: 4px solid var(--mode-color, #8c8273);
+  background: transparent;
+  color: #241f19;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  transition: background 0.12s, border-color 0.12s, opacity 0.15s;
+}
+.tl-p-card:hover,
+.tl-p-card.is-selected {
+  background: var(--mode-bg, rgba(184, 134, 11, 0.12));
+  border-color: var(--mode-color, #b8860b);
+}
+.tl-p-card.is-muted-under {
+  opacity: 0.48;
+  border-left-style: dashed;
+}
+.tl-p-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #6b5a45;
+}
+.tl-p-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--mode-color, #8c8273);
+  background: var(--mode-bg, rgba(140, 130, 115, 0.12));
+  color: #3a3126;
+  font-size: 12px;
+  font-weight: 400;
+}
+.tl-p-sublanes {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px dashed rgba(158, 91, 52, 0.45);
+  border-radius: 6px;
+  background: rgba(158, 91, 52, 0.06);
+  font-size: 13px;
+  color: #4a3525;
+  line-height: 1.4;
+}
+.tl-p-sublanes div + div {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(158, 91, 52, 0.2);
+}
+.tl-p-hinge {
+  flex: 0 0 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-left: 3px double #a63d2d;
+  border-right: 3px double #c99c2e;
+  background: rgba(166, 61, 45, 0.05);
+  color: #3a231c;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tl-p-hinge-title {
+  font-weight: 600;
+  color: #8b2e20;
+  font-size: 14px;
+}
+.tl-p-hinge-arc-note {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dotted #c99c2e;
+  font-size: 13px;
+  color: #6b5320;
+}
+.tl-p-contrast {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid rgba(90, 74, 52, 0.22);
+  border-radius: 6px;
+  background: rgba(140, 130, 115, 0.06);
+}
+.tl-p-contrast-head {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a3d2e;
+  border-bottom: 1px solid rgba(90, 74, 52, 0.14);
+  padding-bottom: 4px;
+}
+.tl-p-contrast-col h4 {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3a3126;
+}
+.tl-p-contrast-col p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #3f3830;
+}
+.tl-p-takeaway {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--mode-color, #b8860b);
+  background: rgba(184, 134, 11, 0.07);
+  font-size: 15px;
+  color: #2d261e;
+}
+.tl-app.is-embed .tl-topbar {
+  display: none !important;
+}
+
+/* === TL-003 Ten Minute Stories Angle Note === */
+.tl-story-angle {
+  margin: 10px 0 12px 0;
+  padding: 10px 12px;
+  border-left: 3px solid #9e5b34;
+  border-radius: 0 6px 6px 0;
+  background: rgba(158, 91, 52, 0.07);
+  color: #2c241c;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.tl-story-angle-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #7a4323;
+  margin-bottom: 4px;
 }

@@ -37,6 +37,27 @@
   var stageEl = document.getElementById("b-stage");
   var linksEl = document.getElementById("b-links");
   var canvasEl = document.getElementById("b-canvas");
+  var col2Zoom = 1;
+  var col2OriginX = 0;
+  var col2OriginY = 0;
+  var COL2_ZOOM_MIN = 0.45;
+  var COL2_ZOOM_MAX = 2.5;
+  function applyCol2Zoom() {
+    var origin = Math.round(col2OriginX) + "px " + Math.round(col2OriginY) + "px";
+    var tf = Math.abs(col2Zoom - 1) < 0.001 ? "" : ("scale(" + col2Zoom.toFixed(4) + ")");
+    if (canvasEl) {
+      canvasEl.style.transformOrigin = origin;
+      canvasEl.style.transform = tf;
+    }
+    if (linksEl) {
+      linksEl.style.transformOrigin = origin;
+      linksEl.style.transform = tf;
+    }
+  }
+  function setCol2Zoom(z) {
+    col2Zoom = Math.max(COL2_ZOOM_MIN, Math.min(COL2_ZOOM_MAX, z));
+    applyCol2Zoom();
+  }
   var hintEl = document.getElementById("b-stage-hint");
 
   var scrimEl = document.getElementById("b-speech-scrim");
@@ -63,6 +84,11 @@
   var nodeById = {};
   var focusedNode = null;
   var rawTopicsList = [];
+  var undoStack = [];
+  var lastCommittedTopicsJson = "";
+  var lastCommittedRefsJson = "";
+  var newlyAddedTopicId = null;
+  var UNDO_MAX = 30;
   var besideRefsNodeId = null;
   var selectedDescNodeId = null;
   var descPanelEl = document.getElementById("b-desc-panel");
@@ -480,7 +506,11 @@
             break;
           }
         }
-        persistTopics();
+        var isFreshNew = (newlyAddedTopicId && String(newlyAddedTopicId) === String(node.id));
+        newlyAddedTopicId = null;
+        persistTopics(isFreshNew);
+      } else if (newlyAddedTopicId && String(newlyAddedTopicId) === String(node.id)) {
+        newlyAddedTopicId = null;
       }
       renderNav();
       renderStage();
@@ -494,7 +524,7 @@
     inp.addEventListener("keypress", function (e) { e.stopPropagation(); });
     inp.addEventListener("keydown", function (e) {
       e.stopPropagation();
-      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); finish(true); }
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); finish(true); }
       else if (e.key === "Escape") { e.preventDefault(); finish(false); }
     });
     inp.addEventListener("keyup", function (e) {
@@ -619,7 +649,6 @@
     { id: "ESV", label: "ESV", full: "English Standard Version" },
     { id: "AV", label: "AV", slug: "KJV", full: "Authorised Version" },
     { id: "KJV", label: "KJV", full: "King James Version" },
-    { id: "NIV", label: "NIV", full: "New International Version" },
     { id: "NASB", label: "NASB", full: "New American Standard Bible" },
     { id: "NLT", label: "NLT", full: "New Living Translation" },
     { id: "WEB", label: "WEB", full: "World English Bible" },
@@ -836,6 +865,13 @@
       })
       .catch(function () {
         if (!boxEl.isConnected) return;
+        if (trId === "ESV" && isDeu328Cite(refText)) {
+          var wantsV9 = /32:8\s*[-\u2013\u2014]\s*9\b/.test(String(refText || ""));
+          var v8 = '<span class="v-num">8</span> When the Most High gave to the nations their inheritance, when he divided mankind, he fixed the borders of the peoples according to the number of the sons of God.';
+          var v9 = ' <span class="v-num">9</span> But the LORD <span class="ew-note">[Yahweh]</span>\'s portion is his people, Jacob his allotted heritage.';
+          boxEl.innerHTML = wantsV9 ? (v8 + v9) : v8;
+          return;
+        }
         boxEl.textContent = "Unable to load " + trId + " text.";
       });
   }
@@ -904,8 +940,25 @@
     return chain;
   }
 
-  function persistTopics() {
+  function persistTopics(skipUndoPush) {
     if (!IS_DEVELOP || !rawTopicsList.length) return Promise.resolve();
+    var curTopicsJson = JSON.stringify(rawTopicsList);
+    var curRefsJson = JSON.stringify(rawRefsList || []);
+    if (!lastCommittedRefsJson) lastCommittedRefsJson = curRefsJson;
+    if (!skipUndoPush && lastCommittedTopicsJson && curTopicsJson !== lastCommittedTopicsJson) {
+      undoStack.push({
+        json: lastCommittedTopicsJson,
+        refsJson: lastCommittedRefsJson,
+        focusId: focusedNode ? focusedNode.id : null,
+        mode: orbitMode || "topics",
+        selId: selectedDescNodeId || null
+      });
+      if (undoStack.length > UNDO_MAX) undoStack.shift();
+      lastCommittedTopicsJson = curTopicsJson;
+      renderDevTools();
+    } else {
+      lastCommittedTopicsJson = curTopicsJson;
+    }
     var payload = JSON.stringify({ topics: rawTopicsList });
     function sendOnce() {
       return fetch("/dotl/topics", {
@@ -1047,6 +1100,39 @@
     return null;
   }
 
+  function performUndo() {
+    if (!IS_DEVELOP || !undoStack.length) return;
+    var snap = undoStack.pop();
+    if (!snap) return;
+    var topicsChanged = false, refsChanged = false;
+    if (snap.json) {
+      try {
+        rawTopicsList = JSON.parse(snap.json);
+        lastCommittedTopicsJson = snap.json;
+        topicsChanged = true;
+      } catch (e) {}
+    }
+    if (snap.refsJson) {
+      try {
+        var parsedRefs = JSON.parse(snap.refsJson);
+        if (Array.isArray(parsedRefs) && !(parsedRefs.length === 0 && (rawRefsList || []).length > 5)) {
+          rawRefsList = parsedRefs;
+          lastCommittedRefsJson = snap.refsJson;
+          refsChanged = true;
+        }
+      } catch (e) {}
+    }
+    newlyAddedTopicId = null;
+    selectedDescNodeId = snap.selId || null;
+    rebuildAfterDataChange(snap.focusId, snap.mode || "topics");
+    if (selectedDescNodeId && nodeById[String(selectedDescNodeId)]) {
+      openDescPanel(nodeById[String(selectedDescNodeId)]);
+    }
+    if (topicsChanged) persistTopics(true);
+    if (refsChanged) persistTopicRefs(true);
+    renderDevTools();
+  }
+
   function renderDevTools() {
     var hostEl = getHostHeaderActionsEl();
     var targetEl = hostEl || devToolsEl;
@@ -1055,22 +1141,39 @@
       devToolsEl.hidden = true;
       devToolsEl.innerHTML = "";
     }
-    if (!IS_DEVELOP || !focusedNode || orbitMode !== "topics" || focusedNode.children.length < 2) {
+    if (!IS_DEVELOP || !focusedNode) {
       targetEl.innerHTML = "";
       if (!hostEl) targetEl.hidden = true;
       syncToolbarVisibility();
       return;
     }
-    var seqOn = !!focusedNode.sequence;
-    targetEl.innerHTML =
-      '<button type="button" class="b-tool-btn' + (seqOn ? " active" : "") + '" id="b-seq-toggle" title="Sequence" aria-label="Sequence" aria-pressed="' + (seqOn ? "true" : "false") + '">' +
-        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-          '<path d="M 12.40 4.60 A 7.2 7.2 0 1 1 7.97 17.47" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>' +
-          '<polygon points="4.48,12.84 4.85,20.32 11.56,15.27" fill="currentColor"></polygon>' +
+    var canUndo = undoStack.length > 0;
+    var undoTitle = canUndo ? ("Undo last change (" + undoStack.length + ")") : "Nothing to undo";
+    var html =
+      '<button type="button" class="b-tool-btn" id="b-undo-btn" title="' + undoTitle + '" aria-label="Undo"' + (canUndo ? "" : " disabled") + '>' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
+          '<path d="M20 20v-7a4 4 0 0 0-4-4H4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
         "</svg>" +
       "</button>";
+    var showSeq = (orbitMode === "topics" && focusedNode.children && focusedNode.children.length >= 2);
+    if (showSeq) {
+      var seqOn = !!focusedNode.sequence;
+      html +=
+        '<button type="button" class="b-tool-btn' + (seqOn ? " active" : "") + '" id="b-seq-toggle" title="Sequence" aria-label="Sequence" aria-pressed="' + (seqOn ? "true" : "false") + '">' +
+          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<path d="M 12.40 4.60 A 7.2 7.2 0 1 1 7.97 17.47" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>' +
+            '<polygon points="4.48,12.84 4.85,20.32 11.56,15.27" fill="currentColor"></polygon>' +
+          "</svg>" +
+        "</button>";
+    }
+    targetEl.innerHTML = html;
     if (!hostEl) targetEl.hidden = false;
     syncToolbarVisibility();
+    var undoBtn = targetEl.querySelector("#b-undo-btn");
+    if (undoBtn) {
+      undoBtn.addEventListener("click", function () { performUndo(); });
+    }
     var seqBtn = targetEl.querySelector("#b-seq-toggle");
     if (seqBtn) {
       seqBtn.addEventListener("click", function () {
@@ -1414,29 +1517,51 @@
   }
 
 
+  function sanitizeInlineDescHtml(html) {
+    var tmp = document.createElement("div");
+    tmp.innerHTML = String(html || "");
+    var allowed = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1 };
+    function walk(node) {
+      var out = "";
+      for (var i = 0; i < node.childNodes.length; i++) {
+        var ch = node.childNodes[i];
+        if (ch.nodeType === 3) {
+          out += escHtml(ch.nodeValue || "");
+        } else if (ch.nodeType === 1) {
+          var tag = ch.tagName.toUpperCase();
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "IFRAME" || tag === "OBJECT") continue;
+          if (tag === "BR") {
+            out += "<br>";
+          } else if (allowed[tag]) {
+            var t = tag.toLowerCase();
+            out += "<" + t + ">" + walk(ch) + "</" + t + ">";
+          } else {
+            out += walk(ch);
+          }
+        }
+      }
+      return out;
+    }
+    return walk(tmp);
+  }
+
   function formatDescriptionHtml(raw) {
     var txt = String(raw || "").trim();
     if (!txt) return '<p class="b-desc-empty">No description yet.</p>';
-    // Convert plain text / lightweight div-br markup into clean paragraphs
-    var clean = txt
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/div>\s*<div>/gi, "\n\n")
+    var norm = txt
+      .replace(/\r\n?/g, "\n")
+      .replace(/<\/div>\s*<div[^>]*>/gi, "\n\n")
       .replace(/<\/?div[^>]*>/gi, "\n")
       .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
-      .replace(/<\/?p[^>]*>/gi, "")
-      .replace(/<[^>]+>/g, "")
-      .replace(/&nbsp;/gi, " ")
-      .replace(/&amp;/gi, "&")
-      .replace(/&lt;/gi, "<")
-      .replace(/&gt;/gi, ">")
-      .replace(/&quot;/gi, '"')
-      .replace(/&#39;/gi, "'")
-      .replace(/\r\n?/g, "\n");
-    var paras = clean.split(/\n\s*\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
-    if (!paras.length) return '<p class="b-desc-empty">No description yet.</p>';
-    return paras.map(function (p) {
-      return "<p>" + escHtml(p).replace(/\n/g, "<br>") + "</p>";
-    }).join("");
+      .replace(/<\/?p[^>]*>/gi, "\n\n");
+    var paras = norm.split(/\n\s*\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    var out = [];
+    for (var i = 0; i < paras.length; i++) {
+      var seg = sanitizeInlineDescHtml(paras[i]).replace(/\n/g, "<br>").replace(/^(<br>)+|(<br>)+$/g, "").trim();
+      if (seg) out.push("<p>" + seg + "</p>");
+    }
+    if (!out.length) return '<p class="b-desc-empty">No description yet.</p>';
+    return out.join("");
   }
 
   function syncSelectedHighlight() {
@@ -1455,6 +1580,10 @@
   var currentCol4Desc = "";
   var col4ChapterMode = false;
   var col4ChapterNum = null;
+  var col4ManualTr = null;
+  function isDeu328Cite(cite) {
+    return /^Deu(?:t)?\.?\s*32:8\b/i.test(String(cite || "").trim());
+  }
 
   function renderCurrentCol4() {
     var col4Cite = document.getElementById("b-col4-cite");
@@ -1462,7 +1591,9 @@
     var chapBtn = document.getElementById("b-col4-chap-btn");
     var verSel = document.getElementById("b-col4-ver-sel");
     if (!currentCol4Cite || !col4Text) return;
-    var activeTr = getSelectedTranslation();
+    var defaultTr = getSelectedTranslation();
+    var isDeu328 = isDeu328Cite(currentCol4Cite);
+    var activeTr = col4ManualTr || ((isDeu328 && defaultTr === "NKJV") ? "ESV" : defaultTr);
     if (verSel) verSel.value = activeTr;
     if (chapBtn) chapBtn.textContent = col4ChapterMode ? "Bible reference" : "Chapter";
     if (col4ChapterMode) {
@@ -1495,8 +1626,7 @@
       renderChapterIntoBox(currentCol4Cite, activeTr, col4Text, viewCh);
     } else {
       col4ChapterNum = null;
-      var isEsv = activeTr === "NKJV" && /^Deu(?:t)?\.?\s*32:8\b/i.test(currentCol4Cite);
-      if (col4Cite) col4Cite.textContent = currentCol4Cite + (isEsv ? " (ESV)" : "");
+      if (col4Cite) col4Cite.textContent = currentCol4Cite + ((isDeu328 && activeTr === "ESV") ? " (ESV)" : "");
       renderVerseIntoBox(currentCol4Cite, activeTr, col4Text);
     }
   }
@@ -1511,7 +1641,8 @@
       sel.value = getSelectedTranslation();
       sel.addEventListener("change", function () {
         var nextTr = sel.value || "NKJV";
-        setSelectedTranslation(nextTr);
+        col4ManualTr = nextTr;
+        if (!isDeu328Cite(currentCol4Cite)) setSelectedTranslation(nextTr);
         renderCurrentCol4();
       });
     }
@@ -1729,6 +1860,7 @@
     currentCol4Cite = cite;
     currentCol4Desc = currentCol4RefObj ? String(currentCol4RefObj.description || "") : String(refDescHtml || "");
     col4ChapterNum = null;
+    col4ManualTr = null;
     var descRefsEl = document.getElementById("b-desc-refs");
     if (descRefsEl) {
       descRefsEl.querySelectorAll(".b-col3-ref-item").forEach(function (el) {
@@ -1758,11 +1890,14 @@
     isEditingCol1Desc = true;
     c1B.classList.add("is-editing");
     c1B.innerHTML = "";
-    var ta = document.createElement("textarea");
+    var ta = document.createElement("div");
     ta.className = "b-col1-desc-editor";
+    ta.contentEditable = "true";
+    ta.setAttribute("role", "textbox");
+    ta.setAttribute("aria-multiline", "true");
     ta.setAttribute("aria-label", "Edit description");
-    ta.placeholder = "Enter description...";
-    ta.value = htmlDescToPlain(node.description || "");
+    ta.setAttribute("data-placeholder", "Enter description...");
+    ta.innerHTML = String(node.description || "").trim() ? formatDescriptionHtml(node.description) : "";
     var actions = document.createElement("div");
     actions.className = "b-col1-desc-edit-actions";
     var cancelBtn = document.createElement("button");
@@ -1785,7 +1920,13 @@
       isEditingCol1Desc = false;
       c1B.classList.remove("is-editing");
       if (doSave) {
-        var nextText = String(ta.value || "").replace(/\r\n/g, "\n").trim();
+        var nextText = (function (el) {
+          var clone = el.cloneNode(true);
+          clone.querySelectorAll("script,style,iframe,object").forEach(function (x) { x.remove(); });
+          var rawHtml = String(clone.innerHTML || "").trim();
+          if (!clone.textContent.trim()) return "";
+          return rawHtml;
+        })(ta);
         node.description = nextText;
         for (var i = 0; i < rawTopicsList.length; i++) {
           if (String(rawTopicsList[i].id) === String(node.id)) {
@@ -2063,13 +2204,13 @@
         item.setAttribute("role", "button");
         item.tabIndex = 0;
         item.className = "b-col3-ref-item" + (canEditRefs ? " is-editable" : "");
-        if (canEditRefs) item.title = "Click to edit reference";
+        if (canEditRefs) item.title = "Click to view passage; double-click or right-click to edit";
         item.__col3Ref = refObj;
         item.__col3Node = node;
         var cite = String(refObj.ref || "").trim();
         var rDescRaw = String(refObj.description || "");
         item.__col3Cite = cite;
-        item.innerHTML = '<span class="b-col3-ref-cite">' + escHtml(cite) + "</span>";
+        item.innerHTML = '<span class="b-col3-ref-cite">' + escHtml(cite) + "</span>" + (canEditRefs ? '<span class="b-col3-ref-acts"><button type="button" class="b-col3-ref-act edit" title="Edit reference" aria-label="Edit reference">✎</button><button type="button" class="b-col3-ref-act del" title="Delete reference" aria-label="Delete reference">×</button></span>' : "");
         var lastPointerType = "mouse";
         var lastTouchTs = 0;
         var wasActiveOnDown = false;
@@ -2092,31 +2233,42 @@
           if (item.classList.contains("b-col3-ref-active") && currentCol4Cite === curCite) return;
           showCol4Passage(curCite, item, curDesc);
         });
+        var actEdit = item.querySelector(".b-col3-ref-act.edit");
+        var actDel = item.querySelector(".b-col3-ref-act.del");
+        if (actEdit) {
+          actEdit.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            startCol3RefEdit(item, refObj, node, String(refObj.description || ""));
+          });
+        }
+        if (actDel) {
+          actDel.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            deleteCol3Ref(refObj, node);
+          });
+        }
         item.addEventListener("click", function (ev) {
           ev.stopPropagation();
           if (item.classList.contains("is-editing")) return;
           var curCite = String(refObj.ref || "").trim();
           var curDesc = String(refObj.description || "");
-          var isTouch = (lastPointerType === "touch") || (Date.now() - lastTouchTs < 700);
-          var wasActive = isTouch ? wasActiveOnDown : item.classList.contains("b-col3-ref-active");
           showCol4Passage(curCite, item, curDesc);
-          if (canEditRefs) {
-            if (!isTouch || wasActive) {
-              startCol3RefEdit(item, refObj, node, curDesc);
-            }
-          }
+        });
+        item.addEventListener("dblclick", function (ev) {
+          ev.stopPropagation();
+          if (!canEditRefs || item.classList.contains("is-editing")) return;
+          startCol3RefEdit(item, refObj, node, String(refObj.description || ""));
         });
         item.addEventListener("keydown", function (ev) {
           if (item.classList.contains("is-editing")) return;
           if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
             ev.stopPropagation();
-            var curCite = String(refObj.ref || "").trim();
-            var curDesc = String(refObj.description || "");
-            showCol4Passage(curCite, item, curDesc);
-            if (canEditRefs) {
-              startCol3RefEdit(item, refObj, node, curDesc);
-            }
+            showCol4Passage(String(refObj.ref || "").trim(), item, String(refObj.description || ""));
+          } else if (canEditRefs && (ev.key === "Delete" || ev.key === "Backspace")) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            deleteCol3Ref(refObj, node);
           }
         });
         descRefsEl.appendChild(item);
@@ -2128,6 +2280,36 @@
       })(refs[ri]);
     }
     descPanelEl.hidden = refs.length === 0;
+    if (canEditRefs) {
+      var addRefRowBtn = document.createElement("button");
+      addRefRowBtn.type = "button";
+      addRefRowBtn.className = "b-col3-add-ref-btn";
+      addRefRowBtn.textContent = "+ Add Ref";
+      addRefRowBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var r = addRefRowBtn.getBoundingClientRect();
+        showAddRefPrompt(r.left, r.bottom + 4, node.id, function (addedCite) {
+          besideRefsNodeId = null;
+          var keepFocus = focusedNode ? String(focusedNode.id) : String(node.id);
+          selectedDescNodeId = String(node.id);
+          rebuildAfterDataChange(keepFocus, "topics");
+          var refreshed = nodeById[String(node.id)];
+          if (refreshed) {
+            openDescPanel(refreshed);
+            if (addedCite) {
+              var items = document.querySelectorAll("#b-desc-refs .b-col3-ref-item");
+              for (var k = 0; k < items.length; k++) {
+                if (items[k].__col3Cite === addedCite) {
+                  showCol4Passage(addedCite, items[k], "");
+                  break;
+                }
+              }
+            }
+          }
+        });
+      });
+      descRefsEl.appendChild(addRefRowBtn);
+    }
     if (firstItem && firstCite) {
       showCol4Passage(firstCite, firstItem, firstDesc);
     } else {
@@ -2154,8 +2336,25 @@
   if (typeof window.ewBindLongPress === "function") { window.ewBindLongPress(document, { enabled: function () { return IS_DEVELOP; } }); }
   var rhmEl = null;
 
-  function persistTopicRefs() {
+  function persistTopicRefs(skipUndoPush) {
     if (!IS_DEVELOP) return Promise.resolve();
+    var curRefsJson = JSON.stringify(rawRefsList || []);
+    var curTopicsJson = JSON.stringify(rawTopicsList || []);
+    if (!lastCommittedTopicsJson) lastCommittedTopicsJson = curTopicsJson;
+    if (!skipUndoPush && lastCommittedRefsJson && curRefsJson !== lastCommittedRefsJson) {
+      undoStack.push({
+        json: lastCommittedTopicsJson,
+        refsJson: lastCommittedRefsJson,
+        focusId: focusedNode ? focusedNode.id : null,
+        mode: orbitMode || "topics",
+        selId: selectedDescNodeId || null
+      });
+      if (undoStack.length > UNDO_MAX) undoStack.shift();
+      lastCommittedRefsJson = curRefsJson;
+      renderDevTools();
+    } else {
+      lastCommittedRefsJson = curRefsJson;
+    }
     var payload = JSON.stringify({ refs: rawRefsList });
     function sendOnce() {
       return fetch("/dotl/topic-refs", {
@@ -2285,9 +2484,27 @@
     var cancelBtn = document.createElement("button");
     cancelBtn.type = "button";
     cancelBtn.textContent = "Cancel";
+    var errEl = document.createElement("div");
+    errEl.className = "sn-rhm-err";
+    errEl.style.cssText = "color:#b91c1c;font-size:12px;margin-top:4px;display:none;";
+    form.appendChild(errEl);
+    function normRefKey(s) {
+      return String(s || "").toLowerCase().replace(/[\u2013\u2014]/g, "-").replace(/\./g, "").replace(/\s+/g, " ").trim();
+    }
     function submitRef() {
       var val = String(inp.value || "").trim();
       if (!val) { inp.focus(); return; }
+      var key = normRefKey(val);
+      var dup = (rawRefsList || []).some(function (r) {
+        return String(r.topic_id) === String(topicId) && normRefKey(r.ref) === key;
+      });
+      if (dup) {
+        errEl.textContent = "That reference is already on this topic.";
+        errEl.style.display = "block";
+        inp.focus();
+        return;
+      }
+      errEl.style.display = "none";
       rawRefsList.push({
         topic_id: Number(topicId),
         ref: val,
@@ -2389,6 +2606,7 @@
         focusTarget = String(node.id);
       }
       pendingRenameId = String(newId);
+      newlyAddedTopicId = String(newId);
       persistTopics().then(function () {
         rebuildAfterDataChange(focusTarget, "topics");
       });
@@ -2503,9 +2721,24 @@
       bAddRef.setAttribute("data-add-ref", "1");
       bAddRef.textContent = "Add Ref";
       bAddRef.addEventListener("click", function () {
-        showAddRefPrompt(x, y, node.id, function () {
+        showAddRefPrompt(x, y, node.id, function (addedCite) {
           besideRefsNodeId = null;
-          rebuildAfterDataChange(String(node.id), "refs");
+          var keepFocus = focusedNode ? String(focusedNode.id) : String(node.id);
+          selectedDescNodeId = String(node.id);
+          rebuildAfterDataChange(keepFocus, IS_SCRIPTURE_BUBBLES ? "topics" : "refs");
+          var refreshed = nodeById[String(node.id)];
+          if (refreshed) {
+            openDescPanel(refreshed);
+            if (addedCite) {
+              var items = document.querySelectorAll("#b-desc-refs .b-col3-ref-item");
+              for (var k = 0; k < items.length; k++) {
+                if (items[k].__col3Cite === addedCite) {
+                  showCol4Passage(addedCite, items[k], "");
+                  break;
+                }
+              }
+            }
+          }
         });
       });
       m.appendChild(bAddRef);
@@ -2604,6 +2837,26 @@
 
   var heldRefAction = null;
 
+  function deleteCol3Ref(refObj, sourceNode) {
+    if (!IS_DEVELOP || !refObj || !sourceNode) return;
+    var removed = false;
+    rawRefsList = (rawRefsList || []).filter(function (r) {
+      if (!removed && String(r.topic_id) === String(sourceNode.id) && String(r.ref || "").trim() === String(refObj.ref || "").trim()) {
+        removed = true;
+        return false;
+      }
+      return true;
+    });
+    if (!removed) return;
+    persistTopicRefs().then(function () {
+      var keepFocus = focusedNode ? String(focusedNode.id) : String(sourceNode.id);
+      selectedDescNodeId = String(sourceNode.id);
+      rebuildAfterDataChange(keepFocus, "topics");
+      var refreshed = nodeById[String(sourceNode.id)];
+      if (refreshed) openDescPanel(refreshed);
+    });
+  }
+
   function showCol3RefContextMenu(ev, refObj, sourceNode) {
     if (!IS_DEVELOP || !refObj || !sourceNode) return;
     ev.preventDefault();
@@ -2659,6 +2912,33 @@
       closeBubbleMenu();
     });
     m.appendChild(bMove);
+
+    var bEdit = document.createElement("button");
+    bEdit.type = "button";
+    bEdit.setAttribute("data-ref-edit", "1");
+    bEdit.textContent = "Edit Ref";
+    bEdit.addEventListener("click", function () {
+      closeBubbleMenu();
+      var items = document.querySelectorAll("#b-desc-refs .b-col3-ref-item");
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].__col3Ref === refObj || items[k].__col3Cite === String(refObj.ref || "").trim()) {
+          startCol3RefEdit(items[k], refObj, sourceNode, String(refObj.description || ""));
+          break;
+        }
+      }
+    });
+    m.appendChild(bEdit);
+
+    var bDel = document.createElement("button");
+    bDel.type = "button";
+    bDel.setAttribute("data-ref-delete", "1");
+    bDel.className = "danger";
+    bDel.textContent = "Delete Ref";
+    bDel.addEventListener("click", function () {
+      closeBubbleMenu();
+      deleteCol3Ref(refObj, sourceNode);
+    });
+    m.appendChild(bDel);
 
     positionBubbleMenu(x, y);
   }
@@ -2722,7 +3002,7 @@
 
   if (IS_DEVELOP) {
     window.addEventListener("contextmenu", function (ev) {
-      var col3Ref = ev.target && ev.target.closest ? ev.target.closest(".b-col3-ref-item") : null;
+      var col3Ref = ev.target && ev.target.closest ? ev.target.closest(".b-col3-ref-item, .b-ref-row") : null;
       if (col3Ref && col3Ref.classList.contains("is-editing")) return;
       if (col3Ref && col3Ref.__col3Ref && col3Ref.__col3Node) {
         showCol3RefContextMenu(ev, col3Ref.__col3Ref, col3Ref.__col3Node);
@@ -2826,11 +3106,7 @@
       devAct.appendChild(renBtn);
 
       btn.appendChild(devAct);
-      btn.addEventListener("dblclick", function (e) {
-        if (btn.querySelector(".b-rename-input")) return;
-        e.stopPropagation();
-        startInlineRename(node, btn);
-      });
+
     }
 
     var dragged = false;
@@ -2949,12 +3225,12 @@
     }
     // Fix 72: ONLY clicking the 'X topics' badge navigates into a child topic.
     if (!isCenter) {
-      var onBubbleHover = function () {
+      var onBubbleHover = function (ev) {
+        if (ev && ev.pointerType && ev.pointerType !== "mouse") return;
         if (dragged) return;
         if (btn.querySelector(".b-rename-input")) return;
         if (selectedDescNodeId !== node.id) openDescPanel(node);
       };
-      btn.addEventListener("mouseenter", onBubbleHover);
       btn.addEventListener("pointerenter", onBubbleHover);
     }
     var longPressed = false;
@@ -3099,6 +3375,8 @@
 
   function renderStage() {
     if (!focusedNode) return;
+    if (canvasEl) canvasEl.style.transform = "";
+    if (linksEl) linksEl.style.transform = "";
     var rect = stageEl.getBoundingClientRect();
     var w = Math.max(rect.width || window.innerWidth, 320);
     var h = Math.max(rect.height || window.innerHeight, 320);
@@ -3117,6 +3395,8 @@
     var availH = Math.max(240, h - topSafe - bottomSafe);
     var cx = leftSafe + availW / 2;
     var cy = topSafe + availH / 2;
+    col2OriginX = cx;
+    col2OriginY = cy;
 
     var showingSingleOt = (orbitMode === "ot-single" && focusedNode.refs[focusedRefIdx] && getOtQuotes(focusedNode.refs[focusedRefIdx])[focusedOtIdx]);
     var showingSingleRef = (!showingSingleOt && orbitMode === "ref" && focusedNode.refs[focusedRefIdx]);
@@ -3494,8 +3774,8 @@
         // all outer bubbles share ONE uniform diameter matching the largest outer bubble needed.
         function applyCircleSize(el, d) {
           var dia = Math.round(d);
-          // Inscribed-square horizontal padding (~14.65% of diameter) keeps wrapped lines inside the circle chord
-          var padPx = Math.max(12, Math.round(dia * 0.15));
+          // Tighter internal padding inside bubble borders (chord geometry still guarantees text stays inside the circle)
+          var padPx = Math.max(6, Math.round(dia * 0.08));
           el.style.width = dia + "px";
           el.style.minWidth = dia + "px";
           el.style.maxWidth = dia + "px";
@@ -3537,7 +3817,7 @@
             if (fits) {
               var er = el.getBoundingClientRect();
               var scaleX = (er.width > 0 && el.offsetWidth > 0) ? (er.width / el.offsetWidth) : 1;
-              var R = (el.offsetWidth * 0.5) - 6; // inner radius inside border + comfortable margin
+              var R = (el.offsetWidth * 0.5) - 4; // tight inner radius inside border
               var cyEl = er.top + er.height * 0.5;
               for (var si = 0; si < slots.length; si++) {
                 var sl = slots[si];
@@ -3554,7 +3834,7 @@
                     var cw = cr.width / scaleX;
                     if (cw > maxChildW) maxChildW = cw;
                   }
-                  if (maxChildW > 0) contentW = Math.min(contentW, maxChildW + 8);
+                  if (maxChildW > 0) contentW = Math.min(contentW, maxChildW + 4);
                 } else if (sl === titEl) {
                   contentW = Math.max(sl.scrollWidth, sr.width / scaleX);
                 }
@@ -3572,7 +3852,7 @@
               lo = mid + 1;
             }
           }
-          var finalD = Math.min(maxD, best + 8);
+          var finalD = Math.min(maxD, best + 2);
           applyCircleSize(el, finalD);
           return finalD;
         }
@@ -3583,8 +3863,8 @@
         });
 
         function sizeTrueCircles() {
-          var minCenterD = isPhone ? 74 : 92;
-          var minOuterD = isPhone ? 78 : 96;
+          var minCenterD = isPhone ? 62 : 74;
+          var minOuterD = isPhone ? 66 : 78;
           var maxCircleD = isPhone ? 220 : 320;
           var dCenter = centerElNode ? measureMinCircleDiameter(centerElNode, minCenterD, maxCircleD) : 96;
           var dOuter = minOuterD;
@@ -4073,6 +4353,7 @@
         hintEl.textContent = "";
       }
     }
+    applyCol2Zoom();
     if (pendingRenameId) {
       var rid = pendingRenameId;
       pendingRenameId = null;
@@ -4170,7 +4451,9 @@
     ])
       .then(function (res) {
         rawTopicsList = Array.isArray(res[0]) ? res[0] : [];
+        lastCommittedTopicsJson = JSON.stringify(rawTopicsList);
         rawRefsList = Array.isArray(res[1]) ? res[1] : [];
+        lastCommittedRefsJson = JSON.stringify(rawRefsList);
 
         rootNode = isTopicsHomeMode
           ? buildHomeTree(rawTopicsList, rawRefsList)
@@ -4216,6 +4499,74 @@
     if (m && m !== orbitMode) {
       focusTopic(focusedNode.id, m);
     }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (!IS_DEVELOP) return;
+    if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && !ev.altKey && (ev.key === "z" || ev.key === "Z")) {
+      var t = ev.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (undoStack.length > 0) {
+        ev.preventDefault();
+        performUndo();
+      }
+    }
+  });
+
+  // Column 2 mouse-wheel & finger pinch-to-zoom (bubbles + spokes only)
+  var COL2_ZOOM_EXCLUDE = ".b-col1-stack, .b-desc-panel, .b-col4-panel, .b-speech, .b-vpop, .b-modal, .b-drawer, .b-toolbar";
+  function isCol2ZoomTarget(target) {
+    return !(target && target.closest && target.closest(COL2_ZOOM_EXCLUDE));
+  }
+  stageEl.addEventListener("wheel", function (ev) {
+    if (!isCol2ZoomTarget(ev.target)) return;
+    ev.preventDefault();
+    var step = ev.ctrlKey ? -ev.deltaY * 0.01 : -ev.deltaY * 0.0022;
+    setCol2Zoom(col2Zoom * Math.exp(step));
+  }, { passive: false });
+
+  var pinchStartDist = 0;
+  var pinchStartZoom = 1;
+  stageEl.addEventListener("touchstart", function (ev) {
+    if (ev.touches && ev.touches.length === 2 && isCol2ZoomTarget(ev.target)) {
+      var dx = ev.touches[0].clientX - ev.touches[1].clientX;
+      var dy = ev.touches[0].clientY - ev.touches[1].clientY;
+      pinchStartDist = Math.hypot(dx, dy) || 1;
+      pinchStartZoom = col2Zoom;
+    } else {
+      pinchStartDist = 0;
+    }
+  }, { passive: true });
+  stageEl.addEventListener("touchmove", function (ev) {
+    if (pinchStartDist > 0 && ev.touches && ev.touches.length === 2) {
+      ev.preventDefault();
+      var dx = ev.touches[0].clientX - ev.touches[1].clientX;
+      var dy = ev.touches[0].clientY - ev.touches[1].clientY;
+      var curDist = Math.hypot(dx, dy) || 1;
+      setCol2Zoom(pinchStartZoom * (curDist / pinchStartDist));
+    }
+  }, { passive: false });
+  stageEl.addEventListener("touchend", function (ev) {
+    if (!ev.touches || ev.touches.length < 2) pinchStartDist = 0;
+  }, { passive: true });
+
+  var gestureStartZoom = 1;
+  stageEl.addEventListener("gesturestart", function (ev) {
+    if (!isCol2ZoomTarget(ev.target)) return;
+    ev.preventDefault();
+    gestureStartZoom = col2Zoom;
+  }, { passive: false });
+  stageEl.addEventListener("gesturechange", function (ev) {
+    if (!isCol2ZoomTarget(ev.target)) return;
+    ev.preventDefault();
+    if (typeof ev.scale === "number" && ev.scale > 0) {
+      setCol2Zoom(gestureStartZoom * ev.scale);
+    }
+  }, { passive: false });
+  stageEl.addEventListener("dblclick", function (ev) {
+    if (!isCol2ZoomTarget(ev.target)) return;
+    if (ev.target && ev.target.closest && ev.target.closest(".b-node")) return;
+    setCol2Zoom(1);
   });
 
   stageEl.addEventListener("click", function (ev) {
