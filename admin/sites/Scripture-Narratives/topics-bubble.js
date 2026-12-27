@@ -42,8 +42,19 @@
   var col2OriginY = 0;
   var COL2_ZOOM_MIN = 0.45;
   var COL2_ZOOM_MAX = 2.5;
+  function centreCol2ZoomOrigin() {
+    var centre = canvasEl && canvasEl.querySelector(".b-node.b-center");
+    if (!centre) return;
+    var x = parseFloat(centre.style.left);
+    var y = parseFloat(centre.style.top);
+    if (isFinite(x) && isFinite(y)) {
+      col2OriginX = x;
+      col2OriginY = y;
+    }
+  }
   function applyCol2Zoom() {
-    var origin = Math.round(col2OriginX) + "px " + Math.round(col2OriginY) + "px";
+    if (!col2FillScreen) centreCol2ZoomOrigin();
+    var origin = col2OriginX.toFixed(1) + "px " + col2OriginY.toFixed(1) + "px";
     var tf = Math.abs(col2Zoom - 1) < 0.001 ? "" : ("scale(" + col2Zoom.toFixed(4) + ")");
     if (canvasEl) {
       canvasEl.style.transformOrigin = origin;
@@ -126,6 +137,80 @@
     }
     col2Zoom = Math.max(COL2_ZOOM_MIN, Math.min(COL2_ZOOM_MAX, z));
     applyCol2Zoom();
+  }
+
+  var PINCH_ZOOM_MIN = 0.7;
+  function setPinchZoom(z) {
+    var maxZoom = COL2_ZOOM_MAX;
+    centreCol2ZoomOrigin();
+    if (canvasEl && stageEl) {
+      var sr = stageEl.getBoundingClientRect();
+      var w = stageEl.clientWidth || sr.width;
+      var h = stageEl.clientHeight || sr.height;
+      var left = 8, right = w - 8, top = 8, bottom = h - 8;
+      if (w >= 780) {
+        var side = document.getElementById("b-col1-stack");
+        if (side && !side.hidden) {
+          var lr = side.getBoundingClientRect();
+          if (lr.width) left = Math.max(left, lr.right - sr.left + 8);
+        }
+        ["b-desc-panel", "b-col4-panel"].forEach(function (id) {
+          var panel = document.getElementById(id);
+          if (panel && !panel.hidden) {
+            var pr = panel.getBoundingClientRect();
+            if (pr.width && pr.height) right = Math.min(right, pr.left - sr.left - 8);
+          }
+        });
+      }
+      canvasEl.querySelectorAll(".b-node, .b-ref-stack").forEach(function (el) {
+        if (el.hidden || !el.offsetWidth || !el.offsetHeight) return;
+        var x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+        if (!isFinite(x) || !isFinite(y)) return;
+        var ew = el.offsetWidth, eh = el.offsetHeight;
+        if (el.classList.contains("b-node")) {
+          x -= ew / 2;
+          y -= eh / 2;
+        }
+        var dl = col2OriginX - x, dr = x + ew - col2OriginX;
+        var dt = col2OriginY - y, db = y + eh - col2OriginY;
+        if (dl > 0) maxZoom = Math.min(maxZoom, (col2OriginX - left) / dl);
+        if (dr > 0) maxZoom = Math.min(maxZoom, (right - col2OriginX) / dr);
+        if (dt > 0) maxZoom = Math.min(maxZoom, (col2OriginY - top) / dt);
+        if (db > 0) maxZoom = Math.min(maxZoom, (bottom - col2OriginY) / db);
+      });
+    }
+    maxZoom = Math.max(1, maxZoom);
+    var minZoom = PINCH_ZOOM_MIN;
+    // Preserve continuity if the existing Fill screen control produced a size outside these limits.
+    if (col2Zoom > maxZoom) maxZoom = col2Zoom;
+    if (col2Zoom < minZoom) minZoom = col2Zoom;
+    setCol2Zoom(Math.max(minZoom, Math.min(maxZoom, z)));
+  }
+
+  var activeBubbleDrags = [];
+  var bubbleTouchPointers = {};
+  var bubblePinchActive = false;
+  var bubblePinchSuppressUntil = 0;
+  var bubbleLastTouchPinch = 0;
+
+  function cancelBubbleDrags() {
+    var drags = activeBubbleDrags.slice();
+    activeBubbleDrags = [];
+    drags.forEach(function (cancel) { cancel(); });
+  }
+  function bubblePinchSuppressed() {
+    return bubblePinchActive || Date.now() < bubblePinchSuppressUntil;
+  }
+  function beginBubblePinch() {
+    bubblePinchActive = true;
+    bubbleLastTouchPinch = Date.now();
+    cancelBubbleDrags();
+  }
+  function endBubblePinch() {
+    if (!bubblePinchActive) return;
+    bubblePinchActive = false;
+    bubblePinchSuppressUntil = Date.now() + 500;
+    bubbleLastTouchPinch = Date.now();
   }
 
   var hintEl = document.getElementById("b-stage-hint");
@@ -3116,6 +3201,11 @@
 
   if (IS_DEVELOP) {
     window.addEventListener("contextmenu", function (ev) {
+      if (bubblePinchSuppressed() && ev.target && canvasEl && canvasEl.contains(ev.target)) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        return;
+      }
       var col3Ref = ev.target && ev.target.closest ? ev.target.closest(".b-col3-ref-item, .b-ref-row") : null;
       if (col3Ref && col3Ref.classList.contains("is-editing")) return;
       if (col3Ref && col3Ref.__col3Ref && col3Ref.__col3Node) {
@@ -3234,9 +3324,12 @@
     if (IS_DEVELOP && !isCenter && typeof orbitIndex === "number" && orbitMode === "topics") {
       btn.addEventListener("pointerdown", function (ev) {
         if (ev.button !== 0) return;
+        if (ev.pointerType === "touch" && bubblePinchActive) return;
         if (ev.target && ev.target.closest && ev.target.closest(".b-badge.refs, .b-badge.topics-badge, .b-dev-actions, .b-rename-input")) return;
         var startX = ev.clientX, startY = ev.clientY;
         var origLeft = x, origTop = y;
+        var origLeftStyle = btn.style.left, origTopStyle = btn.style.top;
+        var dragPointerId = ev.pointerId;
         var moving = false;
         var targetIdx = orbitIndex;
         var groupTargetIdx = -1;
@@ -3258,8 +3351,9 @@
         });
 
         function onMove(mv) {
-          var dx = mv.clientX - startX;
-          var dy = mv.clientY - startY;
+          if (mv.pointerId !== dragPointerId) return;
+          var dx = (mv.clientX - startX) / (col2Zoom || 1);
+          var dy = (mv.clientY - startY) / (col2Zoom || 1);
           if (!moving && Math.hypot(dx, dy) > 6) {
             moving = true;
             dragged = true;
@@ -3305,7 +3399,27 @@
           }
         }
 
-        function onUp() {
+        function forgetDrag() {
+          var at = activeBubbleDrags.indexOf(cancelDrag);
+          if (at >= 0) activeBubbleDrags.splice(at, 1);
+        }
+        function cancelDrag() {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+          if (moving) {
+            btn.style.left = origLeftStyle;
+            btn.style.top = origTopStyle;
+          }
+          dragged = true;
+          btn.classList.remove("b-dragging");
+          hideDropPill();
+          canvasEl.querySelectorAll(".b-drop-target, .b-group-target").forEach(function (p) { p.classList.remove("b-drop-target", "b-group-target"); });
+          navEl.querySelectorAll(".b-step.b-drop-out").forEach(function (p) { p.classList.remove("b-drop-out"); });
+        }
+        function onUp(up) {
+          if (up && up.pointerId !== undefined && up.pointerId !== dragPointerId) return;
+          forgetDrag();
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onUp);
           window.removeEventListener("pointercancel", onUp);
@@ -3332,6 +3446,7 @@
         window.addEventListener("pointermove", onMove);
         window.addEventListener("pointerup", onUp);
         window.addEventListener("pointercancel", onUp);
+        activeBubbleDrags.push(cancelDrag);
       });
     }
 
@@ -4664,29 +4779,98 @@
 
   var pinchStartDist = 0;
   var pinchStartZoom = 1;
-  stageEl.addEventListener("touchstart", function (ev) {
-    if (ev.touches && ev.touches.length === 2 && isCol2ZoomTarget(ev.target)) {
-      var dx = ev.touches[0].clientX - ev.touches[1].clientX;
-      var dy = ev.touches[0].clientY - ev.touches[1].clientY;
-      pinchStartDist = Math.hypot(dx, dy) || 1;
-      pinchStartZoom = col2Zoom;
-    } else {
+  var pinchTouchIds = "";
+
+  function bubbleAreaTarget(target) {
+    return !!(target && stageEl && stageEl.contains(target) && isCol2ZoomTarget(target) &&
+      !(target.closest && target.closest("input, textarea, select, [contenteditable='true'], .b-speech-scrim")));
+  }
+  function touchDistance(t) {
+    return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
+  }
+  function startTouchPinch(t) {
+    pinchStartDist = touchDistance(t);
+    pinchStartZoom = col2Zoom;
+    pinchTouchIds = t[0].identifier + "," + t[1].identifier;
+  }
+
+  window.addEventListener("pointerdown", function (ev) {
+    if (ev.pointerType !== "touch") {
+      if (!bubblePinchActive) bubblePinchSuppressUntil = 0;
+      return;
+    }
+    if (ev.isPrimary) {
+      bubbleTouchPointers = {};
+      bubblePinchActive = false;
+      bubblePinchSuppressUntil = 0;
       pinchStartDist = 0;
     }
-  }, { passive: true });
-  stageEl.addEventListener("touchmove", function (ev) {
-    if (pinchStartDist > 0 && ev.touches && ev.touches.length === 2) {
-      ev.preventDefault();
-      var dx = ev.touches[0].clientX - ev.touches[1].clientX;
-      var dy = ev.touches[0].clientY - ev.touches[1].clientY;
-      var curDist = Math.hypot(dx, dy) || 1;
-      setCol2Zoom(pinchStartZoom * (curDist / pinchStartDist));
+    bubbleTouchPointers[ev.pointerId] = ev.target;
+    var ids = Object.keys(bubbleTouchPointers);
+    if (ids.length >= 2 && ids.every(function (id) { return bubbleAreaTarget(bubbleTouchPointers[id]); })) {
+      beginBubblePinch();
     }
-  }, { passive: false });
-  stageEl.addEventListener("touchend", function (ev) {
-    if (!ev.touches || ev.touches.length < 2) pinchStartDist = 0;
-  }, { passive: true });
+  }, true);
+  ["pointerup", "pointercancel"].forEach(function (type) {
+    window.addEventListener(type, function (ev) {
+      if (ev.pointerType === "touch") delete bubbleTouchPointers[ev.pointerId];
+    }, true);
+  });
 
+  window.addEventListener("touchstart", function (ev) {
+    if (!ev.touches) return;
+    if (ev.touches.length >= 2) {
+      var touches = Array.prototype.slice.call(ev.touches);
+      if (touches.every(function (t) { return bubbleAreaTarget(t.target); })) {
+        beginBubblePinch();
+        startTouchPinch(ev.touches);
+        if (ev.cancelable) ev.preventDefault();
+      }
+    } else if (ev.touches.length === 1) {
+      pinchStartDist = 0;
+    }
+  }, { capture: true, passive: false });
+
+  window.addEventListener("touchmove", function (ev) {
+    if (!bubblePinchActive) return;
+    if (ev.cancelable) ev.preventDefault();
+    if (ev.touches && ev.touches.length >= 2) {
+      var ids = ev.touches[0].identifier + "," + ev.touches[1].identifier;
+      if (!pinchStartDist || ids !== pinchTouchIds) {
+        startTouchPinch(ev.touches);
+        return;
+      }
+      setPinchZoom(pinchStartZoom * (touchDistance(ev.touches) / pinchStartDist));
+      bubbleLastTouchPinch = Date.now();
+    }
+  }, { capture: true, passive: false });
+
+  function finishTouchPinch(ev) {
+    if (!bubblePinchActive) return;
+    pinchStartDist = 0;
+    if (ev.touches && ev.touches.length >= 2) {
+      startTouchPinch(ev.touches);
+      return;
+    }
+    if (!ev.touches || ev.touches.length === 0) {
+      if (ev.cancelable) ev.preventDefault();
+      endBubblePinch();
+      bubbleTouchPointers = {};
+    }
+  }
+  window.addEventListener("touchend", finishTouchPinch, { capture: true, passive: false });
+  window.addEventListener("touchcancel", finishTouchPinch, { capture: true, passive: false });
+
+  ["click", "dblclick"].forEach(function (type) {
+    window.addEventListener(type, function (ev) {
+      if (ev.detail !== 0 && bubblePinchSuppressed() && bubbleAreaTarget(ev.target)) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }
+    }, true);
+  });
+
+  // Safari trackpad gestures; touch pinches are handled above only once.
   var gestureStartZoom = 1;
   stageEl.addEventListener("gesturestart", function (ev) {
     if (!isCol2ZoomTarget(ev.target)) return;
@@ -4696,10 +4880,15 @@
   stageEl.addEventListener("gesturechange", function (ev) {
     if (!isCol2ZoomTarget(ev.target)) return;
     ev.preventDefault();
+    if (bubblePinchActive || Date.now() - bubbleLastTouchPinch < 500) return;
     if (typeof ev.scale === "number" && ev.scale > 0) {
-      setCol2Zoom(gestureStartZoom * ev.scale);
+      setPinchZoom(gestureStartZoom * ev.scale);
     }
   }, { passive: false });
+  stageEl.addEventListener("gestureend", function (ev) {
+    if (isCol2ZoomTarget(ev.target) && ev.cancelable) ev.preventDefault();
+  }, { passive: false });
+
   stageEl.addEventListener("dblclick", function (ev) {
     if (!isCol2ZoomTarget(ev.target)) return;
     if (ev.target && ev.target.closest && ev.target.closest(".b-node")) return;

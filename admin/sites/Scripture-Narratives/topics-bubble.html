@@ -93,7 +93,13 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      touch-action: manipulation;
+      touch-action: none;
+    }
+    .b-canvas .b-node, .b-canvas .b-ref-stack {
+      touch-action: none;
+    }
+    .b-canvas input, .b-canvas textarea {
+      touch-action: auto;
     }
 
     /* Smooth oval bubbles for titles (wider than tall, border-radius: 50%) */
@@ -1879,6 +1885,6 @@
   <script>window.ewFolder = "Scripture-Narratives";</script>
   <script src="bible.js?v=j1181"></script>
   <script src="ew-long-press.js"></script>
-  <script src="topics-bubble.js?v=149"></script>
+  <script src="topics-bubble.js?v=150"></script>
 </body>
 </html>
