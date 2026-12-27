@@ -52,8 +52,535 @@
       col2OriginY = y;
     }
   }
+  var spacingMode = false;
+
+  var resizeProps = ["width", "minWidth", "maxWidth", "height", "minHeight", "maxHeight", "left", "top"];
+
+  function setBubbleDiameter(el, size) {
+    var dia = Math.round(size) + "px";
+    el.style.width = dia;
+    el.style.minWidth = dia;
+    el.style.maxWidth = dia;
+    el.style.height = dia;
+    el.style.minHeight = dia;
+    el.style.maxHeight = dia;
+  }
+
+  function restoreCentreTextSize() {
+    if (!canvasEl) return;
+    canvasEl.querySelectorAll(".b-node.b-center").forEach(function (el) {
+      if (el.__centreTextBase) {
+        setBubbleDiameter(el, el.__centreTextBase);
+        delete el.__centreTextBase;
+      }
+    });
+  }
+
+  function restoreResizeGeometry() {
+    if (!canvasEl) return;
+    restoreCentreTextSize();
+    canvasEl.querySelectorAll(".b-node").forEach(function (el) {
+      if (el.__resizeBase) {
+        resizeProps.forEach(function (prop) { el.style[prop] = el.__resizeBase[prop]; });
+        delete el.__resizeBase;
+      }
+    });
+  }
+
+  function bubbleResizeGeometry(z) {
+    var centre = canvasEl && canvasEl.querySelector(".b-node.b-center");
+    if (!centre || !stageEl) return null;
+    function base(el, prop) {
+      return el.__resizeBase ? el.__resizeBase[prop] : el.style[prop];
+    }
+    var cx = parseFloat(base(centre, "left")) || 0;
+    var cy = parseFloat(base(centre, "top")) || 0;
+    var sr = stageEl.getBoundingClientRect();
+    var w = stageEl.clientWidth || sr.width;
+    var h = stageEl.clientHeight || sr.height;
+    var phone = w < 780;
+    var left = phone ? 8 : (Math.round(Math.max(180, Math.min(210, w * 0.17))) + 8);
+    var right = phone ? w - 8 : Math.round(w * 0.80) - 112 - 10;
+    var top = 8, bottom = h - 8;
+    if (!phone) {
+      ["b-desc-panel", "b-col4-panel"].forEach(function (id) {
+        var panel = document.getElementById(id);
+        if (panel && !panel.hidden) {
+          var pr = panel.getBoundingClientRect();
+          if (pr.width && pr.height) right = Math.min(right, pr.left - sr.left - 8);
+        }
+      });
+    }
+    var nodes = Array.from(canvasEl.querySelectorAll(".b-node")).filter(function (el) {
+      return !el.hidden && el.offsetWidth && el.offsetHeight;
+    }).map(function (el) {
+      var diameter = parseFloat(base(el, "width")) || el.offsetWidth;
+      return {
+        el: el, centre: el === centre,
+        x: parseFloat(base(el, "left")) || 0,
+        y: parseFloat(base(el, "top")) || 0,
+        diameter: diameter
+      };
+    });
+    var outer = nodes.filter(function (n) { return !n.centre; });
+    var smallest = outer.length ? Math.min.apply(null, outer.map(function (n) { return n.diameter * z; })) : Infinity;
+
+    nodes.forEach(function (n) {
+      var size = n.diameter * z;
+      if (n.centre && z > 1) {
+        size = Math.min(size, Math.max(n.diameter, smallest * 0.72));
+      }
+      n.size = Math.max(1, Math.round(size));
+      n.hw = n.size / 2;
+      n.hh = n.size / 2;
+    });
+
+    var maxSpread = Infinity, minSpread = 0;
+    outer.forEach(function (n) {
+      var dx = n.x - cx, dy = n.y - cy;
+      if (dx < 0) maxSpread = Math.min(maxSpread, (cx - left - n.hw) / -dx);
+      if (dx > 0) maxSpread = Math.min(maxSpread, (right - cx - n.hw) / dx);
+      if (dy < 0) maxSpread = Math.min(maxSpread, (cy - top - n.hh) / -dy);
+      if (dy > 0) maxSpread = Math.min(maxSpread, (bottom - cy - n.hh) / dy);
+    });
+    var gap = 10;
+    nodes.forEach(function (n, i) {
+      for (var j = i + 1; j < nodes.length; j++) {
+        var m = nodes[j];
+        var dist = Math.hypot(n.x - m.x, n.y - m.y);
+        if (dist > 0) minSpread = Math.max(minSpread, (n.hw + m.hw + gap) / dist);
+      }
+    });
+    return {
+      cx: cx, cy: cy, nodes: nodes, outer: outer,
+      maxSpread: maxSpread, minSpread: minSpread,
+      feasible: Math.max(1, minSpread) <= maxSpread + 0.0001
+    };
+  }
+
+  function spacingLayout(z) {
+    var g = bubbleResizeGeometry(z);
+    if (!g) return null;
+    var spread = 1;
+    if (z < 1) {
+      // Shorten the lines, but shrink the bubbles more so crowded bubbles separate.
+      spread = Math.sqrt(z);
+      var c = g.nodes.find(function (n) { return n.centre; });
+      g.outer.forEach(function (n) {
+        var dist = Math.hypot(n.x - g.cx, n.y - g.cy);
+        if (c && dist > 0) {
+          var required = (n.hw + c.hw + 8) / dist;
+          spread = Math.max(spread, Math.min(1, required));
+        }
+      });
+    } else if (z > 1) {
+      var maxZ = bubbleResizeMaximum();
+      var end = bubbleResizeGeometry(maxZ);
+      var endSpread = end && isFinite(end.maxSpread) ? Math.max(1, end.maxSpread) : 1;
+      if (end && !isFinite(end.maxSpread)) endSpread = maxZ;
+      // Keep both bubble sizes and connecting lines increasing throughout.
+      var t = maxZ > 1 ? Math.min(1, (z - 1) / (maxZ - 1)) : 0;
+      spread = 1 + (endSpread - 1) * t;
+      spread = Math.max(spread, Math.min(g.minSpread, g.maxSpread));
+    }
+
+    var placed = g.nodes.map(function (n) {
+      return {
+        el: n.el, centre: n.centre, size: n.size,
+        x: n.centre ? n.x : g.cx + (n.x - g.cx) * spread,
+        y: n.centre ? n.y : g.cy + (n.y - g.cy) * spread,
+        dx: n.centre ? 0 : (n.x - g.cx) * (spread - 1),
+        dy: n.centre ? 0 : (n.y - g.cy) * (spread - 1),
+        hw: n.hw, hh: n.hh
+      };
+    });
+    return { cx: g.cx, cy: g.cy, spread: spread, nodes: placed };
+  }
+
+  function bubbleResizeMaximum() {
+    var centre = canvasEl && canvasEl.querySelector(".b-node.b-center");
+    if (!centre || !stageEl) return 1;
+    var key = [stageEl.clientWidth, stageEl.clientHeight].join(":");
+    canvasEl.querySelectorAll(".b-node").forEach(function (el) {
+      var b = el.__resizeBase || el.style;
+      key += "|" + b.left + "," + b.top + "," + b.width;
+    });
+    ["b-desc-panel", "b-col4-panel"].forEach(function (id) {
+      var panel = document.getElementById(id);
+      if (panel && !panel.hidden) {
+        var pr = panel.getBoundingClientRect();
+        key += "|" + Math.round(pr.left) + "," + Math.round(pr.width);
+      }
+    });
+    if (centre.__resizeMaxKey === key) return centre.__resizeMax;
+    var lo = 1, hi = 6;
+    // Reserve some of the available space so the connecting lines can
+    // lengthen as the bubbles grow, without reversing near the maximum.
+    var initial = bubbleResizeGeometry(1);
+    var reserved = 1;
+    if (initial && isFinite(initial.maxSpread)) {
+      reserved += Math.max(0, initial.maxSpread - 1) * 0.15;
+    }
+    function fits(z) {
+      var g = bubbleResizeGeometry(z);
+      return !!g && g.feasible && g.maxSpread >= reserved;
+    }
+    if (fits(hi)) {
+      lo = hi;
+    } else {
+      for (var k = 0; k < 16; k++) {
+        var mid = (lo + hi) / 2;
+        if (fits(mid)) lo = mid; else hi = mid;
+      }
+    }
+    centre.__resizeMaxKey = key;
+    centre.__resizeMax = lo;
+    return lo;
+  }
+
+  function bubbleResizeMinimum() {
+    var smallest = Infinity;
+    if (canvasEl) canvasEl.querySelectorAll(".b-node:not(.b-center)").forEach(function (el) {
+      var d = parseFloat(el.__resizeBase ? el.__resizeBase.width : el.style.width) || el.offsetWidth;
+      if (d) smallest = Math.min(smallest, d);
+    });
+    if (!isFinite(smallest)) return 0.5;
+    return Math.min(1, Math.max(0.35, Math.min(0.7, 72 / smallest)));
+  }
+
+  var bubbleTextContext = document.createElement("canvas").getContext("2d");
+
+  function fitBubbleTitles() {
+    if (!canvasEl || !bubbleTextContext) return;
+    restoreCentreTextSize();
+    var items = [];
+    canvasEl.querySelectorAll(".b-node").forEach(function (el) {
+      var title = el.querySelector(".b-node-title");
+      if (!title || el.hidden || !el.offsetWidth || title.querySelector(".b-rename-input")) return;
+      var hex = el.classList.contains("b-child") && el.dataset.childCount === "0";
+      if (title.__renderedText === undefined || title.textContent !== title.__renderedText) {
+        title.__originalText = title.textContent;
+      }
+      var text = String(title.__originalText || "");
+      var cs = window.getComputedStyle(title);
+      var family = cs.fontFamily;
+      var weight = cs.fontWeight;
+      bubbleTextContext.font = weight + " 100px " + family;
+
+      var paragraphs = text.split(/\n+/).map(function (line) {
+        return line.trim().split(/\s+/).filter(Boolean);
+      }).filter(function (line) { return line.length; });
+      var words = [], breaks = {};
+      paragraphs.forEach(function (para, pi) {
+        if (pi > 0) breaks[words.length] = true;
+        words = words.concat(para);
+      });
+
+      var bottom = el.querySelector(".b-slot-bot");
+      var topSlot = el.querySelector(".b-slot-top");
+      var item = {
+        el: el, title: title, hex: hex, centre: el.classList.contains("b-center"),
+        text: text, words: words, breaks: breaks, segments: [],
+        bottom: bottom, topSlot: topSlot
+      };
+      for (var i = 0; i < words.length; i++) {
+        item.segments[i] = [];
+        var line = "";
+        for (var j = i; j < words.length; j++) {
+          if (j > i && breaks[j]) break;
+          line += (j > i ? " " : "") + words[j];
+          item.segments[i][j + 1] = bubbleTextContext.measureText(line).width / 100;
+          if (item.segments[i][j + 1] > 30 && j > i) break;
+        }
+      }
+      items.push(item);
+    });
+    if (!items.length) return;
+
+    function geometry(item) {
+      var el = item.el;
+      var w = parseFloat(el.style.width) || el.offsetWidth;
+      item.w = w;
+      if (item.bottom) {
+        item.bottom.querySelectorAll(".b-badge.refs svg").forEach(function (svg) {
+          if (spacingMode && col2Zoom < 1 && w < 110) {
+            var iconSize = Math.max(9, Math.round(22 * w / 110)) + "px";
+            svg.style.setProperty("width", iconSize, "important");
+            svg.style.setProperty("height", iconSize, "important");
+          } else {
+            svg.style.removeProperty("width");
+            svg.style.removeProperty("height");
+          }
+        });
+      }
+      item.bottomLimit = Infinity;
+      item.topLimit = -Infinity;
+      var bottom = item.bottom;
+      if (bottom && bottom.children.length) {
+        var bcs = window.getComputedStyle(bottom);
+        if (bcs.display !== "none" && bcs.visibility !== "hidden") {
+          var bh = bottom.offsetHeight;
+          var bb = parseFloat(bcs.bottom) || 0;
+          var border = parseFloat(window.getComputedStyle(el).borderBottomWidth) || 0;
+          if (bh) item.bottomLimit = w / 2 - border - bb - bh - 3;
+        }
+      }
+      var topSlot = item.topSlot;
+      if (topSlot && topSlot.children.length && topSlot.offsetHeight) {
+        item.topExtra = topSlot.offsetHeight + 2;
+      } else item.topExtra = 0;
+    }
+    items.forEach(geometry);
+
+    function availableWidth(item, y1, y2) {
+      var w = item.w;
+      var far = Math.max(Math.abs(y1), Math.abs(y2));
+      var margin = Math.min(5, w * 0.06);
+      if (item.hex) {
+        if (far > w * 0.4244 - margin) return 0;
+        return Math.max(0, 2 * (w * (0.49 - 0.245 * far / (w * 0.4244)) - margin));
+      }
+      var r = w / 2 - margin;
+      if (far >= r) return 0;
+      return 2 * Math.sqrt(r * r - far * far);
+    }
+
+    function wrapAt(item, font) {
+      var words = item.words, n = words.length;
+      if (!n) return { lines: [], offset: 0 };
+      var lh = font * 1.12;
+      var best = null;
+      for (var count = 1; count <= Math.min(5, n); count++) {
+        var total = count * lh;
+        var offsets = [-item.topExtra / 2];
+        if (isFinite(item.bottomLimit)) {
+          var shifted = Math.min(offsets[0], item.bottomLimit - total / 2);
+          if (shifted < offsets[0] - 0.5) offsets.push(shifted);
+        }
+        for (var oi = 0; oi < offsets.length; oi++) {
+          var offset = offsets[oi];
+          if (offset + total / 2 > item.bottomLimit + 0.5) continue;
+          var widths = [];
+          var possible = true;
+          for (var k = 0; k < count; k++) {
+            var yc = offset - total / 2 + (k + 0.5) * lh;
+            var aw = availableWidth(item, yc - font * 0.48, yc + font * 0.48);
+            widths.push(aw);
+            if (aw <= 0) possible = false;
+          }
+          if (!possible) continue;
+
+          var dp = [];
+          for (var row = 0; row <= count; row++) {
+            dp[row] = new Array(n + 1).fill(null);
+          }
+          dp[0][0] = { cost: 0, prev: -1 };
+          for (var r = 1; r <= count; r++) {
+            for (var end = r; end <= n; end++) {
+              for (var st = end - 1; st >= r - 1; st--) {
+                var sw = item.segments[st] && item.segments[st][end];
+                if (sw === undefined) break;
+                var width = sw * font;
+                if (width > widths[r - 1]) break;
+                if (!dp[r - 1][st]) continue;
+                var free = (widths[r - 1] - width) / Math.max(1, item.w);
+                var cost = dp[r - 1][st].cost + free * free;
+                if (n > 1 && end === st + 1 && /^\d+[.)]?$/.test(words[st])) cost += 1;
+                if (st > 0 && words[st] === "&") cost += 0.3;
+                if (end < n && words[end - 1] === "&") cost += 0.3;
+                if (!dp[r][end] || cost < dp[r][end].cost) {
+                  dp[r][end] = { cost: cost, prev: st };
+                }
+              }
+            }
+          }
+          if (dp[count][n]) {
+            var lines = [], at = n;
+            for (var rr = count; rr > 0; rr--) {
+              var prev = dp[rr][at].prev;
+              lines.unshift(words.slice(prev, at).join(" "));
+              at = prev;
+            }
+            var score = dp[count][n].cost / count + Math.abs(offset) / Math.max(1, item.w) + (count - 1) * 0.025;
+            if (!best || score < best.score) best = { lines: lines, offset: offset, score: score };
+          }
+        }
+      }
+      return best;
+    }
+
+    function largest(group) {
+      if (!group.length) return 14;
+      var lo = 6, hi = 72;
+      while (lo < hi) {
+        var mid = Math.ceil((lo + hi) / 2);
+        if (group.every(function (item) { return !!wrapAt(item, mid); })) lo = mid;
+        else hi = mid - 1;
+      }
+      return lo;
+    }
+
+    var outer = items.filter(function (item) { return !item.centre; });
+    var centre = items.filter(function (item) { return item.centre; });
+    var common = largest(outer.length ? outer : centre);
+
+    if (centre.length && outer.length) {
+      var centreMax = largest(centre);
+      // All bubbles share one font size whenever the centre can accommodate it.
+      // If the centre cannot, keep the surrounding titles large and readable.
+      if (centreMax >= common) {
+        centre.forEach(function (item) { item.font = common; });
+      } else if (common - centreMax <= 2) {
+        common = centreMax;
+        outer.forEach(function (item) { item.font = common; });
+        centre.forEach(function (item) { item.font = common; });
+      } else {
+        centre.forEach(function (item) { item.font = centreMax; });
+      }
+    }
+    items.forEach(function (item) {
+      var font = item.font || common;
+      var result = wrapAt(item, font);
+      var el = item.el, title = item.title;
+      el.style.setProperty("padding", "0px", "important");
+      title.style.setProperty("display", "block", "important");
+      title.style.setProperty("width", "100%", "important");
+      title.style.setProperty("max-width", "100%", "important");
+      title.style.setProperty("overflow-wrap", "normal", "important");
+      title.style.setProperty("word-break", "normal", "important");
+      title.style.setProperty("line-height", "1.12", "important");
+      title.style.setProperty("flex-shrink", "0", "important");
+      title.style.setProperty("-webkit-line-clamp", "unset", "important");
+      title.style.setProperty("text-align", "center", "important");
+      title.style.setProperty("font-size", font + "px", "important");
+      var rendered = result ? result.lines.join("\n") : item.text;
+      title.style.setProperty("white-space", result ? "pre" : "pre-line", "important");
+      if (!result) title.style.setProperty("overflow-wrap", "anywhere", "important");
+      if (title.textContent !== rendered) title.textContent = rendered;
+      title.__renderedText = rendered;
+      title.style.transform = result && result.offset ? "translateY(" + result.offset.toFixed(2) + "px)" : "";
+    });
+  }
+
+  function clearSpacing() {
+    restoreResizeGeometry();
+    if (canvasEl) {
+      canvasEl.querySelectorAll(".b-node, .b-ref-stack").forEach(function (el) {
+        if (el.__spacingApplied) {
+          el.style.scale = "";
+          el.style.translate = "";
+          el.__spacingApplied = false;
+        }
+      });
+    }
+    if (linksEl) {
+      Array.from(linksEl.children).forEach(function (el) {
+        if (el.__spacingBase) {
+          Object.keys(el.__spacingBase).forEach(function (attr) {
+            if (el.getAttribute(attr) === el.__spacingLast[attr]) {
+              el.setAttribute(attr, el.__spacingBase[attr]);
+            }
+          });
+          delete el.__spacingBase;
+          delete el.__spacingLast;
+        }
+      });
+    }
+  }
+
+  function applySpacing() {
+    restoreCentreTextSize();
+    if (col2Zoom > 1) col2Zoom = Math.min(col2Zoom, bubbleResizeMaximum());
+    var z = col2Zoom;
+    var layout = spacingLayout(z);
+    if (!layout) return;
+    if (Math.abs(z - 1) < 0.001) {
+      clearSpacing();
+      fitBubbleTitles();
+      return;
+    }
+    layout.nodes.forEach(function (n) {
+      var el = n.el;
+      if (!el.__resizeBase) {
+        el.__resizeBase = {};
+        resizeProps.forEach(function (prop) { el.__resizeBase[prop] = el.style[prop]; });
+      }
+      var dia = n.size + "px";
+      el.style.width = dia;
+      el.style.minWidth = dia;
+      el.style.maxWidth = dia;
+      el.style.height = dia;
+      el.style.minHeight = dia;
+      el.style.maxHeight = dia;
+      el.style.left = n.x.toFixed(2) + "px";
+      el.style.top = n.y.toFixed(2) + "px";
+    });
+
+    canvasEl.querySelectorAll(".b-ref-stack").forEach(function (el) {
+      var x = (parseFloat(el.style.left) || 0) + el.offsetWidth / 2;
+      var y = (parseFloat(el.style.top) || 0) + el.offsetHeight / 2;
+      var nearest = null, best = Infinity;
+      layout.nodes.forEach(function (n) {
+        var nx = n.x - n.dx, ny = n.y - n.dy;
+        var d = Math.hypot(x - nx, y - ny);
+        if (d < best) { best = d; nearest = n; }
+      });
+      if (nearest) {
+        el.__spacingApplied = true;
+        el.style.translate = nearest.dx.toFixed(2) + "px " + nearest.dy.toFixed(2) + "px";
+      }
+    });
+
+    if (!linksEl) return;
+    var spread = layout.spread;
+    function mx(x) { return (layout.cx + (parseFloat(x) - layout.cx) * spread).toFixed(2); }
+    function my(y) { return (layout.cy + (parseFloat(y) - layout.cy) * spread).toFixed(2); }
+    var num = "-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?";
+    Array.from(linksEl.children).forEach(function (el) {
+      var tag = el.tagName.toLowerCase();
+      var attrs = tag === "line" ? ["x1", "y1", "x2", "y2"] :
+        tag === "path" ? ["d"] :
+        (tag === "polygon" && el.classList.contains("b-seq-arrow")) ? ["transform"] : [];
+      if (!attrs.length) return;
+      var changed = el.__spacingBase && attrs.some(function (a) {
+        return el.getAttribute(a) !== el.__spacingLast[a];
+      });
+      if (!el.__spacingBase || changed) {
+        el.__spacingBase = {};
+        attrs.forEach(function (a) { el.__spacingBase[a] = el.getAttribute(a); });
+      }
+      var base = el.__spacingBase;
+      var next = {};
+      if (tag === "line") {
+        next.x1 = mx(base.x1); next.y1 = my(base.y1);
+        next.x2 = mx(base.x2); next.y2 = my(base.y2);
+      } else if (tag === "path") {
+        var idx = 0;
+        next.d = (base.d || "").replace(new RegExp(num, "g"), function (v) {
+          return (idx++ % 2 === 0) ? mx(v) : my(v);
+        });
+      } else {
+        next.transform = (base.transform || "").replace(
+          new RegExp("translate\\(\\s*(" + num + ")[,\\s]+(" + num + ")\\s*\\)"),
+          function (_, x, y) { return "translate(" + mx(x) + "," + my(y) + ")"; }
+        );
+      }
+      attrs.forEach(function (a) { el.setAttribute(a, next[a]); });
+      el.__spacingLast = next;
+    });
+    fitBubbleTitles();
+  }
+
   function applyCol2Zoom() {
     if (!col2FillScreen) centreCol2ZoomOrigin();
+    if (spacingMode && !col2FillScreen) {
+      if (canvasEl) canvasEl.style.transform = "";
+      if (linksEl) linksEl.style.transform = "";
+      applySpacing();
+      return;
+    }
+    clearSpacing();
+    fitBubbleTitles();
     var origin = col2OriginX.toFixed(1) + "px " + col2OriginY.toFixed(1) + "px";
     var tf = Math.abs(col2Zoom - 1) < 0.001 ? "" : ("scale(" + col2Zoom.toFixed(4) + ")");
     if (canvasEl) {
@@ -103,6 +630,8 @@
     if (!canvasEl || !stageEl) return;
     var nodes = canvasEl.querySelectorAll(".b-node");
     if (!nodes.length) return;
+    clearSpacing();
+    spacingMode = false;
     var prevTf = canvasEl.style.transform;
     var prevLTf = linksEl ? linksEl.style.transform : "";
     canvasEl.style.transform = "";
@@ -128,6 +657,7 @@
     col2OriginX = (minX + maxX) * 0.5;
     col2OriginY = (minY + maxY) * 0.5;
     col2Zoom = Math.max(COL2_ZOOM_MIN, Math.min(COL2_ZOOM_MAX, z));
+    spacingMode = false;
     applyCol2Zoom();
   }
   function setCol2Zoom(z, keepFillFlag) {
@@ -136,55 +666,18 @@
       updateFillScreenBtn();
     }
     col2Zoom = Math.max(COL2_ZOOM_MIN, Math.min(COL2_ZOOM_MAX, z));
+    spacingMode = false;
     applyCol2Zoom();
   }
 
-  var PINCH_ZOOM_MIN = 0.7;
   function setPinchZoom(z) {
-    var maxZoom = COL2_ZOOM_MAX;
-    centreCol2ZoomOrigin();
-    if (canvasEl && stageEl) {
-      var sr = stageEl.getBoundingClientRect();
-      var w = stageEl.clientWidth || sr.width;
-      var h = stageEl.clientHeight || sr.height;
-      var left = 8, right = w - 8, top = 8, bottom = h - 8;
-      if (w >= 780) {
-        var side = document.getElementById("b-col1-stack");
-        if (side && !side.hidden) {
-          var lr = side.getBoundingClientRect();
-          if (lr.width) left = Math.max(left, lr.right - sr.left + 8);
-        }
-        ["b-desc-panel", "b-col4-panel"].forEach(function (id) {
-          var panel = document.getElementById(id);
-          if (panel && !panel.hidden) {
-            var pr = panel.getBoundingClientRect();
-            if (pr.width && pr.height) right = Math.min(right, pr.left - sr.left - 8);
-          }
-        });
-      }
-      canvasEl.querySelectorAll(".b-node, .b-ref-stack").forEach(function (el) {
-        if (el.hidden || !el.offsetWidth || !el.offsetHeight) return;
-        var x = parseFloat(el.style.left), y = parseFloat(el.style.top);
-        if (!isFinite(x) || !isFinite(y)) return;
-        var ew = el.offsetWidth, eh = el.offsetHeight;
-        if (el.classList.contains("b-node")) {
-          x -= ew / 2;
-          y -= eh / 2;
-        }
-        var dl = col2OriginX - x, dr = x + ew - col2OriginX;
-        var dt = col2OriginY - y, db = y + eh - col2OriginY;
-        if (dl > 0) maxZoom = Math.min(maxZoom, (col2OriginX - left) / dl);
-        if (dr > 0) maxZoom = Math.min(maxZoom, (right - col2OriginX) / dr);
-        if (dt > 0) maxZoom = Math.min(maxZoom, (col2OriginY - top) / dt);
-        if (db > 0) maxZoom = Math.min(maxZoom, (bottom - col2OriginY) / db);
-      });
+    if (col2FillScreen) {
+      col2FillScreen = false;
+      updateFillScreenBtn();
     }
-    maxZoom = Math.max(1, maxZoom);
-    var minZoom = PINCH_ZOOM_MIN;
-    // Preserve continuity if the existing Fill screen control produced a size outside these limits.
-    if (col2Zoom > maxZoom) maxZoom = col2Zoom;
-    if (col2Zoom < minZoom) minZoom = col2Zoom;
-    setCol2Zoom(Math.max(minZoom, Math.min(maxZoom, z)));
+    spacingMode = true;
+    col2Zoom = Math.max(bubbleResizeMinimum(), z);
+    applyCol2Zoom();
   }
 
   var activeBubbleDrags = [];
@@ -3327,7 +3820,8 @@
         if (ev.pointerType === "touch" && bubblePinchActive) return;
         if (ev.target && ev.target.closest && ev.target.closest(".b-badge.refs, .b-badge.topics-badge, .b-dev-actions, .b-rename-input")) return;
         var startX = ev.clientX, startY = ev.clientY;
-        var origLeft = x, origTop = y;
+        var origLeft = btn.__resizeBase ? (parseFloat(btn.style.left) || 0) : x;
+        var origTop = btn.__resizeBase ? (parseFloat(btn.style.top) || 0) : y;
         var origLeftStyle = btn.style.left, origTopStyle = btn.style.top;
         var dragPointerId = ev.pointerId;
         var moving = false;
@@ -3352,8 +3846,9 @@
 
         function onMove(mv) {
           if (mv.pointerId !== dragPointerId) return;
-          var dx = (mv.clientX - startX) / (col2Zoom || 1);
-          var dy = (mv.clientY - startY) / (col2Zoom || 1);
+          var dragScale = spacingMode ? 1 : (col2Zoom || 1);
+          var dx = (mv.clientX - startX) / dragScale;
+          var dy = (mv.clientY - startY) / dragScale;
           if (!moving && Math.hypot(dx, dy) > 6) {
             moving = true;
             dragged = true;
@@ -3989,8 +4484,9 @@
         function applyCircleSize(el, d) {
           var dia = Math.round(d);
           var isHex = el.classList.contains("b-child") && el.dataset.childCount === "0";
-          var padY = Math.max(14, Math.round(dia * (isHex ? 0.16 : 0.13)));
-          var padX = Math.max(16, Math.round(dia * (isHex ? 0.18 : 0.14)));
+          var isCenterPad = el.classList.contains("b-center");
+          var padY = isCenterPad ? Math.max(14, Math.round(dia * (isHex ? 0.16 : 0.13))) : Math.max(8, Math.round(dia * (isHex ? 0.10 : 0.08)));
+          var padX = isCenterPad ? Math.max(16, Math.round(dia * (isHex ? 0.18 : 0.14))) : Math.max(10, Math.round(dia * (isHex ? 0.12 : 0.09)));
           el.style.width = dia + "px";
           el.style.minWidth = dia + "px";
           el.style.maxWidth = dia + "px";
@@ -4056,6 +4552,23 @@
                     if (cw > maxChildW) maxChildW = cw;
                   }
                   if (maxChildW > 0) contentW = Math.min(contentW, maxChildW + 4);
+                } else if (sl === titEl && !el.classList.contains("b-center")) {
+                  // Measure each rendered text line, not the full-width title container.
+                  var textRange = document.createRange();
+                  textRange.selectNodeContents(titEl);
+                  var textLines = textRange.getClientRects();
+                  var centerX = er.left + er.width * 0.5;
+                  for (var tl = 0; tl < textLines.length; tl++) {
+                    var line = textLines[tl];
+                    if (!line.width || !line.height) continue;
+                    var lineX = Math.max(Math.abs(line.left - centerX), Math.abs(line.right - centerX)) / scaleX;
+                    var lineY = Math.max(Math.abs(line.top - cyEl), Math.abs(line.bottom - cyEl)) / scaleX;
+                    if (Math.hypot(lineX, lineY) > R - 4) {
+                      fits = false;
+                      break;
+                    }
+                  }
+                  continue;
                 } else if (sl === titEl) {
                   contentW = Math.max(sl.scrollWidth, sr.width / scaleX);
                 }
@@ -4090,9 +4603,9 @@
         function sizeTrueCircles(stepScale) {
           var sMul = (typeof stepScale === "number" && stepScale > 0) ? stepScale : 1;
           var minCenterD = isPhone ? 68 : 80;
-          var minOuterD = isPhone ? 94 : 116;
+          var minOuterD = isPhone ? 84 : 100;
           var maxCircleD = isPhone ? 220 : 320;
-          var stepPx = Math.max(isPhone ? 6 : 8, Math.round((isPhone ? 14 : 20) * sMul));
+          var stepPx = Math.max(isPhone ? 3 : 4, Math.round((isPhone ? 6 : 8) * sMul));
           var dCenter = centerElNode ? measureMinCircleDiameter(centerElNode, minCenterD, maxCircleD) : minCenterD;
 
           var counts = [];
@@ -4179,12 +4692,46 @@
           }
 
           var ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuters);
-          for (var sAttempt = 0; sAttempt < 12 && !ringFit.fits; sAttempt++) {
-            curScale = Math.max(0.46, curScale * 0.92);
-            stepScale = Math.max(0.45, stepScale * 0.88);
-            stageEl.style.setProperty("--b-scale", curScale.toFixed(3));
-            circleSizes = sizeTrueCircles(stepScale);
-            ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuters);
+          // Shrink the outer circles themselves until the symmetric ring fits with clear gaps.
+          if (!ringFit.fits) {
+            var initialOuters = circleSizes.dOuters.slice();
+            var fitScale = 1;
+            for (var sAttempt = 0; sAttempt < 100 && !ringFit.fits; sAttempt++) {
+              fitScale -= 0.01;
+              var fitted = initialOuters.map(function (d, idx) {
+                var nextD = Math.max(40, Math.floor(d * fitScale));
+                applyCircleSize(outerElNodes[idx], nextD);
+                return nextD;
+              });
+              circleSizes.dOuters = fitted;
+              circleSizes.dOuter = Math.max.apply(null, fitted);
+              ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuters);
+            }
+            // On narrow screens, reduce the title only as much as needed to keep it inside.
+            outerElNodes.forEach(function (el) {
+              var title = el.querySelector(".b-node-title");
+              if (!title) return;
+              var font = parseFloat(window.getComputedStyle(title).fontSize) || 14;
+              for (var ft = 0; ft < 30; ft++) {
+                var bounds = el.getBoundingClientRect();
+                var scale = bounds.width / (el.offsetWidth || bounds.width || 1);
+                var range = document.createRange();
+                range.selectNodeContents(title);
+                var lines = Array.from(range.getClientRects());
+                var limit = el.offsetWidth * 0.5 - (el.dataset.childCount === "0" ? el.offsetWidth * 0.16 : 7);
+                var bottom = el.querySelector(".b-slot-bot");
+                var bottomRect = bottom && bottom.children.length ? bottom.getBoundingClientRect() : null;
+                var overflow = title.scrollWidth > title.clientWidth + 1 || lines.some(function (line) {
+                  if (!line.width || !line.height) return false;
+                  var dx = Math.max(Math.abs(line.left - (bounds.left + bounds.width / 2)), Math.abs(line.right - (bounds.left + bounds.width / 2))) / scale;
+                  var dy = Math.max(Math.abs(line.top - (bounds.top + bounds.height / 2)), Math.abs(line.bottom - (bounds.top + bounds.height / 2))) / scale;
+                  return Math.hypot(dx, dy) > limit || (bottomRect && line.bottom + 2 > bottomRect.top);
+                });
+                if (!overflow || font <= 8) break;
+                font = Math.max(8, font - 0.5);
+                title.style.setProperty("font-size", font + "px", "important");
+              }
+            });
           }
 
           var R_final;
@@ -4557,7 +5104,7 @@
           for (var s = 0; s < allEls.length; s++) {
             var baseD = baseDiameters[s] || 96;
             var scaledD = Math.max(66, Math.round(baseD * ratio));
-            applyCircleSize(allEls[s], scaledD);
+            setBubbleDiameter(allEls[s], scaledD);
           }
         }
         // Resync connector spokes to final settled bubble centres
@@ -4773,8 +5320,9 @@
   stageEl.addEventListener("wheel", function (ev) {
     if (!isCol2ZoomTarget(ev.target)) return;
     ev.preventDefault();
-    var step = ev.ctrlKey ? -ev.deltaY * 0.01 : -ev.deltaY * 0.0022;
-    setCol2Zoom(col2Zoom * Math.exp(step));
+    var delta = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1);
+    var step = ev.ctrlKey ? -delta * 0.01 : -delta * 0.0022;
+    setPinchZoom(col2Zoom * Math.exp(step));
   }, { passive: false });
 
   var pinchStartDist = 0;

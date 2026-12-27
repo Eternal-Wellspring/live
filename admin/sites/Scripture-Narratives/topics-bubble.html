@@ -1107,12 +1107,12 @@
     .b-node.b-child { padding: calc(11px * var(--b-scale)) calc(18px * var(--b-scale)); }
     .b-node.b-ref-node { padding: calc(12px * var(--b-scale)) calc(22px * var(--b-scale)); }
     .b-node { box-sizing: border-box; overflow: hidden; aspect-ratio: 1 / 1; }
-    /* BUB-010 (Sir, 25 Dec 2026): Fixed common standard 14px bubble font across every screen, level, and viewport */
+    /* Bubble titles share the largest font size that fits, with up to five wrapped lines. */
     .b-node .b-node-title,
     .b-node.b-center .b-node-title,
     .b-node.b-child .b-node-title,
     .b-node.b-ref-node .b-node-title,
-    .b-node.b-ot-node .b-node-title { font-size: 14px !important; white-space: pre-line; }
+    .b-node.b-ot-node .b-node-title { font-size: var(--b-title-size, 14px) !important; white-space: pre-line; }
     .b-badge:not(.refs):not(.topics-badge) { font-size: 14px !important; padding: 2px 8px; }
     .b-ref-desc { font-size: 11.5px !important; }
 
@@ -1487,7 +1487,7 @@
       .b-node.b-center .b-node-title,
       .b-node.b-child .b-node-title,
       .b-node.b-ref-node .b-node-title,
-      .b-node.b-ot-node .b-node-title { font-size: 14px !important; white-space: pre-line; }
+      .b-node.b-ot-node .b-node-title { font-size: var(--b-title-size, 14px) !important; white-space: pre-line; }
       .b-badges { margin-top: 4px; gap: 3px; }
       .b-badge:not(.refs):not(.topics-badge) { font-size: 14px !important; padding: 2px 6px; }
       .b-speech {
@@ -1885,6 +1885,6 @@
   <script>window.ewFolder = "Scripture-Narratives";</script>
   <script src="bible.js?v=j1181"></script>
   <script src="ew-long-press.js"></script>
-  <script src="topics-bubble.js?v=150"></script>
+  <script src="topics-bubble.js?v=154"></script>
 </body>
 </html>
