@@ -1,37 +1,24 @@
 [
   {
-    "topic_id": 71,
-    "ref": "Deu 16:1-2",
-    "from": 1,
-    "to": 2
-  },
-  {
     "topic_id": 72,
     "ref": "Exo 12:1-14",
     "from": 1,
     "to": 14,
-    "description": "The Passover night in Egypt"
+    "description": "Yahweh spared every house marked with the blood of a spotless lamb and commanded Israel to remember this rescue every year."
   },
   {
     "topic_id": 72,
     "ref": "Lev 23:4-5",
     "from": 4,
     "to": 5,
-    "description": "Primary Definition"
-  },
-  {
-    "topic_id": 72,
-    "ref": "Num 28:16",
-    "from": 16,
-    "to": 16,
-    "description": "What it is."
+    "description": "Yahweh names Passover as the first of His own appointed times, set for the fourteenth day of the first month at twilight."
   },
   {
     "topic_id": 72,
     "ref": "Deu 16:1-2",
     "from": 1,
     "to": 2,
-    "description": "What it is."
+    "description": "Yahweh commands His people to keep Passover in memory of their rescue from Egypt, at the place He chooses to put His name."
   },
   {
     "topic_id": 74,
@@ -581,9 +568,10 @@
   },
   {
     "topic_id": 81,
-    "ref": "Deu 16:4-8",
+    "ref": "Exo 13:8-9",
     "from": 0,
-    "to": 0
+    "to": 0,
+    "description": "Yahweh commands Israel to teach their children that Unleavened Bread commemorates His rescue from Egypt, keeping His law as a lasting sign."
   },
   {
     "topic_id": 82,
@@ -911,7 +899,8 @@
     "topic_id": 91,
     "ref": "Deu 16:9",
     "from": 0,
-    "to": 0
+    "to": 0,
+    "description": "Yahweh instructs Israel to count seven weeks from the first sickle put to the standing grain at First Fruits, marking the countdown to Pentecost."
   },
   {
     "topic_id": 92,
@@ -2023,7 +2012,8 @@
     "topic_id": 61,
     "ref": "Lev 23:27-32",
     "from": 27,
-    "to": 32
+    "to": 32,
+    "description": "Yahweh sets the tenth day of the seventh month as the Day of Atonement, a solemn sabbath of self-humbling and atonement before Him."
   },
   {
     "topic_id": 261,
@@ -2190,139 +2180,162 @@
     "topic_id": 55,
     "ref": "Num 10:9",
     "from": 9,
-    "to": 9
+    "to": 9,
+    "description": "Yahweh commands Israel to blow the silver trumpets in war against an oppressor so they will be remembered before Him and saved from their enemies."
   },
   {
     "topic_id": 55,
     "ref": "Num 31:6",
     "from": 6,
-    "to": 6
+    "to": 6,
+    "description": "Moses sends twelve thousand Israelites into battle against Midian accompanied by Phinehas the priest carrying the holy vessels and signal trumpets."
   },
   {
     "topic_id": 55,
     "ref": "Jos 6:4-5",
     "from": 4,
-    "to": 5
+    "to": 5,
+    "description": "Yahweh instructs seven priests to carry rams' horn trumpets before the ark and blow a long blast on the seventh day as Jericho's walls fall."
   },
   {
     "topic_id": 55,
     "ref": "Jdg 7:16-22",
     "from": 16,
-    "to": 22
+    "to": 22,
+    "description": "Gideon equips his three hundred men with trumpets and hidden torches, blowing the horns together to throw the Midianite camp into panic."
   },
   {
     "topic_id": 55,
     "ref": "2Ch 13:12-14",
     "from": 12,
-    "to": 14
+    "to": 14,
+    "description": "Abijah warns rebellious Israel that God Himself leads Judah with priests sounding the alarm trumpets, and Judah prevails as they cry to Yahweh."
   },
   {
     "topic_id": 55,
     "ref": "Jer 4:19",
     "from": 19,
-    "to": 19
+    "to": 19,
+    "description": "Jeremiah cries out in anguish as he hears the trumpet blast and alarm of approaching war against the land."
   },
   {
     "topic_id": 55,
     "ref": "Jer 6:1",
     "from": 1,
-    "to": 1
+    "to": 1,
+    "description": "Jeremiah urges the people of Benjamin to flee Jerusalem and blow the warning trumpet in Tekoa as disaster advances from the north."
   },
   {
     "topic_id": 55,
     "ref": "Jer 51:27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "Yahweh summons the nations against Babylon with a raised banner and trumpet blast to carry out His judgment on her."
   },
   {
     "topic_id": 55,
     "ref": "Ezk 7:14",
     "from": 14,
-    "to": 14
+    "to": 14,
+    "description": "Ezekiel warns that even when Judah blows the trumpet to rally for battle, no one marches out because Yahweh's wrath rests on them."
   },
   {
     "topic_id": 55,
     "ref": "Hos 5:8",
     "from": 8,
-    "to": 8
+    "to": 8,
+    "description": "Hosea commands the ram's horn and trumpet to sound across Benjamin as an urgent alarm of approaching judgment."
   },
   {
     "topic_id": 55,
     "ref": "Jol 2:1",
     "from": 1,
-    "to": 1
+    "to": 1,
+    "description": "Joel calls for the trumpet to blow in Zion and sound an alarm on Yahweh's holy mountain because the Day of Yahweh is near."
   },
   {
     "topic_id": 55,
     "ref": "Amo 3:6",
     "from": 6,
-    "to": 6
+    "to": 6,
+    "description": "Amos asks whether a city can hear the warning trumpet without trembling, reminding Israel that Yahweh Himself brings calamity in judgment."
   },
   {
     "topic_id": 55,
     "ref": "Zep 1:16",
     "from": 16,
-    "to": 16
+    "to": 16,
+    "description": "Zephaniah describes the Day of Yahweh as a day of trumpet blast and battle alarm against fortified cities and high towers."
   },
   {
     "topic_id": 55,
     "ref": "Zec 9:14",
     "from": 14,
-    "to": 14
+    "to": 14,
+    "description": "Zechariah prophesies that Yahweh Himself will appear over His people, blow the trumpet, and march out like lightning to defend them."
   },
   {
     "topic_id": 55,
     "ref": "1Co 14:8",
     "from": 8,
-    "to": 8
+    "to": 8,
+    "description": "Paul uses the battlefield trumpet as a clear illustration: if the bugle gives an indistinct call, no soldier knows to prepare for battle."
   },
   {
     "topic_id": 56,
     "ref": "Isa 27:12-13",
     "from": 12,
-    "to": 13
+    "to": 13,
+    "description": "Isaiah foretells that on that day a great trumpet will blow, gathering Yahweh's scattered people one by one back to worship Him in Jerusalem."
   },
   {
     "topic_id": 56,
     "ref": "Jol 2:1",
     "from": 1,
-    "to": 1
+    "to": 1,
+    "description": "Joel commands the trumpet to sound in Zion as an alarm on God's holy mountain because the Day of Yahweh is right at hand."
   },
   {
     "topic_id": 56,
     "ref": "Zep 1:14-16",
     "from": 14,
-    "to": 16
+    "to": 16,
+    "description": "Zephaniah warns that the great Day of Yahweh is hastening near, a bitter day of wrath, trumpet blast, and battle alarm."
   },
   {
     "topic_id": 56,
     "ref": "Zec 9:14-16",
     "from": 14,
-    "to": 16
+    "to": 16,
+    "description": "Zechariah declares that Yahweh will appear over His people, sound the trumpet Himself, defend them in battle, and save them as His flock."
   },
   {
     "topic_id": 56,
     "ref": "Mat 24:30-31",
     "from": 30,
-    "to": 31
+    "to": 31,
+    "description": "Jesus foretells His return on the clouds of heaven in power and great glory, sending His angels with a great trumpet blast to gather His elect."
   },
   {
     "topic_id": 56,
     "ref": "1Co 15:51-52",
     "from": 51,
-    "to": 52
+    "to": 52,
+    "description": "Paul reveals that at the last trumpet the dead will be raised incorruptible and living believers will be changed in the twinkling of an eye."
   },
   {
     "topic_id": 56,
     "ref": "1Th 4:16-17",
     "from": 16,
-    "to": 17
+    "to": 17,
+    "description": "Paul writes that the Lord Himself will descend from heaven with a shout, an archangel's voice, and the trumpet of God to raise and gather His people."
   },
   {
     "topic_id": 56,
     "ref": "Rev 11:15",
     "from": 15,
-    "to": 15
+    "to": 15,
+    "description": "When the seventh angel sounds his trumpet, loud voices in heaven proclaim that the kingdoms of this world now belong to our Lord and His Christ."
   },
   {
     "topic_id": 143,
@@ -2349,7 +2362,8 @@
     "topic_id": 154,
     "ref": "Exo 23:14-17",
     "from": 14,
-    "to": 17
+    "to": 17,
+    "description": "Yahweh commands Israel to keep three pilgrimage feasts before Him every year—Unleavened Bread, Harvest, and Ingathering—appearing with offerings."
   },
   {
     "topic_id": 155,
@@ -2460,942 +2474,1099 @@
     "topic_id": 2,
     "ref": "Dan 9:24-27",
     "from": 24,
-    "to": 27
+    "to": 27,
+    "description": "Gabriel reveals seventy weeks decreed for Israel and Jerusalem to finish transgression, bring everlasting righteousness, and carry history to Messiah's kingdom."
   },
   {
     "topic_id": 35,
     "ref": "Dan 9:24-27",
     "from": 25,
-    "to": 25
+    "to": 25,
+    "description": "Daniel's prophecy marks the first seven weeks (49 years) from the decree to restore and rebuild Jerusalem's streets and wall in troubled times."
   },
   {
     "topic_id": 37,
     "ref": "Dan 9:24-27",
     "from": 25,
-    "to": 25
+    "to": 25,
+    "description": "Gabriel sets the starting point of the seventy weeks at the going forth of the command to restore and rebuild Jerusalem."
   },
   {
     "topic_id": 36,
     "ref": "Dan 9:24-27",
     "from": 25,
-    "to": 26
+    "to": 26,
+    "description": "After the initial seven weeks, sixty-two weeks count forward to Messiah the Prince, who is then cut off before Jerusalem and the sanctuary are destroyed."
   },
   {
     "topic_id": 4,
     "ref": "Dan 9:24-27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "Daniel foretells a final seven-year week in which a coming prince confirms a strong covenant for one week before breaking it at the midpoint."
   },
   {
     "topic_id": 5,
     "ref": "Dan 9:24-27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "In the final week of Daniel's prophecy, the coming ruler confirms a strong covenant with many for seven years, then halts sacrifice in the middle."
   },
   {
     "topic_id": 5,
     "ref": "Dan 11:36",
     "from": 36,
-    "to": 36
+    "to": 36,
+    "description": "Daniel describes the willful end-time king who exalts himself above every god and speaks monstrous blasphemies against the God of gods until wrath finishes."
   },
   {
     "topic_id": 6,
     "ref": "Dan 8:9-12",
     "from": 9,
-    "to": 12
+    "to": 12,
+    "description": "Daniel sees a boastful little horn grow toward the Glorious Land, cast down the sanctuary, and halt the daily sacrifices during a season of transgression."
   },
   {
     "topic_id": 6,
     "ref": "Dan 9:24-27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "At the midpoint of the seventieth week, the coming prince puts an end to sacrifice and offering at the temple and sets up an abomination of desolation."
   },
   {
     "topic_id": 6,
     "ref": "Dan 11:30-32",
     "from": 30,
-    "to": 32
+    "to": 32,
+    "description": "Daniel foretells a raging ruler—foreshadowed by Antiochus IV—who turns against the holy covenant, defiles the sanctuary, takes away daily sacrifices, and installs the abomination."
   },
   {
     "topic_id": 7,
     "ref": "2Th 2:3-4",
     "from": 3,
-    "to": 4
+    "to": 4,
+    "description": "Paul warns that before the Day of the Lord, the man of sin will exalt himself above all that is called God and sit in God's temple claiming to be God."
   },
   {
     "topic_id": 7,
     "ref": "Dan 9:24-27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "Daniel prophesies that after halting temple sacrifices mid-week, the ruler will establish an abomination that brings desolation until his decreed end is poured out."
   },
   {
     "topic_id": 7,
     "ref": "Dan 11:30-32",
     "from": 30,
-    "to": 32
+    "to": 32,
+    "description": "Daniel describes forces defiling the sanctuary fortress, stopping the daily sacrifice, and placing the abomination of desolation while the faithful stand firm."
   },
   {
     "topic_id": 7,
     "ref": "Mat 24:15-16",
     "from": 15,
-    "to": 16
+    "to": 16,
+    "description": "Jesus warns those in Judea to flee immediately to the mountains the moment they see Daniel's Abomination of Desolation standing in the holy place."
   },
   {
     "topic_id": 7,
     "ref": "Mrk 13:14",
     "from": 14,
-    "to": 14
+    "to": 14,
+    "description": "Mark records Jesus' urgent warning to flee Judea to the mountains when the Abomination of Desolation stands where it ought not."
   },
   {
     "topic_id": 8,
     "ref": "2Th 2:9-10",
     "from": 9,
-    "to": 10
+    "to": 10,
+    "description": "Paul explains that the lawless one comes by Satan's power with deceptive signs and lying wonders that mislead those who refuse to love the truth."
   },
   {
     "topic_id": 8,
     "ref": "Dan 7:23-25",
     "from": 23,
-    "to": 25
+    "to": 25,
+    "description": "Daniel sees a terrifying fourth kingdom and a boastful horn that speaks against the Most High and persecutes the saints for three and a half years."
   },
   {
     "topic_id": 8,
     "ref": "Dan 9:24-27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "Daniel's seventieth week reaches its climax in the final three and a half years of desolation after the covenant is broken and the abomination is set up."
   },
   {
     "topic_id": 8,
     "ref": "Dan 12:1",
     "from": 1,
-    "to": 1
+    "to": 1,
+    "description": "Daniel foretells that Michael will arise during an unprecedented time of trouble, yet everyone of Israel's people found written in the book will be delivered."
   },
   {
     "topic_id": 8,
     "ref": "Dan 12:7",
     "from": 7,
-    "to": 7
+    "to": 7,
+    "description": "The man in linen swears by the Eternal One that the end-time shattering of the holy people will last a time, times, and half a time (3½ years)."
   },
   {
     "topic_id": 8,
     "ref": "Mat 24:15-22",
     "from": 15,
-    "to": 22
+    "to": 22,
+    "description": "Jesus warns that the Abomination of Desolation triggers the worst tribulation in history, which God shortens for the sake of the elect so flesh is spared."
   },
   {
     "topic_id": 8,
     "ref": "Mrk 13:19-20",
     "from": 19,
-    "to": 20
+    "to": 20,
+    "description": "Mark records Jesus' warning of unmatched tribulation in those days, shortened only by the Lord's mercy for the elect whom He chose."
   },
   {
     "topic_id": 8,
     "ref": "Rev 7:13-17",
     "from": 13,
-    "to": 17
+    "to": 17,
+    "description": "John sees a vast multitude in white robes who have come out of the great tribulation, washed in the Lamb's blood and sheltered forever by God."
   },
   {
     "topic_id": 8,
     "ref": "Rev 12:6",
     "from": 6,
-    "to": 6
+    "to": 6,
+    "description": "The woman symbolizing the remnant of Israel flees into the wilderness to a place prepared by God, where she is nourished for 1,260 days."
   },
   {
     "topic_id": 8,
     "ref": "Rev 12:14-17",
     "from": 14,
-    "to": 17
+    "to": 17,
+    "description": "Given eagle's wings to escape the dragon, the remnant of Israel is sustained in the wilderness for 3½ years while Satan wages war on her remaining offspring."
   },
   {
     "topic_id": 8,
     "ref": "Rev 13:4-7",
     "from": 4,
-    "to": 7
+    "to": 7,
+    "description": "The nations worship the dragon and the Beast, who is granted 42 months to speak blasphemies and make war against the saints."
   },
   {
     "topic_id": 8,
     "ref": "Rev 13:15-17",
     "from": 15,
-    "to": 17
+    "to": 17,
+    "description": "The second beast animates the Beast's image, enforces worship under penalty of death, and restricts buying and selling to those bearing the Beast's mark."
   },
   {
     "topic_id": 8,
     "ref": "Zec 13:8-9",
     "from": 8,
-    "to": 9
+    "to": 9,
+    "description": "Yahweh declares that two-thirds of the land will perish in judgment, while He refines the surviving third through fire until they call on His name as His people."
   },
   {
     "topic_id": 9,
     "ref": "1Th 5:9",
     "from": 9,
-    "to": 9
+    "to": 9,
+    "description": "Paul assures believers that God has not appointed His elect to wrath, but to obtain salvation through our Lord Jesus Christ."
   },
   {
     "topic_id": 9,
     "ref": "Dan 9:24-27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "Daniel's prophecy concludes with the decreed consummation and wrath poured out upon the desolator at the end of the seventieth week."
   },
   {
     "topic_id": 9,
     "ref": "Mat 24:14",
     "from": 14,
-    "to": 14
+    "to": 14,
+    "description": "Jesus promises that the gospel of the kingdom will be preached throughout the whole world as a witness to all nations, and then the end will come."
   },
   {
     "topic_id": 9,
     "ref": "Rev 9:18-21",
     "from": 18,
-    "to": 21
+    "to": 21,
+    "description": "Even after three fiery plagues kill a third of mankind, the survivors refuse to repent of their idolatry, murders, sorceries, immorality, and thefts."
   },
   {
     "topic_id": 9,
     "ref": "Rev 14:6-11",
     "from": 6,
-    "to": 11
+    "to": 11,
+    "description": "Angels proclaim the everlasting gospel to every nation, announce Babylon's fall, and warn that those who worship the Beast face the unmixed cup of God's wrath."
   },
   {
     "topic_id": 9,
     "ref": "Rev 15:1",
     "from": 1,
-    "to": 1
+    "to": 1,
+    "description": "John sees seven angels holding the seven last plagues, in which the wrath of God against a rebellious world is brought to completion."
   },
   {
     "topic_id": 9,
     "ref": "Rev 16:1-21",
     "from": 1,
-    "to": 21
+    "to": 21,
+    "description": "A loud voice from the temple commands seven angels to pour out the seven bowls of God's wrath upon the Beast's kingdom and unrepentant humanity."
   },
   {
     "topic_id": 10,
     "ref": "1Th 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Paul prays that the Lord will establish believers' hearts blameless in holiness before God the Father at the coming of our Lord Jesus Christ with all His saints."
   },
   {
     "topic_id": 10,
     "ref": "Act 1:11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "Two angels tell the watching disciples that the same Jesus taken up into heaven will visibly return in the exact same way they saw Him go."
   },
   {
     "topic_id": 10,
     "ref": "Mat 24:29-31",
     "from": 29,
-    "to": 31
+    "to": 31,
+    "description": "Immediately after the tribulation, cosmic signs darken the sky and the Son of Man appears on the clouds in power and great glory to gather His elect."
   },
   {
     "topic_id": 10,
     "ref": "Rev 19:11-16",
     "from": 11,
-    "to": 16
+    "to": 16,
+    "description": "Heaven opens and Jesus rides forth on a white horse as Faithful and True, King of kings and Lord of lords, to judge and wage righteous war."
   },
   {
     "topic_id": 11,
     "ref": "1Th 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Paul looks ahead to the Lord Jesus arriving in holiness with all His saints, the moment the worthy Messiah returns in glory."
   },
   {
     "topic_id": 11,
     "ref": "Act 1:11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "The angels promise that the ascended Jesus will return visibly from heaven just as His disciples saw Him depart."
   },
   {
     "topic_id": 11,
     "ref": "Mat 24:29-31",
     "from": 29,
-    "to": 31
+    "to": 31,
+    "description": "Following the tribulation, the sign of the Son of Man shines in heaven as He comes on the clouds in glory to gather His elect from every quarter."
   },
   {
     "topic_id": 11,
     "ref": "Rev 5:1-6",
     "from": 1,
-    "to": 6
+    "to": 6,
+    "description": "In heaven's throne room, no one is found worthy to open the seven-sealed scroll until the Lion of Judah—standing as a slain Lamb—steps forward."
   },
   {
     "topic_id": 11,
     "ref": "Rev 5:8-10",
     "from": 8,
-    "to": 10
+    "to": 10,
+    "description": "When the Lamb takes the scroll, the living creatures and twenty-four elders fall down in worship, declaring Him worthy because His blood redeemed people from every nation."
   },
   {
     "topic_id": 11,
     "ref": "Rev 19:11-16",
     "from": 11,
-    "to": 16
+    "to": 16,
+    "description": "Crowned with many diadems, the worthy Messiah rides out of opened heaven as the Word of God to strike the nations and rule with a rod of iron."
   },
   {
     "topic_id": 12,
     "ref": "1Th 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Paul writes that our Lord Jesus Christ will return in glory accompanied by all His holy ones."
   },
   {
     "topic_id": 12,
     "ref": "1Th 4:14-17",
     "from": 14,
-    "to": 17
+    "to": 17,
+    "description": "Paul teaches that God will bring with Jesus those who have fallen asleep in Him, raising the dead in Christ and catching up living believers to meet Him."
   },
   {
     "topic_id": 12,
     "ref": "Act 1:11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "The angels assure the disciples that Jesus will descend visibly from heaven in the same way He ascended."
   },
   {
     "topic_id": 12,
     "ref": "Mat 24:29-31",
     "from": 29,
-    "to": 31
+    "to": 31,
+    "description": "Jesus foretells His visible coming on the clouds of heaven, when He sends His angels with a loud trumpet to gather His elect from the four winds."
   },
   {
     "topic_id": 12,
     "ref": "Rev 19:6-9",
     "from": 6,
-    "to": 9
+    "to": 9,
+    "description": "Heaven thunders with praise as the Lord God Omnipotent reigns and the marriage of the Lamb arrives, His bride clothed in fine linen of righteous deeds."
   },
   {
     "topic_id": 12,
     "ref": "Rev 19:11-16",
     "from": 11,
-    "to": 16
+    "to": 16,
+    "description": "The armies of heaven, clothed in pure white linen, follow Messiah on white horses as He rides out from heaven to judge the nations."
   },
   {
     "topic_id": 30,
     "ref": "1Th 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Paul points to the coming of the Lord Jesus Christ with all His holy ones as the goal of every believer's blameless perseverance."
   },
   {
     "topic_id": 30,
     "ref": "1Th 4:14-17",
     "from": 16,
-    "to": 17
+    "to": 17,
+    "description": "When the Lord descends with the trumpet of God, the dead in Christ rise first and are united with living believers to be with Him forever."
   },
   {
     "topic_id": 30,
     "ref": "Act 1:11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "The angels confirm that the same Jesus who ascended into heaven will visibly return to gather and restore His people."
   },
   {
     "topic_id": 30,
     "ref": "Ezk 37:12-14",
     "from": 12,
-    "to": 14
+    "to": 14,
+    "description": "Yahweh promises Israel that He will open their graves, bring His people up out of them, put His Spirit in them, and settle them in their own land."
   },
   {
     "topic_id": 30,
     "ref": "Mat 24:29-31",
     "from": 29,
-    "to": 31
+    "to": 31,
+    "description": "After the tribulation, Messiah comes on the clouds with power and great glory and sends His angels to gather His elect from one end of heaven to the other."
   },
   {
     "topic_id": 30,
     "ref": "Rev 19:6-9",
     "from": 6,
-    "to": 9
+    "to": 9,
+    "description": "A vast heavenly multitude celebrates the reign of God and the marriage supper of the Lamb with His prepared bride."
   },
   {
     "topic_id": 30,
     "ref": "Rev 19:11-16",
     "from": 11,
-    "to": 16
+    "to": 16,
+    "description": "Messiah rides forth from heaven with the armies of heaven following Him in fine white linen to defeat His enemies and establish His reign."
   },
   {
     "topic_id": 30,
     "ref": "Rev 20:5-6",
     "from": 5,
-    "to": 6
+    "to": 6,
+    "description": "John calls those who share in the first resurrection blessed and holy, declaring that the second death has no power over them as they reign with Christ a thousand years."
   },
   {
     "topic_id": 31,
     "ref": "1Th 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Paul prays that Gentile and Jewish believers alike will stand blameless in holiness when the Lord Jesus returns with all His saints."
   },
   {
     "topic_id": 31,
     "ref": "1Th 4:14-17",
     "from": 16,
-    "to": 17
+    "to": 17,
+    "description": "Paul comforts believers that at the Lord's descent, the dead in Christ will rise first and living believers will be caught up together with them to meet Him."
   },
   {
     "topic_id": 31,
     "ref": "Act 1:11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "The angels declare that the ascended Jesus will personally and visibly return from heaven in the same manner He left."
   },
   {
     "topic_id": 31,
     "ref": "Mat 24:29-31",
     "from": 29,
-    "to": 31
+    "to": 31,
+    "description": "When the Son of Man appears on the clouds after the tribulation, His angels sound the great trumpet and gather His elect from across the whole earth."
   },
   {
     "topic_id": 31,
     "ref": "Rev 5:9-10",
     "from": 9,
-    "to": 10
+    "to": 10,
+    "description": "Heaven sings a new song to the slain Lamb, who redeemed people for God by His blood out of every tribe, tongue, people, and nation to reign on earth."
   },
   {
     "topic_id": 31,
     "ref": "Rev 19:6-9",
     "from": 6,
-    "to": 9
+    "to": 9,
+    "description": "The great multitude rejoices at the marriage supper of the Lamb, celebrating His redeemed bride arrayed in clean, bright linen."
   },
   {
     "topic_id": 31,
     "ref": "Rev 19:11-16",
     "from": 11,
-    "to": 16
+    "to": 16,
+    "description": "Riding a white horse out of opened heaven, Messiah leads the white-robed armies of heaven to execute righteous judgment on the nations."
   },
   {
     "topic_id": 31,
     "ref": "Rev 20:5-6",
     "from": 5,
-    "to": 6
+    "to": 6,
+    "description": "Those raised in the first resurrection are blessed and holy, freed from the second death to serve as priests of God and Christ and reign a thousand years."
   },
   {
     "topic_id": 13,
     "ref": "1Th 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Paul anticipates the return of the Lord Jesus Christ with all His saints at the climax of the age."
   },
   {
     "topic_id": 13,
     "ref": "Act 1:11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "The angels foretell Jesus' literal, visible return from heaven to earth, setting the stage for His final judgment of His enemies."
   },
   {
     "topic_id": 13,
     "ref": "Ezk 38:16",
     "from": 16,
-    "to": 16
+    "to": 16,
+    "description": "Yahweh warns Gog that in the latter days He Himself will bring Gog's invading hordes against Israel so the nations will know Yahweh's holiness."
   },
   {
     "topic_id": 13,
     "ref": "Ezk 39:1-8",
     "from": 1,
-    "to": 8
+    "to": 8,
+    "description": "Yahweh declares Himself against Gog, promising to knock the weapons from his hands and bring his vast army down upon the mountains of Israel."
   },
   {
     "topic_id": 13,
     "ref": "Jol 3:1-2",
     "from": 1,
-    "to": 2
+    "to": 2,
+    "description": "Yahweh announces that when He restores Judah and Jerusalem, He will gather all hostile nations into the Valley of Jehoshaphat to judge them for scattering Israel."
   },
   {
     "topic_id": 13,
     "ref": "Mat 24:29-31",
     "from": 29,
-    "to": 31
+    "to": 31,
+    "description": "All the tribes of the earth mourn as they see the Son of Man arriving on the clouds of heaven in power and great glory."
   },
   {
     "topic_id": 13,
     "ref": "Rev 16:14-16",
     "from": 14,
-    "to": 16
+    "to": 16,
+    "description": "Demonic spirits perform signs to assemble the kings of the whole world for battle on the great day of God Almighty at Armageddon."
   },
   {
     "topic_id": 13,
     "ref": "Rev 19:11-16",
     "from": 11,
-    "to": 16
+    "to": 16,
+    "description": "Messiah rides forth from heaven as King of kings to strike the nations with the sharp sword of His mouth and tread the winepress of God's wrath."
   },
   {
     "topic_id": 13,
     "ref": "Rev 19:19-21",
     "from": 19,
-    "to": 21
+    "to": 21,
+    "description": "The Beast and the kings of the earth muster for war against Messiah, but the Beast and False Prophet are thrown alive into the lake of fire and their armies are slain."
   },
   {
     "topic_id": 13,
     "ref": "Zec 14:1-5",
     "from": 1,
-    "to": 5
+    "to": 5,
+    "description": "On the Day of Yahweh, all nations gather against Jerusalem until Yahweh Himself goes out to fight them and His feet stand on the Mount of Olives."
   },
   {
     "topic_id": 17,
     "ref": "1Th 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Paul looks to the coming of the Lord Jesus with all His holy ones to inaugurate His righteous reign."
   },
   {
     "topic_id": 17,
     "ref": "Act 1:11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "The angels promise Jesus' visible return from heaven to take up His kingdom on earth."
   },
   {
     "topic_id": 17,
     "ref": "Dan 7:13-14",
     "from": 13,
-    "to": 14
+    "to": 14,
+    "description": "One like the Son of Man comes with the clouds to the Ancient of Days and receives everlasting dominion over every people, nation, and language."
   },
   {
     "topic_id": 17,
     "ref": "Dan 7:26-27",
     "from": 26,
-    "to": 27
+    "to": 27,
+    "description": "The heavenly court strips the Beast of his dominion forever and hands the kingdom and greatness under all heaven to the saints of the Most High."
   },
   {
     "topic_id": 17,
     "ref": "Mat 24:29-31",
     "from": 29,
-    "to": 31
+    "to": 31,
+    "description": "After the tribulation, the Son of Man descends on the clouds in power and glory to gather His elect for His coming kingdom."
   },
   {
     "topic_id": 17,
     "ref": "Rev 19:11-16",
     "from": 11,
-    "to": 16
+    "to": 16,
+    "description": "Messiah rides out from heaven as King of kings and Lord of lords to overthrow rebellious rulers and rule the nations with a rod of iron."
   },
   {
     "topic_id": 17,
     "ref": "Rev 20:1-6",
     "from": 1,
-    "to": 6
+    "to": 6,
+    "description": "An angel descends with a great chain to bind Satan in the bottomless pit for a thousand years, while the resurrected saints sit on thrones and reign with Christ."
   },
   {
     "topic_id": 51,
     "ref": "Deu 30:1-5",
     "from": 3,
-    "to": 5
+    "to": 5,
+    "description": "Moses promises that when scattered Israel turns back to Yahweh with all their heart, He will have compassion, gather them from every nation, and bring them home."
   },
   {
     "topic_id": 51,
     "ref": "Ezk 36:24-28",
     "from": 24,
-    "to": 24
+    "to": 24,
+    "description": "Yahweh promises to gather Israel from the nations, wash them clean from idols, give them a new heart and His Spirit, and settle them in their land as His people."
   },
   {
     "topic_id": 51,
     "ref": "Ezk 37:21-23",
     "from": 21,
-    "to": 22
+    "to": 22,
+    "description": "Yahweh promises to reunite the scattered children of Israel from every nation into one kingdom in their land, cleansed from sin as His own people."
   },
   {
     "topic_id": 51,
     "ref": "Hos 1:10-11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "Hosea foretells that Israel—once called 'Not My People'—will be called sons of the living God, as Judah and Israel reunite under one Head."
   },
   {
     "topic_id": 51,
     "ref": "Isa 11:11-12",
     "from": 11,
-    "to": 12
+    "to": 12,
+    "description": "Isaiah prophesies that Yahweh will extend His hand a second time to recover the surviving remnant of Israel and Judah from the four corners of the earth."
   },
   {
     "topic_id": 51,
     "ref": "Jer 23:3-4",
     "from": 3,
-    "to": 4
+    "to": 4,
+    "description": "Yahweh promises to gather the remnant of His flock from every country where He drove them and set faithful shepherds over them in their own land."
   },
   {
     "topic_id": 32,
     "ref": "Ezk 39:11-13",
     "from": 12,
-    "to": 13
+    "to": 13,
+    "description": "After Gog's defeat, Yahweh appoints a burial valley in Israel where the people spend seven months burying the slain to cleanse the land."
   },
   {
     "topic_id": 14,
     "ref": "Deu 30:1-5",
     "from": 3,
-    "to": 5
+    "to": 5,
+    "description": "Yahweh promises through Moses that even if Israel is banished to the farthest ends of heaven, He will gather them back into the land of their fathers."
   },
   {
     "topic_id": 14,
     "ref": "Ezk 36:24-28",
     "from": 24,
-    "to": 24
+    "to": 24,
+    "description": "Yahweh declares He will take Israel out of all the nations and bring them back into their own land to cleanse and renew them."
   },
   {
     "topic_id": 14,
     "ref": "Ezk 37:21-23",
     "from": 21,
-    "to": 22
+    "to": 22,
+    "description": "Yahweh pledges to gather both Israel and Judah from every direction, bring them into their own land, and unite them as one nation forever."
   },
   {
     "topic_id": 14,
     "ref": "Hos 1:10-11",
     "from": 11,
-    "to": 11
+    "to": 11,
+    "description": "Hosea prophesies that the children of Judah and the children of Israel will be gathered together under one leader and flourish in the land."
   },
   {
     "topic_id": 14,
     "ref": "Isa 11:11-12",
     "from": 11,
-    "to": 12
+    "to": 12,
+    "description": "Isaiah foretells Yahweh raising a banner for the nations as He gathers the outcasts of Israel and the dispersed of Judah from all four corners of the earth."
   },
   {
     "topic_id": 14,
     "ref": "Jer 23:3-4",
     "from": 3,
-    "to": 3
+    "to": 3,
+    "description": "Yahweh promises to bring the remnant of His scattered flock back out of all nations into their own pastures where they will live without fear."
   },
   {
     "topic_id": 15,
     "ref": "Ezk 36:24-28",
     "from": 26,
-    "to": 28
+    "to": 28,
+    "description": "Yahweh promises Israel a new heart and a new Spirit within them, causing them to walk in His statutes and live as His covenant people."
   },
   {
     "topic_id": 15,
     "ref": "Hos 1:10-11",
     "from": 10,
-    "to": 10
+    "to": 10,
+    "description": "Hosea declares that in the very place Israel was told 'You are not My people,' they will be called 'Sons of the living God.'"
   },
   {
     "topic_id": 15,
     "ref": "Jer 31:31-34",
     "from": 31,
-    "to": 34
+    "to": 34,
+    "description": "Yahweh promises a New Covenant with Israel and Judah, writing His law on their hearts, forgiving their sins completely, and making Himself known to all of them."
   },
   {
     "topic_id": 15,
     "ref": "Rom 11:25-27",
     "from": 26,
-    "to": 27
+    "to": 27,
+    "description": "Paul reveals that once the full number of Gentiles comes in, all Israel will be saved as the Deliverer comes from Zion and takes away their sins."
   },
   {
     "topic_id": 16,
     "ref": "Dan 7:27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "Daniel foretells that the kingdom and dominion under the whole heaven will be given to the saints of the Most High, whose kingdom endures forever."
   },
   {
     "topic_id": 16,
     "ref": "Isa 2:2-4",
     "from": 2,
-    "to": 4
+    "to": 4,
+    "description": "Isaiah sees the mountain of Yahweh's house exalted above all hills in the latter days, with nations streaming to Zion for His law and beating swords into plowshares."
   },
   {
     "topic_id": 16,
     "ref": "Mat 6:9-10",
     "from": 9,
-    "to": 10
+    "to": 10,
+    "description": "Jesus teaches His disciples to pray for the Father's kingdom to come and His will to be done on earth just as it is in heaven."
   },
   {
     "topic_id": 16,
     "ref": "Mic 4:1-4",
     "from": 1,
-    "to": 4
+    "to": 4,
+    "description": "Micah prophesies that in the latter days nations will flock to Yahweh's mountain to learn His ways, ending war so every person sits in peace beneath their own vine."
   },
   {
     "topic_id": 16,
     "ref": "Rev 20:4-6",
     "from": 4,
-    "to": 6
+    "to": 6,
+    "description": "John sees resurrected martyrs and faithful believers seated on thrones with judgment entrusted to them, reigning with Christ for a thousand years."
   },
   {
     "topic_id": 16,
     "ref": "Deu 30:7-9",
     "from": 7,
-    "to": 9
+    "to": 9,
+    "description": "Moses promises that Yahweh will turn Israel's curses upon their enemies, restore their obedience, and abundantly prosper the work of their hands in the land."
   },
   {
     "topic_id": 38,
     "ref": "Deu 30:7-9",
     "from": 7,
-    "to": 9
+    "to": 9,
+    "description": "Yahweh promises to delight in prospering restored Israel—blessing their families, herds, and crops as they obey His voice."
   },
   {
     "topic_id": 38,
     "ref": "Ezk 36:24-28",
     "from": 24,
-    "to": 28
+    "to": 28,
+    "description": "Yahweh promises to gather Israel home, cleanse them with pure water, put His Spirit within them, and establish them securely as His people."
   },
   {
     "topic_id": 38,
     "ref": "Ezk 36:33-35",
     "from": 33,
-    "to": 35
+    "to": 35,
+    "description": "Yahweh pledges that on the day He cleanses Israel's iniquities, their ruined cities will be rebuilt and the desolate land will flourish like the garden of Eden."
   },
   {
     "topic_id": 38,
     "ref": "Ezk 37:21-25",
     "from": 21,
-    "to": 25
+    "to": 25,
+    "description": "Yahweh promises to reunite Israel and Judah under one Shepherd—His servant David—so they dwell securely in their land with their children forever."
   },
   {
     "topic_id": 38,
     "ref": "Isa 11:11-12",
     "from": 11,
-    "to": 12
+    "to": 12,
+    "description": "Isaiah foretells Yahweh stretching out His hand a second time to recover the remnant of His people from every nation and bring them home."
   },
   {
     "topic_id": 38,
     "ref": "Isa 65:20-23",
     "from": 20,
-    "to": 23
+    "to": 23,
+    "description": "Isaiah describes extraordinary longevity and joyful security in restored Jerusalem, where people build houses, plant vineyards, and enjoy the fruit of their labor as Yahweh's blessed offspring."
   },
   {
     "topic_id": 38,
     "ref": "Jer 23:5-8",
     "from": 5,
-    "to": 8
+    "to": 8,
+    "description": "Yahweh promises to raise up a righteous Branch from David who will reign wisely as King, execute justice in the earth, and bring Israel home to dwell safely."
   },
   {
     "topic_id": 18,
     "ref": "Deu 30:7-9",
     "from": 7,
-    "to": 9
+    "to": 9,
+    "description": "Moses foretells that restored Israel will again obey Yahweh's voice and enjoy His abundant blessing on their land and families."
   },
   {
     "topic_id": 18,
     "ref": "Ezk 36:24-28",
     "from": 24,
-    "to": 28
+    "to": 28,
+    "description": "Yahweh promises to bring Israel out of every nation back into the land He gave their fathers, cleansing them to dwell there as His people."
   },
   {
     "topic_id": 18,
     "ref": "Ezk 37:21-25",
     "from": 21,
-    "to": 25
+    "to": 25,
+    "description": "Yahweh vows to gather Israel from all sides into their own land, uniting them forever as one nation under one King."
   },
   {
     "topic_id": 18,
     "ref": "Isa 11:11-12",
     "from": 11,
-    "to": 12
+    "to": 12,
+    "description": "Yahweh raises a signal to the nations and gathers the scattered remnant of Israel and Judah back from the ends of the earth."
   },
   {
     "topic_id": 18,
     "ref": "Jer 23:5-8",
     "from": 7,
-    "to": 8
+    "to": 8,
+    "description": "Under the righteous King from David's line, Israel's return from every land where they were driven will surpass even the exodus from Egypt."
   },
   {
     "topic_id": 28,
     "ref": "Ezk 36:33-35",
     "from": 33,
-    "to": 35
+    "to": 35,
+    "description": "Yahweh promises that Israel's ruined cities will be inhabited and rebuilt until onlookers marvel that the desolate land has become like Eden."
   },
   {
     "topic_id": 28,
     "ref": "Isa 65:20-23",
     "from": 20,
-    "to": 23
+    "to": 23,
+    "description": "Isaiah pictures restored Israel living long, peaceful lives, building homes they inhabit themselves and planting vineyards whose fruit they enjoy without fear."
   },
   {
     "topic_id": 39,
     "ref": "Isa 2:2-4",
     "from": 2,
-    "to": 4
+    "to": 4,
+    "description": "Isaiah foresees all nations flowing to Yahweh's mountain in Jerusalem to learn His ways, settling disputes in peace and learning war no more."
   },
   {
     "topic_id": 39,
     "ref": "Isa 9:6-7",
     "from": 6,
-    "to": 7
+    "to": 7,
+    "description": "Isaiah prophesies the royal Son who bears the government on His shoulders, expanding His kingdom of justice and peace without end on David's throne."
   },
   {
     "topic_id": 39,
     "ref": "Isa 11:6-9",
     "from": 6,
-    "to": 9
+    "to": 9,
+    "description": "Isaiah pictures creation healed under Messiah's reign, with wolf and lamb lying down together as the knowledge of Yahweh fills the earth like the seas."
   },
   {
     "topic_id": 39,
     "ref": "Mic 4:1-4",
     "from": 1,
-    "to": 4
+    "to": 4,
+    "description": "Micah foretells many nations coming to Zion for Yahweh's word, turning weapons into farm tools and living in unafraid peace under His rule."
   },
   {
     "topic_id": 39,
     "ref": "Zec 14:16",
     "from": 16,
-    "to": 16
+    "to": 16,
+    "description": "Zechariah prophesies that survivors from all the nations that once attacked Jerusalem will go up year by year to worship the King, Yahweh of hosts, and keep Tabernacles."
   },
   {
     "topic_id": 19,
     "ref": "Hab 2:14",
     "from": 14,
-    "to": 14
+    "to": 14,
+    "description": "Habakkuk declares that the earth will be filled with the knowledge of Yahweh's glory as completely as the waters cover the sea."
   },
   {
     "topic_id": 19,
     "ref": "Isa 2:2-4",
     "from": 3,
-    "to": 3
+    "to": 3,
+    "description": "Nations stream to Jerusalem saying, 'Come, let us go up to the mountain of Yahweh,' learning His law and turning swords into plowshares."
   },
   {
     "topic_id": 19,
     "ref": "Isa 11:6-9",
     "from": 9,
-    "to": 9
+    "to": 9,
+    "description": "Under Messiah's peaceful rule, even fierce predators lie down with gentle animals and nothing hurts or destroys across Yahweh's holy mountain."
   },
   {
     "topic_id": 19,
     "ref": "Mic 4:1-4",
     "from": 2,
-    "to": 2
+    "to": 2,
+    "description": "Many peoples come to Jerusalem to be taught Yahweh's paths, ending warfare so every family enjoys peace and plenty."
   },
   {
     "topic_id": 19,
     "ref": "Zec 14:16",
     "from": 16,
-    "to": 16
+    "to": 16,
+    "description": "Year after year, the surviving nations journey to Jerusalem to worship Yahweh of hosts as King and celebrate the Feast of Tabernacles."
   },
   {
     "topic_id": 29,
     "ref": "Zec 14:17-19",
     "from": 17,
-    "to": 19
+    "to": 19,
+    "description": "Zechariah warns that any nation refusing to come up to Jerusalem to worship Yahweh of hosts will receive no rain and face His plague."
   },
   {
     "topic_id": 40,
     "ref": "Rev 20:7-11",
     "from": 7,
-    "to": 11
+    "to": 11,
+    "description": "When the thousand years end, Satan is released to deceive the nations into a final assault on the saints' camp, until fire from heaven destroys them and Satan is cast into the lake of fire."
   },
   {
     "topic_id": 20,
     "ref": "Rev 20:7-11",
     "from": 7,
-    "to": 8
+    "to": 8,
+    "description": "At the close of the millennium, Satan is loosed from his prison and goes out to deceive the nations from the four corners of the earth for one last rebellion."
   },
   {
     "topic_id": 41,
     "ref": "Rev 20:7-11",
     "from": 9,
-    "to": 9
+    "to": 9,
+    "description": "As Satan's vast army surrounds the camp of the saints and the beloved city, fire falls from God out of heaven and devours the rebels."
   },
   {
     "topic_id": 42,
     "ref": "Rev 19:20",
     "from": 20,
-    "to": 20
+    "to": 20,
+    "description": "Earlier at Messiah's return, the Beast and the False Prophet are captured and thrown alive into the lake of fire burning with brimstone."
   },
   {
     "topic_id": 42,
     "ref": "Rev 20:7-11",
     "from": 10,
-    "to": 10
+    "to": 10,
+    "description": "After the final rebellion is crushed, the devil who deceived the nations is cast into the lake of fire and brimstone where the Beast and False Prophet already are."
   },
   {
     "topic_id": 21,
     "ref": "Mat 13:47-50",
     "from": 47,
-    "to": 50
+    "to": 50,
+    "description": "Jesus compares the end of the age to a dragnet pulled ashore, when angels separate the wicked from the just and cast the wicked into the fiery furnace."
   },
   {
     "topic_id": 21,
     "ref": "Rev 20:11-15",
     "from": 11,
-    "to": 15
+    "to": 15,
+    "description": "John sees the Great White Throne where all the dead stand before God, are judged from the opened books by their works, and anyone absent from the Book of Life enters the lake of fire."
   },
   {
     "topic_id": 22,
     "ref": "Mat 13:47-50",
     "from": 47,
-    "to": 50
+    "to": 50,
+    "description": "In the parable of the dragnet, Jesus teaches that at the end of the age angels will sort out the wicked from the righteous for final judgment."
   },
   {
     "topic_id": 22,
     "ref": "Rev 20:11-15",
     "from": 11,
-    "to": 15
+    "to": 15,
+    "description": "Before the Great White Throne, sea, Death, and Hades surrender their dead to be judged according to their deeds from the books and the Book of Life."
   },
   {
     "topic_id": 23,
     "ref": "1Co 15:23-26",
     "from": 23,
-    "to": 26
+    "to": 26,
+    "description": "Paul explains that after putting every enemy—including death—under His feet, Christ hands the completed kingdom over to God the Father."
   },
   {
     "topic_id": 23,
     "ref": "Dan 7:27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "Daniel declares that the everlasting kingdom under the whole heaven belongs to the Most High and His saints, whom all dominions will serve and obey."
   },
   {
     "topic_id": 23,
     "ref": "Mat 13:47-50",
     "from": 47,
-    "to": 50
+    "to": 50,
+    "description": "Jesus' dragnet parable confirms the final separation of evil from the kingdom before eternity begins."
   },
   {
     "topic_id": 23,
     "ref": "Rev 20:11-15",
     "from": 11,
-    "to": 15
+    "to": 15,
+    "description": "With Death, Hades, and every unrepentant rebel cast into the lake of fire at the Great White Throne, the final judgment clears the way for God's eternal kingdom."
   },
   {
     "topic_id": 24,
     "ref": "2Pe 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Peter writes that according to God's promise, believers eagerly look forward to new heavens and a new earth where righteousness is permanently at home."
   },
   {
     "topic_id": 24,
     "ref": "Rev 21:1-3",
     "from": 1,
-    "to": 3
+    "to": 3,
+    "description": "John sees a new heaven and a new earth with the New Jerusalem descending from God, and hears a loud voice announce that God's dwelling is now with mankind."
   },
   {
     "topic_id": 25,
     "ref": "2Pe 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Peter anchors believers' eternal hope in God's promise of new heavens and a new earth filled with righteousness."
   },
   {
     "topic_id": 25,
     "ref": "Isa 65:17-19",
     "from": 17,
-    "to": 19
+    "to": 19,
+    "description": "Yahweh declares He is creating new heavens and a new earth so joyful and renewed that former sorrows will no longer be remembered or come to mind."
   },
   {
     "topic_id": 25,
     "ref": "Rev 21:1-3",
     "from": 1,
-    "to": 3
+    "to": 3,
+    "description": "The first heaven and earth pass away, giving place to a new creation where God Himself makes His home among His people."
   },
   {
     "topic_id": 26,
     "ref": "2Pe 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Peter points forward to the promised new heavens and new earth in which righteousness dwells forever."
   },
   {
     "topic_id": 26,
     "ref": "Rev 21:1-3",
     "from": 2,
-    "to": 3
+    "to": 3,
+    "description": "John beholds the holy city, New Jerusalem, coming down from heaven like a bride as God Himself dwells with humanity as their God."
   },
   {
     "topic_id": 26,
     "ref": "Rev 21:22-24",
     "from": 22,
-    "to": 24
+    "to": 24,
+    "description": "John sees no temple in the New Jerusalem because the Lord God Almighty and the Lamb are its temple, and God's own glory lights the city forever."
   },
   {
     "topic_id": 27,
     "ref": "2Pe 3:13",
     "from": 13,
-    "to": 13
+    "to": 13,
+    "description": "Peter summarizes the eternal destination of the faithful: new heavens and a new earth where righteousness dwells."
   },
   {
     "topic_id": 27,
     "ref": "Rev 21:1-3",
     "from": 1,
-    "to": 3
+    "to": 3,
+    "description": "In the new creation, God dwells directly with His people, who live forever in His unclouded presence."
   },
   {
     "topic_id": 27,
     "ref": "Rev 21:27",
     "from": 27,
-    "to": 27
+    "to": 27,
+    "description": "Nothing unclean, deceitful, or shameful will ever enter the New Jerusalem—only those whose names are written in the Lamb's Book of Life."
   },
   {
     "topic_id": 27,
     "ref": "Rev 22:3-5",
     "from": 3,
-    "to": 5
+    "to": 5,
+    "description": "With the curse gone forever, the throne of God and the Lamb stands in the city, and His servants see His face and reign forever and ever."
   }
 ]

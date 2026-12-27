@@ -265,54 +265,22 @@
       white-space: pre-line;
     }
     .b-slot-bot {
-      align-self: center;
-      width: 100%;
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      width: auto;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: center;
       align-items: center;
       gap: 4px;
       margin: 0;
       min-height: 0;
+      z-index: 3;
     }
-    .b-slot-bot.has-topics {
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-    }
-    .b-slot-bot.has-topics::before {
-      content: "";
-      display: block;
-      flex-shrink: 0;
-      width: 58%;
-      height: 1px;
-      min-height: 1px;
-      background: rgba(0, 0, 0, 0.16);
-      margin: 2px auto 3px auto;
-    }
-    .b-badge.topics-badge {
-      font-size: 14px;
-      text-decoration: none;
-      padding: 2px 4px;
-      line-height: 1.15;
-      font-weight: 400;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      color: #000000;
-      cursor: pointer;
-      pointer-events: auto;
-      transition: opacity 0.14s, transform 0.14s;
-    }
-    .b-badge.topics-badge:hover {
-      background: transparent;
-      box-shadow: none;
-      text-decoration: none;
-      text-underline-offset: 2px;
-      transform: scale(1.04);
+    .b-node.b-child[data-child-count="0"] .b-slot-bot {
+      bottom: calc(7.56% + 4px);
     }
     .b-badges {
       display: flex;
@@ -335,11 +303,31 @@
       white-space: nowrap;
     }
     .b-badge.refs {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px !important;
+      font-weight: 500;
+      line-height: 1.1;
+      padding: 1px 3px !important;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
       color: #005eb8;
-      border-color: #6aa3dc;
-      background: #e8f2fc;
+      opacity: 0.96;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+      transition: opacity 0.14s, transform 0.12s;
+    }
+    .b-badge.refs:hover {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+    .b-badge.refs svg {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      display: block;
     }
     .b-badge.nkjv {
       color: #005eb8;
@@ -684,6 +672,68 @@
       z-index: 25 !important;
     }
 
+    /* Bottom-level leaf bubbles (0 sub-bubbles): regular hexagon with matching thin border */
+    .b-node.b-child[data-child-count="0"] {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 6px 14px rgba(27, 58, 75, 0.16));
+      overflow: visible !important;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .b-node.b-child[data-child-count="0"]:hover {
+        box-shadow: none !important;
+        filter: drop-shadow(0 10px 22px rgba(27, 58, 75, 0.24));
+      }
+    }
+    .b-node.b-child[data-child-count="0"] > .b-hex-fill {
+      position: absolute;
+      inset: 1px;
+      background: var(--node-bg, #ffffff);
+      clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0% 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .b-node.b-child[data-child-count="0"] > .b-hex-border {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .b-node.b-child[data-child-count="0"] > .b-hex-border .b-hex-stroke {
+      fill: none;
+      stroke: var(--node-color, #1f6f78);
+      stroke-width: 2.5px;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .b-node.b-child[data-child-count="0"] > .b-hex-border .b-hex-sel-ring,
+    .b-node.b-child[data-child-count="0"] > .b-hex-border .b-hex-sel-gap {
+      fill: none;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      display: none;
+    }
+    .b-node.b-child[data-child-count="0"] > *:not(.b-hex-fill):not(.b-hex-border):not(.b-slot-bot):not(.b-dev-actions) {
+      position: relative;
+      z-index: 2;
+    }
+    .b-node.b-child.b-selected[data-child-count="0"],
+    .b-node.b-child.b-selected[data-child-count="0"]:hover {
+      border: 0 !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 12px 24px rgba(15, 32, 44, 0.36)) !important;
+      z-index: 25 !important;
+    }
+    .b-node.b-child.b-selected[data-child-count="0"] > .b-hex-border .b-hex-stroke {
+      stroke: var(--node-color, #1f6f78);
+      stroke-width: 2.5px;
+    }
+
     /* 4-Column Transparent Layout (v=64): Col1 (17%), Col2 (Bubbles 47%), Col3 (Refs 16%), Col4 (NKJV Scripture 20%) */
     .b-col1-guide {
       position: absolute;
@@ -705,8 +755,8 @@
     }
     .b-col3-guide {
       position: absolute;
-      left: 69%;
-      width: 11%;
+      left: calc(80% - 112px);
+      width: 112px;
       top: 0;
       bottom: 0;
       background: transparent;
@@ -742,8 +792,8 @@
     /* Column 3: Vertically centred Bible references + short descriptions */
     .b-desc-panel {
       position: absolute;
-      left: 69%;
-      width: 11%;
+      left: calc(80% - 112px);
+      width: 112px;
       top: 0;
       bottom: 0;
       z-index: 26;
@@ -754,7 +804,7 @@
       display: flex;
       flex-direction: column;
       overflow-y: auto;
-      padding: 16px 8px;
+      padding: 16px 6px;
       color: var(--ink);
     }
     .b-desc-panel[hidden] { display: none; }
@@ -815,9 +865,16 @@
     }
     .b-col3-ref-edit-actions {
       display: flex;
-      gap: 6px;
-      margin-top: 6px;
-      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 0;
+      width: 100%;
+    }
+    .b-col3-ref-edit-actions .b-col1-desc-edit-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 4px 2px;
+      font-size: 11px;
+      text-align: center;
     }
     .b-col3-ref-cite {
       display: block;
@@ -855,7 +912,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: 18px 16px 16px 16px;
+      padding: 10px 16px 12px 16px;
       color: var(--ink);
     }
     .b-col4-panel[hidden] { display: none; }
@@ -875,8 +932,8 @@
       margin-top: 2px;
     }
     .b-col4-refdesc-wrap {
-      margin: 0 0 12px 0;
-      padding: 0 0 10px 0;
+      margin: 0 0 8px 0;
+      padding: 0 0 6px 0;
       border-bottom: 1px solid rgba(100, 116, 139, 0.22);
     }
     .b-col4-refdesc {
@@ -1050,7 +1107,7 @@
     .b-node.b-child .b-node-title,
     .b-node.b-ref-node .b-node-title,
     .b-node.b-ot-node .b-node-title { font-size: 14px !important; white-space: pre-line; }
-    .b-badge { font-size: 14px !important; padding: 2px 8px; }
+    .b-badge:not(.refs):not(.topics-badge) { font-size: 14px !important; padding: 2px 8px; }
     .b-ref-desc { font-size: 11.5px !important; }
 
     /* Sequence dotted connector & drag state */
@@ -1426,7 +1483,7 @@
       .b-node.b-ref-node .b-node-title,
       .b-node.b-ot-node .b-node-title { font-size: 14px !important; white-space: pre-line; }
       .b-badges { margin-top: 4px; gap: 3px; }
-      .b-badge { font-size: 14px !important; padding: 2px 6px; }
+      .b-badge:not(.refs):not(.topics-badge) { font-size: 14px !important; padding: 2px 6px; }
       .b-speech {
         left: 8px !important;
         right: 8px !important;
@@ -1685,34 +1742,23 @@
       justify-content: space-between;
       gap: 6px;
     }
-    .b-col3-ref-acts {
-      display: inline-flex;
-      gap: 3px;
-      opacity: 0;
-      transition: opacity 0.14s ease;
-      flex: 0 0 auto;
+    .b-col3-ref-item.is-editing {
+      display: block;
+      padding: 2px 0;
+      background: transparent !important;
+      box-shadow: none !important;
     }
-    .b-col3-ref-item:hover .b-col3-ref-acts,
-    .b-col3-ref-item:focus-within .b-col3-ref-acts,
-    .b-col3-ref-item.b-col3-ref-active .b-col3-ref-acts {
-      opacity: 1;
-    }
-    .b-col3-ref-act {
-      border: 1px solid rgba(27,58,75,0.2);
-      background: #fff;
-      color: #1b3a4b;
+    .b-col3-ref-item.is-editing .b-col3-ref-editor {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 3px 5px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0b4f78;
+      background: #ffffff;
+      border: 1px solid #1e6091;
       border-radius: 4px;
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      line-height: 1;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .b-col3-ref-act.del:hover {
-      background: #fee2e2;
-      color: #b91c1c;
-      border-color: #fca5a5;
+      outline: none;
     }
     .b-col3-add-ref-btn {
       display: inline-block;
@@ -1747,11 +1793,10 @@
       z-index: 95 !important;
       pointer-events: auto !important;
     }
-    .b-col4-panel {
-      top: 48px !important;
-    }
 
-  </style>
+
+
+</style>
 </head>
 <body>
   <div class="b-app" id="b-app">
@@ -1769,23 +1814,13 @@
       <div class="b-col1-stack" id="b-col1-stack">
         <aside class="b-nav" id="b-nav" aria-label="Higher levels navigation" hidden></aside>
         <div class="b-col1-divider" id="b-col1-divider" aria-hidden="true"></div>
-        <div class="b-col1-desc" id="b-col1-desc" aria-label="Topic description">
+        <div class="b-col1-desc" id="b-col1-desc" aria-label="Bubble description">
           <h2 class="b-col1-desc-title" id="b-col1-desc-title"></h2>
           <div class="b-col1-desc-body" id="b-col1-desc-body"></div>
         </div>
       </div>
-    </section>
-
-    <div class="b-speech-scrim" id="b-speech-scrim" hidden></div>
-          <div class="b-col1-guide" aria-hidden="true"><div class="b-col1-vline"></div></div>
-          <div class="b-col3-guide" aria-hidden="true"><div class="b-col3-vline"></div></div>
-          <div class="b-col4-guide" aria-hidden="true"><div class="b-col4-vline"></div></div>
-          <aside class="b-desc-panel" id="b-desc-panel" hidden aria-label="Bible references">
-            <div class="b-col3-refs-inner" id="b-desc-refs"></div>
-          </aside>
           <aside class="b-col4-panel" id="b-col4-panel" hidden aria-label="Bible scripture passage">
             <div class="b-col4-refdesc-wrap" id="b-col4-refdesc-wrap">
-              <div class="b-field-label">Description</div>
               <div class="b-col4-refdesc" id="b-col4-refdesc"></div>
             </div>
             <div class="b-col4-head">
@@ -1796,6 +1831,15 @@
               </div>
             </div>
             <div class="b-col4-text" id="b-col4-text"></div>
+          </aside>
+    </section>
+
+    <div class="b-speech-scrim" id="b-speech-scrim" hidden></div>
+          <div class="b-col1-guide" aria-hidden="true"><div class="b-col1-vline"></div></div>
+          <div class="b-col3-guide" aria-hidden="true"><div class="b-col3-vline"></div></div>
+          <div class="b-col4-guide" aria-hidden="true"><div class="b-col4-vline"></div></div>
+          <aside class="b-desc-panel" id="b-desc-panel" hidden aria-label="Bible references">
+            <div class="b-col3-refs-inner" id="b-desc-refs"></div>
           </aside>
       <div class="b-speech" id="b-speech" role="dialog" aria-modal="false" hidden>
       <div class="b-speech-tail" id="b-speech-tail"></div>
@@ -1808,7 +1852,7 @@
           <div class="b-action-group">
             <button type="button" class="b-fanrefs-btn" id="b-fanrefs-btn" hidden>📖 Bible ref bubbles →</button>
             <button type="button" class="b-ot-btn" id="b-ot-btn" hidden>📜 OT Context bubbles →</button>
-            <button type="button" class="b-explore-btn" id="b-explore-btn" hidden>Explore sub-topics →</button>
+            <button type="button" class="b-explore-btn" id="b-explore-btn" hidden>Explore sub-bubbles →</button>
             <button type="button" class="b-fullchap-btn" id="b-fullchap-btn" hidden>Full chapter</button>
           </div>
         </div>
@@ -1835,6 +1879,6 @@
   <script>window.ewFolder = "Scripture-Narratives";</script>
   <script src="bible.js?v=j1181"></script>
   <script src="ew-long-press.js"></script>
-  <script src="topics-bubble.js?v=127"></script>
+  <script src="topics-bubble.js?v=149"></script>
 </body>
 </html>

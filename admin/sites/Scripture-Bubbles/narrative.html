@@ -800,7 +800,7 @@ header.top { position: relative; }
     var isAdmin = /^\/admin(\/|$)/.test(location.pathname);
     var envQ = isAdmin ? "&env=admin" : "";
     if (frame) {
-      frame.src = "topics-bubble.html?v=124" + (id ? "&id=" + encodeURIComponent(id) : "");
+      frame.src = "topics-bubble.html?v=138" + (id ? "&id=" + encodeURIComponent(id) : "");
     }
     if (id && titleEl) {
       fetch("/dotl/topics?t=" + Date.now() + envQ, { cache: "no-store" })

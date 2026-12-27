@@ -54,10 +54,80 @@
       linksEl.style.transform = tf;
     }
   }
-  function setCol2Zoom(z) {
+  var col2FillScreen = false;
+  var lastCol2AvailW = 0;
+  var lastCol2AvailH = 0;
+  function getFillScreenIconSvg(isFilled) {
+    return isFilled
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
+        '</svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
+        '</svg>';
+  }
+  function updateFillScreenBtn() {
+    var hostEl = (typeof getHostHeaderActionsEl === "function") ? getHostHeaderActionsEl() : null;
+    var targetEl = hostEl || devToolsEl;
+    var btn = targetEl ? targetEl.querySelector("#b-fill-screen-btn") : document.getElementById("b-fill-screen-btn");
+    if (!btn) return;
+    var label = col2FillScreen ? "Normal size" : "Fill screen";
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("aria-pressed", col2FillScreen ? "true" : "false");
+    btn.classList.toggle("active", col2FillScreen);
+    btn.innerHTML = getFillScreenIconSvg(col2FillScreen);
+  }
+  function toggleFillScreen() {
+    col2FillScreen = !col2FillScreen;
+    updateFillScreenBtn();
+    if (col2FillScreen) {
+      applyFillScreenZoom();
+    } else {
+      col2Zoom = 1;
+      applyCol2Zoom();
+    }
+  }
+  function applyFillScreenZoom() {
+    if (!canvasEl || !stageEl) return;
+    var nodes = canvasEl.querySelectorAll(".b-node");
+    if (!nodes.length) return;
+    var prevTf = canvasEl.style.transform;
+    var prevLTf = linksEl ? linksEl.style.transform : "";
+    canvasEl.style.transform = "";
+    if (linksEl) linksEl.style.transform = "";
+    var sr = stageEl.getBoundingClientRect();
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      var x1 = r.left - sr.left;
+      var x2 = r.right - sr.left;
+      var y1 = r.top - sr.top;
+      var y2 = r.bottom - sr.top;
+      if (x1 < minX) minX = x1;
+      if (x2 > maxX) maxX = x2;
+      if (y1 < minY) minY = y1;
+      if (y2 > maxY) maxY = y2;
+    }
+    var bbW = Math.max(1, maxX - minX);
+    var bbH = Math.max(1, maxY - minY);
+    var targetW = Math.max(180, (lastCol2AvailW || sr.width) - 24);
+    var targetH = Math.max(180, (lastCol2AvailH || sr.height) - 24);
+    var z = Math.min(targetW / bbW, targetH / bbH);
+    col2OriginX = (minX + maxX) * 0.5;
+    col2OriginY = (minY + maxY) * 0.5;
     col2Zoom = Math.max(COL2_ZOOM_MIN, Math.min(COL2_ZOOM_MAX, z));
     applyCol2Zoom();
   }
+  function setCol2Zoom(z, keepFillFlag) {
+    if (!keepFillFlag && col2FillScreen) {
+      col2FillScreen = false;
+      updateFillScreenBtn();
+    }
+    col2Zoom = Math.max(COL2_ZOOM_MIN, Math.min(COL2_ZOOM_MAX, z));
+    applyCol2Zoom();
+  }
+
   var hintEl = document.getElementById("b-stage-hint");
 
   var scrimEl = document.getElementById("b-speech-scrim");
@@ -204,11 +274,11 @@
         window.parent.postMessage({ type: "sn-l2", title: hdr }, "*");
         try {
           var pTitle = window.parent.document && window.parent.document.getElementById("page-title");
-          if (pTitle) pTitle.textContent = hdr || "Topics";
+          if (pTitle) pTitle.textContent = hdr || "Bubbles";
         } catch (e2) {}
       } else {
         var selfTitle = document.getElementById("page-title");
-        if (selfTitle) selfTitle.textContent = hdr || "Topics";
+        if (selfTitle) selfTitle.textContent = hdr || "Bubbles";
       }
     } catch (e) {}
   }
@@ -354,7 +424,7 @@
   function isGroupedContainer(node) {
     if (!node || node.isTopicsHome) return false;
     var isEmpty = (!node.children || node.children.length === 0) && (!node.refs || node.refs.length === 0);
-    return !!(node.grouped || node.title === "New topic" || Number(node.level) === 1 || isEmpty);
+    return !!(node.grouped || (node.title === "New topic" || node.title === "New bubble") || Number(node.level) === 1 || isEmpty);
   }
 
   var dropPillEl = null;
@@ -436,7 +506,7 @@
     var newParent = {
       id: newId,
       level: targSpan.baseLv,
-      title: "New topic",
+      title: "New bubble",
       folder: String(targetRow.folder || parentNode.folder || ""),
       live: true,
       sequence: false,
@@ -649,6 +719,7 @@
     { id: "ESV", label: "ESV", full: "English Standard Version" },
     { id: "AV", label: "AV", slug: "KJV", full: "Authorised Version" },
     { id: "KJV", label: "KJV", full: "King James Version" },
+    { id: "NIV", label: "NIV", full: "New International Version" },
     { id: "NASB", label: "NASB", full: "New American Standard Bible" },
     { id: "NLT", label: "NLT", full: "New Living Translation" },
     { id: "WEB", label: "WEB", full: "World English Bible" },
@@ -1141,35 +1212,49 @@
       devToolsEl.hidden = true;
       devToolsEl.innerHTML = "";
     }
-    if (!IS_DEVELOP || !focusedNode) {
+    if (!focusedNode) {
       targetEl.innerHTML = "";
       if (!hostEl) targetEl.hidden = true;
       syncToolbarVisibility();
       return;
     }
-    var canUndo = undoStack.length > 0;
-    var undoTitle = canUndo ? ("Undo last change (" + undoStack.length + ")") : "Nothing to undo";
+    var fsLabel = col2FillScreen ? "Normal size" : "Fill screen";
     var html =
-      '<button type="button" class="b-tool-btn" id="b-undo-btn" title="' + undoTitle + '" aria-label="Undo"' + (canUndo ? "" : " disabled") + '>' +
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-          '<path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
-          '<path d="M20 20v-7a4 4 0 0 0-4-4H4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
-        "</svg>" +
+      '<button type="button" class="b-tool-btn' + (col2FillScreen ? " active" : "") + '" id="b-fill-screen-btn" title="' + fsLabel + '" aria-label="' + fsLabel + '" aria-pressed="' + (col2FillScreen ? "true" : "false") + '">' +
+        getFillScreenIconSvg(col2FillScreen) +
       "</button>";
-    var showSeq = (orbitMode === "topics" && focusedNode.children && focusedNode.children.length >= 2);
-    if (showSeq) {
-      var seqOn = !!focusedNode.sequence;
+    if (IS_DEVELOP) {
+      var canUndo = undoStack.length > 0;
+      var undoTitle = canUndo ? ("Undo last change (" + undoStack.length + ")") : "Nothing to undo";
       html +=
-        '<button type="button" class="b-tool-btn' + (seqOn ? " active" : "") + '" id="b-seq-toggle" title="Sequence" aria-label="Sequence" aria-pressed="' + (seqOn ? "true" : "false") + '">' +
-          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-            '<path d="M 12.40 4.60 A 7.2 7.2 0 1 1 7.97 17.47" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>' +
-            '<polygon points="4.48,12.84 4.85,20.32 11.56,15.27" fill="currentColor"></polygon>' +
+        '<button type="button" class="b-tool-btn" id="b-undo-btn" title="' + undoTitle + '" aria-label="Undo"' + (canUndo ? "" : " disabled") + '>' +
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
+            '<path d="M20 20v-7a4 4 0 0 0-4-4H4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
           "</svg>" +
         "</button>";
+      var showSeq = (orbitMode === "topics" && focusedNode.children && focusedNode.children.length >= 2);
+      if (showSeq) {
+        var seqOn = !!focusedNode.sequence;
+        html +=
+          '<button type="button" class="b-tool-btn' + (seqOn ? " active" : "") + '" id="b-seq-toggle" title="Sequence" aria-label="Sequence" aria-pressed="' + (seqOn ? "true" : "false") + '">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M 12.40 4.60 A 7.2 7.2 0 1 1 7.97 17.47" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>' +
+              '<polygon points="4.48,12.84 4.85,20.32 11.56,15.27" fill="currentColor"></polygon>' +
+            "</svg>" +
+          "</button>";
+      }
     }
     targetEl.innerHTML = html;
     if (!hostEl) targetEl.hidden = false;
     syncToolbarVisibility();
+    var fsBtn = targetEl.querySelector("#b-fill-screen-btn");
+    if (fsBtn) {
+      fsBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        toggleFillScreen();
+      });
+    }
     var undoBtn = targetEl.querySelector("#b-undo-btn");
     if (undoBtn) {
       undoBtn.addEventListener("click", function () { performUndo(); });
@@ -1331,7 +1416,7 @@
     if (descClean) {
       bodyHtml += '<div class="b-desc">' + withEwNotes(descClean) + "</div>";
     } else {
-      bodyHtml += '<div class="b-desc-empty">No description yet for this topic.</div>';
+      bodyHtml += '<div class="b-desc-empty">No description yet for this bubble.</div>';
     }
 
     bodyHtml += '<div class="b-refs-head">Bible References (' + node.refs.length + ")</div>";
@@ -1353,7 +1438,7 @@
       }
       bodyHtml += "</div>";
     } else {
-      bodyHtml += '<div class="b-refs-empty">No Bible references attached directly to this topic.</div>';
+      bodyHtml += '<div class="b-refs-empty">No Bible references attached directly to this bubble.</div>';
     }
 
     speechBodyEl.innerHTML = bodyHtml;
@@ -1996,11 +2081,11 @@
     syncSelectedHighlight();
   }
 
-  function openDescPanel(node) {
+  var selectedDescNode = null;
+  var hoverPreviewNode = null;
+
+  function renderDescAndRefs(node) {
     if (!node) return;
-    if (isEditingCol1Desc || isEditingCol3Ref || isEditingCol4RefDesc) return;
-    currentDescNode = node;
-    selectedDescNodeId = node.id;
     closeSpeechBubble();
     var cleanTitle = String(node.title || "").replace(/\s*\n\s*/g, " ").trim();
     var cleanBodyHtml = formatDescriptionHtml(node.description || "");
@@ -2039,6 +2124,32 @@
       }
     }
     openCol3Refs(node);
+  }
+
+  function previewDescPanel(node) {
+    if (!node) return;
+    if (isEditingCol1Desc || isEditingCol3Ref || isEditingCol4RefDesc) return;
+    hoverPreviewNode = node;
+    renderDescAndRefs(node);
+  }
+
+  function restoreDescPanel() {
+    if (isEditingCol1Desc || isEditingCol3Ref || isEditingCol4RefDesc) return;
+    hoverPreviewNode = null;
+    var target = (selectedDescNodeId && selectedDescNode && selectedDescNode.id === selectedDescNodeId)
+      ? selectedDescNode
+      : (currentDescNode || focusedNode);
+    if (target) renderDescAndRefs(target);
+  }
+
+  function openDescPanel(node) {
+    if (!node) return;
+    if (isEditingCol1Desc || isEditingCol3Ref || isEditingCol4RefDesc) return;
+    currentDescNode = node;
+    selectedDescNode = node;
+    selectedDescNodeId = node.id;
+    hoverPreviewNode = null;
+    renderDescAndRefs(node);
     syncSelectedHighlight();
   }
 
@@ -2060,23 +2171,7 @@
     input.placeholder = "e.g. Lev 23:4-5";
     input.value = oldCite;
 
-    var actions = document.createElement("div");
-    actions.className = "b-col3-ref-edit-actions";
-
-    var cancelBtn = document.createElement("button");
-    cancelBtn.type = "button";
-    cancelBtn.className = "b-col1-desc-edit-btn";
-    cancelBtn.textContent = "Cancel";
-
-    var saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "b-col1-desc-edit-btn primary";
-    saveBtn.textContent = "Save";
-
-    actions.appendChild(cancelBtn);
-    actions.appendChild(saveBtn);
     item.appendChild(input);
-    item.appendChild(actions);
 
     var finished = false;
     function finish(mode) {
@@ -2133,24 +2228,7 @@
     }
     activeCol3RefFinish = finish;
 
-    ["mousedown", "pointerdown", "touchstart"].forEach(function (evName) {
-      cancelBtn.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); });
-      saveBtn.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); });
-    });
-    ["dblclick", "mouseup", "pointerup", "selectstart", "contextmenu"].forEach(function (evName) {
-      cancelBtn.addEventListener(evName, function (ev) { ev.stopPropagation(); });
-      saveBtn.addEventListener(evName, function (ev) { ev.stopPropagation(); });
-      actions.addEventListener(evName, function (ev) { ev.stopPropagation(); });
-    });
-    actions.addEventListener("click", function (ev) { ev.stopPropagation(); });
-    actions.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
-    actions.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
-    actions.addEventListener("touchstart", function (ev) { ev.stopPropagation(); });
 
-    cancelBtn.addEventListener("touchend", function (ev) { ev.preventDefault(); ev.stopPropagation(); finish(false); });
-    saveBtn.addEventListener("touchend", function (ev) { ev.preventDefault(); ev.stopPropagation(); finish(true); });
-    cancelBtn.addEventListener("click", function (ev) { ev.stopPropagation(); finish(false); });
-    saveBtn.addEventListener("click", function (ev) { ev.stopPropagation(); finish(true); });
 
     ["click", "dblclick", "mousedown", "pointerdown", "mouseup", "pointerup", "selectstart", "touchstart", "contextmenu"].forEach(function (evName) {
       input.addEventListener(evName, function (ev) { ev.stopPropagation(); });
@@ -2210,7 +2288,7 @@
         var cite = String(refObj.ref || "").trim();
         var rDescRaw = String(refObj.description || "");
         item.__col3Cite = cite;
-        item.innerHTML = '<span class="b-col3-ref-cite">' + escHtml(cite) + "</span>" + (canEditRefs ? '<span class="b-col3-ref-acts"><button type="button" class="b-col3-ref-act edit" title="Edit reference" aria-label="Edit reference">✎</button><button type="button" class="b-col3-ref-act del" title="Delete reference" aria-label="Delete reference">×</button></span>' : "");
+        item.innerHTML = '<span class="b-col3-ref-cite">' + escHtml(cite) + "</span>";
         var lastPointerType = "mouse";
         var lastTouchTs = 0;
         var wasActiveOnDown = false;
@@ -2233,22 +2311,58 @@
           if (item.classList.contains("b-col3-ref-active") && currentCol4Cite === curCite) return;
           showCol4Passage(curCite, item, curDesc);
         });
-        var actEdit = item.querySelector(".b-col3-ref-act.edit");
-        var actDel = item.querySelector(".b-col3-ref-act.del");
-        if (actEdit) {
-          actEdit.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            startCol3RefEdit(item, refObj, node, String(refObj.description || ""));
-          });
+        var holdTimer = null;
+        var holdTriggered = false;
+        var holdStartX = 0, holdStartY = 0;
+        function cancelCol3Hold() {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
         }
-        if (actDel) {
-          actDel.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            deleteCol3Ref(refObj, node);
+        if (canEditRefs) {
+          item.addEventListener("mousedown", function (ev) {
+            if (ev.button !== 0 || item.classList.contains("is-editing")) return;
+            cancelCol3Hold();
+            holdTriggered = false;
+            holdStartX = ev.clientX;
+            holdStartY = ev.clientY;
+            holdTimer = setTimeout(function () {
+              holdTimer = null;
+              if (item.classList.contains("is-editing")) return;
+              holdTriggered = true;
+              startCol3RefEdit(item, refObj, node, String(refObj.description || ""));
+            }, 450);
           });
+          item.addEventListener("mousemove", function (ev) {
+            if (!holdTimer) return;
+            if (Math.abs(ev.clientX - holdStartX) > 6 || Math.abs(ev.clientY - holdStartY) > 6) cancelCol3Hold();
+          });
+          item.addEventListener("mouseup", cancelCol3Hold);
+          item.addEventListener("mouseleave", cancelCol3Hold);
+          item.addEventListener("contextmenu", cancelCol3Hold);
+          item.addEventListener("touchstart", function (ev) {
+            if (item.classList.contains("is-editing")) return;
+            cancelCol3Hold();
+            holdTriggered = false;
+            var t = ev.touches && ev.touches[0];
+            holdStartX = t ? t.clientX : 0;
+            holdStartY = t ? t.clientY : 0;
+            holdTimer = setTimeout(function () {
+              holdTimer = null;
+              if (item.classList.contains("is-editing")) return;
+              holdTriggered = true;
+              startCol3RefEdit(item, refObj, node, String(refObj.description || ""));
+            }, 450);
+          }, { passive: true });
+          item.addEventListener("touchmove", function (ev) {
+            if (!holdTimer) return;
+            var t = ev.touches && ev.touches[0];
+            if (t && (Math.abs(t.clientX - holdStartX) > 6 || Math.abs(t.clientY - holdStartY) > 6)) cancelCol3Hold();
+          }, { passive: true });
+          item.addEventListener("touchend", cancelCol3Hold);
+          item.addEventListener("touchcancel", cancelCol3Hold);
         }
         item.addEventListener("click", function (ev) {
           ev.stopPropagation();
+          if (holdTriggered) { holdTriggered = false; return; }
           if (item.classList.contains("is-editing")) return;
           var curCite = String(refObj.ref || "").trim();
           var curDesc = String(refObj.description || "");
@@ -2499,7 +2613,7 @@
         return String(r.topic_id) === String(topicId) && normRefKey(r.ref) === key;
       });
       if (dup) {
-        errEl.textContent = "That reference is already on this topic.";
+        errEl.textContent = "That reference is already on this bubble.";
         errEl.style.display = "block";
         inp.focus();
         return;
@@ -2578,7 +2692,7 @@
         newRow = {
           id: newId,
           level: 1,
-          title: "New topic",
+          title: "New bubble",
           seq: list.length + 1,
           description: ""
         };
@@ -2596,7 +2710,7 @@
         newRow = {
           id: newId,
           level: lv + 1,
-          title: "New topic",
+          title: "New bubble",
           seq: ins + 1,
           description: ""
         };
@@ -2702,13 +2816,13 @@
 
     var tit = document.createElement("div");
     tit.className = "sn-rhm-title";
-    tit.textContent = "Topic";
+    tit.textContent = "Bubble";
     m.appendChild(tit);
 
     var bAddTopic = document.createElement("button");
     bAddTopic.type = "button";
     bAddTopic.setAttribute("data-add-topic", "1");
-    bAddTopic.textContent = "Add Topic";
+    bAddTopic.textContent = "Add Bubble";
     bAddTopic.addEventListener("click", function () {
       closeBubbleMenu();
       addTopicUnderNode(node);
@@ -3048,19 +3162,6 @@
 
     var topSlot = document.createElement("span");
     topSlot.className = "b-slot-top";
-    var refCount = node.refs ? node.refs.length : 0;
-    if (refCount > 0) {
-      var refB = document.createElement("span");
-      refB.className = "b-badge refs";
-      refB.title = refCount + " Bible reference" + (refCount === 1 ? "" : "s");
-      refB.textContent = "📖 " + refCount;
-      refB.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        ev.preventDefault();
-        openDescPanel(node);
-      });
-      topSlot.appendChild(refB);
-    }
     btn.appendChild(topSlot);
 
     var titleSpan = document.createElement("span");
@@ -3072,20 +3173,40 @@
     }
     btn.appendChild(titleSpan);
 
+    var childCountNum = node.children ? node.children.length : 0;
+    btn.dataset.childCount = String(childCountNum);
+    if (!isCenter && childCountNum === 0) {
+      var hexFill = document.createElement("span");
+      hexFill.className = "b-hex-fill";
+      hexFill.setAttribute("aria-hidden", "true");
+      btn.insertBefore(hexFill, btn.firstChild);
+      var hexSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      hexSvg.setAttribute("class", "b-hex-border");
+      hexSvg.setAttribute("viewBox", "0 0 100 100");
+      hexSvg.setAttribute("aria-hidden", "true");
+      var hexPts = "25.5,7.56 74.5,7.56 99,50 74.5,92.44 25.5,92.44 1,50";
+      ["b-hex-sel-ring", "b-hex-sel-gap", "b-hex-stroke"].forEach(function (cls) {
+        var poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("class", cls);
+        poly.setAttribute("points", hexPts);
+        hexSvg.appendChild(poly);
+      });
+      btn.insertBefore(hexSvg, hexFill.nextSibling);
+    }
     var botSlot = document.createElement("span");
     botSlot.className = "b-slot-bot";
-    if (!isCenter && node.children.length > 0) {
-      botSlot.classList.add("has-topics");
-      var subB = document.createElement("span");
-      subB.className = "b-badge topics-badge";
-      subB.title = "Open " + node.children.length + " child topic" + (node.children.length === 1 ? "" : "s");
-      subB.textContent = node.children.length + " Topic" + (node.children.length === 1 ? "" : "s");
-      subB.addEventListener("click", function (ev) {
+    var refCount = node.refs ? node.refs.length : 0;
+    if (refCount > 0) {
+      var refB = document.createElement("span");
+      refB.className = "b-badge refs";
+      refB.title = refCount + " Bible reference" + (refCount === 1 ? "" : "s");
+      refB.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5A2.5 2.5 0 0 1 7.5 1H19a1 1 0 0 1 1 1v16.5a1 1 0 0 1-1 1H7.5A2.5 2.5 0 0 0 5 22V3.5z" fill="#1e4e8c" stroke="#12345e" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.5 1v18.5" stroke="#0f294a" stroke-width="1.2"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H20v4a1 1 0 0 1-1 1H7.5A2.5 2.5 0 0 1 5 19.5z" fill="#ffffff" stroke="#12345e" stroke-width="1.2" stroke-linejoin="round"/><line x1="8" y1="19.5" x2="18.5" y2="19.5" stroke="#94a3b8" stroke-width="1"/><path d="M13.5 5v8.5M10.5 8h6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+      refB.addEventListener("click", function (ev) {
         ev.stopPropagation();
         ev.preventDefault();
-        selectedDescNodeId = null; besideRefsNodeId = null; focusTopic(node.id);
+        openDescPanel(node);
       });
-      botSlot.appendChild(subB);
+      botSlot.appendChild(refB);
     }
     btn.appendChild(botSlot);
 
@@ -3224,59 +3345,33 @@
       btn.__bubbleNode = node;
     }
     // Fix 72: ONLY clicking the 'X topics' badge navigates into a child topic.
-    if (!isCenter) {
-      var onBubbleHover = function (ev) {
-        if (ev && ev.pointerType && ev.pointerType !== "mouse") return;
-        if (dragged) return;
-        if (btn.querySelector(".b-rename-input")) return;
-        if (selectedDescNodeId !== node.id) openDescPanel(node);
-      };
-      btn.addEventListener("pointerenter", onBubbleHover);
-    }
+    var onBubbleHover = function (ev) {
+      if (ev && ev.pointerType && ev.pointerType !== "mouse") return;
+      if (dragged) return;
+      if (btn.querySelector(".b-rename-input")) return;
+      previewDescPanel(node);
+    };
+    var onBubbleLeave = function (ev) {
+      if (ev && ev.pointerType && ev.pointerType !== "mouse") return;
+      if (hoverPreviewNode === node) restoreDescPanel();
+    };
+    btn.addEventListener("pointerenter", onBubbleHover);
+    btn.addEventListener("pointerleave", onBubbleLeave);
     var longPressed = false;
-    if (!isCenter && node.children && node.children.length > 0) {
-      var lpTimer = null;
-      var lpStartX = 0, lpStartY = 0;
-      var cancelLp = function () {
-        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
-        window.removeEventListener("pointermove", onLpMove);
-        window.removeEventListener("pointerup", cancelLp);
-        window.removeEventListener("pointercancel", cancelLp);
-      };
-      var onLpMove = function (ev) {
-        if (!lpTimer) return;
-        if (Math.hypot(ev.clientX - lpStartX, ev.clientY - lpStartY) > 18) cancelLp();
-      };
-      btn.addEventListener("pointerdown", function (ev) {
-        if (ev.button !== 0) return;
-        if (ev.target && ev.target.closest && ev.target.closest(".b-dev-actions, .b-rename-input")) return;
-        longPressed = false;
-        lpStartX = ev.clientX;
-        lpStartY = ev.clientY;
-        cancelLp();
-        window.addEventListener("pointermove", onLpMove);
-        window.addEventListener("pointerup", cancelLp);
-        window.addEventListener("pointercancel", cancelLp);
-        lpTimer = setTimeout(function () {
-          cancelLp();
-          if (dragged) return;
-          longPressed = true;
-          selectedDescNodeId = null;
-          besideRefsNodeId = null;
-          focusTopic(node.id);
-        }, 380);
-      });
-    }
     btn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       if (btn.querySelector(".b-rename-input") || (ev.target && ev.target.closest && ev.target.closest(".b-rename-input"))) return;
       if (ev.target && ev.target.closest && ev.target.closest(".b-badge.refs, .b-badge.topics-badge")) return;
       if (longPressed) { longPressed = false; return; }
       if (dragged) { dragged = false; return; }
-      if (!isCenter && selectedDescNodeId === node.id && node.children && node.children.length > 0) {
-        selectedDescNodeId = null;
-        besideRefsNodeId = null;
-        focusTopic(node.id);
+      if (!isCenter && node.children && node.children.length > 0) {
+        if (String(selectedDescNodeId) === String(node.id)) {
+          selectedDescNodeId = null;
+          besideRefsNodeId = null;
+          focusTopic(node.id);
+          return;
+        }
+        openDescPanel(node);
         return;
       }
       openDescPanel(node);
@@ -3385,7 +3480,8 @@
 
     var col1W = isPhone ? 0 : Math.round(Math.max(180, Math.min(210, w * 0.17)));
     var leftSafe = isPhone ? 16 : (col1W + 14);
-    var col2Right = isPhone ? (w - 16) : (Math.round(w * 0.69) - 10);
+    var col3W = 112;
+    var col2Right = isPhone ? (w - 16) : (Math.round(w * 0.80) - col3W - 10);
     var panelReserveW = isPhone ? 16 : (w - col2Right);
     var rightSafe = panelReserveW;
     var topSafe = (isPhone && navVisible) ? 54 : (isPhone ? 24 : 46);
@@ -3393,10 +3489,13 @@
 
     var availW = Math.max(240, col2Right - leftSafe);
     var availH = Math.max(240, h - topSafe - bottomSafe);
+    lastCol2AvailW = availW;
+    lastCol2AvailH = availH;
     var cx = leftSafe + availW / 2;
     var cy = topSafe + availH / 2;
     col2OriginX = cx;
     col2OriginY = cy;
+
 
     var showingSingleOt = (orbitMode === "ot-single" && focusedNode.refs[focusedRefIdx] && getOtQuotes(focusedNode.refs[focusedRefIdx])[focusedOtIdx]);
     var showingSingleRef = (!showingSingleOt && orbitMode === "ref" && focusedNode.refs[focusedRefIdx]);
@@ -3774,16 +3873,17 @@
         // all outer bubbles share ONE uniform diameter matching the largest outer bubble needed.
         function applyCircleSize(el, d) {
           var dia = Math.round(d);
-          // Tighter internal padding inside bubble borders (chord geometry still guarantees text stays inside the circle)
-          var padPx = Math.max(6, Math.round(dia * 0.08));
+          var isHex = el.classList.contains("b-child") && el.dataset.childCount === "0";
+          var padY = Math.max(14, Math.round(dia * (isHex ? 0.16 : 0.13)));
+          var padX = Math.max(16, Math.round(dia * (isHex ? 0.18 : 0.14)));
           el.style.width = dia + "px";
           el.style.minWidth = dia + "px";
           el.style.maxWidth = dia + "px";
           el.style.height = dia + "px";
           el.style.minHeight = dia + "px";
           el.style.maxHeight = dia + "px";
-          el.style.padding = padPx + "px";
-          return padPx;
+          el.style.padding = padY + "px " + padX + "px";
+          return padX;
         }
 
         // BUB-012: Measure minimum true-circle diameter using exact inscribed circular chord geometry
@@ -3815,9 +3915,15 @@
               if (titLines > 3) fits = false;
             }
             if (fits) {
+              if (botEl && botEl.children.length && titEl) {
+                var trChk = titEl.getBoundingClientRect();
+                var brChk = botEl.getBoundingClientRect();
+                if (trChk.bottom + 3 > brChk.top) fits = false;
+              }
               var er = el.getBoundingClientRect();
               var scaleX = (er.width > 0 && el.offsetWidth > 0) ? (er.width / el.offsetWidth) : 1;
-              var R = (el.offsetWidth * 0.5) - 4; // tight inner radius inside border
+              var R = (el.offsetWidth * 0.5) - 4; // inner radius inside border
+              var Rtitle = (el.offsetWidth * 0.5) - 12; // comfortable inner padding for title text
               var cyEl = er.top + er.height * 0.5;
               for (var si = 0; si < slots.length; si++) {
                 var sl = slots[si];
@@ -3839,7 +3945,8 @@
                   contentW = Math.max(sl.scrollWidth, sr.width / scaleX);
                 }
                 var hw = contentW * 0.5;
-                if (maxAbsY >= R || Math.hypot(hw, maxAbsY) > R) {
+                var rLim = (sl === titEl) ? Rtitle : R;
+                if (maxAbsY >= rLim || Math.hypot(hw, maxAbsY) > rLim) {
                   fits = false;
                   break;
                 }
@@ -3862,68 +3969,114 @@
           return !n.classList.contains("b-center");
         });
 
-        function sizeTrueCircles() {
-          var minCenterD = isPhone ? 62 : 74;
-          var minOuterD = isPhone ? 66 : 78;
+        // Rank-based equal-step sizing (Sir, 26 Dec 2026):
+        // 0 sub-bubbles is the smallest size (rank 0); each next higher distinct sub-bubble
+        // count on the ring steps up by the exact same increment (stepPx), regardless of raw count.
+        function sizeTrueCircles(stepScale) {
+          var sMul = (typeof stepScale === "number" && stepScale > 0) ? stepScale : 1;
+          var minCenterD = isPhone ? 68 : 80;
+          var minOuterD = isPhone ? 94 : 116;
           var maxCircleD = isPhone ? 220 : 320;
-          var dCenter = centerElNode ? measureMinCircleDiameter(centerElNode, minCenterD, maxCircleD) : 96;
-          var dOuter = minOuterD;
+          var stepPx = Math.max(isPhone ? 6 : 8, Math.round((isPhone ? 14 : 20) * sMul));
+          var dCenter = centerElNode ? measureMinCircleDiameter(centerElNode, minCenterD, maxCircleD) : minCenterD;
+
+          var counts = [];
+          var distinctSet = {};
+          var distinct = [];
+          var neededArr = [];
           for (var oi = 0; oi < outerElNodes.length; oi++) {
-            var needed = measureMinCircleDiameter(outerElNodes[oi], minOuterD, maxCircleD);
-            if (needed > dOuter) dOuter = needed;
+            var c = parseInt(outerElNodes[oi].dataset.childCount || "0", 10) || 0;
+            counts.push(c);
+            if (!distinctSet[c]) {
+              distinctSet[c] = true;
+              distinct.push(c);
+            }
+            neededArr.push(measureMinCircleDiameter(outerElNodes[oi], minOuterD, maxCircleD));
           }
+          distinct.sort(function (a, b) { return a - b; });
+          var rankOf = {};
+          var hasZero = distinct.length > 0 && distinct[0] === 0;
+          for (var di = 0; di < distinct.length; di++) {
+            rankOf[distinct[di]] = hasZero ? di : (di + 1);
+          }
+
+          var dBase = minOuterD;
+          for (var bi = 0; bi < outerElNodes.length; bi++) {
+            var r = rankOf[counts[bi]] || 0;
+            var reqBase = neededArr[bi] - r * stepPx;
+            if (reqBase > dBase) dBase = reqBase;
+          }
+
+          var dOuterMax = minOuterD;
+          var dOuters = [];
           for (var oj = 0; oj < outerElNodes.length; oj++) {
-            applyCircleSize(outerElNodes[oj], dOuter);
+            var rj = rankOf[counts[oj]] || 0;
+            var dj = Math.min(maxCircleD, Math.round(dBase + rj * stepPx));
+            applyCircleSize(outerElNodes[oj], dj);
+            dOuters.push(dj);
+            if (dj > dOuterMax) dOuterMax = dj;
           }
-          return { dCenter: dCenter, dOuter: dOuter };
+
+          return { dCenter: dCenter, dOuter: dOuterMax, dOuters: dOuters };
         }
 
         var isSingleSymRing = (count > 0 && count <= 9 && angles.length === count && outerElNodes.length === count && centerElNode);
         if (isSingleSymRing) {
-          var minAdjGapTarget = isPhone ? 12 : 16;
-          var circleSizes = sizeTrueCircles();
+          var minAdjGapTarget = isPhone ? 14 : 24;
+          var stepScale = 1;
+          var circleSizes = sizeTrueCircles(stepScale);
 
-          function evalCircleRing(dC, dO) {
+          function evalCircleRing(dC, dOuters) {
             var rC = dC * 0.5;
-            var rO = dO * 0.5;
-            var rMinCenter = rC + rO + gap;
-            var rMinAdj = count >= 2 ? (dO + minAdjGapTarget) / (2 * Math.sin(Math.PI / count)) : 0;
+            var maxRO = 0;
+            for (var k = 0; k < dOuters.length; k++) {
+              if (dOuters[k] * 0.5 > maxRO) maxRO = dOuters[k] * 0.5;
+            }
+            var rMinCenter = rC + maxRO + Math.max(gap, isPhone ? 14 : 26);
+            var rMinAdj = 0;
+            if (count >= 2) {
+              var sinHalf = Math.sin(Math.PI / count);
+              for (var p = 0; p < count; p++) {
+                var rA = dOuters[p] * 0.5;
+                var rB = dOuters[(p + 1) % count] * 0.5;
+                var need = (rA + rB + minAdjGapTarget) / (2 * sinHalf);
+                if (need > rMinAdj) rMinAdj = need;
+              }
+            }
             var rMin = Math.max(rMinCenter, rMinAdj);
 
             // Exact regular symmetric angles: 360° / N starting at 12 o'clock (-pi/2)
             var th = [];
-            var maxAbsC = 0, maxAbsS = 0;
+            var rMax = Infinity;
             for (var i0 = 0; i0 < count; i0++) {
               var a0 = -Math.PI / 2 + (2 * Math.PI * i0) / count;
               th.push(a0);
-              var ac0 = Math.abs(Math.cos(a0));
-              var as0 = Math.abs(Math.sin(a0));
-              if (ac0 > maxAbsC) maxAbsC = ac0;
-              if (as0 > maxAbsS) maxAbsS = as0;
+              var rI = dOuters[i0] * 0.5;
+              var cA = Math.cos(a0);
+              var sA = Math.sin(a0);
+              if (cA < -0.001) rMax = Math.min(rMax, (cx - minLeft - rI) / (-cA));
+              if (cA > 0.001) rMax = Math.min(rMax, (maxRight - cx - rI) / cA);
+              if (sA < -0.001) rMax = Math.min(rMax, (cy - minTop - rI) / (-sA));
+              if (sA > 0.001) rMax = Math.min(rMax, (maxBottom - cy - rI) / sA);
             }
-
-            var availLeft = cx - minLeft - rO;
-            var availRight = maxRight - cx - rO;
-            var availTop = cy - minTop - rO;
-            var availBot = maxBottom - cy - rO;
-            var rMaxX = maxAbsC > 0.001 ? Math.min(availLeft, availRight) / maxAbsC : Infinity;
-            var rMaxY = maxAbsS > 0.001 ? Math.min(availTop, availBot) / maxAbsS : Infinity;
-            var rMax = Math.min(rMaxX, rMaxY);
+            if (!isFinite(rMax)) rMax = rMin;
             return { th: th, rMin: rMin, rMinCenter: rMinCenter, rMax: rMax, fits: (rMin <= rMax) };
           }
 
-          var ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuter);
+          var ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuters);
           for (var sAttempt = 0; sAttempt < 12 && !ringFit.fits; sAttempt++) {
-            curScale = Math.max(0.42, curScale * 0.90);
+            curScale = Math.max(0.46, curScale * 0.92);
+            stepScale = Math.max(0.45, stepScale * 0.88);
             stageEl.style.setProperty("--b-scale", curScale.toFixed(3));
-            circleSizes = sizeTrueCircles();
-            ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuter);
+            circleSizes = sizeTrueCircles(stepScale);
+            ringFit = evalCircleRing(circleSizes.dCenter, circleSizes.dOuters);
           }
 
           var R_final;
           if (ringFit.fits) {
-            var desiredR = ringFit.rMinCenter + (isPhone ? 8 : 22);
-            R_final = Math.max(ringFit.rMin, Math.min(ringFit.rMax, desiredR));
+            var desiredR = Math.max(ringFit.rMin, ringFit.rMinCenter + (isPhone ? 24 : 56));
+            var expandedR = ringFit.rMin + (ringFit.rMax - ringFit.rMin) * (isPhone ? 0.55 : 0.72);
+            R_final = Math.max(ringFit.rMin, Math.min(ringFit.rMax, Math.max(desiredR, expandedR)));
           } else {
             R_final = Math.max(ringFit.rMinCenter, ringFit.rMax);
           }
@@ -3932,7 +4085,6 @@
           centerElNode.style.top = cy.toFixed(1) + "px";
           var settledPts = [];
           var settledBoxes = [];
-          var rOuterHalf = circleSizes.dOuter * 0.5;
           for (var i1 = 0; i1 < count; i1++) {
             angles[i1] = ringFit.th[i1];
             var px = cx + Math.cos(angles[i1]) * R_final;
@@ -3940,7 +4092,8 @@
             outerElNodes[i1].style.left = px.toFixed(1) + "px";
             outerElNodes[i1].style.top = py.toFixed(1) + "px";
             settledPts.push({ x: px, y: py });
-            settledBoxes.push({ hw: rOuterHalf, hh: rOuterHalf });
+            var rHalfI = circleSizes.dOuters[i1] * 0.5;
+            settledBoxes.push({ hw: rHalfI, hh: rHalfI });
           }
 
           var spokeSel = (showingRefs || showingOt) ? "line.b-link-line:not(.ref-stack-link)" : "line.b-link-line:not(.ref-link):not(.ref-stack-link)";
@@ -4286,26 +4439,10 @@
           stageEl.style.setProperty("--b-scale", domScale.toFixed(3));
           var ratio = domScale / initialDomScale;
           // BUB-006: scale circle diameters uniformly while preserving true circles (width === height)
-          var maxOuterScaled = 0;
           for (var s = 0; s < allEls.length; s++) {
             var baseD = baseDiameters[s] || 96;
-            var scaledD = Math.max(72, Math.round(baseD * ratio));
-            if (allEls[s].classList.contains("b-center")) {
-              allEls[s].style.width = scaledD + "px";
-              allEls[s].style.height = scaledD + "px";
-              allEls[s].style.minHeight = scaledD + "px";
-            } else if (scaledD > maxOuterScaled) {
-              maxOuterScaled = scaledD;
-            }
-          }
-          if (maxOuterScaled > 0) {
-            for (var s2 = 0; s2 < allEls.length; s2++) {
-              if (!allEls[s2].classList.contains("b-center")) {
-                allEls[s2].style.width = maxOuterScaled + "px";
-                allEls[s2].style.height = maxOuterScaled + "px";
-                allEls[s2].style.minHeight = maxOuterScaled + "px";
-              }
-            }
+            var scaledD = Math.max(66, Math.round(baseD * ratio));
+            applyCircleSize(allEls[s], scaledD);
           }
         }
         // Resync connector spokes to final settled bubble centres
@@ -4459,7 +4596,7 @@
           ? buildHomeTree(rawTopicsList, rawRefsList)
           : buildTree(rawTopicsList, rawRefsList, wantId);
         if (!rootNode) {
-          canvasEl.innerHTML = '<div style="padding:24px;color:#5a6a72;">No topics found for this narrative.</div>';
+          canvasEl.innerHTML = '<div style="padding:24px;color:#5a6a72;">No bubbles found for this narrative.</div>';
           return;
         }
         return loadScriptures(rootNode.folder).then(function () {
@@ -4468,7 +4605,7 @@
         });
       })
       .catch(function (err) {
-        canvasEl.innerHTML = '<div style="padding:24px;color:#9b2c2c;">Could not load topics: ' + escHtml(err && err.message ? err.message : String(err)) + "</div>";
+        canvasEl.innerHTML = '<div style="padding:24px;color:#9b2c2c;">Could not load bubbles: ' + escHtml(err && err.message ? err.message : String(err)) + "</div>";
       });
   }
 
@@ -4577,8 +4714,8 @@
     if (versePopEl && !versePopEl.hidden) { closeScripturePopup(); return; }
     if (rhmEl && !rhmEl.hidden) { closeBubbleMenu(); return; }
     if (speechEl && !speechEl.hidden) { closeSpeechBubble(); return; }
-    if (descPanelEl && !descPanelEl.hidden) { closeDescPanel(); return; }
-    if (besideRefsNodeId) { besideRefsNodeId = null; renderStage(); return; }
+    var hadSelection = !!besideRefsNodeId;
+    if (besideRefsNodeId) besideRefsNodeId = null;
     if (orbitMode === "refs" && focusedNode && focusedNode.children && focusedNode.children.length > 0) { focusTopic(focusedNode.id, "topics"); return; }
     if (!focusedNode) return;
     if (orbitMode === "ot-single" || orbitMode === "ot") {
@@ -4591,6 +4728,8 @@
     }
     if (focusedNode.parent) {
       focusTopic(focusedNode.parent.id, "topics");
+    } else if (hadSelection) {
+      renderStage();
     }
   });
 
