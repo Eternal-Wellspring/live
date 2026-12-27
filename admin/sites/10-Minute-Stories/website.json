@@ -15,7 +15,7 @@
   "live": true,
   "numberContents": false,
   "showOnWeb": true,
-  "editedAt": 1797930575139,
+  "editedAt": 1798395185307,
   "homeType": "describe",
   "tabsContentsLeft": true,
   "defaultFont": "Georgia, serif",
@@ -52,7 +52,8 @@
   "bibleRefFixedSetting": false,
   "fontSizePickList": true,
   "bibleRefsDefaultOn": false,
-  "menuShowSections": true,
+  "menuShowSections": false,
   "menuShowHeadings": false,
-  "showBibleRefsButton": true
+  "showBibleRefsButton": true,
+  "showSettingsBox": false
 }
