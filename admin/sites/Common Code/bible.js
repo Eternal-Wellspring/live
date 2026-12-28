@@ -549,15 +549,10 @@
       return a.label.localeCompare(b.label);
     });
   }
-  function versionChoices() {
-    return TRANSLATIONS.slice().sort(function (a, b) {
-      return a.label.localeCompare(b.label);
-    });
-  }
   function fillVersionsList(list) {
     if (!list) return;
     list.innerHTML = '<button type="button" role="option" data-tr="NKJV"><span>NKJV</span><span class="ew-tr-year">1982</span></button>';
-    versionChoices().forEach(function (t) {
+    altTranslations().forEach(function (t) {
       var row = document.createElement("div");
       row.setAttribute("role", "option");
       row.setAttribute("data-tr", t.id);
@@ -967,7 +962,24 @@
         buf = [m[2]];
       } else if (cur) buf.push(s);
     }
-    parts.forEach(pushLine);
+    parts.forEach(function (line) {
+      var s = String(line || "");
+      var start = s.match(/^\s*(\d+)\s+/);
+      var previous = start ? Number(start[1]) : cur;
+      var offset = start ? start[0].length : 0;
+      var re = /\s+(\d+)\s+(?=\S)/g;
+      re.lastIndex = offset;
+      var from = 0;
+      var m;
+      while ((m = re.exec(s))) {
+        if (previous && m.index > 0 && Number(m[1]) === previous + 1) {
+          pushLine(s.slice(from, m.index));
+          from = m.index;
+          previous++;
+        }
+      }
+      pushLine(s.slice(from));
+    });
     flush();
     return map;
   }
@@ -1076,7 +1088,7 @@
   var dirty = false;
   var snapshot = "";
   var savedCopy = "";
-  var trNow, trList, chNkjv, chTrPick, chTrNow, chTrList, chView = "NKJV";
+  var trNow, trList, chTrPick, chTrNow, chTrList, chView = "NKJV";
   var chBox, chList, chTitle, chHint, chPickBtn, chPrev, chNext, chPick = false, chBrowse;
   var currentRef, nkjvHtml, savedLink, linkSnap, inFile;
   var chStart, chEnd, chRows, chFreshRange = false;
@@ -1102,8 +1114,8 @@
     if (!savedLink || !currentRef || !currentRef.vs1) return;
     savedLink.setAttribute("data-ref", currentRef.label);
     // 28 Nov 2026 (job 21): in the footnotes column the link always shows the saved ref, and its number stays outside it.
-    var noteLink = inFootnotesCol(savedLink);
-    if (noteLink && savedLink.querySelector(".fn")) liftFnOutOfRef(savedLink);
+    var noteLink = window.ewFootnotes.inFootnotesCol(savedLink);
+    if (noteLink && savedLink.querySelector(".fn")) window.ewFootnotes.liftFnOutOfRef(savedLink);
     var shown = String(savedLink.textContent || "").replace(/\s+/g, " ").trim();
     var label = String(currentRef.label || "").replace(/\s+/g, " ").trim();
     if (noteLink || !shown || shown.toLowerCase() === label.toLowerCase() || parseChapter(shown)) savedLink.textContent = currentRef.label;
@@ -1125,10 +1137,6 @@
     }
     var host = el && el.closest && el.closest("[contenteditable='true']");
     if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-  function inFootnotesCol(el) {
-    var col = el && el.closest && el.closest(".col");
-    return !!(col && col.classList.contains("col-footnotes"));
   }
   function unwrapRef(a) {
     if (!a || !a.parentNode) return;
@@ -1794,7 +1802,7 @@
         if (hit.a) a = hit.a;
         else if (selectedText()) a = wrapCurrentSelection(nr);
         else if (hit.node) a = wrapNode(hit.node, nr);
-        if (a && inFootnotesCol(a)) {
+        if (a && window.ewFootnotes.inFootnotesCol(a)) {
           var key = String(a.getAttribute("data-ref") || "").replace(/\s+/g, " ").trim().toLowerCase();
           var col = a.closest(".col");
           var copies = 0;
@@ -1805,15 +1813,15 @@
               if (k === key) copies += 1;
             }
           }
-          if (copies <= 1) prependFootnote(a);
-          renumberRow(a.closest(".para"));
+          if (copies <= 1) window.ewFootnotes.prependFootnote(a);
+          window.ewFootnotes.renumberRow(a.closest(".para"));
         }
         ensureBox();
         holdRef(nr, hit.text);
         lookupThenShow();
         return;
       }
-      if (act === "footnote") applyFootnote(hit);
+      if (act === "footnote") window.ewFootnotes.applyFootnote(hit);
     });
     var sizeInp = refMenu.querySelector("#ew-rhm-size");
     if (sizeInp) {
@@ -2328,275 +2336,6 @@ function ewPicSplitBit(b, range) {
     if (extra && extra.classList && extra.classList.contains("ew-details")) extra.remove();
     bumpHost(host);
   }
-  function selectedNumber() {
-    var s = selectedText();
-    return /^\d{1,4}$/.test(s) ? s : "";
-  }
-  function footnotePage(el) {
-    return (el && el.closest && (el.closest(".page-frame") || el.closest("main"))) || document;
-  }
-  function footnoteRow(el) {
-    return (el && el.closest && el.closest(".para")) || footnotePage(el);
-  }
-  var renumbering = false;
-  function fnValue(el) {
-    var raw = String((el && el.textContent) || "").trim();
-    return /^\d+$/.test(raw) ? parseInt(raw, 10) : 0;
-  }
-  function fnLabel(n) {
-    return String(n || "").replace(/\s+/g, "");
-  }
-  function fnDigits(fn) {
-    if (!fn) return "";
-    var mark = fn.querySelector && fn.querySelector(".fn-mark");
-    var raw = mark ? mark.textContent : fn.textContent;
-    var n = String(raw || "").replace(/\D/g, "");
-    return /^\d+$/.test(n) ? n : "";
-  }
-  function ensureFnPad(fn) {
-    paintFnHit(fn);
-  }
-  function paintFnHit(fn) {
-    if (!fn) return;
-    var n = fnDigits(fn);
-    if (!n) return;
-    if (!fn.parentNode) {
-      fn.textContent = n;
-      return;
-    }
-    var inNotes = !!(fn.closest && fn.closest(".col-footnotes"));
-    var extra = !inNotes && startsNewSentenceAfter(fn);
-    var prev = fn.previousSibling;
-    if (prev && prev.nodeType === 3) {
-      prev.nodeValue = String(prev.nodeValue || "").replace(/\s+$/, "");
-      if (!prev.nodeValue) prev.parentNode.removeChild(prev);
-    }
-    // Job 718 (Sir, 17 Dec 2026): the space typed after a marker (e.g. after a Bible ref link) is the writer's own text and
-    // stays outside the marker, so it still shows when the marker is hidden and it is never lost when the text is saved.
-    var next = fn.nextSibling, keepAfter = !!(next && next.nodeType === 3 && /^\s/.test(String(next.nodeValue || "")));
-    var sp = "\u00a0";
-    var before = inNotes ? "" : sp;
-    var after = keepAfter ? (extra ? sp : "") : (extra ? sp + sp : sp);
-    fn.innerHTML = before + '<span class="fn-mark">' + n + "</span>" + after;
-    if (inNotes) glueNoteRef(fn);
-    else glueFnToPrevWord(fn);
-  }
-  function nextUsefulNode(n) {
-    while (n && n.nodeType === 3) {
-      var nx = n.nextSibling;
-      if (!String(n.nodeValue || "").trim()) {
-        if (n.parentNode) n.parentNode.removeChild(n);
-      }
-      n = nx;
-    }
-    return n;
-  }
-  function glueNoteRef(fn) {
-    if (!fn || !fn.parentNode) return;
-    if (!(fn.closest && fn.closest(".col-footnotes"))) return;
-    var keep = fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep") ? fn.parentNode : null;
-    if (!keep) {
-      keep = document.createElement("span");
-      keep.className = "fn-keep";
-      fn.parentNode.insertBefore(keep, fn);
-      keep.appendChild(fn);
-    }
-    var n = nextUsefulNode(fn.nextSibling);
-    if (n && n.nodeType === 1 && n.classList && n.classList.contains("ref")) {
-      keep.appendChild(n);
-      return;
-    }
-    n = nextUsefulNode(keep.nextSibling);
-    if (n && n.nodeType === 1 && n.classList && n.classList.contains("ref")) keep.appendChild(n);
-  }
-  function glueFnToPrevWord(fn) {
-    if (!fn || !fn.parentNode) return;
-    if (fn.closest && fn.closest(".col-footnotes")) return;
-    if (fn.parentNode.classList && fn.parentNode.classList.contains("fn-keep")) return;
-    var lead = fn.previousSibling;
-    if (lead && lead.nodeType === 1 && lead.classList && lead.classList.contains("fn-keep")) {
-      lead.appendChild(fn);
-      return;
-    }
-    var wrap = document.createElement("span");
-    wrap.className = "fn-keep";
-    // Keep the marker on the line of the word before it, even when the end of that word
-    // sits in its own styled span, e.g. Him<span style="font-size:...">.</span>, and keep
-    // markers that follow each other (1 2 3) together with that word (job 56).
-    var prev = fn.previousSibling;
-    var first = true;
-    var steps = 0;
-    while (prev && steps++ < 8) {
-      var back = prev.previousSibling;
-      if (prev.nodeType === 3) {
-        var t = String(prev.nodeValue || "");
-        if (first) t = t.replace(/\s+$/, "");
-        var m = t.match(/^([\s\S]*?)(\S+)$/);
-        if (!m || !m[2]) {
-          if (first && !t && prev.parentNode) prev.parentNode.removeChild(prev);
-          break;
-        }
-        prev.nodeValue = m[1];
-        wrap.insertBefore(document.createTextNode(m[2]), wrap.firstChild);
-        if (!prev.nodeValue && prev.parentNode) prev.parentNode.removeChild(prev);
-        if (m[1]) break;
-      } else if (prev.nodeType === 1 && fnGlueWhole(prev)) {
-        wrap.insertBefore(prev, wrap.firstChild);
-      } else {
-        if (prev.nodeType === 1 && fnEndsInWord(prev)) wrap.className = "fn-keep fn-join";
-        break;
-      }
-      first = false;
-      prev = back;
-    }
-    fn.parentNode.insertBefore(wrap, fn);
-    wrap.appendChild(fn);
-  }
-  function fnGlueWhole(el) {
-    if (!/^(SPAN|B|I|EM|STRONG|U|FONT|SMALL|SUB|SUP)$/.test(el.tagName)) return false;
-    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep") || el.classList.contains("fn-tip"))) return false;
-    if (el.querySelector && el.querySelector(".fn, .fn-keep, a, br, img")) return false;
-    var t = String(el.textContent || "");
-    return !!t && !/\s/.test(t);
-  }
-  function fnEndsInWord(el) {
-    if (/^(BR|IMG|DIV|P)$/.test(el.tagName)) return false;
-    if (el.classList && (el.classList.contains("fn") || el.classList.contains("fn-keep"))) return false;
-    return /\S$/.test(String(el.textContent || ""));
-  }
-  function fnNodeForRef(a) {
-    if (!a) return null;
-    var inner = a.querySelector && a.querySelector(".fn");
-    if (inner) return inner;
-    var prev = a.previousElementSibling;
-    if (prev && prev.classList && prev.classList.contains("fn")) return prev;
-    if (prev && prev.classList && prev.classList.contains("fn-keep")) {
-      var inner = prev.querySelector && prev.querySelector(".fn");
-      if (inner) return inner;
-    }
-    return null;
-  }
-  function renumberRow(row) {
-    if (window.ewFootnotes && window.ewFootnotes.renumberRow) return window.ewFootnotes.renumberRow(row);
-    if (!row || renumbering) return;
-    var fnCol = row.querySelector(".col-footnotes");
-    if (!fnCol) return;
-    var refs = fnCol.querySelectorAll("a.ref");
-    if (!refs.length) return;
-    renumbering = true;
-    try {
-      var items = [];
-      for (var i = 0; i < refs.length; i++) {
-        var a = refs[i];
-        var fn = fnNodeForRef(a);
-        items.push({ a: a, fn: fn, old: fnValue(fn) });
-      }
-      var oldToNew = {};
-      items.forEach(function (item, idx) {
-        item.next = idx + 1;
-        if (item.old) oldToNew[item.old] = item.next;
-      });
-      var story = [];
-      var cols = row.querySelectorAll(".col");
-      for (var c = 0; c < cols.length; c++) {
-        if (cols[c] === fnCol) continue;
-        var list = cols[c].querySelectorAll(".fn");
-        for (var j = 0; j < list.length; j++) {
-          var n = fnValue(list[j]);
-          if (n) story.push({ el: list[j], old: n });
-        }
-      }
-      var tok = "\uE000";
-      items.forEach(function (item) {
-        if (!item.fn) {
-          prependFootnote(item.a, item.next);
-          return;
-        }
-        item.fn.textContent = tok + fnLabel(item.next);
-      });
-      story.forEach(function (s) {
-        var nxt = oldToNew[s.old];
-        if (nxt) s.el.textContent = tok + fnLabel(nxt);
-      });
-      row.querySelectorAll(".fn").forEach(function (fn) {
-        var t = String(fn.textContent || "");
-        if (t.charAt(0) === tok) {
-          fn.textContent = t.slice(1);
-          spaceAfterFn(fn);
-        } else spaceAfterFn(fn);
-      });
-    } finally {
-      setTimeout(function () {
-        renumbering = false;
-      }, 0);
-    }
-  }
-  function watchFootnoteOrder() {
-    document.querySelectorAll(".col-footnotes").forEach(function (col) {
-      if (col._ewMo) return;
-      col._ewMo = new MutationObserver(function () {
-        if (renumbering) return;
-        var row = col.closest(".para");
-        clearTimeout(col._ewRn);
-        col._ewRn = setTimeout(function () {
-          renumberRow(row);
-        }, 160);
-      });
-      col._ewMo.observe(col, { childList: true, subtree: true, characterData: true });
-    });
-  }
-  function nextFootnoteNumber(scope) {
-    var max = 0;
-    var root = scope || document;
-    var list = root.querySelectorAll(".fn, sup");
-    for (var i = 0; i < list.length; i++) {
-      var raw = String(list[i].textContent || "").trim();
-      if (!/^\d+$/.test(raw)) continue;
-      var n = parseInt(raw, 10);
-      if (n > max) max = n;
-    }
-    return max + 1;
-  }
-  function wrapSelectionInSup() {
-    var sel = window.getSelection();
-    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
-    var range = sel.getRangeAt(0);
-    var sup = document.createElement("span");
-    sup.className = "fn";
-    try {
-      range.surroundContents(sup);
-    } catch (e) {
-      sup.appendChild(range.extractContents());
-      range.insertNode(sup);
-    }
-    bumpHost(sup);
-    spaceAfterFn(sup);
-    return sup;
-  }
-  function textAfterFnSkipRef(fn) {
-    var n = fn && fn.nextSibling;
-    var text = "";
-    while (n) {
-      if (n.nodeType === 3) text += n.nodeValue || "";
-      else if (n.nodeType === 1) {
-        if (n.classList && (n.classList.contains("ref") || n.classList.contains("fn"))) {
-          n = n.nextSibling;
-          continue;
-        }
-        text += n.textContent || "";
-      }
-      if (String(text).replace(/\s+/g, "").length) break;
-      n = n.nextSibling;
-    }
-    return String(text || "").replace(/^\s+/, "");
-  }
-  function startsNewSentenceAfter(fn) {
-    return /^["'“‘]?[A-Z]/.test(textAfterFnSkipRef(fn));
-  }
-  function spaceAfterFn(fn) {
-    paintFnHit(fn);
-    paintFnTitle(fn);
-  }
   function fnTitleText(fn) {
     var hit = noteRefForFn(fn);
     if (!hit) return "";
@@ -2621,44 +2360,6 @@ function ewPicSplitBit(b, range) {
     } else if (tip) tip.parentNode.removeChild(tip);
     var hit = noteRefForFn(fn);
     fn.classList.toggle("ew-extra", !!(hit && hit.ref && Number(hit.ref.book) > 66));
-  }
-  function liftFnOutOfRef(a) {
-    if (!a || !a.parentNode) return null;
-    var inner = a.querySelector && a.querySelector(".fn");
-    if (!inner) return fnNodeForRef(a);
-    a.parentNode.insertBefore(inner, a);
-    spaceAfterFn(inner);
-    return inner;
-  }
-  function prependFootnote(a, num) {
-    if (window.ewFootnotes && window.ewFootnotes.prependFootnote) return window.ewFootnotes.prependFootnote(a, num);
-    if (!a) return;
-    var n = String(num || nextFootnoteNumber(footnoteRow(a)));
-    var existing = liftFnOutOfRef(a) || fnNodeForRef(a);
-    if (existing) {
-      existing.className = "fn";
-      existing.textContent = fnLabel(n);
-      if (existing.parentNode === a && a.parentNode) a.parentNode.insertBefore(existing, a);
-      spaceAfterFn(existing);
-      bumpHost(a);
-      return;
-    }
-    var sup = document.createElement("span");
-    sup.className = "fn";
-    sup.textContent = fnLabel(n);
-    if (a.parentNode) a.parentNode.insertBefore(sup, a);
-    else a.insertBefore(sup, a.firstChild);
-    spaceAfterFn(sup);
-    bumpHost(a);
-  }
-  function applyFootnote(hit) {
-    if (window.ewFootnotes && window.ewFootnotes.applyFootnote) return window.ewFootnotes.applyFootnote(hit);
-    var num = selectedNumber();
-    if (num) {
-      wrapSelectionInSup();
-      return;
-    }
-    if (hit && hit.a && inFootnotesCol(hit.a)) prependFootnote(hit.a);
   }
   // 28 Nov 2026 (Sir, job 21): the Refs and Footnotes items (footnotes.js does the work).
   function fnMsg(text) {
@@ -2784,7 +2485,6 @@ function ewPicSplitBit(b, range) {
       '<strong class="ew-chapter-title"></strong>' +
       '<span class="ew-rb-tr">NKJV</span>' +
       '<button type="button" class="ew-ch-next" aria-label="Next chapter">&gt;</button>' +
-      '<button type="button" class="ew-ch-nkjv">NKJV</button>' +
       '<div class="ew-tr-pick ew-ch-tr">' +
       '<button type="button" class="ew-versions-btn" aria-haspopup="listbox" aria-expanded="false">Versions</button>' +
       '<span class="ew-ver-now"></span>' +
@@ -2849,20 +2549,10 @@ function ewPicSplitBit(b, range) {
         loadChapter();
       }
     });
-    chNkjv = chBox.querySelector(".ew-ch-nkjv");
     chTrPick = chBox.querySelector(".ew-ch-tr");
     chTrNow = chBox.querySelector(".ew-versions-btn");
     chTrList = chTrPick.querySelector(".ew-tr-list");
     fillVersionsList(chTrList);
-    chNkjv.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      if (currentRef && isExtraBook(currentRef.book)) return;
-      closeTrLists();
-      setChosen("NKJV");
-      chView = "NKJV";
-      paintVersionsBtn();
-      loadChapter();
-    });
     function placeVersionList(btn, list) {
       var r = btn.getBoundingClientRect();
       list.style.setProperty("position", "fixed", "important");
@@ -3173,7 +2863,6 @@ function ewPicSplitBit(b, range) {
         row.classList.toggle("on", row.getAttribute("data-tr") === cur && chView !== "NKJV");
       });
     }
-    if (chNkjv) chNkjv.classList.toggle("on", chView === "NKJV");
     if (chTrPick) chTrPick.classList.toggle("on", chView !== "NKJV");
   }
   function syncPref() {
@@ -3344,9 +3033,9 @@ function ewPicSplitBit(b, range) {
     chPick = false;
     syncPickBtn();
     markDirty();
-    // Romans only: a range picked with Modify takes every verse from the selected translation,
+    // A range picked with Modify takes every verse from the selected translation,
     // not from the site's stored pieces, so gap dots are never shown or saved.
-    chFreshRange = saveFolder() === "Romans";
+    chFreshRange = true;
     loadChapter();
   }
   function openChapter() {
@@ -3627,17 +3316,14 @@ function ewPicSplitBit(b, range) {
   function paintVersionsBtn() {
     var extra = !!(currentRef && isExtraBook(currentRef.book));
     var other = !extra && chView && chView !== "NKJV";
-    if (chNkjv) {
-      chNkjv.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : "NKJV";
-      chNkjv.classList.toggle("on", !extra && !other);
-    }
     var rbTr = chBox && chBox.querySelector(".ew-rb-tr");
     if (rbTr) rbTr.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : (currentRef && currentRef.tr) || "NKJV";
-    if (chTrPick) chTrPick.hidden = extra;
+    var hideVersion = extra && refMode;
+    if (chTrPick) chTrPick.hidden = hideVersion;
     if (chTrNow) {
-      chTrNow.hidden = extra;
+      chTrNow.hidden = hideVersion;
       var curPick = trById(chView);
-      chTrNow.textContent = other ? ((curPick && curPick.label) || chView) : "NKJV";
+      chTrNow.textContent = extra ? extraBookName(currentRef) || "Extra-biblical" : other ? ((curPick && curPick.label) || chView) : "NKJV";
       chTrNow.classList.toggle("on", !extra);
     }
     var verNow = chBox && chBox.querySelector(".ew-ver-now");
@@ -3686,14 +3372,13 @@ function ewPicSplitBit(b, range) {
         "#ew-chapter.ew-fn-pop .ew-fn-bar{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:.4rem;margin:0 0 .7rem}" +
         "#ew-chapter.ew-fn-pop .ew-fn-bar button{width:auto!important;min-width:0!important;min-height:0!important;flex:0 0 auto!important;display:inline-block!important;margin:0!important;padding:.22rem .65rem!important;font:600 13px/1.2 Arial,Helvetica,sans-serif!important;white-space:nowrap!important;border:1px solid #c5d0d4;background:#fff;color:#1b3a4b;border-radius:4px;cursor:pointer}" +
         "#ew-chapter.ew-fn-pop .ew-fn-bar button[hidden]{display:none!important}" +
-        "#ew-chapter.ew-fn-pop .ew-ch-nkjv.on,#ew-chapter.ew-fn-pop .ew-versions-btn.on{background:#e8eef6!important;color:#005eb8!important;border-color:#005eb8!important}" +
+        "#ew-chapter.ew-fn-pop .ew-versions-btn.on{background:#e8eef6!important;color:#005eb8!important;border-color:#005eb8!important}" +
         "#ew-chapter.ew-fn-pop .ew-ch-tr{display:inline-flex!important;align-items:center;gap:.35rem;flex:0 0 auto}" +
         "#ew-chapter.ew-fn-pop .ew-ver-now{display:inline-block!important;box-sizing:border-box;width:4.8ch;min-width:4.8ch;visibility:hidden;overflow:hidden;text-align:left;font:600 13px/1.2 Arial,Helvetica,sans-serif;color:#005eb8;white-space:nowrap}" +
         "#ew-chapter.ew-fn-pop .ew-ver-now.on{visibility:visible}" +
         "#ew-chapter.ew-fn-pop .ew-ch-prev,#ew-chapter.ew-fn-pop .ew-ch-next{border:0!important;background:transparent!important;color:#1b3a4b;padding:0 .35rem!important}" +
         "#ew-chapter.ew-fn-pop .ew-ch-prev::before,#ew-chapter.ew-fn-pop .ew-ch-next::before{content:none;display:none}" +
         "#ew-chapter.ew-fn-pop .ew-chapter-title{flex:0 1 auto;color:#005eb8;font-weight:400;white-space:nowrap}" +
-        "#ew-chapter.ew-fn-pop .ew-ch-nkjv.on{background:#e8eef6;color:#005eb8;border-color:#005eb8}" +
         "#ew-chapter.ew-fn-pop .ew-fn-mod{position:relative;display:inline-flex;flex:0 0 auto}" +
         "#ew-chapter.ew-fn-pop .ew-fn-msg{position:absolute;top:calc(100% + 4px);left:0;z-index:6;background:#fff;border:1px solid #c5d0d4;border-radius:4px;padding:.2rem .5rem;font:600 13px/1.2 Arial,Helvetica,sans-serif;color:#1b3a4b;white-space:nowrap;box-shadow:0 6px 16px rgba(27,58,75,.12)}" +
         "#ew-chapter.ew-fn-pop .ew-chapter-list{background:transparent!important;overflow:auto;flex:1 1 auto!important;min-height:0;height:auto!important;max-height:none!important}" +
@@ -3709,8 +3394,8 @@ function ewPicSplitBit(b, range) {
 
         "#ew-chapter.ew-fn-pop .ew-extra-note{color:#0a7a22;font-weight:700;margin:0 0 .6rem}" +
         "#ew-verse{display:none!important}" +
-        "#ew-chapter.ew-fn-pop .ew-rb-tr,#ew-chapter.ew-fn-pop .ew-ch-nkjv,#ew-chapter.ew-fn-pop .ew-ver-now,#ew-chapter.ew-fn-pop .ew-fn-bar .ew-rb-x,#ew-chapter.ew-fn-pop .ew-rb-foot{display:none!important}" +
-        "#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-prev,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-next,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-nkjv,#ew-chapter.ew-refbox .ew-rb-tr,#ew-chapter.ew-refbox .ew-ver-now,#ew-chapter.ew-refbox .ew-fn-bar .ew-chapter-x{display:none!important}" +
+        "#ew-chapter.ew-fn-pop .ew-rb-tr,#ew-chapter.ew-fn-pop .ew-ver-now,#ew-chapter.ew-fn-pop .ew-fn-bar .ew-rb-x,#ew-chapter.ew-fn-pop .ew-rb-foot{display:none!important}" +
+        "#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-prev,#ew-chapter.ew-refbox .ew-fn-bar .ew-ch-next,#ew-chapter.ew-refbox .ew-rb-tr,#ew-chapter.ew-refbox .ew-ver-now,#ew-chapter.ew-refbox .ew-fn-bar .ew-chapter-x{display:none!important}" +
         "#ew-chapter.ew-refbox .ew-ch-tr{display:inline-flex!important;align-items:center;flex:0 0 auto}" +
         "#ew-chapter.ew-refbox .ew-fn-card{height:auto!important;max-height:76vh!important}" +
         "#ew-chapter.ew-refbox .ew-fn-bar{margin:0 0 .5rem}" +
@@ -4054,22 +3739,6 @@ function ewPicSplitBit(b, range) {
     return true;
   }
 
-  function dedupeFootnoteRefs(root) {
-    var cols = (root || document).querySelectorAll(".col-footnotes");
-    for (var c = 0; c < cols.length; c++) {
-      var seen = {};
-      var links = cols[c].querySelectorAll("a.ref");
-      for (var i = 0; i < links.length; i++) {
-        var a = links[i];
-        var k = String(a.getAttribute("data-ref") || "").replace(/\s+/g, " ").trim().toLowerCase();
-        if (!k) continue;
-        if (seen[k]) {
-          while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a);
-          a.remove();
-        } else seen[k] = true;
-      }
-    }
-  }
 
 
   // Nested verse pop-ups (Sir, 25 Nov 2026). A scripture ref in a Text Popup's text shows as a link (same look
@@ -4305,17 +3974,8 @@ function ewPicSplitBit(b, range) {
   if (window.ewOwnChapter) return;
 
   ensureRefStyle();
-  if (window.ewFootnotes && window.ewFootnotes.paintAll) {
-    window.ewFootnotes.setTitlePainter(paintFnTitle);
-    window.ewFootnotes.paintAll();
-  } else {
-    document.querySelectorAll("a.ref").forEach(liftFnOutOfRef);
-    document.querySelectorAll(".fn").forEach(spaceAfterFn);
-    dedupeFootnoteRefs(document);
-    watchFootnoteOrder();
-    document.querySelectorAll(".para").forEach(renumberRow);
-    document.querySelectorAll(".fn").forEach(paintFnTitle);
-  }
+  window.ewFootnotes.setTitlePainter(paintFnTitle);
+  window.ewFootnotes.paintAll();
   markExtraRefs();
   if (!window.ewInfoBound) {
     window.ewInfoBound = true;
@@ -4528,6 +4188,29 @@ function ewPicSplitBit(b, range) {
       openTextModal(term);
     });
   }
+  function linkStandaloneRefs() {
+    document.querySelectorAll(".col-text > .bit").forEach(function (bit) {
+      if (bit.children.length) return;
+      var text = bit.textContent.trim();
+      if (!text || text.length > 80 || text.indexOf(":") < 0) return;
+      REF_RE.lastIndex = 0;
+      var m = REF_RE.exec(text);
+      REF_RE.lastIndex = 0;
+      if (!m || m.index !== 0 || m[0] !== text) return;
+      var ref = parseRef(text);
+      if (!ref) return;
+      var a = document.createElement("a");
+      a.className = "ref";
+      a.setAttribute("href", "#ref");
+      a.setAttribute("data-ref", ref.label);
+      a.textContent = text;
+      bit.replaceChildren(a);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkStandaloneRefs);
+  else linkStandaloneRefs();
+  document.addEventListener("ew-page-swap", linkStandaloneRefs);
+
   document.addEventListener("click", function (ev) {
     if (ev.target.closest && ev.target.closest(".bit.ew-details, .bit.ew-info, .ew-term, #ew-text-modal")) return;
     if (ev.target.closest && ev.target.closest("#ew-verse, #ew-chapter, #ew-ref-menu")) return;
@@ -6332,7 +6015,12 @@ function ewPicSplitBit(b, range) {
     add(CP + ".describe-note", "Page shortDesc");
     // Job 724 (Sir, 18 Dec 2026): section and heading labels inside the contents pop-up.
     add(CP + ".ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-link, " + CP + ".ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-head", "Section tabName");
-    add(CP + ".ew-sm-toc .ew-page-toc-headings .ew-toc-link", "Heading name");
+    add(CP + ".ew-sm-toc .ew-page-toc-headings > li > .ew-toc-link", "Heading name");
+    // Job 1407 (Sir, 28 Dec 2026): labels inside the pop-up Page Menu.
+    var PCP = "#ew-pagecontent-pop ";
+    add(PCP + ".ew-cp-title > a", "Page title");
+    add(PCP + ".ew-page-toc-tabs > li > .ew-toc-link, " + PCP + ".ew-page-toc-tabs > li > .ew-toc-head", "Section tabName");
+    add(PCP + ".ew-page-toc-headings > li > .ew-toc-link", "Heading name");
     // Job 1093: page header and Scripture Bubbles field labels so Labels works on every page including Scripture Bubbles.
     add("header.top a.site", "Website title");
     add("header.top #page-title", "Page title");
@@ -6592,7 +6280,7 @@ function ewPicSplitBit(b, range) {
     if (is10msDoc) {
       var st10 = document.createElement("style");
       st10.id = "ew-10ms-hide-nkjv";
-      st10.textContent = "html body #ew-chapter.ew-fn-pop .ew-versions-btn, html body #ew-chapter.ew-fn-pop .ew-ch-nkjv, html body #ew-chapter.ew-fn-pop .ew-rb-tr, html body #ew-chapter.ew-fn-pop .ew-ver-now, html body #ew-chapter.ew-refbox .ew-versions-btn, html body #ew-chapter.ew-refbox .ew-ch-nkjv, html body #ew-chapter.ew-refbox .ew-rb-tr, html body #ew-chapter.ew-refbox .ew-ver-now, html body #ew-chapter .ew-rb-tr, html body #ew-chapter .ew-ch-nkjv, html body #ew-chapter .ew-ch-tr, html body #ew-chapter .ew-tr-pick, html body #ew-chapter .ew-versions-btn, html body #ew-chapter .ew-ver-now, html body .ew-fn-pop .ew-rb-tr, html body .ew-fn-pop .ew-versions-btn, html body .ew-fn-pop .ew-ver-now, html body .ew-versions-btn, html body .ew-ver-now, html body .ew-bp-tr-now, html body .ew-bp-nkjv, html body .ew-bp-tr-tag, html body [data-ew-tr-label] { display: none !important; }";
+      st10.textContent = "html body #ew-chapter.ew-fn-pop .ew-versions-btn, html body #ew-chapter.ew-fn-pop .ew-rb-tr, html body #ew-chapter.ew-fn-pop .ew-ver-now, html body #ew-chapter.ew-refbox .ew-versions-btn, html body #ew-chapter.ew-refbox .ew-rb-tr, html body #ew-chapter.ew-refbox .ew-ver-now, html body #ew-chapter .ew-rb-tr, html body #ew-chapter .ew-ch-tr, html body #ew-chapter .ew-tr-pick, html body #ew-chapter .ew-versions-btn, html body #ew-chapter .ew-ver-now, html body .ew-fn-pop .ew-rb-tr, html body .ew-fn-pop .ew-versions-btn, html body .ew-fn-pop .ew-ver-now, html body .ew-versions-btn, html body .ew-ver-now, html body .ew-bp-tr-now, html body .ew-bp-nkjv, html body .ew-bp-tr-tag, html body [data-ew-tr-label] { display: none !important; }";
       (document.head || document.documentElement).appendChild(st10);
     }
   }

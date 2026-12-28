@@ -12,10 +12,10 @@
   "keyPhrases": "",
   "category": "Bible Narratives",
   "showOnTest": true,
-  "showOnLive": false,
+  "showOnLive": true,
   "showOnWeb": true,
   "numberContents": false,
-  "editedAt": 1797805031006,
+  "editedAt": 1798484134039,
   "formatFonts": {
     "website": {
       "1": {
@@ -209,6 +209,9 @@
         "font": "Arial, Helvetica, sans-serif"
       },
       "8": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "56": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
@@ -456,6 +459,9 @@
         "font": "Arial, Helvetica, sans-serif"
       },
       "67": {
+        "font": "Arial, Helvetica, sans-serif"
+      },
+      "43": {
         "font": "Arial, Helvetica, sans-serif"
       }
     },
@@ -867,5 +873,6 @@
   "menuDescriptionsAsInfo": false,
   "sectionTicks": true,
   "websiteFormat": "2188",
-  "websiteFormatId": "2188"
+  "websiteFormatId": "2188",
+  "showBibleRefsButton": true
 }

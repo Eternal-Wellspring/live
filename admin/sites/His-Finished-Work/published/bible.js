@@ -242,7 +242,22 @@
     var p = String(location.port || "");
     return p === "8775" || p === "8776" || p === "8777";
   }
+  function isViewOnlyEnv() {
+    if (document.documentElement && document.documentElement.classList.contains("ew-view-only")) return true;
+    var own = String(location.pathname || "").split("/").filter(Boolean)[0] || "";
+    if (own === "test" || own === "live") return true;
+    try {
+      if (window.parent && window.parent !== window) {
+        var pb = String(window.parent.location.pathname || "").split("/").filter(Boolean)[0] || "";
+        if (pb === "test" || pb === "live") return true;
+      }
+    } catch (e) {}
+    var m = String(document.cookie || "").match(/(?:^|;\s*)ew-env=([^;]+)/);
+    if (m && (m[1] === "test" || m[1] === "live")) return true;
+    return false;
+  }
   function canEditVerses() {
+    if (isViewOnlyEnv()) return false;
     if (builderPort()) return true;
     return String(location.hostname || "") === "builder.eternalwellspring.com";
   }
@@ -264,13 +279,13 @@
   function loadScripturesFile() {
     if (scripturesFile) return Promise.resolve(scripturesFile);
     var urls = [];
-    if (window.ewFolder) {
-      urls.push("/sites/" + encodeURIComponent(window.ewFolder) + "/scriptures.json");
-    }
     try {
       urls.push(new URL("scriptures.json", location.href).href);
     } catch (e) {}
     urls.push("scriptures.json");
+    if (window.ewFolder) {
+      urls.push("/sites/" + encodeURIComponent(window.ewFolder) + "/scriptures.json");
+    }
     function next(i) {
       if (i >= urls.length) {
         scripturesFile = { verses: [] };
@@ -377,6 +392,27 @@
         .replace(/\n/g, "<br>")
     );
   }
+  // Job 688 (Sir, 16 Dec 2026 15:57): stored footnote text written into the page at build (#ew-fn-store span[data-ref]).
+  var pageStore = null;
+  function pageStoredText(label) {
+    if (!pageStore) {
+      pageStore = {};
+      var box = document.getElementById("ew-fn-store");
+      if (box) {
+        Array.prototype.forEach.call(box.querySelectorAll("span[data-ref]"), function (sp) {
+          var raw = sp.getAttribute("data-ref") || "";
+          var html = sp.innerHTML || "";
+          if (!raw || !html) return;
+          pageStore[scriptureKey(raw)] = html;
+          try {
+            var pr = parseRef(raw);
+            if (pr && pr.label && !pageStore[scriptureKey(pr.label)]) pageStore[scriptureKey(pr.label)] = html;
+          } catch (e) {}
+        });
+      }
+    }
+    return pageStore[scriptureKey(label)] || "";
+  }
   function setChosen(id) {
     try {
       localStorage.setItem(STORE, id);
@@ -441,31 +477,15 @@
   }
   function nkjvYahweh(text) {
     var s = String(text || "");
-    // 3050 is Yah. 3068 is Yahweh. The pair is Yah, Yahweh.
-    s = s.replace(/(?:[Tt]he\s+)?(?:LORD|GOD|JEHOVAH|Jehovah|YAH)\s*<S>\s*3050\s*<\/S>/g, "Yah");
-    s = s.replace(/(?:[Tt]he\s+)?(?:LORD|GOD|JEHOVAH|Jehovah)\s*<S>\s*3068\s*<\/S>/g, "Yahweh");
+    // Strip Strong's tags first while keeping NKJV LORD/GOD intact, then append [Yahweh] in plain upright text.
     s = s.replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi, "");
     s = s.replace(/<\/?S\b[^>]*>/gi, "");
-    s = s.replace(/\bYAH,\s+[Tt]he\s+LORD\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYAH\b/g, "Yah");
-    s = s.replace(/\bthe LORD JEHOVAH\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYahweh JEHOVAH\b/g, "Yah, Yahweh");
-    s = s.replace(/\b[Tt]he LORD GOD\b/g, "Yah, Yahweh");
-    s = s.replace(/\bin GOD the LORD\b/g, "in Yah, Yahweh");
-    s = s.replace(/\bJEHOVAH\b/g, "Yahweh");
-    s = s.replace(/[Tt]he\s+LORD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/[Tt]he\s+GOD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/[Tt]he\s+LORD\b/g, "Yahweh");
-    s = s.replace(/[Tt]he\s+GOD\b/g, "Yahweh");
-    s = s.replace(/LORD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/GOD(?:'S|'s|\u2019s)\b/g, "Yahweh's");
-    s = s.replace(/\bLORD\b/g, "Yahweh");
-    s = s.replace(/\bGOD\b/g, "Yahweh");
-    s = s.replace(/\b[Tt]he Yahweh's\b/g, "Yahweh's");
-    s = s.replace(/\b[Tt]he Yahweh\b/g, "Yahweh");
-    s = s.replace(/(?<!THE )Yahweh Yahweh\b/g, "Yah, Yahweh");
-    s = s.replace(/\bYah Yahweh\b/g, "Yah, Yahweh");
-    return s;
+    var hold = "\u0000LORDOFLORDS\u0000";
+    s = s.replace(/LORD OF LORDS/g, hold);
+    s = s.replace(/\b(LORD|GOD)(?:'S|'s|\u2019s)?\b(?!\s*\[Yahweh\])/g, function(m) {
+      return m + " [Yahweh]";
+    });
+    return s.replace(new RegExp(hold, "g"), "LORD OF LORDS");
   }
   function cleanVerse(html, tr) {
     var t = nkjvYahweh(html)
@@ -979,10 +999,19 @@
     if (!html || !ref || !isExtraBook(ref.book)) return html;
     return extraWarningHtml(ref) + html;
   }
+  function styleBrackets(html) {
+    var s = String(html || "");
+    if (!s || s.indexOf("[") === -1) return s;
+    s = s.replace(/<span class="ew-note">([\s\S]*?)<\/span>/gi, "$1");
+    return s.replace(/(<[^>]*>)|(\[[^\[\]]+\])/g, function (m, tag, br) {
+      if (tag) return tag;
+      return '<span class="ew-note">' + br + "</span>";
+    });
+  }
   function setPopupHtml(html) {
     html = withExtraWarning(html, currentRef);
     nkjvHtml = html;
-    if (body) body.innerHTML = html;
+    if (body) body.innerHTML = styleBrackets(html);
   }
   function htmlFromVerseMap(map, from, to) {
     var a = Number(from);
@@ -1058,6 +1087,10 @@
     return null;
   }
   function bumpHost(el) {
+    if (el && el.closest && el.closest("#ew-info-modal") && typeof window.ewSyncInfo === "function") {
+      window.ewSyncInfo();
+      return;
+    }
     var host = el && el.closest && el.closest("[contenteditable='true']");
     if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
   }
@@ -1268,6 +1301,7 @@
     var s = document.createElement("style");
     s.id = "ew-ref-style";
     s.textContent =
+      ".ew-note{color:#6e6e6e;font-weight:normal;font-style:normal}" +
       "a.ref,.col a.ref,.col-text a.ref,.para a.ref{color:var(--title,#005eb8)!important;font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;font-style:inherit!important;text-decoration:underline;text-underline-offset:0.15em;cursor:pointer;white-space:normal;overflow-wrap:anywhere}" +
       "#ew-ref-menu{position:fixed;z-index:200;min-width:12rem;background:#fff;border:1px solid #c5d0d4;box-shadow:0 8px 22px rgba(0,0,0,.16);padding:0.15rem 0 0.35rem}" +
       "#ew-ref-menu[hidden]{display:none!important}" +
@@ -1330,9 +1364,9 @@
       "#ew-info-modal .ew-info-card{position:relative;box-sizing:border-box;width:85%;max-width:720px;max-height:88vh;overflow:visible;margin:20px;padding:1.4rem 1.8rem 1.6rem;background:#f6f7eb;border:2px solid #0058B0;border-radius:5px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#333;font:400 16px/1.25 Arial,Helvetica,sans-serif}" +
       "#ew-info-modal .ew-info-body{overflow:auto;max-height:calc(88vh - 4.5rem)}" +
       "#ew-info-modal .ew-info-x{position:absolute;top:0.55rem;right:0.7rem;border:0;background:transparent;color:#0058B0;font:700 2rem/1 Arial,Helvetica,sans-serif;cursor:pointer}" +
-      "#ew-info-modal .ew-info-title{margin:0 2rem 0.85rem 0;padding:0 0 8px;color:#0058B0;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:0.01em;text-decoration:underline;text-underline-offset:0.12em}" +
-      "#ew-info-modal .ew-info-body .bit{display:block;margin:0 0 8px;padding:4px 0 2px;font-size:16px;font-weight:700;line-height:1.25;color:#333}" +
-      "#ew-info-modal .ew-info-body .bit.indent{margin-left:15px;padding-left:0;font-weight:400}" +
+      "#ew-info-modal .ew-info-title{margin:0 2rem 0.85rem 0;padding:0 0 8px;background:transparent;border:0;color:#0058B0;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:0.01em;text-decoration:underline;text-underline-offset:0.12em}" +
+      "#ew-info-modal .ew-info-body .bit{display:block;margin:0 0 8px;padding:4px 0 2px;font-size:16px;font-weight:400;line-height:1.25;color:#333}" +
+      "#ew-info-modal .ew-info-body .bit.indent{margin-left:15px;padding-left:0}" +
       "#ew-info-modal .ew-info-body a.ref{color:#0066cc;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:0.12em}" +
       "a.ref.ew-extra,.fn.ew-extra,.fn.ew-extra .fn-mark,.fn.ew-extra .fn-tip,#ew-verse.ew-extra .ew-verse-ref,#ew-verse.ew-extra .ew-extra-note{color:#0a7a22!important}" +
       "#ew-verse.ew-extra .ew-verse-body{font-size:1.22em;line-height:1.28}" +
@@ -1386,7 +1420,8 @@
     if (refMenu) { refMenu._j40y = null; refMenu.hidden = true; }
   }
   function openFirst(a) {
-    return a && a.getAttribute && a.getAttribute("data-open") === "chapter" ? "chapter" : "ref";
+    // Job 688 (Sir, 16 Dec 2026 15:57): clicking a footnote always opens the stored footnote box; Context opens the chapter.
+    return "ref";
   }
   function rhmLink() {
     var a = refMenu && (refMenu._lookup || (refMenu._hit && refMenu._hit.a));
@@ -1940,7 +1975,7 @@
   }
   function rhmBits(ev) {
     var bits = [];
-    var root = ev && ev.target && ev.target.closest && ev.target.closest(".col-text");
+    var root = ev && ev.target && ev.target.closest && ev.target.closest(".col-text, #ew-info-modal .ew-info-body");
     if (!root) return bits;
     var sel = window.getSelection();
     var list = root.querySelectorAll(".bit");
@@ -2304,14 +2339,12 @@ function ewPicSplitBit(b, range) {
       prev.nodeValue = String(prev.nodeValue || "").replace(/\s+$/, "");
       if (!prev.nodeValue) prev.parentNode.removeChild(prev);
     }
-    var next = fn.nextSibling;
-    if (next && next.nodeType === 3) {
-      next.nodeValue = String(next.nodeValue || "").replace(/^\s+/, "");
-      if (!next.nodeValue) next.parentNode.removeChild(next);
-    }
+    // Job 718 (Sir, 17 Dec 2026): the space typed after a marker (e.g. after a Bible ref link) is the writer's own text and
+    // stays outside the marker, so it still shows when the marker is hidden and it is never lost when the text is saved.
+    var next = fn.nextSibling, keepAfter = !!(next && next.nodeType === 3 && /^\s/.test(String(next.nodeValue || "")));
     var sp = "\u00a0";
     var before = inNotes ? "" : sp;
-    var after = extra ? sp + sp : sp;
+    var after = keepAfter ? (extra ? sp : "") : (extra ? sp + sp : sp);
     fn.innerHTML = before + '<span class="fn-mark">' + n + "</span>" + after;
     if (inNotes) glueNoteRef(fn);
     else glueFnToPrevWord(fn);
@@ -3346,6 +3379,7 @@ function ewPicSplitBit(b, range) {
       if (p.parentNode) p.parentNode.appendChild(gap());
     }
   }
+  var chFromPage = false;  // Job 688: the open box shows only the verses stored in the page
   function loadChapter() {
     if (!chBrowse || !chList) return;
     var tr = chView || "NKJV";
@@ -3357,13 +3391,29 @@ function ewPicSplitBit(b, range) {
     chList.textContent = "Opening…";
     var freshRange = chFreshRange;
     chFreshRange = false;
-    var storedJob =
-      currentRef && currentRef.label && !freshRange
+    // Job 688: in the footnote box, the verses come from the text stored in the page (no fetch). Context fetches the chapter.
+    var fromPage = "";
+    if (refMode && !freshRange && !dirty && currentRef && currentRef.label && currentRef.vs1 && sameChapter() &&
+        Number(currentRef.ch2 || currentRef.ch1) === Number(currentRef.ch1) && (tr === "NKJV" || tr === currentRef.tr)) {
+      fromPage = pageStoredText(currentRef.label);
+    }
+    var pageRows = null;
+    if (fromPage) {
+      var pm = verseMapFromHtml(storedHtml(fromPage));
+      pageRows = Object.keys(pm).map(Number).sort(function (a, b) { return a - b; }).map(function (n) {
+        return { verse: n, text: String(pm[n] || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
+      });
+      if (!pageRows.length) pageRows = null;
+    }
+    chFromPage = !!pageRows;
+    var storedJob = pageRows
+      ? Promise.resolve({ found: true, reference: currentRef.label, text: fromPage, missing: [] })
+      : currentRef && currentRef.label && !freshRange
         ? fetchStored(currentRef.label).catch(function () {
             return null;
           })
         : Promise.resolve(null);
-    Promise.all([fetchChapter(tr, chBrowse.book, chBrowse.ch), storedJob])
+    Promise.all([pageRows ? Promise.resolve(pageRows) : fetchChapter(tr, chBrowse.book, chBrowse.ch), storedJob])
       .then(function (pair) {
         var rows = pair[0] || [];
         var stored = pair[1];
@@ -3662,7 +3712,7 @@ function ewPicSplitBit(b, range) {
     setRefMode(false);
     sizeFootnoteList();
     var want = currentRef && currentRef.tr ? currentRef.tr : currentRef && !isExtraBook(currentRef.book) ? chosen() : "NKJV";
-    if (want !== chView && !dirty) {
+    if ((want !== chView || chFromPage) && !dirty) {  // Job 688: Context fetches the full chapter
       chView = want;
       paintVersionsBtn();
       loadChapter();
@@ -3788,7 +3838,7 @@ function ewPicSplitBit(b, range) {
   }
   function revertSaved() {
     if (!savedCopy || !body) return;
-    body.innerHTML = savedCopy;
+    body.innerHTML = styleBrackets(savedCopy);
     nkjvHtml = savedCopy;
     markClean();
   }
@@ -3912,6 +3962,23 @@ function ewPicSplitBit(b, range) {
   }
   function noteRefForFn(fn) {
     if (!fn) return null;
+    // Job 688: a stored marker straight after an in-text Bible ref carries that ref.
+    if (/^j[A-Za-z0-9]*n\d+$/.test((fn.getAttribute && fn.getAttribute("data-fn")) || "")) {
+      // Job 697 (Sir, 16 Dec 2026 18:53): the marker sits inside span.fn-keep, so its link is before the wrapper (or inside it).
+      var fo = fn, pk = fn.parentElement;
+      if (pk && pk.classList && pk.classList.contains("fn-keep")) {
+        var ins = pk.querySelectorAll("a.ref[data-ref]");
+        for (var q = ins.length - 1; q >= 0; q--) {
+          if (ins[q].compareDocumentPosition(fn) & 4) { var ir = parseRefNode(ins[q]); if (ir) return { ref: ir, a: ins[q] }; }
+        }
+        fo = pk;
+      }
+      var fa = fo.previousElementSibling;
+      if (fa && fa.matches && fa.matches("a.ref[data-ref]")) {
+        var fr = parseRefNode(fa);
+        if (fr) return { ref: fr, a: fa };
+      }
+    }
     var hit = refFromAroundFn(fn);
     if (hit) return hit;
     var para = fn.closest && fn.closest(".para");
@@ -4134,7 +4201,7 @@ function ewPicSplitBit(b, range) {
     nestVersesHtml(raw).then(function (html) {
       if (!card.parentNode) return;
       if (html) {
-        body.innerHTML = html;
+        body.innerHTML = styleBrackets(html);
         nestLinkRefs(body);
       } else body.textContent = "Could not open that passage.";
     });
@@ -4219,9 +4286,59 @@ function ewPicSplitBit(b, range) {
   markExtraRefs();
   if (!window.ewInfoBound) {
     window.ewInfoBound = true;
-    function closeInfoModal() {
+    function syncInfoModal() {
       var box = document.getElementById("ew-info-modal");
-      if (box) box.classList.remove("open");
+      if (!box || !box._srcBtn || !box._srcHost) return;
+      var btn = box._srcBtn;
+      var host = box._srcHost;
+      if (!btn.parentNode) return;
+      var title = box.querySelector(".ew-info-title");
+      var body = box.querySelector(".ew-info-body");
+      if (title) {
+        var newLab = String(title.textContent || "").replace(/\s+/g, " ").trim();
+        if (newLab) {
+          btn.setAttribute("data-label", newLab);
+          btn.innerHTML = '<span class="ew-info-mark" aria-hidden="true">ⓘ</span> ' + newLab.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+      }
+      if (body) {
+        var cur = btn.nextElementSibling;
+        while (cur && cur.classList && cur.classList.contains("bit") && !cur.classList.contains("ew-info") && !cur.classList.contains("ew-details")) {
+          var nxt = cur.nextElementSibling;
+          cur.remove();
+          cur = nxt;
+        }
+        var insertBeforeNode = cur;
+        var nodes = Array.prototype.slice.call(body.childNodes);
+        for (var i = 0; i < nodes.length; i++) {
+          var ch = nodes[i];
+          var el;
+          if (ch.nodeType === 1 && ch.classList && ch.classList.contains("bit")) {
+            el = ch.cloneNode(true);
+          } else if (ch.nodeType === 1) {
+            el = document.createElement("span");
+            el.className = "bit";
+            el.innerHTML = ch.innerHTML;
+          } else if (ch.nodeType === 3 && String(ch.nodeValue || "").trim()) {
+            el = document.createElement("span");
+            el.className = "bit";
+            el.textContent = ch.nodeValue;
+          } else {
+            continue;
+          }
+          btn.parentNode.insertBefore(el, insertBeforeNode);
+        }
+      }
+      host.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    function closeInfoModal() {
+      syncInfoModal();
+      var box = document.getElementById("ew-info-modal");
+      if (box) {
+        box.classList.remove("open");
+        box._srcBtn = null;
+        box._srcHost = null;
+      }
       document.querySelectorAll(".bit.ew-info.open").forEach(function (b) {
         b.classList.remove("open");
         b.setAttribute("aria-expanded", "false");
@@ -4239,12 +4356,19 @@ function ewPicSplitBit(b, range) {
         box.addEventListener("click", function (ev) {
           if (ev.target === box || (ev.target.classList && ev.target.classList.contains("ew-info-x"))) closeInfoModal();
         });
+        box.querySelector(".ew-info-body").addEventListener("input", syncInfoModal);
+        box.querySelector(".ew-info-title").addEventListener("input", syncInfoModal);
       }
+      var srcHost = btn.closest && btn.closest(".col-text[contenteditable='true']");
+      box._srcBtn = btn;
+      box._srcHost = srcHost || null;
       var title = box.querySelector(".ew-info-title");
       var body = box.querySelector(".ew-info-body");
       var lab = (btn.getAttribute("data-label") || "").trim();
       if (!lab) lab = String(btn.textContent || "").replace(/^[ⓘ\s]+/, "").replace(/\s+/g, " ").trim() || "Information";
       title.textContent = lab;
+      title.contentEditable = srcHost ? "true" : "false";
+      body.contentEditable = srcHost ? "true" : "false";
       body.innerHTML = "";
       var n = btn.nextElementSibling;
       while (n && n.classList && n.classList.contains("bit") && !n.classList.contains("ew-info") && !n.classList.contains("ew-details")) {
@@ -4255,6 +4379,7 @@ function ewPicSplitBit(b, range) {
       btn.classList.add("open");
       btn.setAttribute("aria-expanded", "true");
     }
+    window.ewSyncInfo = syncInfoModal;
     window.ewOpenInfo = openInfoModal;
     window.ewCloseInfo = closeInfoModal;
     document.addEventListener(
@@ -4414,11 +4539,892 @@ function ewPicSplitBit(b, range) {
     },
     true
   );
+  // ---- Job 707 (Sir, 16 Dec 2026 23:05): Develop view right-click menu: Structure, Standard formats, Text formatting ----
+  // Inside the Builder's Develop view (iframe), a right-click on the page opens a top menu with exactly three items:
+  // 1) Structure > Insert > Section (tab) / Subsection (heading) / Row / Column > Before this / After this,
+  // 2) Standard formats (the Builder's format menu for the column or subsection under the cursor),
+  // 3) Text formatting (the existing right-click menu, #ew-ref-menu, unchanged, opened as its submenu).
+  // The insert target is the place under the mouse cursor at the moment of the right-click (caret point), not the item
+  // later clicked in the menu. Inserts are done by the Builder in memory only; Sir's Save writes them.
+  var j707Menu = null;
+  var j707Subs = [];
+  var j707Ev = null;
+  var j707Hit = null;
+  var j707Ids = null;
+  function j707NodeAt(ev) {
+    var n = null;
+    try {
+      if (document.caretRangeFromPoint) {
+        var r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+        n = r && r.startContainer;
+      } else if (document.caretPositionFromPoint) {
+        var cp = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+        n = cp && cp.offsetNode;
+      }
+    } catch (e) {
+      n = null;
+    }
+    if (n && n.nodeType !== 1) n = n.parentNode;
+    if (!n || !n.closest) n = ev.target;
+    return n;
+  }
+  function j707IdsAt(el) {
+    function g(sel, attr) {
+      var x = el && el.closest ? el.closest(sel) : null;
+      return x ? x.getAttribute(attr) || "" : "";
+    }
+    var colEl = el && el.closest ? el.closest(".col[data-col]") : null;
+    return {
+      sec: g(".tab[data-sec], .tab-panel[data-sec]", "data-sec"),
+      heading: g("[data-heading]", "data-heading"),
+      para: g("[data-para]", "data-para"),
+      col: g(".col[data-col]", "data-col"),
+      // Job 709: the one element Move acts on: a subsection heading, else the row, else the tab (button or panel).
+      move: (function () {
+        if (!el || !el.closest) return null;
+        var h2 = el.closest("h2.edit-heading[data-heading]");
+        if (h2) return { kind: "heading", id: h2.getAttribute("data-heading") || "" };
+        // Job 712 (Sir, 17 Dec 2026): a click in a column of a row with more than one column moves that column
+        // (Left/Right); a click in a one-column row moves the row (Up/Down).
+        var pr0 = el.closest("[data-para]");
+        if (colEl && pr0 && pr0.querySelectorAll(".col[data-col]").length > 1) return { kind: "column", id: colEl.getAttribute("data-col") || "" };
+        var pr = pr0;
+        if (pr) return { kind: "row", id: pr.getAttribute("data-para") || "" };
+        var tb = el.closest(".tab[data-sec], .tab-panel[data-sec]");
+        if (tb) return { kind: "section", id: tb.getAttribute("data-sec") || "" };
+        var sh = el.closest("[data-heading]");
+        if (sh) return { kind: "heading", id: sh.getAttribute("data-heading") || "" };
+        return null;
+      })(),
+      hasPic: !!(colEl && colEl.querySelector && colEl.querySelector("img.col-pic")),
+      photoCol: !!(colEl && colEl.classList && colEl.classList.contains("col-photo"))
+    };
+  }
+  function j707Style() {
+    if (document.getElementById("ew-j707-style")) return;
+    var st = document.createElement("style");
+    st.id = "ew-j707-style";
+    st.textContent =
+      ".ew-j707-menu{position:fixed;z-index:201;min-width:11rem;background:#fff;border:1px solid #c5d0d4;box-shadow:0 8px 22px rgba(0,0,0,.16);padding:0.25rem 0;font:600 0.9rem Arial,Helvetica,sans-serif;color:#1b3a4b}" +
+      ".ew-j707-menu[hidden]{display:none!important}" +
+      ".ew-j707-menu button{display:flex;justify-content:space-between;gap:1rem;width:100%;border:0;background:none;padding:0.35rem 0.8rem;text-align:left;font:inherit;color:inherit;cursor:pointer}" +
+      ".ew-j707-menu button:hover,.ew-j707-menu button.on{background:#e6f1f2}" +
+      ".ew-j707-menu .ew-j707-arrow{color:#1f6f78}";
+    document.head.appendChild(st);
+  }
+  function j707Panel(items, x, y, pr) {
+    j707Style();
+    var m = document.createElement("div");
+    m.className = "ew-j707-menu";
+    m.setAttribute("role", "menu");
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "menuitem");
+      b.innerHTML = '<span></span>' + (it.sub ? '<span class="ew-j707-arrow">&#8250;</span>' : "");
+      b.firstChild.textContent = it.label;
+      b.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+      });
+      function open() {
+        var level = m._level || 0;
+        j707CloseFrom(level + 1);
+        Array.prototype.forEach.call(m.children, function (c) {
+          c.classList.remove("on");
+        });
+        b.classList.add("on");
+        var r = b.getBoundingClientRect();
+        if (it.sub) {
+          var sm = j707Panel(it.sub(), r.right - 2, r.top - 4, { left: m.getBoundingClientRect().left, dirLeft: !!m._dirLeft });
+          sm._level = level + 1;
+          j707Subs[level + 1] = sm;
+        } else if (it.open) {
+          it.open(r);
+        }
+      }
+      b.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (it.sub || it.open) open();
+        else if (it.run) {
+          j707Close();
+          it.run();
+        }
+      });
+      // Job 711 (Sir, 16 Dec 2026 23:19): a submenu belongs only to the item under the pointer. Job 710's 400 ms delay
+      // left the previous item's submenu open while the pointer sat on the next item, so "After this tab (section)" of
+      // a stale Section submenu lay directly beside "Subsection (heading)" and was picked by mistake (an empty tab was
+      // inserted after Victory). Now entering any item at once closes every other item's submenu and opens its own,
+      // level with it, so what is beside the pointer is always the hovered item's own Before/After choice.
+      b.addEventListener("mouseenter", function () {
+        if (b.classList.contains("on")) return;
+        if (it.sub || it.open) {
+          open();
+          return;
+        }
+        j707CloseFrom((m._level || 0) + 1);
+        Array.prototype.forEach.call(m.children, function (c) {
+          c.classList.remove("on");
+        });
+        b.classList.add("on");
+      });
+      m.appendChild(b);
+    });
+    document.body.appendChild(m);
+    var w = m.offsetWidth || 180;
+    var h = m.offsetHeight || 120;
+    var left = Math.max(4, Math.min(x, window.innerWidth - w - 4));
+    // Job 711 (16 Dec 2026, real cause of the wrong insert): near the right edge a submenu used to be pushed back left
+    // ON TOP of its own parent menu, so "After this tab (section)" covered "Subsection (heading)" and was clicked in its
+    // place. A submenu now never overlaps its parent: it opens to the right, or, when there is no room, to the left of
+    // the parent, and keeps that side for deeper levels.
+    if (pr) {
+      var goLeft = !!(pr.dirLeft) || x + w > window.innerWidth - 4;
+      if (goLeft && pr.left - w + 2 >= 4) {
+        left = pr.left - w + 2;
+        m._dirLeft = true;
+      } else if (goLeft) {
+        left = Math.min(x, window.innerWidth - w - 4);
+      }
+    }
+    m.style.left = left + "px";
+    m.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + "px";
+    return m;
+  }
+  function j707CloseFrom(level) {
+    for (var i = j707Subs.length - 1; i >= level; i--) {
+      if (j707Subs[i] && j707Subs[i].parentNode) j707Subs[i].parentNode.removeChild(j707Subs[i]);
+      j707Subs[i] = null;
+    }
+    if (level <= 1 && refMenu && !refMenu.hidden && refMenu._j707) {
+      refMenu._j707 = false;
+      hideRefMenu();
+    }
+  }
+  function j707Close() {
+    if (refMenu) refMenu._j707 = false;
+    j707CloseFrom(1);
+    if (j707Menu && j707Menu.parentNode) j707Menu.parentNode.removeChild(j707Menu);
+    j707Menu = null;
+    j707Subs = [];
+  }
+
+  // ---- Job 717 (Sir, 17 Dec 2026): click-to-edit row titles; Enter/Escape on headings ----
+  // Clicking a row title opens it for typing. Enter or clicking away saves (message j717-row-title, saved as the
+  // row's title); Escape cancels. An empty title on Enter or click-away disappears and no title is saved.
+  // A row with no title gets "Add row title" on the right-click Structure menu, which opens an empty title box.
+  var j717Cur = null;
+  function j717Clean(t) { return String(t || "").replace(/\s+/g, " ").trim(); }
+  function j717Finish(save) {
+    var el = j717Cur;
+    if (!el) return;
+    j717Cur = null;
+    var old = el.getAttribute("data-ew-j717-old") || "";
+    var text = j717Clean(el.textContent);
+    el.removeAttribute("contenteditable");
+    el.removeAttribute("data-ew-j717-old");
+    el.classList.remove("ew-j717-editing");
+    try { el.blur(); } catch (e) {}
+    if (!save) text = old;
+    if (!text) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    } else {
+      el.textContent = text;
+    }
+    if (save && text !== old) j707Tell({ type: "j717-row-title", id: el.getAttribute("data-para") || "", text: text, leave: true });
+  }
+  function j717Start(el) {
+    if (j717Cur) j717Finish(true);
+    j717Cur = el;
+    el.setAttribute("data-ew-j717-old", j717Clean(el.textContent));
+    el.setAttribute("contenteditable", "true");
+    el.setAttribute("spellcheck", "false");
+    el.classList.add("ew-j717-editing");
+    try {
+      el.focus();
+      var r = document.createRange();
+      r.selectNodeContents(el);
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    } catch (e) {}
+  }
+  function j717RowBlock(id) {
+    if (!id) return null;
+    var p = document.querySelector('.para[data-para="' + String(id).replace(/"/g, "") + '"]');
+    return p ? p.closest(".row-block") || p.parentNode : null;
+  }
+  function j717HasTitle(id) {
+    var rb = j717RowBlock(id);
+    var t = rb && rb.querySelector("h3.row-title");
+    return !!(t && j717Clean(t.textContent));
+  }
+  function j717AddTitle(id) {
+    var rb = j717RowBlock(id);
+    if (!rb) return;
+    var t = rb.querySelector("h3.row-title");
+    if (!t) {
+      t = document.createElement("h3");
+      t.className = "row-title";
+      t.setAttribute("data-para", id);
+      var p = rb.querySelector(".para");
+      if (p && p.parentNode) p.parentNode.insertBefore(t, p);
+      else rb.insertBefore(t, rb.firstChild);
+    }
+    j717Start(t);
+  }
+  function j717Editable() {
+    return window.parent && window.parent !== window && canEditVerses() && !document.fullscreenElement && !document.webkitFullscreenElement;
+  }
+  (function () {
+    var st = document.createElement("style");
+    st.id = "ew-j717-css";
+    st.textContent = "h3.row-title.ew-j717-editing{outline:2px dashed #f59e0b !important;outline-offset:2px;cursor:text !important;display:block !important;min-height:1.2em;min-width:4em;}";
+    (document.head || document.documentElement).appendChild(st);
+    // The rendered row title was typeable but never saved; it now opens only by clicking.
+    function lock() {
+      document.querySelectorAll('h3.row-title[contenteditable]').forEach(function (h) {
+        if (h !== j717Cur) h.removeAttribute("contenteditable");
+      });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lock); else lock();
+    document.addEventListener("click", function (ev) {
+      if (j717Cur && j717Cur.contains(ev.target)) { ev.stopPropagation(); return; }
+      if (ev.button !== 0 || !j717Editable()) return;
+      var h = ev.target && ev.target.closest ? ev.target.closest("h3.row-title[data-para]") : null;
+      if (!h) return;
+      var rb = h.closest(".row-block");
+      if (rb && rb.querySelector(".describe-para")) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      j717Start(h);
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      if (j717Cur) {
+        ev.stopPropagation();
+        if (ev.key === "Enter") { ev.preventDefault(); j717Finish(true); }
+        else if (ev.key === "Escape") { ev.preventDefault(); j717Finish(false); }
+        return;
+      }
+      // Headings: Enter finishes (no new line), Escape puts back the text it had when the typing started.
+      var h2 = ev.target && ev.target.closest ? ev.target.closest("h2.edit-heading") : null;
+      if (!h2) return;
+      if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); try { h2.blur(); } catch (e) {} }
+      else if (ev.key === "Escape") {
+        ev.preventDefault(); ev.stopPropagation();
+        if (h2.hasAttribute("data-ew-j717-old")) h2.textContent = h2.getAttribute("data-ew-j717-old");
+        try { h2.blur(); } catch (e) {}
+      }
+    }, true);
+    document.addEventListener("keyup", function (ev) { if (j717Cur) ev.stopPropagation(); }, true);
+    document.addEventListener("focusin", function (ev) {
+      var h2 = ev.target && ev.target.closest ? ev.target.closest("h2.edit-heading") : null;
+      if (h2) h2.setAttribute("data-ew-j717-old", h2.textContent);
+    }, true);
+    document.addEventListener("focusout", function (ev) {
+      if (j717Cur && ev.target === j717Cur) { j717Finish(true); return; }
+      var h2 = ev.target && ev.target.closest ? ev.target.closest("h2.edit-heading") : null;
+      if (h2) {
+        h2.removeAttribute("data-ew-j717-old");
+        if (!j717Clean(h2.textContent)) h2.textContent = "";
+      }
+    }, true);
+    document.addEventListener("pointerdown", function (ev) { if (j717Cur && !j717Cur.contains(ev.target)) j717Finish(true); }, true);
+  })();
+  // ---- end Job 717 ----
+  // ---- Job 721 (Sir, 17 Dec 2026 10:22): double-click a row or a column (outside its text and pictures, e.g. its
+  // padding or its label) to open its title box, even when the title is empty. Rows use Job 717's title box (saved as
+  // the row's title; never on a Contents row). Columns open their existing hidden title line (h4.col-title, saved by the
+  // normal column edit as the column's title). Enter or clicking away keeps it, Escape puts back the old title.
+  (function () {
+    var st = document.createElement("style");
+    st.id = "ew-j721-css";
+    st.textContent = "h4.col-title.ew-j721-open{display:block !important;outline:2px dashed #f59e0b !important;outline-offset:2px;min-height:1.2em;min-width:4em;margin:0 0 0.35rem !important;cursor:text}";
+    (document.head || document.documentElement).appendChild(st);
+    var curCol = null, before = "";
+    function inText(t) { return !!(t.closest && t.closest(".col-text, img, .ew-pic, .col-photo img, h3.row-title, h4.col-title, a, .fn, input, button, [contenteditable='true'] *")); }
+    function openCol(col) {
+      var h = col.querySelector("h4.col-title");
+      if (!h) return false;
+      curCol = h; before = h.textContent;
+      h.classList.add("ew-j721-open");
+      h.setAttribute("contenteditable", "true");
+      h.focus();
+      try { var r = document.createRange(); r.selectNodeContents(h); r.collapse(false); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {}
+      return true;
+    }
+    function closeCol(cancel) {
+      var h = curCol; if (!h) return;
+      curCol = null;
+      if (cancel) { h.textContent = before; try { h.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} }
+      if (!h.textContent.trim()) h.textContent = "";
+      h.classList.remove("ew-j721-open");
+    }
+    document.addEventListener("dblclick", function (ev) {
+      if (!j717Editable()) return;
+      var t = ev.target;
+      if (!t || !t.closest || inText(t)) return;
+      var col = t.closest(".col[data-col]");
+      if (col && !col.closest(".describe-para")) {
+        if (openCol(col)) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      var rb = t.closest(".row-block[data-para]");
+      if (!rb || rb.querySelector(".describe-para")) return;
+      var id = rb.getAttribute("data-para");
+      var h3 = rb.querySelector("h3.row-title");
+      ev.preventDefault(); ev.stopPropagation();
+      if (h3) j717Start(h3); else j717AddTitle(id);
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      if (!curCol || ev.target !== curCol) return;
+      if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); curCol.blur(); }
+      else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); closeCol(true); try { document.activeElement.blur(); } catch (e) {} }
+    }, true);
+    document.addEventListener("focusout", function (ev) { if (curCol && ev.target === curCol) closeCol(false); }, true);
+  })();
+  // ---- end Job 721 ----
+  // ---- Jobs 722 & 723 (Sir, 18 Dec 2026 via Eternal Wellspring): Pop-up menu visual design & scroll behaviour ----
+  // Job 722: unselected pages muted (opacity .45, matching unchecked pages in Develop) while the active expanded page
+  // stays full colour; bold marks current position only (selected page title + currently displayed section in viewport);
+  // clear hierarchy indentation (sections under page title, headings further under sections).
+  // Job 723: center active page block vertically in #ew-contents-pop .ew-cp-body (or anchor its top to top if taller
+  // than the panel); when the bold-marked active section goes below the bottom of the panel, auto-scroll the menu up to
+  // place that section's title at the middle of the panel; user scroll overrides auto-scroll except for that trigger.
+  (function () {
+    if (window.ewJ722Bound) return;
+    window.ewJ722Bound = true;
+    // Job 732: pop-up CSS consolidated into publish.py CONTENTS_POP_STYLE.
+
+    function fileOf(u) {
+      return String(u || "").split("#")[0].split("?")[0].split("/").pop().toLowerCase();
+    }
+    function popEl() { return document.getElementById("ew-contents-pop"); }
+    function popVisible(pop) {
+      if (!pop || pop.hidden) return false;
+      if (pop.classList.contains("ew-cp-slid") || pop.classList.contains("ew-cp-gone")) return false;
+      return pop.getBoundingClientRect().height > 0;
+    }
+    function scrollEdge() {
+      var head = document.querySelector(".stick-top") || document.querySelector("header.top");
+      var top = head ? head.getBoundingClientRect().bottom : 0;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      // Job 727 (Sir, 18 Dec 2026): trigger at three-quarters of the way up the visible reading area (25% down from header bottom)
+      return top + Math.max(24, (vh - top) * 0.25);
+    }
+    function activeSecId() {
+      var panels = [].slice.call(document.querySelectorAll(".tab-panel[data-sec]")).filter(function (p) {
+        var s = p.getAttribute("data-sec") || "";
+        return !/^pc/i.test(s) && !p.hidden;
+      });
+      if (!panels.length) return "";
+      if (document.documentElement.hasAttribute("data-ew-notabs")) {
+        var vis = panels.filter(function (p) {
+          return p.classList.contains("active") && p.getBoundingClientRect().height > 0;
+        });
+        if (!vis.length) return "";
+        var edge = scrollEdge();
+        var best = vis[0];
+        for (var i = 0; i < vis.length; i++) {
+          if (vis[i].getBoundingClientRect().top <= edge) best = vis[i];
+        }
+        var de = document.documentElement;
+        var sy = window.scrollY || de.scrollTop || 0;
+        if (sy > 0 && window.innerHeight + sy >= de.scrollHeight - 2) best = vis[vis.length - 1];
+        return best ? (best.getAttribute("data-sec") || "") : "";
+      }
+      for (var j = 0; j < panels.length; j++) {
+        if (panels[j].classList.contains("active")) return panels[j].getAttribute("data-sec") || "";
+      }
+      return panels[0].getAttribute("data-sec") || "";
+    }
+    function activeHeadId(secId) {
+      if (!secId) return "";
+      var panel = document.querySelector('.tab-panel[data-sec="' + secId + '"]');
+      if (!panel) return "";
+      var seen = {}, hs = [];
+      [].slice.call(panel.querySelectorAll("h2[data-heading], [data-heading]")).forEach(function (el) {
+        var id = el.getAttribute("data-heading") || "";
+        if (!id || seen[id] || el.getBoundingClientRect().height <= 0) return;
+        seen[id] = true;
+        hs.push(el);
+      });
+      if (!hs.length) return "";
+      var edge = scrollEdge();
+      var best = hs[0];
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i].getBoundingClientRect().top <= edge) best = hs[i];
+      }
+      var de = document.documentElement;
+      var sy = window.scrollY || de.scrollTop || 0;
+      if (sy > 0 && window.innerHeight + sy >= de.scrollHeight - 2) best = hs[hs.length - 1];
+      return best ? (best.getAttribute("data-heading") || "") : "";
+    }
+
+    var userScrolled = false, progScroll = false, progTimer = 0;
+    var lastOpenLine = null, lastVisible = false, boundBody = null;
+
+    function setScroll(body, top) {
+      if (!body) return;
+      var max = Math.max(0, body.scrollHeight - body.clientHeight);
+      var clamped = Math.round(Math.max(0, Math.min(top, max)));
+      progScroll = true;
+      clearTimeout(progTimer);
+      body.scrollTop = clamped;
+      progTimer = setTimeout(function () { progScroll = false; }, 120);
+    }
+
+    function bindBodyScroll(body) {
+      if (!body || boundBody === body) return;
+      boundBody = body;
+      var markUser = function () { userScrolled = true; };
+      body.addEventListener("wheel", markUser, { passive: true });
+      body.addEventListener("touchstart", markUser, { passive: true });
+      body.addEventListener("pointerdown", markUser, { passive: true });
+      body.addEventListener("scroll", function () { if (!progScroll) userScrolled = true; }, { passive: true });
+    }
+
+    function syncBold(pop) {
+      if (!pop) return null;
+      var openLine = pop.querySelector(".describe-line.ew-sm-open");
+      pop.classList.toggle("ew-j722-has-open", !!openLine);
+      if (!openLine) return null;
+      var toc = openLine.querySelector(".ew-sm-toc");
+      if (!toc) return null;
+      var items = [].slice.call(toc.querySelectorAll(".ew-page-toc-tabs > li > .ew-toc-link, .ew-page-toc-tabs > li > .ew-toc-head"));
+      if (!items.length) return null;
+      var samePage = fileOf(toc.getAttribute("data-sm-file")) === fileOf(location.pathname);
+      var sec = samePage ? activeSecId() : "";
+      var hit = null;
+      if (sec) {
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].getAttribute("data-sm-sec") === sec) { hit = items[i]; break; }
+        }
+      }
+      if (!hit) hit = items[0];
+      items.forEach(function (el) {
+        var on = el === hit;
+        if (el.classList.contains("ew-j722-cur") !== on) el.classList.toggle("ew-j722-cur", on);
+        if (on) { if (el.getAttribute("aria-current") !== "true") el.setAttribute("aria-current", "true"); }
+        else if (el.getAttribute("aria-current") === "true") el.removeAttribute("aria-current");
+      });
+      // Job 727: also bold the active heading inside the active section
+      var hitSec = hit ? (hit.getAttribute("data-sm-sec") || sec) : sec;
+      var hid = activeHeadId(hitSec);
+      var hItems = [].slice.call(toc.querySelectorAll(".ew-page-toc-headings .ew-toc-link"));
+      var hHit = null;
+      if (hid) {
+        for (var k = 0; k < hItems.length; k++) {
+          if (hItems[k].getAttribute("data-sm-sec") === hitSec && hItems[k].getAttribute("data-sm-head") === hid) { hHit = hItems[k]; break; }
+        }
+      }
+      if (!hHit && hitSec) {
+        for (var m = 0; m < hItems.length; m++) {
+          if (hItems[m].getAttribute("data-sm-sec") === hitSec) { hHit = hItems[m]; break; }
+        }
+      }
+      hItems.forEach(function (el) {
+        var on = el === hHit;
+        if (el.classList.contains("ew-j722-cur") !== on) el.classList.toggle("ew-j722-cur", on);
+        if (on) { if (el.getAttribute("aria-current") !== "true") el.setAttribute("aria-current", "true"); }
+        else if (el.getAttribute("aria-current") === "true") el.removeAttribute("aria-current");
+      });
+      return hHit || hit;
+    }
+
+    function scrollSecToMiddleIfBelow(body, secEl) {
+      if (!body || !secEl || !body.clientHeight) return false;
+      var bRect = body.getBoundingClientRect();
+      var sRect = secEl.getBoundingClientRect();
+      if (sRect.bottom > bRect.bottom - 2) {
+        var secTop = sRect.top - bRect.top - body.clientTop + body.scrollTop;
+        var target = secTop - (body.clientHeight - sRect.height) / 2;
+        setScroll(body, target);
+        return true;
+      }
+      return false;
+    }
+
+    function centerActive(pop) {
+      if (!popVisible(pop)) return;
+      var body = pop.querySelector(".ew-cp-body");
+      var line = pop.querySelector(".describe-line.ew-sm-open");
+      if (!body || !line || !body.clientHeight) return;
+      bindBodyScroll(body);
+      var pad = body.querySelector(":scope > .ew-sm-pad");
+      if (pad) pad.style.height = "0px";
+      var bRect = body.getBoundingClientRect();
+      var lRect = line.getBoundingClientRect();
+      var lineTop = lRect.top - bRect.top - body.clientTop + body.scrollTop;
+      var target = lRect.height >= body.clientHeight
+        ? lineTop
+        : lineTop - (body.clientHeight - lRect.height) / 2;
+      setScroll(body, target);
+      var secEl = syncBold(pop);
+      if (secEl) scrollSecToMiddleIfBelow(body, secEl);
+    }
+
+    function scheduleCenter(pop) {
+      // Job 731: publish.py's smSettle now centres directly (no scroll-to-top to override)
+      if (!userScrolled) centerActive(pop);
+    }
+
+    function checkState(fromPageScroll) {
+      var pop = popEl();
+      if (!pop) return;
+      var body = pop.querySelector(".ew-cp-body");
+      if (body) bindBodyScroll(body);
+      var openLine = pop.querySelector(".describe-line.ew-sm-open");
+      var vis = popVisible(pop);
+      var secEl = syncBold(pop);
+      if (vis && openLine && (openLine !== lastOpenLine || !lastVisible)) {
+        lastOpenLine = openLine;
+        lastVisible = vis;
+        userScrolled = false;
+        scheduleCenter(pop);
+        return;
+      }
+      lastOpenLine = openLine;
+      lastVisible = vis;
+      if (fromPageScroll && vis && body && secEl) {
+        scrollSecToMiddleIfBelow(body, secEl);
+      }
+    }
+
+    var rafPage = 0, rafMut = 0;
+    function onPageActivity() {
+      if (rafPage) return;
+      rafPage = requestAnimationFrame(function () { rafPage = 0; checkState(true); });
+    }
+    function onDomChange() {
+      if (rafMut) return;
+      rafMut = requestAnimationFrame(function () { rafMut = 0; checkState(false); });
+    }
+
+    window.addEventListener("scroll", onPageActivity, { passive: true });
+    window.addEventListener("hashchange", onPageActivity);
+    window.addEventListener("resize", onDomChange);
+    window.addEventListener("load", function () { checkState(false); });
+    document.addEventListener("ew-page-swap", function () { lastOpenLine = null; userScrolled = false; checkState(false); });
+    document.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest(".tab, .ew-toc-link, .page-nav")) onPageActivity();
+    }, true);
+
+    function startObs() {
+      var target = popEl() || document.body || document.documentElement;
+      if (!target) return;
+      try {
+        new MutationObserver(onDomChange).observe(target, {
+          subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden", "style"]
+        });
+      } catch (e) {}
+      checkState(false);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startObs);
+    else startObs();
+  })();
+  // ---- end Jobs 722 & 723 ----
+  // ---- Job 725 (Sir, 18 Dec 2026 11:58-12:00): Compact pop-up header, tighter left margin/indentation, and Heading name in pop-up width ----
+  // 1. Replace the green Chapters/Stories button look in #ew-contents-pop .ew-cp-head with a compact heading aligned with
+  //    a smaller X close button and move the header divider line up (stays editable in Develop for Website menuButtonLabel).
+  // 2. Reclaim the excess left-hand gap (42px -> 24px on desktop, 14px on overlay) and tighten section/heading indentation.
+  // 3. Measure Heading name alongside Page title and Section tabName when sizing #ew-cp-col (capped at Pop-up maxWidth).
+  // Job 732: Job 725 pop-up CSS consolidated into publish.py CONTENTS_POP_STYLE.
+  // ---- end Job 725 ----
+  // ---- Job 726 (Sir, 18 Dec 2026 12:06): Pop-up heading shows Website title (unlinked from menuButtonLabel) ----
+  // Page button and burger menu item continue to use website.json menuButtonLabel ("Contents").
+  (function () {
+    if (window.ewJ726Bound) return;
+    window.ewJ726Bound = true;
+    function getSiteTitle() {
+      var el = document.querySelector('a.site[data-id="website"], .site');
+      var t = el ? (el.textContent || "").replace(/\s+/g, " ").trim() : "";
+      if (!t && document.title) t = document.title.split(" — ")[0].trim();
+      return t;
+    }
+    function syncPopTitle() {
+      var pop = document.getElementById("ew-contents-pop");
+      if (!pop) return;
+      var rep = pop.querySelector(".ew-cp-head .ew-cp-rep");
+      if (!rep) return;
+      var t = getSiteTitle();
+      if (t && rep.textContent !== t) rep.textContent = t;
+      if (rep.hasAttribute("contenteditable")) rep.removeAttribute("contenteditable");
+      if (rep.hasAttribute("data-ew-label")) rep.removeAttribute("data-ew-label");
+      rep.removeAttribute("title");
+    }
+    // Unlink pop-up heading from publish.py's edit-menu-label click/dblclick handlers
+    ["click", "dblclick", "mousedown"].forEach(function (evName) {
+      document.addEventListener(evName, function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("#ew-contents-pop .ew-cp-head .ew-cp-rep")) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+        }
+      }, true);
+    });
+    var mo = null;
+    function watch() {
+      syncPopTitle();
+      if (mo) return;
+      mo = new MutationObserver(syncPopTitle);
+      var pop = document.getElementById("ew-contents-pop");
+      var reps = pop && pop.querySelector(".ew-cp-reps");
+      if (reps) mo.observe(reps, { childList: true, subtree: true, characterData: true, attributes: true });
+      var siteEl = document.querySelector('a.site[data-id="website"], .site');
+      if (siteEl) mo.observe(siteEl, { childList: true, subtree: true, characterData: true });
+    }
+    window.addEventListener("load", watch);
+    document.addEventListener("ew-page-swap", function () { mo = null; requestAnimationFrame(watch); });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { requestAnimationFrame(watch); });
+    else requestAnimationFrame(watch);
+  })();
+  // ---- end Job 726 ----
+  // ---- Job 728 (Sir, 18 Dec 2026 12:15): Lock scrolling inside #ew-contents-pop so wheel/trackpad never leaks to webpage ----
+  (function () {
+    if (window.ewJ728Bound) return;
+    window.ewJ728Bound = true;
+    var st = document.createElement("style");
+    st.id = "ew-j728-css";
+    st.textContent = "#ew-contents-pop,#ew-contents-pop .ew-cp-body{overscroll-behavior:contain!important}";
+    (document.head || document.documentElement).appendChild(st);
+    document.addEventListener("wheel", function (ev) {
+      var pop = ev.target && ev.target.closest ? ev.target.closest("#ew-contents-pop") : null;
+      if (!pop || pop.hidden || pop.classList.contains("ew-cp-slid") || pop.classList.contains("ew-cp-gone")) return;
+      var body = pop.querySelector(".ew-cp-body");
+      if (!body) { ev.preventDefault(); return; }
+      var dy = ev.deltaY || 0;
+      var max = Math.max(0, body.scrollHeight - body.clientHeight);
+      if (max <= 0) { ev.preventDefault(); return; }
+      if (!ev.target.closest(".ew-cp-body")) {
+        body.scrollTop = Math.max(0, Math.min(max, body.scrollTop + dy));
+        ev.preventDefault();
+        return;
+      }
+      if ((dy < 0 && body.scrollTop <= 0) || (dy > 0 && body.scrollTop >= max - 1)) {
+        ev.preventDefault();
+      }
+    }, { passive: false, capture: true });
+  })();
+  // ---- end Job 728 ----
+  // ---- Job 730 (Sir, 18 Dec 2026 12:22): Matching divider line below website description in #ew-contents-pop ----
+  // Job 732: Job 730 divider CSS consolidated into publish.py CONTENTS_POP_STYLE.
+  // ---- end Job 730 ----
+
+
+
+
+
+  function j707Tell(msg) {
+    try {
+      window.parent.postMessage(msg, "*");
+    } catch (e) {}
+  }
+  function j707Insert(kind, where) {
+    var ids = j707Ids || {};
+    j707Tell({ type: "j707-insert", kind: kind, where: where, sec: ids.sec, heading: ids.heading, para: ids.para, col: ids.col });
+  }
+  function j707Where(kind) {
+    // Job 710: the before/after choice names what it acts on, so a wrong submenu cannot pass unnoticed.
+    var word = { section: "tab (section)", heading: "subsection (heading)", row: "row", column: "column" }[kind] || kind;
+    return function () {
+      return [
+        { label: "Before this " + word, run: function () { j707Insert(kind, "before"); } },
+        { label: "After this " + word, run: function () { j707Insert(kind, "after"); } }
+      ];
+    };
+  }
+  function j709Move(kind, dir, block) {
+    // Job 711: Move names its element (tab, subsection, row or column), like Insert, and sends every id under the
+    // right-click; website.js moves it one step and says why on screen if it cannot.
+    var ids = j707Ids || {};
+    j707Tell({ type: "j709-move", kind: kind, dir: dir, block: !!block, sec: ids.sec || "", heading: ids.heading || "", para: ids.para || "", col: ids.col || "" });
+  }
+  // Job 715 (Sir, 17 Dec 2026 09:22): every move (single or block) is pick and place. Pick the section, section block,
+  // heading, heading block or row from Move; then right-click the row to put it by and choose Above or Below.
+  var j715Picked = null;
+  try { j715Picked = JSON.parse(sessionStorage.getItem("ew-j715-picked") || "null"); } catch (e) { j715Picked = null; }
+  function j715Mark() {
+    Array.prototype.forEach.call(document.querySelectorAll(".ew-j715-picked"), function (x) { x.classList.remove("ew-j715-picked"); });
+    var p = j715Picked;
+    if (!p) return;
+    var el = p.kind === "section" ? document.getElementById("sec-" + p.id) : p.kind === "heading" ? document.querySelector('h2.edit-heading[data-heading="' + p.id + '"]') : document.querySelector('[data-para="' + p.id + '"]');
+    if (el) el.classList.add("ew-j715-picked");
+  }
+  function j715Set(p) {
+    j715Picked = p;
+    try { if (p) sessionStorage.setItem("ew-j715-picked", JSON.stringify(p)); else sessionStorage.removeItem("ew-j715-picked"); } catch (e) {}
+    if (!document.getElementById("ew-j715-style")) {
+      var st = document.createElement("style");
+      st.id = "ew-j715-style";
+      st.textContent = ".ew-j715-picked{outline:3px dashed #1f6f78!important;outline-offset:3px}";
+      document.head.appendChild(st);
+    }
+    j715Mark();
+  }
+  function j715Pick(kind, block) {
+    return function () {
+      var ids = j707Ids || {};
+      var id = kind === "section" ? ids.sec : kind === "heading" ? ids.heading : ids.para;
+      if (!id) return;
+      var word = kind === "row" ? "row" : kind + (block ? " block" : "");
+      j715Set({ kind: kind, block: !!block, id: id, sec: ids.sec || "", heading: ids.heading || "", para: ids.para || "", word: word });
+      j707Tell({ type: "j707-status", text: "Move: " + word + " picked. Right-click the row to put it by, then choose Move " + word + " here, Above or Below. (Cancel move is on the same menu.)" });
+    };
+  }
+  function j715Target() {
+    var mv = (j707Ids || {}).move;
+    if (!mv) return null;
+    if (mv.kind === "column") return { kind: "row", id: (j707Ids || {}).para || "" };
+    return { kind: mv.kind, id: mv.id };
+  }
+  function j715Place(where) {
+    return function () {
+      var p = j715Picked, tg = j715Target();
+      if (!p || !tg || !tg.id) return;
+      j707Tell({ type: "j709-move", kind: p.kind, dir: where === "above" ? "up" : "down", block: !!p.block, sec: p.sec, heading: p.heading, para: p.para, col: "", target: { kind: tg.kind, id: tg.id, where: where } });
+      j715Set(null);
+    };
+  }
+  function j715RowItem(it) {
+    // A row says just "Move": one click picks it.
+    var mv = (j707Ids || {}).move;
+    if (mv && mv.kind === "row") return { label: "Move", run: j715Pick("row", false) };
+    return it;
+  }
+  function j715Here() {
+    // While something is picked, the right-click menu starts with "Move <it> here" (Above / Below this row) and Cancel move.
+    var p = j715Picked;
+    if (!p) return [];
+    var tg = j715Target();
+    var items = [];
+    if (tg && tg.id) {
+      var tw = tg.kind === "section" ? "section heading" : tg.kind === "heading" ? "heading" : "row";
+      items.push({ label: "Move " + p.word + " here", sub: function () {
+        return [
+          { label: "Above this " + tw, run: j715Place("above") },
+          { label: "Below this " + tw, run: j715Place("below") }
+        ];
+      } });
+    }
+    items.push({ label: "Cancel move", run: function () { j715Set(null); j707Tell({ type: "j707-status", text: "Move cancelled." }); } });
+    return items;
+  }
+  setTimeout(function () { if (j715Picked) j715Set(j715Picked); }, 0);
+  function j709Dirs(kind, block) {
+    return function () {
+      var a = kind === "column" ? "Left" : "Up";
+      var b = kind === "column" ? "Right" : "Down";
+      return [
+        { label: a, run: function () { j709Move(kind, "up", block); } },
+        { label: b, run: function () { j709Move(kind, "down", block); } }
+      ];
+    };
+  }
+  function j707StandardFormats() {
+    var ids = j707Ids || {};
+    var ev = j707Ev || { clientX: 0, clientY: 0 };
+    var sel = window.getSelection();
+    var selText = sel && !sel.isCollapsed ? String(sel.toString() || "").replace(/\s+/g, " ").trim() : "";
+    if (ids.para) {
+      j707Tell({ type: "col-image-menu", id: ids.para, col: ids.col, x: ev.clientX, y: ev.clientY, canIndent: false, indentOn: false, listStart: 1, hasPic: ids.hasPic, photoCol: ids.photoCol, hasSel: !!selText, selText: selText });
+    } else if (ids.heading) {
+      j707Tell({ type: "heading-rhm", id: ids.heading, x: ev.clientX, y: ev.clientY, text: selText, hasSel: !!selText });
+    } else {
+      j707Tell({ type: "j707-status", text: "Standard formats: right-click on a subsection or a column." });
+    }
+  }
+  function j707TextFormatting(r) {
+    if (!j707Ev) return;
+    showRefMenu(j707Ev, j707Hit);
+    var menu = refMenu;
+    if (!menu) return;
+    menu._j707 = true;
+    var w = menu.offsetWidth || 220;
+    var h = menu.offsetHeight || 360;
+    var x = r.right - 2;
+    if (x + w > window.innerWidth - 8) x = Math.max(8, r.left - w + 2);
+    menu.style.left = x + "px";
+    menu.style.top = Math.max(8, Math.min(r.top - 4, window.innerHeight - h - 8)) + "px";
+  }
+  function j707Open(ev, hit) {
+    j707Close();
+    hideRefMenu();
+    j707Ev = ev;
+    j707Hit = hit;
+    j707Ids = j707IdsAt(j707NodeAt(ev));
+    j707Menu = j707Panel(
+      j715Here().concat([
+        {
+          label: "Structure",
+          sub: function () {
+            return [
+              {
+                label: "Insert",
+                sub: function () {
+                  return [
+                    { label: "Section (tab)", sub: j707Where("section") },
+                    { label: "Subsection (heading)", sub: j707Where("heading") },
+                    { label: "Row", sub: j707Where("row") },
+                    { label: "Column", sub: j707Where("column") }
+                  ];
+                }
+              },
+              j715RowItem({
+                // Job 714 (Sir, 17 Dec 2026): a section says "Move section" (Move section / Move section block), a heading
+                // says "Move heading" (Move heading / Move heading block), a row or column says "Move".
+                label: (function () { var m0 = (j707Ids || {}).move; return m0 && m0.kind === "section" ? "Move section" : m0 && m0.kind === "heading" ? "Move heading" : "Move"; })(),
+                // Job 712 (Sir, 17 Dec 2026): no element list. Move acts on what was right-clicked: Up/Down for a
+                // tab, subsection or row, Left/Right for a column.
+                sub: function () {
+                  var mv = (j707Ids || {}).move;
+                  if (!mv) {
+                    return [{ label: "Nothing here to move", run: function () { j707Tell({ type: "j707-status", text: "Move: right-click on a tab, subsection, row or column." }); } }];
+                  }
+                  if (mv.kind === "section" || mv.kind === "heading") {
+                    return [
+                      { label: "Move " + mv.kind, run: j715Pick(mv.kind, false) },
+                      { label: "Move " + mv.kind + " block", run: j715Pick(mv.kind, true) }
+                    ];
+                  }
+                  return j709Dirs(mv.kind)();
+                }
+              })
+            ].concat((function () {
+              // Job 717: a row with no title gets "Add row title".
+              var mv = (j707Ids || {}).move, rid = mv && (mv.kind === "row" || mv.kind === "column") ? (j707Ids || {}).para || (mv.kind === "row" ? mv.id : "") : "";
+              if (!rid || j717HasTitle(rid)) return [];
+              var rb = j717RowBlock(rid);
+              if (!rb || rb.querySelector(".describe-para")) return [];
+              return [{ label: "Add row title", run: function () { j707Close(); j717AddTitle(rid); } }];
+            })());
+          }
+        },
+        { label: "Standard formats", run: j707StandardFormats },
+        { label: "Text formatting", open: j707TextFormatting }
+      ]),
+      ev.clientX,
+      ev.clientY
+    );
+    j707Menu._level = 0;
+    j707Subs = [j707Menu];
+  }
+  document.addEventListener("click", function (ev) {
+    if (!j707Menu) return;
+    if (ev.target.closest && ev.target.closest(".ew-j707-menu, #ew-ref-menu")) return;
+    j707Close();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && j707Menu) j707Close();
+  });
+  window.addEventListener("blur", function () {
+    if (j707Menu) j707Close();
+  });
+  // ---- end Job 707 helpers ----
   document.addEventListener(
     "contextmenu",
     function (ev) {
       if (!canEditVerses()) return;
-      if (ev.target.closest && ev.target.closest("#ew-ref-menu, #ew-chapter")) return;
+      if (ev.target.closest && ev.target.closest("#ew-ref-menu, #ew-chapter, .ew-j707-menu")) return;
       // 2 Dec 2026 (Sir): right-click on a picture in the text opens its edit pop-up.
       var picBoxHit = ev.target.closest && ev.target.closest(".ew-pic-box");
       if (picBoxHit && picHost(picBoxHit.parentNode)) {
@@ -4435,12 +5441,18 @@ function ewPicSplitBit(b, range) {
         return;
       }
       var inIframe = window.parent && window.parent !== window;
+      // Job 707 replaces the Job 706 heading-only menu: subsection headings get the Job 707 menu below.
       var inLong = ev.target.closest && ev.target.closest("#long-desc");
       if (!inIframe && !inLong) return;
       // 3 Dec 2026 19:18 (Sir, job 319): in play (full-screen) the Builder's font-size menu must appear
       // on the selected slide text, inside the full-screen element (see the move of #ew-ref-menu).
       ev.preventDefault();
       ev.stopPropagation();
+      // Job 707: in the Develop view (iframe, not in play/full screen) the top menu comes first; the old menu is its Text formatting.
+      if (inIframe && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        j707Open(ev, hitFromEvent(ev) || { text: selectedText(), a: null });
+        return;
+      }
       showRefMenu(ev, hitFromEvent(ev) || { text: selectedText(), a: null });
     },
     true
@@ -5056,4 +6068,443 @@ function ewPicSplitBit(b, range) {
     document.addEventListener("ew-page-swap", fill);
     fill();
   })();
+})();
+
+
+/* Job 681 Part 3 (Sir, 16 Dec 2026 14:44-14:46): the description pop-up (#ew-text-modal, .ew-term) and the footnote
+   pop-up (#ew-chapter.ew-fn-pop) always sit on top of everything, including the menu (#ew-cp-col, z-index 80) and the
+   page (z-index 90 when in front), and are centred on the centre of the page content (.page-frame), not the window.
+   One shared helper, ewPopCentre(), positions both. Common Code: Romans and 10-Minute Stories alike. */
+(function () {
+  if (typeof window === "undefined" || window.ewJ681Pops) return;
+  window.ewJ681Pops = true;
+  var Z = 100000;
+  function addCss() {
+    if (document.getElementById("ew-j681-pop-css")) return;
+    var s = document.createElement("style");
+    s.id = "ew-j681-pop-css";
+    s.textContent = "#ew-text-modal,#ew-info-modal{z-index:" + Z + "!important}#ew-chapter.ew-fn-pop{z-index:" + (Z + 1) + "!important}#ew-ref-menu{z-index:" + (Z + 10) + "!important}.ew-j707-menu{z-index:" + (Z + 11) + "!important}";
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function pageCentreX() {
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var pf = document.querySelector(".page-frame");
+    if (!pf) return { x: vw / 2, vw: vw };
+    var r = pf.getBoundingClientRect();
+    var l = Math.max(0, r.left), rt = Math.min(vw, r.right);
+    if (!(rt - l > 50)) return { x: vw / 2, vw: vw };
+    return { x: (l + rt) / 2, vw: vw };
+  }
+  // Shared helper: returns the left edge (px) that centres a box of width w on the page, kept inside the window.
+  function ewPopCentre(w) {
+    var p = pageCentreX();
+    var left = p.x - w / 2;
+    var max = p.vw - w - 8;
+    if (left > max) left = max;
+    if (left < 8) left = Math.min(8, Math.max(0, (p.vw - w) / 2));
+    return left;
+  }
+  window.ewPopCentre = ewPopCentre;
+  function shown(el) {
+    return !!(el && !el.hidden && getComputedStyle(el).display !== "none");
+  }
+  var running = false;
+  function tick() {
+    var any = false;
+    var tm = document.getElementById("ew-text-modal");
+    if (tm && tm.classList.contains("open") && shown(tm)) {
+      var card = tm.querySelector(".ew-text-card");
+      if (card) {
+        var vw = document.documentElement.clientWidth || window.innerWidth;
+        var cw = card.offsetWidth;
+        var dx = Math.round(ewPopCentre(cw) - (vw - cw) / 2);
+        var want = dx ? "translateX(" + dx + "px)" : "";
+        if (card.style.transform !== want) card.style.transform = want;
+      }
+      any = true;
+    }
+    var ch = document.getElementById("ew-chapter");
+    if (ch && ch.classList.contains("ew-fn-pop") && shown(ch)) {
+      var lw = Math.round(ewPopCentre(ch.offsetWidth)) + "px";
+      // Job 688 addition (Sir, 16 Dec 2026 16:05/18:02): the compact footnote box (Romans layout) carries translateX(-50%)
+      // from sizeFootnoteList(); with a page-centred left that pushed it half its width too far left. Clear it so the
+      // box centres on the content page (.page-frame), not the window, exactly like the large chapter box.
+      if (ch.style.getPropertyValue("transform") !== "none") ch.style.setProperty("transform", "none", "important");
+      if (ch.style.getPropertyValue("left") !== lw) ch.style.setProperty("left", lw, "important");
+      if (ch.style.getPropertyValue("right") !== "auto") ch.style.setProperty("right", "auto", "important");
+      any = true;
+    }
+    if (any) window.requestAnimationFrame(tick);
+    else running = false;
+  }
+  function kick() {
+    addCss();
+    if (running) return;
+    running = true;
+    window.requestAnimationFrame(tick);
+  }
+  function later() {
+    setTimeout(kick, 0);
+    setTimeout(kick, 250);
+    setTimeout(kick, 700);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addCss);
+  else addCss();
+  document.addEventListener("click", later, true);
+  document.addEventListener("keyup", later, true);
+  window.addEventListener("resize", kick);
+})();
+
+
+/* Job 684 (Sir, 16 Dec 2026 15:02): every Bible ref uses Arial (font-family: Arial, Helvetica, sans-serif): footnote markers and
+   numbers (.fn, .fn-mark, superscript .ew-refnum), the Bible reference text (a.ref, inline .ew-refinl), the Bible refs column
+   (.col-bibleref / .col-footnotes and the slide column .ew-refcol), and the ref text in the footnote pop-up
+   (#ew-chapter .ew-chapter-title). Common Code: Romans and 10-Minute Stories alike. Develop only (Sir, 15:03). */
+(function () {
+  if (typeof document === "undefined" || document.getElementById("ew-j684-ref-font")) return;
+  var A = "Arial, Helvetica, sans-serif";
+  var sels = [".fn", ".fn-mark", ".ew-refnum", "a.ref", ".ew-refinl", ".ew-refinl-ref",
+    ".col-bibleref", ".col-bibleref *", ".col-footnotes", ".col-footnotes *", ".col-bibleref-head",
+    ".ew-refcol", ".ew-refcol *", "#ew-chapter .ew-chapter-title", "#ew-chapter.ew-fn-pop .ew-chapter-title"];
+  var s = document.createElement("style");
+  s.id = "ew-j684-ref-font";
+  s.textContent = sels.map(function (x) { return "html " + x; }).join(",") + "{font-family:" + A + "!important}";
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+
+/* Job 685 (Sir, 16 Dec 2026 15:19): every footnote number (sup.ew-refnum, and the stored markers span.fn) stays attached to the
+   word before it, so it never wraps onto a line by itself. The Bible refs script puts a normal space in <span class="ew-refsp">
+   before each sup.ew-refnum; that space is a line-break opportunity. Here it becomes a no-break space, and a normal space
+   directly before a marker becomes a no-break space too. Display only: the ew-refnum/ew-refsp nodes are never saved.
+   Common Code and the Builder preview (create-preview): Romans and 10-Minute Stories alike. Develop only. */
+(function () {
+  if (typeof document === "undefined" || window.ewJ685Glue) return;
+  window.ewJ685Glue = true;
+  var NB = "\u00a0";
+  function fixSpaceSpan(sp) {
+    if (sp && sp.nodeType === 1 && sp.classList && sp.classList.contains("ew-refsp") && /[ \t\n]/.test(sp.textContent || "")) {
+      sp.textContent = (sp.textContent || "").replace(/[ \t\n]+/g, NB);
+    }
+  }
+  function fixTextBefore(node) {
+    if (node && node.nodeType === 3 && /[ \t\n\u00a0]$/.test(node.nodeValue || "") && /[ \t\n]$/.test(node.nodeValue || "")) {
+      node.nodeValue = node.nodeValue.replace(/[ \t\n]+$/, NB);
+    }
+  }
+  function glue() {
+    var list = document.querySelectorAll("sup.ew-refnum, span.fn"), i;
+    for (i = 0; i < list.length; i++) {
+      var m = list[i], prev = m.previousSibling;
+      if (prev && prev.nodeType === 1 && prev.classList && prev.classList.contains("ew-refsp")) {
+        fixSpaceSpan(prev);
+        prev = prev.previousSibling;
+      }
+      fixTextBefore(prev);
+      if (m.classList.contains("fn") && m.parentNode && m.parentNode.classList && m.parentNode.classList.contains("fn-keep")) {
+        fixTextBefore(m.parentNode.previousSibling);
+      }
+    }
+  }
+  var queued = false;
+  function soon() {
+    if (queued) return;
+    queued = true;
+    setTimeout(function () { queued = false; try { glue(); } catch (e) {} }, 30);
+  }
+  function start() {
+    glue();
+    setTimeout(glue, 300);
+    setTimeout(glue, 1200);
+    try {
+      new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    document.addEventListener("click", soon, true);
+    document.addEventListener("ew-page-swap", soon);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+  window.addEventListener("load", soon);
+})();
+
+// ---- Job 716 (Sir, 17 Dec 2026): element labels in the Develop view. When the Labels toggle (next to Format) is on,
+// every section, heading, row and column shows a label above it: dark orange, Arial, no border, no background.
+// All labels are drawn at once (not only those on screen). Labels are CSS ::before text from a data attribute, so
+// nothing is added to the page text and nothing is saved.
+(function () {
+  if (window.__ewJ716) return;
+  window.__ewJ716 = true;
+  var ATTR = "data-ew-j716";
+  function isOn() { try { return localStorage.getItem("ew-j716-labels") === "1"; } catch (e) { return false; } }
+  function style() {
+    if (document.getElementById("ew-j716-style")) return;
+    var st = document.createElement("style");
+    st.id = "ew-j716-style";
+    st.textContent =
+      "html.ew-j716-on [" + ATTR + "]::before{content:attr(" + ATTR + ");display:block;font-family:Arial,Helvetica,sans-serif;" +
+      "font-size:12px;font-weight:700;font-style:normal;line-height:1.25;letter-spacing:0;text-transform:none;text-align:left;" +
+      "color:#b34700;background:none;border:0;margin:0 0 2px 0;padding:0;pointer-events:none;user-select:none;-webkit-user-select:none}";
+    st.textContent +=
+      "html.ew-j716-on #ew-contents-pop .ew-cp-reps[" + ATTR + "]{flex-wrap:wrap}" +
+      "html.ew-j716-on #ew-contents-pop .ew-cp-reps[" + ATTR + "]::before{flex:0 0 100%;white-space:nowrap}" +
+      "html.ew-j716-on #ew-contents-pop label.ew-pop-live[" + ATTR + "]::before{display:block;white-space:nowrap}"; // Job 719
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function colWord(c) {
+    var pic = !!(c.querySelector("img") || c.classList.contains("col-photo")); // Job 716a: any picture (col-pic or ew-pic)
+    var t = c.querySelector(".col-text");
+    var ti = c.querySelector(".col-title");
+    var txt = !!((t && t.textContent.trim()) || (ti && ti.textContent.trim()));
+    if (pic && txt) return "Picture text column";
+    if (pic) return "Picture column";
+    return "Text column";
+  }
+  function tag() {
+    var want = [];
+    function add(sel, word) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+        want.push([el, typeof word === "function" ? word(el) : word]);
+      });
+    }
+    add("h2.ew-sec-heading", "Section");
+    add("h2.edit-heading[data-heading]", "Heading");
+    add(".row-block[data-para]", "Row");
+    add(".col[data-col]", colWord);
+    add(".ew-refcol", "Bible ref column");
+    // Job 719 (Sir, 17 Dec 2026): every field in the contents pop-up gets its label, using the official field
+    // name, prefixed Website or Page to show where it is stored (website.json or pages.json).
+    var CP = "#ew-contents-pop ";
+    add(CP + ".ew-cp-reps", "Website title");
+    add(CP + "p.ew-cp-desc.ew-cp-tagline", "Website shortDesc");
+    add(CP + "p.ew-cp-desc:not(.ew-cp-tagline)", "Website longDesc");
+    add(CP + ".describe-line label.ew-pop-live", "Page live");
+    add(CP + ".describe-line > a", "Page title");
+    add(CP + ".describe-note", "Page shortDesc");
+    // Job 724 (Sir, 18 Dec 2026): section and heading labels inside the contents pop-up.
+    add(CP + ".ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-link, " + CP + ".ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-head", "Section tabName");
+    add(CP + ".ew-sm-toc .ew-page-toc-headings .ew-toc-link", "Heading name");
+    var keep = [];
+    want.forEach(function (w) {
+      if (w[1] && w[0].getAttribute(ATTR) !== w[1]) w[0].setAttribute(ATTR, w[1]);
+      keep.push(w[0]);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[" + ATTR + "]"), function (el) {
+      if (keep.indexOf(el) < 0) el.removeAttribute(ATTR);
+    });
+  }
+  var obs = null, timer = null;
+  function apply() {
+    var on = isOn();
+    document.documentElement.classList.toggle("ew-j716-on", on);
+    if (on) {
+      style();
+      tag();
+      if (!obs && window.MutationObserver && document.body) {
+        obs = new MutationObserver(function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { if (isOn()) tag(); }, 150);
+        });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    } else if (obs) {
+      obs.disconnect();
+      obs = null;
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    var m = ev.data;
+    if (m && m.type === "ew-j716-labels") apply();
+  });
+  window.addEventListener("storage", function (ev) { if (ev.key === "ew-j716-labels") apply(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+  setTimeout(apply, 600);
+})();
+// ---- end Job 716 ----
+
+// ---- Job 720 (Sir, 17 Dec 2026): the website long description (website.json longDesc, Builder state.description) shown in the
+// contents pop-up is edited in place in the Develop view by a single click (Job 720a, Sir 10:20: same as the short description). Enter or clicking away saves, Shift+Enter starts a new
+// line (each line is saved as one description bit), Escape puts back the old text. Develop view only (html carries data-ew-site-tagline).
+(function () {
+  if (window.__ewJ720) return;
+  window.__ewJ720 = true;
+  var de = document.documentElement;
+  if (!de.hasAttribute("data-ew-site-tagline")) return;
+  if (de.classList.contains("ew-view-only")) return;
+  var _ob = String(location.pathname || "").split("/").filter(Boolean)[0] || "";
+  if (_ob === "test" || _ob === "live") return;
+  try { if (window.parent && window.parent !== window) { var _pb = String(window.parent.location.pathname || "").split("/").filter(Boolean)[0] || ""; if (_pb === "test" || _pb === "live") return; } } catch (e) {}
+  var _cm = String(document.cookie || "").match(/(?:^|;\s*)ew-env=([^;]+)/);
+  if (_cm && (_cm[1] === "test" || _cm[1] === "live")) return;
+  var SEL = "#ew-contents-pop p.ew-cp-desc:not(.ew-cp-tagline)";
+  var cur = null, before = "", cancel = false;
+  function fld(n) { return n && n.closest ? n.closest(SEL) : null; }
+  function tell(msg) { try { window.parent.postMessage(msg, "*"); } catch (e) {} }
+  function txt(el) { return String(el.innerText || "").replace(/\r/g, "").replace(/\s+$/, ""); }
+  function style() {
+    if (document.getElementById("ew-j720-style")) return;
+    var st = document.createElement("style");
+    st.id = "ew-j720-style";
+    st.textContent = SEL + ".ew-j720-editing{outline:2px dashed #d08a00;outline-offset:2px;cursor:text}";
+    (document.head || de).appendChild(st);
+  }
+  function start(el) {
+    if (cur === el) return;
+    style();
+    cur = el; before = txt(el); cancel = false;
+    el.setAttribute("contenteditable", "true");
+    el.setAttribute("spellcheck", "true");
+    el.classList.add("ew-j720-editing");
+    el.focus();
+  }
+  function finish(el) {
+    if (cur !== el) return;
+    cur = null;
+    el.removeAttribute("contenteditable");
+    el.classList.remove("ew-j720-editing");
+    if (cancel) { el.textContent = before; return; }
+    var t = txt(el);
+    if (t === before) return;
+    de.setAttribute("data-ew-site-long", t.replace(/\s+/g, " ").trim());
+    if (de.hasAttribute("data-ew-site-desc")) de.setAttribute("data-ew-site-desc", t.replace(/\s+/g, " ").trim());
+    tell({ type: "j720-site-desc", text: t, leave: true });
+  }
+  document.addEventListener("click", function (ev) { // Job 720a: one click goes straight into editing
+    var el = fld(ev.target);
+    if (el) start(el);
+  }, true);
+  document.addEventListener("keydown", function (ev) {
+    var el = fld(ev.target);
+    if (!el || el !== cur) return;
+    if (ev.key === "Escape") { ev.preventDefault(); cancel = true; el.blur(); }
+    else if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); el.blur(); }
+    else if (ev.key === "Enter" && ev.shiftKey) { ev.preventDefault(); document.execCommand("insertLineBreak"); }
+    ev.stopPropagation();
+  }, true);
+  document.addEventListener("paste", function (ev) {
+    var el = fld(ev.target);
+    if (!el || el !== cur) return;
+    ev.preventDefault();
+    var t = (ev.clipboardData || window.clipboardData).getData("text/plain") || "";
+    document.execCommand("insertText", false, t);
+  }, true);
+  document.addEventListener("focusout", function (ev) {
+    var el = fld(ev.target);
+    if (el) finish(el);
+  }, true);
+  // Job 720: a pop-up title tells the writer how to edit
+  if (window.MutationObserver) new MutationObserver(function () {
+    var el = document.querySelector(SEL);
+    if (el && !el.title) el.title = "Website description (longDesc): click to edit, Enter or click away saves, Escape cancels";
+  }).observe(de, { subtree: true, childList: true });
+})();
+// ---- end Job 720 ----
+
+/* Job 883: Shared YouTube chapter-seeking & active-chapter highlighting (inert on pages without .ew-yt-wrap iframe). */
+(function(){
+  if (window.__ewYtChaptersBound) return;
+  window.__ewYtChaptersBound = true;
+  function init(){
+    var iframe = document.querySelector('.ew-yt-wrap iframe');
+    if (!iframe) return;
+    var src = iframe.getAttribute('src') || '';
+    var m = src.match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/);
+    if (!m) return;
+    var videoId = m[1];
+    if (!iframe.id) iframe.id = 'ew-yt-player-' + videoId;
+    var links = [];
+    document.querySelectorAll('a[href]').forEach(function(a){
+      var h = a.getAttribute('href') || '';
+      var hm = h.match(/youtube\.com\/watch\?[^#]*v=([A-Za-z0-9_-]{11})[^#]*[&?]t=(\d+)s?/);
+      if (hm && hm[1] === videoId) {
+        links.push({ el: a, sec: parseInt(hm[2], 10) || 0 });
+      }
+    });
+    if (!links.length) return;
+    links.sort(function(a, b){ return a.sec - b.sec; });
+    var player = null, ready = false, pendingSeek = null, timer = null;
+    function setActive(sec){
+      var active = null;
+      for (var i = 0; i < links.length; i++){
+        if (sec >= links[i].sec) active = links[i];
+      }
+      for (var j = 0; j < links.length; j++){
+        var node = links[j].el;
+        if (links[j] === active) {
+          node.style.fontWeight = '700';
+          node.setAttribute('aria-current', 'true');
+        } else {
+          node.style.fontWeight = '';
+          node.removeAttribute('aria-current');
+        }
+      }
+    }
+    function startPoll(){
+      if (timer) return;
+      timer = setInterval(function(){
+        if (!player || !ready || typeof player.getCurrentTime !== 'function') return;
+        try { setActive(player.getCurrentTime()); } catch(e) {}
+      }, 1000);
+    }
+    function stopPoll(){
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function bindPlayer(){
+      if (player || !window.YT || !window.YT.Player) return;
+      try {
+        player = new window.YT.Player(iframe.id, {
+          events: {
+            onReady: function(){
+              ready = true;
+              if (pendingSeek !== null) {
+                try { player.seekTo(pendingSeek, true); player.playVideo(); setActive(pendingSeek); } catch(e) {}
+                pendingSeek = null;
+              }
+            },
+            onStateChange: function(ev){
+              if (window.YT && window.YT.PlayerState && ev.data === window.YT.PlayerState.PLAYING) startPoll();
+              else stopPoll();
+            }
+          }
+        });
+      } catch(e) {}
+    }
+    links.forEach(function(item){
+      item.el.addEventListener('click', function(ev){
+        if (player && ready && typeof player.seekTo === 'function') {
+          ev.preventDefault();
+          try {
+            player.seekTo(item.sec, true);
+            player.playVideo();
+            setActive(item.sec);
+            iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch(e) {
+            window.location.href = item.el.href;
+          }
+        } else if (window.YT && window.YT.Player) {
+          ev.preventDefault();
+          pendingSeek = item.sec;
+          bindPlayer();
+          iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
+    if (window.YT && window.YT.Player) {
+      bindPlayer();
+    } else {
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){
+        if (typeof prev === 'function') { try { prev(); } catch(e) {} }
+        bindPlayer();
+      };
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

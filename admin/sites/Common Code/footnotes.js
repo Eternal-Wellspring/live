@@ -1466,6 +1466,7 @@
   api.sanitizeRefHtml = sanitizeRefHtml;
   api.keepPopupRefs = keepPopupRefs;
   api.inFootnotesCol = inFootnotesCol;
+  api.liftFnOutOfRef = liftFnOutOfRef;
   api.applyFootnote = applyFootnote;
   api.prependFootnote = prependFootnote;
   api.renumberRow = renumberRow;

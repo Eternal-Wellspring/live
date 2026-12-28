@@ -69,7 +69,6 @@ a.site {
   font-style: normal;
   font-weight: 400;
   font-size: calc(23px * var(--ew-font, 1));
-  line-height: 1.1;
   font-family: inherit;
   color: #004d97;
   text-align: center;
@@ -197,6 +196,10 @@ html.ew-phone .who #page-title .title-sign { width: auto; margin: 0 0.15em; }
   border-width: 2px 2px 0 0;
   transform: rotate(45deg);
 }
+.page-nav:hover:not(:empty)::before,
+.page-nav:focus:not(:empty)::before,
+.page-nav:hover:not(:empty)::after,
+.page-nav:focus:not(:empty)::after { background: none; }
 .page-nav:hover,
 .page-nav:focus { color: #1b3a4b; z-index: 60; }
 .page-nav-word { display: inline; position: relative; font: inherit; font-weight: 400; }
@@ -234,7 +237,20 @@ html.ew-phone .who #page-title .title-sign { width: auto; margin: 0 0.15em; }
   min-width: 3.2em;
   pointer-events: none;
 }
-.page-nav-name { display: none; }
+.page-nav-name {
+  display: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0.35rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--title, #005eb8);
+}
 html.ew-phone .page-nav-name {
   display: block;
   flex: 1 1 auto;
@@ -252,15 +268,6 @@ html.ew-phone .page-nav-name {
 }
 html.ew-phone .who .site {
   font-size: min(calc(15px * var(--ew-font, 1)), 15px) !important;
-}
-.story-nav { display: inline; white-space: nowrap; margin: 0; }
-.story-nav .page-nav,
-.story-nav .page-nav.next:not(:empty) {
-  font-size: inherit;
-  line-height: inherit;
-  color: var(--title, #005eb8);
-  padding: 0;
-  gap: 0.22em;
 }
 .page-nav-bar-bottom {
   position: static;

@@ -1,0 +1,200 @@
+/* ew-navigation:burger */
+
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger{position:absolute;top:0.4rem;right:0.5rem;z-index:60;font-style:normal;font-weight:400;font-size:16px;line-height:normal;font-family:Arial,Helvetica,sans-serif}
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-btn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;box-sizing:border-box;width:2.2rem;height:2.2rem;margin:0;padding:0;border:1px solid;border-radius:6px;cursor:pointer}
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-btn span{display:block;width:1.15rem;height:2px;background:#fff;border-radius:1px}
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-btn:focus-visible{outline:3px solid #1f6f78;outline-offset:2px}
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-menu{position:absolute;top:calc(100% + 0.3rem);right:0;min-width:9rem;box-sizing:border-box;padding:0.25rem 0;border:1px solid #9aa8ae;border-radius:6px;background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-menu[hidden]{display:none!important}
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-item{display:block;box-sizing:border-box;width:100%;margin:0;padding:0.6rem 1rem;border:0;background:#fff;color:#1b3a4b;font:700 16px/1.2 Arial,Helvetica,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-item:hover,header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-item:focus{background:#e7ead8}
+/* Job 2020 (Bill Now 2, Sir 18:32 UK): "Menu" entry, first in the burger menu; opens the Website Stories pop-up via the side button. Shown only where the side button exists. */
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-item.ew-burger-stories{margin:0 0.25rem 0.15rem;width:calc(100% - 0.5rem);border:1px solid;border-radius:6px;font-family:Georgia,serif;font-size:16px;font-weight:400;font-style:normal;line-height:normal;text-decoration:none}
+header:is(.top, .ew-navigation-host, .ew-navigation-header) .ew-burger-item.ew-burger-stories[hidden]{display:none!important}
+:root{--ew-btn-menu:#166534;--ew-btn-contents:#006d8f;--ew-side-green:#4f6f4a;--ew-side-green-hover:#3f5f3a;--ew-side-green-border:#3f5f3a;--ew-side-pad-extra:5px;--ew-side-teal:#1f6f78;--ew-side-teal-hover:#185a62;--ew-side-teal-border:#1f6f78}
+/* 9 Dec 2026 (Sir, 18:11-18:13 UK): the far-left site story-list tab ("Website Stories", data-contents="1") takes the Bible Refs button box (radius 6px, shadow, 5px gap above the tab line); both side buttons and the burger share the green variables; both side buttons get +5px left/right padding. */
+.tabs > .tab[data-contents="1"],.tabs > a.tab[data-contents="1"]{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:28px;margin:0 0 5px 0;padding:6px calc(6px + var(--ew-side-pad-extra))!important;line-height:normal;border-width:1px!important;border-style:solid!important;border-radius:6px!important;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+.tabs > .tab[data-contents="1"]:focus-visible{outline:3px solid #1f6f78;outline-offset:2px}
+html body .tab-dock > .notes-btn,html body .tab-dock > .notes-btn[aria-pressed="true"]{padding-left:calc(6px + var(--ew-side-pad-extra))!important;padding-right:calc(6px + var(--ew-side-pad-extra))!important}
+html body .tab-dock > .notes-btn:focus-visible{outline:3px solid #1f6f78;outline-offset:2px}
+/* 11 Dec 2026 (Sir 18:46, BIL-275): Menu button under the header (site homepage when website.json menuButton is true); teal #1f6f78 like the other side buttons. */
+.ew-menu-row{display:block;box-sizing:border-box;margin:0;padding:6px 0 4px 19px} /* 12 Dec 2026 (Sir, BIL-287): indented from the left page border like the page buttons on chapter pages */
+.ew-menu-row .ew-menu-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:28px;margin:0;padding:0 calc(6px + var(--ew-side-pad-extra,5px));border:1px solid var(--ew-side-teal-border,#1f6f78);border-radius:6px;background:var(--ew-side-teal,#1f6f78);color:#fff;font-family:Georgia,serif;font-size:16px;font-weight:400;font-style:normal;line-height:normal;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+.ew-menu-row .ew-menu-btn:hover{background:var(--ew-side-teal-hover,#185a62);color:#fff}
+.ew-menu-row .ew-menu-btn:focus-visible{outline:3px solid #1f6f78;outline-offset:2px}
+/* 12 Dec 2026 (Sir, BIL-287): the green Website side button now shows on site home pages too, beside the under-header Menu button (BIL-275 had hidden it there). */
+html #ew-full{right:3.2rem}
+@media (max-width:760px){html body header.top .brand-row{padding-right:max(var(--full-w,0px),2.8rem)!important}}
+html.ew-head-tight body header.top .brand-row,html.ew-phone body header.top .brand-row{padding-right:max(var(--full-w,0px),2.8rem)!important}
+
+/* ew-navigation:contents */
+#ew-cp-col{position:fixed;top:0;left:0;bottom:0;width:22rem;max-width:min(85vw, 600px);z-index:80;box-sizing:border-box;display:flex;flex-direction:column;pointer-events:none;color:#1b3a4b;white-space:normal;font-size:16px;line-height:1.45;font-style:normal;font-weight:400}
+#ew-cp-col[hidden],.ew-cp[hidden]{display:none!important}
+.ew-cp.ew-cp-gone{visibility:hidden}
+.ew-cp{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;background:#f6f7eb;pointer-events:auto;border-right:1px solid #c5d0d4;box-shadow:4px 0 16px rgba(0,0,0,.12);transition:transform .25s ease}
+.ew-cp:not([hidden]):not(.ew-cp-gone) ~ .ew-cp{border-top:2px solid #c5d0d4}
+.ew-cp.ew-cp-slid{transform:translateX(calc(-100% - 32px));visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+.ew-cp .ew-cp-title{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:1.05rem;font-weight:700;color:#4f6f4a;background:transparent}
+/* 9 Dec 2026 (Sir 18:27k, 18:37l, bot 25): Website Stories heading bar deep green with white text; Story Contents heading on the pop-up background #f6f7eb with its pre-18:12 blue #005eb8. The global h2{background:white} painted the title h2 white. */
+#ew-contents-pop .ew-cp-title{color:var(--title,#005eb8)}
+#ew-storycontent-pop .ew-cp-head{background:transparent}
+#ew-storycontent-pop .ew-cp-title{color:var(--title,#005eb8)}
+/* Job 896 (Sir, 20 Dec 2026): temporarily remove [+] box; bold selected page; docked page-contents popup in a different light tint */
+#ew-contents-pop .ew-cp-body .describe-line.ew-sm-selected>a,#ew-contents-pop .ew-cp-body .contents-list>li.ew-sm-selected>a{font-weight:700!important}
+/* Job 900 (Sir, 20 Dec 2026): compact neat spacing in Contents and fit-height floating page-contents card */
+#ew-contents-pop .ew-cp-body{flex:0 1 auto;padding:.25rem 8px .5rem 10px;line-height:1.3}
+#ew-contents-pop .ew-cp-body .describe-line,#ew-contents-pop .ew-cp-body .contents-list>li{margin:.22em 0}
+#ew-cp-col.ew-pc-open #ew-contents-pop{max-height:var(--ew-menu-max-height,calc(100% - 28px))}
+#ew-contents-pop{position:relative;z-index:2;flex:0 0 auto;height:auto;max-height:calc(100% - 28px);width:fit-content;max-width:100%;background:var(--ew-window-bg,#ffffff);border:1px solid #c5d0d4;border-right:0;border-bottom:0;border-radius:6px;padding:2px;margin:14px;box-shadow:7px 6px 16px rgba(0,0,0,.22);font-family:Arial,Helvetica,sans-serif;font-size:calc(16px * var(--ew-font, 1));line-height:1.3;color:#005eb8;transition:transform .25s ease,opacity .2s ease}
+#ew-contents-pop a{color:#005eb8;text-decoration:none}
+#ew-pagecontent-pop{position:absolute;top:var(--ew-pc-center-top,16px);left:10px;right:10px;bottom:auto;max-height:calc(100% - 32px);z-index:10;flex:none;border:1px solid #c5d0d4;border-right:0;border-bottom:0;border-radius:6px;background:var(--ew-page-bg,#f6f7eb);box-shadow:6px 6px 24px rgba(0,0,0,.22);font-family:Arial,Helvetica,sans-serif;transition:transform .25s ease}
+#ew-pagecontent-pop.ew-cp-slid{transform:translateX(calc(-100% - 40px));visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+.ew-panel-arrow{position:fixed;left:0;z-index:85;width:22px;height:44px;margin-top:-22px;padding:0;border:1px solid var(--ew-side-teal-border,#1f6f78);border-left:0;border-radius:0 7px 7px 0;background:var(--ew-side-teal,#1f6f78);color:#fff;font:700 18px/1 Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;transition:left .25s ease,top .2s ease,background .15s ease}
+.ew-panel-arrow:hover{background:var(--ew-side-teal-hover,#185a62)}
+.ew-panel-arrow[hidden]{display:none!important}
+#ew-pagecontent-pop .ew-cp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding:.4rem .4rem .4rem .8rem;background:transparent;border:0;border-radius:0;box-shadow:none}
+#ew-pagecontent-pop .ew-cp-title{color:var(--title,#005eb8);font-size:.98rem}
+#ew-pagecontent-pop .ew-cp-body{padding:.3rem 8px .55rem 10px;line-height:1.3;font-size:.95rem}
+#ew-pagecontent-pop .ew-cp-body .ew-sm-toc{margin:0;padding:0}
+#ew-pagecontent-pop .ew-cp-body .ew-page-toc-tabs{margin:.12rem 0;padding-left:2px}
+#ew-pagecontent-pop .ew-cp-body .ew-page-toc-tabs>li{margin:.22rem 0;list-style:none;margin-left:0}
+#ew-pagecontent-pop .ew-cp-body .ew-page-toc-headings{margin:.12rem 0 .2rem;padding-left:10px}
+#ew-pagecontent-pop .ew-cp-body .ew-page-toc-headings>li{margin:.14rem 0;list-style:none}
+html body #ew-pagecontent-pop .ew-cp-body button.ew-toc-link.ew-pc-selected,html body #ew-pagecontent-pop .ew-cp-body .ew-toc-head.ew-pc-selected,html body #ew-pagecontent-pop .ew-cp-body a.ew-pc-selected,html body #ew-pagecontent-pop .ew-cp-body .ew-pc-selected.ew-pc-selected{font-weight:700!important}
+/* Job 898 (Sir, 20 Dec 2026): left/right edge-tab arrow to tuck/restore Contents pop-up like Develop Go-to/Format pop-ups */
+#ew-cp-edge-tab{position:fixed;top:50%;left:0;z-index:81;width:22px;height:64px;margin-top:-32px;padding:0;border:1px solid var(--ew-side-teal-border,#1f6f78);border-left:0;border-radius:0 8px 8px 0;background:var(--ew-side-teal,#1f6f78);color:#fff;font:700 20px/1 Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:left .25s ease,background .15s ease}
+#ew-cp-edge-tab:hover{background:var(--ew-side-teal-hover,#185a62)}
+#ew-cp-edge-tab[hidden]{display:none!important}
+
+.ew-cp .ew-cp-close{flex:0 0 auto;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:28px;margin:0;padding:0 calc(6px + var(--ew-side-pad-extra,5px));border:1px solid var(--ew-side-teal-border,#1f6f78);border-radius:6px;background:var(--ew-side-teal,#1f6f78);color:#fff;font-family:Georgia,serif;font-size:16px;font-weight:400;line-height:normal;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+.ew-cp .ew-cp-close:hover{background:var(--ew-side-teal-hover,#185a62);color:#fff}
+.ew-cp .ew-cp-body{flex:1 1 auto;min-height:0;overflow:auto;padding:.35rem 8px .8rem 10px;font-size:var(--cp-fs,16px)}
+.ew-cp.ew-cp-ovl .ew-cp-body{padding-left:10px}
+.ew-cp .ew-cp-body .describe-contents{display:block;width:100%}
+.ew-cp .ew-cp-body .describe-line{display:block;margin:.45em 0}
+.ew-cp .ew-cp-body .describe-note{padding-left:1.25em;font-size:.9em}
+/* 9 Dec 2026 (Sir 18:14d, bot 25): Website Stories pop-up rows and descriptions take the Story Contents indents: rows = SC section titles (+6.4px), descriptions = SC subsections (+19.2px from the row). */
+#ew-contents-pop .ew-cp-body .describe-contents{padding-left:0}
+#ew-contents-pop .ew-cp-body .describe-note{padding-left:10px}
+/* Job 595 (Sir, 13 Dec 2026, requirement 3): tight hierarchy in both pop-ups. Titles (Website Menu page titles, Contents section titles) start 4px in; subsection titles and descriptions sit one 12px step further in; the page/site description above them is flush (0). Was 6.4px and 19.2px (a 19.2px step). */
+#ew-storycontent-pop .ew-cp-body .ew-page-toc-tabs{margin:.2rem 0}
+#ew-storycontent-pop .ew-cp-body .ew-page-toc-tabs>li{margin-left:0}
+#ew-storycontent-pop .ew-cp-body .ew-page-toc-headings{margin:.2rem 0 .2rem 12px}
+#ew-storycontent-pop .ew-cp-body .ew-toc-link,#ew-storycontent-pop .ew-cp-body .ew-toc-head{padding-left:4px}
+.ew-cp .ew-cp-body ol{margin:.4rem 0;padding-left:1.4rem}
+.ew-cp.ew-cp-tight .ew-cp-body{line-height:1.2;padding-top:.3rem;padding-bottom:.4rem}
+.ew-cp.ew-cp-tight .ew-cp-body .describe-line{margin:.2em 0}
+.ew-cp.ew-cp-tight .ew-cp-body .ew-page-toc-tabs>li{margin:.2rem 0}
+.ew-cp.ew-cp-tight .ew-cp-body .ew-story-desc{margin:.1rem 0 .4rem}
+.ew-cp .ew-cp-body a.here{font-weight:400;color:#005eb8;background:#e7ead8;border-radius:3px;padding:0 .25rem;margin-left:-.25rem}
+.ew-cp .ew-cp-body a{color:#005eb8}
+.ew-cp .ew-cp-arrow{position:absolute;top:50%;left:0;z-index:3;width:18px;height:56px;margin:-28px 0 0;padding:0;border:1px solid #1f6f78;border-left:0;border-radius:0 6px 6px 0;background:#fff;color:#1f6f78;font:700 18px/1 Arial,Helvetica,sans-serif;cursor:pointer;opacity:.85}
+.ew-cp .ew-cp-arrow:hover{opacity:1;background:#1f6f78;color:#fff}
+.ew-cp.ew-cp-ovl .ew-cp-arrow{display:none}
+/* 12 Dec 2026 09:31 (Sir, addenda 2, 4, 6): pop-up header = replica buttons of the page buttons (the open pop-up's own button first: Contents | Menu, or
+   Menu | Contents), fixed colours in every state (Contents stays teal, never white); a plain black X in a thin border in the corner replaces Hide;
+   the Website Menu shows the website description at the top, the Contents pop-up the page description. */
+.ew-cp .ew-cp-head{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;flex:0 0 auto;padding:.6rem 2.9rem .6rem 1.3rem;border-bottom:1px solid #c5d0d4}
+.ew-cp .ew-cp-head .ew-cp-title.ew-cp-sr{position:absolute!important;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ew-cp .ew-cp-reps{display:flex;flex:1 1 auto;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:8px;min-width:0} /* 12 Dec 2026 (Sir, BIL-291): the first replica stays left, the second goes to the right-hand side; the head's padding-right keeps it clear of the corner X */
+.ew-cp .ew-cp-rep{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:28px;margin:0;padding:0 11px;border:1px solid;border-radius:6px;font-family:Georgia,serif;font-size:16px;font-weight:400;font-style:normal;line-height:normal;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+.ew-cp .ew-cp-rep[contenteditable="true"]{cursor:text;outline:1px dashed #fff;outline-offset:-4px}
+#ew-contents-pop .describe-note.ew-cp-editing[data-ew-pop-note]{outline:1px dashed #1f6f78;outline-offset:2px;cursor:text} /* Job 616 */
+.ew-cp .ew-cp-head .ew-cp-close.ew-cp-x{position:static;flex:0 0 auto;align-self:flex-start;display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 0 0 auto;padding:0;border:1px solid #333;border-radius:3px;background:transparent;color:#000;font:400 20px/1 Arial,Helvetica,sans-serif;box-shadow:none;cursor:pointer}
+.ew-cp .ew-cp-head .ew-cp-close.ew-cp-x:hover{background:rgba(0,0,0,.06);color:#000}
+.ew-cp .ew-cp-body .ew-cp-desc{margin:.3rem 0 .8rem;white-space:pre-line}
+.ew-cp .ew-cp-body .ew-cp-tagline{cursor:text;outline:none;border-radius:3px;min-height:1.2em}
+.ew-cp .ew-cp-body .ew-cp-tagline:hover{box-shadow:0 0 0 1px #b9c4c8}
+.ew-cp .ew-cp-body .ew-cp-tagline:focus{box-shadow:0 0 0 2px #1f6f78;background:#fff}
+.ew-cp .ew-cp-body .ew-cp-tagline:empty::before{content:"Add a short description";color:#8a9aa0;font-style:italic}
+/* 12 Dec 2026 (Sir, BIL-290 11:17): no selected-state styling on the side tabs: the white inner ring for aria-expanded="true" is removed, so a side tab looks the same open, tucked or closed. */
+/* 12 Dec 2026 (Sir, BIL-290 combined pass): colour is how Contents and Stories/Chapters are told apart, so TWO shared classes are the ONLY source of
+   button colour. .ew-btn-menu = forest green #166534 (Stories/Chapters side tab, Website Menu replica, burger Stories/Chapters entry, page button showing
+   Stories/Chapters, homepage menu button). .ew-btn-contents = blue-teal #006d8f (Contents side tab, Contents replica, page button showing Contents, Bible Refs
+   button). The burger button takes whichever class the page button has. The class is repeated only to outrank older tab rules; same in every state. */
+html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu,html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu:hover,html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu:active,html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu:focus,html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu[aria-pressed="true"],html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu[aria-expanded="true"],html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu.active,html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-cp-open,html body .ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-cp-tucked{background:var(--ew-btn-menu)!important;background-color:var(--ew-btn-menu)!important;border-color:var(--ew-btn-menu)!important;color:#fff!important}
+html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents,html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents:hover,html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents:active,html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents:focus,html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents[aria-pressed="true"],html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents[aria-expanded="true"],html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents.active,html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-cp-open,html body .ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-btn-contents.ew-cp-tucked{background:var(--ew-btn-contents)!important;background-color:var(--ew-btn-contents)!important;border-color:var(--ew-btn-contents)!important;color:#fff!important}
+html[data-ew-hide-sc="1"] .tabs > .tab[data-sec^="pc"]{display:none!important}
+html[data-ew-hide-sc="1"] #ew-contents-pop .ew-cp-swap{display:none!important}
+.ew-cp .ew-cp-head .ew-cp-swap{margin-left:auto}
+.ew-cp .ew-cp-muted{color:#5a6a71;font-size:.9em;margin:.8em 0}
+/* Job 732: no padding-left transition so page navigation never slides right/left */
+#ew-cp-dim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:rgba(0,0,0,.25);pointer-events:auto}
+#ew-cp-dim[hidden]{display:none!important}
+/* Job 596 (Sir, 13 Dec 2026): generic website.json "singleMenu". One Stories menu: no side buttons, no Contents pop-up. The Stories list scrolls with a scrollbar on its right (styled so it always shows),
+   and a chosen story's contents open directly under it: section titles one 12px step in (bold), subsection titles one more step in. */
+html[data-ew-single-menu] #ew-storycontent-pop{display:none!important}
+#ew-contents-pop .ew-cp-body,html[data-ew-single-menu] #ew-contents-pop .ew-cp-body{overflow-y:auto!important;scrollbar-width:none}
+#ew-contents-pop .ew-cp-body::-webkit-scrollbar,html[data-ew-single-menu] #ew-contents-pop .ew-cp-body::-webkit-scrollbar{display:none;width:0;height:0}
+#ew-contents-pop .ew-sm-toc{margin:.2rem 0 .3rem}
+#ew-contents-pop .ew-sm-toc ul{list-style:none;margin:0;padding:0}
+#ew-contents-pop,#ew-contents-pop .ew-cp-body{overscroll-behavior:contain}
+#ew-contents-pop.ew-cp-ovl .ew-cp-head{padding-left:10px}
+html body #ew-contents-pop .ew-cp-head .ew-cp-rep.ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu,html body #ew-contents-pop .ew-cp-head .ew-cp-rep.ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu:hover,html body #ew-contents-pop .ew-cp-head .ew-cp-rep.ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu:active,html body #ew-contents-pop .ew-cp-head .ew-cp-rep.ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu:focus,html body #ew-contents-pop .ew-cp-head .ew-cp-rep.ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu[aria-current="true"]{background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;color:var(--title,#005eb8)!important;font-family:Georgia,serif!important;font-size:1.05rem!important;font-weight:700!important;height:auto!important;line-height:1.25!important;padding:0!important;border-radius:2px!important;cursor:default}
+html body #ew-contents-pop .ew-cp-head .ew-cp-rep.ew-btn-menu.ew-btn-menu.ew-btn-menu.ew-btn-menu[contenteditable="true"]{cursor:text!important;outline:1px dashed #1f6f78!important;outline-offset:2px}
+#ew-contents-pop .ew-cp-head{display:flex!important;align-items:center;justify-content:space-between;gap:.4rem;min-height:0;padding:.35rem .6rem .25rem 10px;background:transparent;border:0!important}
+#ew-contents-pop .ew-cp-head .ew-cp-expand{display:inline-block;padding:2px 8px;font-size:.82rem;line-height:1.3;cursor:pointer;border:1px solid #8a9ba8;border-radius:4px;background:#f8fafc;color:#1e3a5f}
+#ew-contents-pop:not(.ew-cp-expanded) .describe-note{display:none!important}
+#ew-contents-pop.ew-cp-expanded .describe-note{display:block!important}
+#ew-contents-pop .describe-note{display:none}
+html[data-ew-menu-descs="1"] #ew-contents-pop .describe-note{display:block}
+html:not([data-ew-menu-headings="1"]) #ew-contents-pop .ew-page-toc-headings{display:none!important}
+html:not([data-ew-menu-sections="1"]) #ew-contents-pop .ew-page-toc-tabs > li > .ew-toc-link,
+html:not([data-ew-menu-sections="1"]) #ew-contents-pop .ew-page-toc-tabs > li > .ew-toc-head{display:none!important}
+#ew-contents-pop .ew-cp-body .describe-line{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+#ew-contents-pop .ew-cp-body .describe-line > .ew-pop-live{flex:0 0 auto}
+#ew-contents-pop .ew-cp-body .describe-line > a{flex:1 1 0;min-width:0}
+#ew-contents-pop .ew-cp-body .describe-line > .describe-note,#ew-contents-pop .ew-cp-body .describe-line > .ew-sm-toc{flex:0 0 100%;width:100%;box-sizing:border-box}
+#ew-contents-pop .ew-cp-body .contents-list > li{position:relative;padding-right:28px}
+#ew-contents-pop .ew-cp-body .contents-list > li > .ew-sm-toggle{position:absolute;right:0;top:0}
+#ew-contents-pop .ew-sm-toggle{flex:0 0 auto;margin-left:auto;width:20px;height:20px;padding:0;border:1px solid #b8c6c9;border-radius:4px;background:#eef2ec;color:var(--title,#005eb8);font:700 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#ew-contents-pop .ew-sm-toggle:hover{background:#dfe8e6}
+#ew-contents-pop .ew-cp-body > p.ew-cp-desc:not(:has(+ p.ew-cp-desc)){margin-bottom:.55rem}
+#ew-contents-pop .ew-cp-body > p.ew-cp-desc + .describe-contents{border-top:0;margin-left:-10px;margin-right:-8px;padding-left:10px;padding-right:8px;padding-top:.25rem;width:auto;max-width:none}
+#ew-contents-pop.ew-cp-ovl .ew-cp-body > p.ew-cp-desc + .describe-contents{margin-left:-10px;padding-left:10px}
+#ew-contents-pop.ew-j722-has-open .describe-line:not(.ew-sm-open) > a,#ew-contents-pop.ew-j722-has-open .describe-line:not(.ew-sm-open) > .describe-note{opacity:.45}
+#ew-contents-pop .describe-line.ew-sm-open > a,#ew-contents-pop .describe-line.ew-sm-open > .describe-note,#ew-contents-pop .describe-line.ew-sm-open > .ew-sm-toc{opacity:1!important}
+#ew-contents-pop .describe-line.ew-sm-open > a{font-weight:400}
+#ew-contents-pop .ew-sm-toc .ew-page-toc-tabs > li{margin:.18rem 0 .18rem 12px}
+#ew-contents-pop .describe-line:has(> .ew-pop-live) .ew-sm-toc{padding-left:14px}
+#ew-contents-pop .ew-sm-toc .ew-page-toc-headings{margin:.06rem 0 .18rem 4px}
+#ew-contents-pop .ew-sm-toc .ew-page-toc-subheadings,#ew-pagecontent-pop .ew-sm-toc .ew-page-toc-subheadings{display:none!important}
+#ew-contents-pop .ew-sm-toc .ew-page-toc-tabs > li:has(> .ew-sec-live) > .ew-page-toc-headings{margin-left:26px}
+#ew-contents-pop .ew-sm-toc .ew-toc-link,#ew-contents-pop .ew-sm-toc .ew-toc-head{appearance:none;display:inline-block;background:none;border:0;margin:0;padding:.05rem 0;font:inherit;color:#005eb8;cursor:pointer;text-align:left;white-space:normal}
+#ew-contents-pop .ew-sm-toc .ew-toc-head{color:inherit;cursor:default}
+#ew-contents-pop .ew-sm-toc .ew-toc-link:hover{text-decoration:underline}
+#ew-contents-pop .ew-sm-toc .ew-page-toc-tabs > li > .ew-toc-link,#ew-contents-pop .ew-sm-toc .ew-toc-head{font-weight:400;text-decoration:underline}
+#ew-contents-pop .ew-sm-toc .ew-page-toc-headings .ew-toc-link.ew-j722-cur{font-weight:700}
+#ew-contents-pop .ew-sm-pad{display:none!important}
+@media print{#ew-cp-col,#ew-cp-dim{display:none!important}}
+/* Job 617 (Sir, 14 Dec 2026): desktop only. A click on the page content brings the page in front of the Chapters pop-up; the pop-up stays in place behind it. A click on the pop-up or on the area beside the page brings it back to the front. */
+html.ew-cp-behind #ew-cp-col{z-index:0}
+html.ew-cp-behind .page-frame{z-index:86}
+/* Headers and settings on pages that load the shared navigation directly. */
+header.ew-navigation-host{box-sizing:border-box;padding-right:3.4rem;min-height:3rem}
+header.ew-navigation-header{display:flex;align-items:center;padding:.4rem 3.4rem .4rem 1rem;background:var(--ew-page-bg,#f6f7eb);color:#1b3a4b;font:18px/1.4 Georgia,serif}
+header.ew-navigation-header a{color:inherit;text-decoration:none}
+body.ew-navigation-page.ew-cp-docked{box-sizing:border-box}
+body.ew-navigation-page #ew-contents-pop .contents-list{list-style:none;margin:0;padding:0}
+body.ew-navigation-page #ew-contents-pop .contents-list > li{padding-right:0}
+#ew-contents-pop .ew-navigation-list ul,#ew-contents-pop .ew-navigation-list ol{list-style:none;margin:.2rem 0 .6rem;padding:0}
+#ew-contents-pop .ew-navigation-list li{margin:.25rem 0}
+#ew-contents-pop .ew-cp-body [data-ew-nav-item]{appearance:none;display:inline-block;max-width:100%;background:none;border:0;margin:0;padding:.05rem 0;font:inherit;color:#005eb8;cursor:pointer;text-align:left;white-space:normal;text-decoration:none}
+#ew-contents-pop .ew-cp-body [data-ew-nav-item]:hover{text-decoration:underline}
+#ew-contents-pop .ew-cp-body [data-ew-nav-item][aria-current="page"]{font-weight:700}
+@layer ew-defaults{#ew-contents-pop{font-family:Arial,Helvetica,sans-serif}}
+#ew-contents-pop .ew-navigation-list h3{margin:.7rem 0 .3rem;font-size:1rem;font-weight:700;color:#1b3a4b}
+#ew-contents-pop .ew-navigation-list h3 + ul{padding-left:14px}
+#ew-contents-pop .ew-menu-badge{display:inline-block;font-size:.74rem;letter-spacing:.03em;padding:2px 9px;border-radius:999px;white-space:nowrap;font-weight:normal;background:#f3ead6;color:#7a5a1a}
+#ew-contents-pop .ew-menu-badge-positive{background:#e6efe3;color:#2d5a2a}
+.ew-navigation-settings{box-sizing:border-box;width:15rem;max-width:calc(100vw - 2rem);padding:.6rem;border:0;border-radius:6px;background:#fff;color:#1b3a4b;font:14px/1.4 Arial,Helvetica,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.ew-navigation-settings::backdrop{background:rgba(5,7,12,.5)}
+.ew-navigation-settings-head,.ew-navigation-settings-row{display:flex;align-items:center;gap:.4rem;margin:.3rem 0}
+.ew-navigation-settings h2{flex:1;margin:0;font-size:.95rem;background:none;color:inherit}
+.ew-navigation-settings-row span{flex:1;font-weight:700}
+.ew-navigation-settings button{min-width:2rem;padding:.2rem .5rem;border:1px solid #9aa8ae;border-radius:4px;background:#fff;color:#1b3a4b;font:inherit;cursor:pointer}
+.ew-navigation-settings button:disabled{opacity:.35;cursor:default}
+.ew-navigation-about{max-width:820px;margin:0 auto;padding:1.5rem;font:18px/1.6 Arial,Helvetica,sans-serif;color:#1b3a4b}
+body.ew-navigation-about-page{margin:0;background:#f6f7eb}
+/* Job 1404 (Sir, 28 Dec 2026): allow .page-frame to participate cleanly in menu/page overlap layering. */
+.page-frame{position:relative}

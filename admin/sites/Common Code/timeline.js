@@ -401,9 +401,9 @@
     /* Build static chrome once */
     function buildShell() {
       container.innerHTML =
-        '<div class="tl-topbar">' +
+        '<header class="tl-topbar">' +
           '<div class="tl-brand">' +
-            '<button type="button" class="tl-btn" id="tl-contents-btn">Contents</button>' +
+            '<button type="button" class="tl-btn" id="tl-contents-btn" data-ew-contents-toggle>Contents</button>' +
             '<h1 class="tl-brand-title">Timelines</h1>' +
           '</div>' +
           '<select class="tl-select" id="tl-perspective-sel" aria-label="Timeline perspective"></select>' +
@@ -431,7 +431,7 @@
             '<button type="button" class="tl-btn" id="tl-next-ev">Next ›</button>' +
           '</div>' +
           '<button type="button" class="tl-btn is-active" id="tl-voice-btn" title="Spoken definition when hovering highlighted terms">Voice: On</button>' +
-        '</div>' +
+        '</header>' +
         '<div class="tl-status-bar">' +
           '<div class="tl-status-left" id="tl-status-left"></div>' +
           '<div class="tl-status-edges">' +
@@ -469,15 +469,7 @@
             '<div class="tl-detail-refs-region" id="tl-detail-refs-region" style="display:none;"></div>' +
           '</aside>' +
         '</div>' +
-        '<div class="tl-modal-backdrop" id="tl-contents-modal" role="dialog" aria-modal="true" aria-label="Contents">' +
-          '<div class="tl-modal">' +
-            '<div class="tl-modal-head">' +
-              '<h2 class="tl-modal-title">Contents</h2>' +
-              '<button type="button" class="tl-btn" id="tl-contents-close">Close</button>' +
-            '</div>' +
-            '<div class="tl-modal-body" id="tl-contents-body"></div>' +
-          '</div>' +
-        '</div>';
+        '<div id="tl-contents-body" data-ew-contents-source="" hidden></div>';
 
       dom.perspSel = container.querySelector("#tl-perspective-sel");
       dom.groupPills = container.querySelector("#tl-group-pills");
@@ -499,7 +491,6 @@
       dom.minimapWin = container.querySelector("#tl-minimap-window");
       dom.detailScroll = container.querySelector("#tl-detail-scroll");
       dom.detailRefs = container.querySelector("#tl-detail-refs-region");
-      dom.contentsModal = container.querySelector("#tl-contents-modal");
       dom.contentsBody = container.querySelector("#tl-contents-body");
       dom.voiceBtn = container.querySelector("#tl-voice-btn");
 
@@ -587,17 +578,8 @@
         dom.voiceBtn.classList.toggle("is-active", state.voiceOn);
       });
 
-      // Contents pop-up (no Contents tabs!)
-      container.querySelector("#tl-contents-btn").addEventListener("click", function () {
-        renderContentsModal();
-        dom.contentsModal.classList.add("is-open");
-      });
-      container.querySelector("#tl-contents-close").addEventListener("click", function () {
-        dom.contentsModal.classList.remove("is-open");
-      });
-      dom.contentsModal.addEventListener("click", function (ev) {
-        if (ev.target === dom.contentsModal) dom.contentsModal.classList.remove("is-open");
-      });
+      // The shared side menu reads the timeline contents when it opens.
+      dom.contentsBody.addEventListener("ew-contents-read", renderContentsModal);
 
       // Drag to pan along time
       var dragging = false;
@@ -676,16 +658,11 @@
       // Keyboard navigation: Left/Right arrows step Prev/Next; Escape closes Contents pop-up
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
-          if (dom.contentsModal && dom.contentsModal.classList.contains("is-open")) {
-            dom.contentsModal.classList.remove("is-open");
-            e.preventDefault();
-          }
           if (typeof hideGlossaryTip === "function") hideGlossaryTip();
           return;
         }
         var tag = (e.target && e.target.tagName || "").toUpperCase();
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
-        if (dom.contentsModal && dom.contentsModal.classList.contains("is-open")) return;
         if (e.key === "ArrowLeft") {
           e.preventDefault();
           stepEvent(-1);
@@ -1720,6 +1697,7 @@
       });
     }
 
+    var contentsHtml = null;
     function renderContentsModal() {
       if (!state.data) return;
       var perspHtml = '<ul class="tl-contents-list">';
@@ -1736,19 +1714,21 @@
 
       var erasHtml = '<ul class="tl-contents-list">';
       state.data.eras.forEach(function (e) {
-        erasHtml += '<li><button type="button" class="tl-contents-item' + (e.id === state.focusedEra ? " is-active" : "") + '" data-c-era="' + esc(e.id) + '"><span>' + esc(e.name) + '</span><span class="tl-contents-count">' + e.count + "</span></button></li>";
+        erasHtml += '<li><button type="button" class="tl-contents-item' + (e.id === state.focusedEra ? " is-active" : "") + '" data-c-era="' + esc(e.id) + '"><span>' + esc(e.name) + '</span><span class="tl-contents-count">(' + e.count + ")</span></button></li>";
       });
       erasHtml += "</ul>";
 
-      dom.contentsBody.innerHTML =
+      var html =
         '<div class="tl-modal-col"><h3>Perspectives</h3>' + perspHtml + '<h3 style="margin-top:16px;">Visual Shorthand</h3>' + legendHtml + "</div>" +
         '<div class="tl-modal-col"><h3>Jump to Era</h3>' + erasHtml + "</div>";
+      if (contentsHtml === html) return;
+      contentsHtml = html;
+      dom.contentsBody.innerHTML = html;
 
       dom.contentsBody.querySelectorAll("[data-c-persp]").forEach(function (b) {
         b.addEventListener("click", function () {
           state.perspectiveId = b.getAttribute("data-c-persp");
           state.focusedEra = null;
-          dom.contentsModal.classList.remove("is-open");
           renderAll();
         });
       });
@@ -1757,7 +1737,6 @@
           var eid = b.getAttribute("data-c-era");
           state.focusedEra = null;
           if (state.zoomLevel < 2) state.zoomLevel = 2;
-          dom.contentsModal.classList.remove("is-open");
           renderAll();
           var targetEra = state.data.eras.find(function (e) { return e.id === eid; });
           var vis = getVisibleEvents();
