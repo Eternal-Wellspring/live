@@ -1624,12 +1624,38 @@
     if (maxW > 0) pcSiteMaxWidth = Math.max(230, maxW);
     return Math.max(230, maxW);
   }
+  function measureLivePopupWidth(){
+    if (!pcPop || pcPop.hidden) return 0;
+    var savedW = pcPop.style.getPropertyValue("width");
+    var savedMaxW = pcPop.style.getPropertyValue("max-width");
+    var savedRight = pcPop.style.getPropertyValue("right");
+    pcPop.style.setProperty("right", "auto", "important");
+    pcPop.style.setProperty("width", "max-content", "important");
+    pcPop.style.setProperty("max-width", "none", "important");
+    var items = [].slice.call(pcPop.querySelectorAll(".ew-cp-title, .ew-cp-body a, .ew-cp-body button, .ew-cp-body li"));
+    var prevWS = items.map(function(el){ var s = el.style.whiteSpace; el.style.whiteSpace = "nowrap"; return s; });
+    var popR = pcPop.getBoundingClientRect();
+    var need = Math.ceil(Math.max(popR.width, pcPop.scrollWidth || 0) + 12);
+    var body = pcPop.querySelector(".ew-cp-body");
+    if (body) need = Math.max(need, Math.ceil(body.scrollWidth + 24));
+    items.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      var elW = Math.max(r.width, el.scrollWidth || 0);
+      if (elW > 0) need = Math.max(need, Math.ceil((r.left - popR.left) + elW + 24));
+    });
+    items.forEach(function(el, i){ el.style.whiteSpace = prevWS[i]; });
+    if (savedW) pcPop.style.setProperty("width", savedW, "important"); else pcPop.style.removeProperty("width");
+    if (savedMaxW) pcPop.style.setProperty("max-width", savedMaxW, "important"); else pcPop.style.removeProperty("max-width");
+    if (savedRight) pcPop.style.setProperty("right", savedRight, "important"); else pcPop.style.removeProperty("right");
+    return need;
+  }
   function positionPageContentPop(){
     if (!pcPop || pcPop.hidden) return;
     var vh = window.innerHeight || 800;
     var vw = window.innerWidth || 1280;
     var wsRect = (WS.el && !WS.el.hidden) ? WS.el.getBoundingClientRect() : { left: 16, top: 16, width: 200, right: 216 };
-    var width = Math.min(vw - 32, Math.max(Math.round(wsRect.width), 230, getSiteMaxPopupWidth()));
+    var width = Math.min(vw - 32, Math.max(Math.round(wsRect.width), 230, getSiteMaxPopupWidth(), measureLivePopupWidth()));
+    pcPop.style.setProperty("right", "auto", "important");
     updatePageShift(document.body.classList.contains("ew-cp-docked"), 0);
     var left = Math.max(14, Math.round(wsRect.right + 8));
     var pf = document.querySelector(".page-frame");

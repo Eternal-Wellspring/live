@@ -987,7 +987,7 @@ html.ew-audio-tab .tab-panel.ew-audio-show[data-audio-show] .ew-audio-tcell { fo
 .fn{text-decoration:none!important}
 a.ref .fn,.col-footnotes .fn{text-decoration:none!important;display:inline-block;position:relative;white-space:pre} .ew-vnum{font-size:0.72em;vertical-align:super;line-height:0;font-weight:600;color:#64748b;margin-right:0.15em;text-decoration:none!important}
 a.ref, .col a.ref, .col-text a.ref, .para a.ref { color:var(--title); font-family:inherit; font-size:inherit; font-weight:inherit; font-style:inherit; text-decoration:underline; white-space:normal; overflow-wrap:anywhere }
-html, body { background:#e9ebe6 !important }
+html, body { background:#ffffff }
 .page-frame { background:#f6f7eb }
 .stick-top { background:transparent }
 .tab-dock { background:transparent }
