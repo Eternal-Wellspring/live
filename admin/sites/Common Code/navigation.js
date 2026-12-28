@@ -700,7 +700,7 @@
     if (t.closest("#ew-cp-col") || t.closest("#ew-contents-pop") || t.closest("#ew-pagecontent-pop") || t.closest(".ew-panel-arrow") || t.closest(".ew-burger-btn") || t.closest(".ew-burger-menu") || t.closest("[data-ew-burger]") || t.closest("[data-ew-menu-open]") || t.closest("[data-contents]") || t.closest("[data-ew-contents-toggle]")) return;
     if (desktop() && t.closest(".page-frame")) return;
     if (WS && WS.el && !WS.el.hidden) { closePop(WS); }
-    if (pcPop && !pcPop.hidden) { pcPop.hidden = true; pcSlid = false; pcPop.classList.remove("ew-cp-slid"); if (col) col.classList.remove("ew-pc-open"); }
+    if (pcPop && !pcPop.hidden && !pcSlid) { pcPop.hidden = true; pcSlid = false; pcPop.classList.remove("ew-cp-slid"); if (col) col.classList.remove("ew-pc-open"); }
     syncEdgeTab();
   }, true);
   function mark(){
@@ -1239,6 +1239,7 @@
       if (!wbg || wbg === "transparent" || wbg === "rgba(0, 0, 0, 0)") wbg = getComputedStyle(document.documentElement).backgroundColor || "";
       if (!wbg || wbg === "transparent" || wbg === "rgba(0, 0, 0, 0)") wbg = "#ffffff";
       document.documentElement.style.setProperty("--ew-window-bg", wbg);
+      if (WS && WS.el) WS.el.style.setProperty("background", wbg, "important");
     } catch (e) {}
   }
   function containMenuScroll(panel){
@@ -1296,6 +1297,23 @@
     return b;
   }
   var wsArrowTop = null;
+  var pcArrowTop = null;
+  function setPcSlid(on){
+    pcSlid = !!on;
+    if (!pcPop) return;
+    pcPop.classList.toggle("ew-cp-slid", pcSlid);
+    if (pcSlid) {
+      var offX = (pcPop.offsetLeft || 0) + (pcPop.offsetWidth || 360) + 40;
+      pcPop.style.setProperty("transform", "translateX(" + (-offX) + "px)", "important");
+      pcPop.style.setProperty("pointer-events", "none", "important");
+    } else {
+      pcPop.style.removeProperty("transform");
+      pcPop.style.removeProperty("pointer-events");
+      positionPageContentPop();
+      setActiveLayer("pc");
+    }
+    updatePageShift(document.body.classList.contains("ew-cp-docked"), 0);
+  }
   function syncEdgeTab(){
     var old = document.getElementById("ew-cp-edge-tab");
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -1309,8 +1327,9 @@
     });
     var pcArrow = ensurePanelArrow("ew-pc-edge-arrow", function(){
       if (!pcPop || pcPop.hidden) return;
-      closePageContentPopup();
+      setPcSlid(!pcSlid);
       syncEdgeTab();
+      setTimeout(syncEdgeTab, 280);
     });
     var wsActive = !!(docked && WS.el && !WS.el.hidden && !WS.ovl);
     function placeArrow(el, topPx, leftPx){
@@ -1351,12 +1370,22 @@
       pcArrow.hidden = true;
     } else {
       watchMenuResize(pcPop);
-      if (pcArrow.textContent !== "\u2039") pcArrow.textContent = "\u2039";
-      pcArrow.title = "Close Page Menu";
-      pcArrow.setAttribute("aria-label", "Close Page Menu");
+      var pcTxt = pcSlid ? "\u203A" : "\u2039";
+      if (pcArrow.textContent !== pcTxt) pcArrow.textContent = pcTxt;
+      pcArrow.title = pcSlid ? "Open Page Menu" : "Close Page Menu";
+      pcArrow.setAttribute("aria-label", pcArrow.title);
+      var vh2 = window.innerHeight || 800;
       var pr = pcPop.getBoundingClientRect();
+      if (!pcSlid && pr.height > 0) {
+        pcArrowTop = Math.round(Math.max(48, Math.min(vh2 - 48, pr.top + pr.height / 2)));
+      }
+      var pTop = pcArrowTop !== null ? Math.max(48, Math.min(vh2 - 48, pcArrowTop)) : Math.round(vh2 / 2);
+      if (pcSlid && wsActive && WS.slid && wsArrowTop !== null && Math.abs(pTop - wsArrowTop) < 42) {
+        pTop = Math.min(vh2 - 48, wsArrowTop + 44);
+      }
+      var pcRestRight = Math.max(0, Math.round((pcPop.offsetLeft || 0) + (pcPop.offsetWidth || 0)));
       pcArrow.style.setProperty("z-index", String((parseInt(pcPop.style.getPropertyValue("z-index"), 10) || 86) + 1), "important");
-      placeArrow(pcArrow, Math.round(pr.top + pr.height / 2), Math.round(pr.right));
+      placeArrow(pcArrow, pTop, pcSlid ? 0 : pcRestRight);
     }
   }
   var pcPopupAnchor = null;
@@ -1456,6 +1485,8 @@
       pcPop.hidden = true;
       pcSlid = false;
       pcPop.classList.remove("ew-cp-slid");
+      pcPop.style.removeProperty("transform");
+      pcPop.style.removeProperty("pointer-events");
     }
     if (col) col.classList.remove("ew-pc-open");
     var pa = document.getElementById("ew-pc-edge-arrow");
@@ -2018,4 +2049,37 @@
       target.click();
     }
   });
+  // Job 1421 (Sir, 28 Dec 2026): when a section is renamed on the page, update the section name in the Page Menu, Contents panel, #ew-sm-tpl template, Website Menu, and section heading immediately.
+  var secLine = document.getElementById("ew-sec-line");
+  if (secLine) {
+    secLine.addEventListener("ew-sec-rename", function(ev){
+      var d = ev && ev.detail;
+      if (!d || !d.sec || !d.name) return;
+      var sec = String(d.sec), name = String(d.name);
+      var h = document.getElementById("sec-" + sec);
+      if (h) h.textContent = name;
+      var panel = null;
+      [].slice.call(document.querySelectorAll(".tab-panel[data-sec]")).forEach(function(p){
+        if (!panel && p.getAttribute("data-sec") === sec) panel = p;
+      });
+      var pid = panel ? panel.id : "";
+      function syncBtns(root){
+        if (!root) return;
+        [].slice.call(root.querySelectorAll(".ew-toc-link[data-sm-sec]:not([data-sm-head])")).forEach(function(b){
+          if (b.getAttribute("data-sm-sec") === sec) b.textContent = name;
+        });
+        if (pid) {
+          [].slice.call(root.querySelectorAll(".ew-toc-link[data-toc-tab]:not([data-toc-head])")).forEach(function(b){
+            if (b.getAttribute("data-toc-tab") === pid) b.textContent = name;
+          });
+        }
+      }
+      syncBtns(document.getElementById("ew-pagecontent-pop"));
+      syncBtns(document.getElementById("ew-contents-pop"));
+      [].slice.call(document.querySelectorAll('.tab-panel[data-sec^="pc"]')).forEach(syncBtns);
+      var smTpl = document.getElementById("ew-sm-tpl");
+      if (smTpl && smTpl.content) syncBtns(smTpl.content);
+      if (pcPop && !pcPop.hidden) positionPageContentPop();
+    });
+  }
 })();
