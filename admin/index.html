@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" class="ew-view-only">
 <head>
   <base href="/admin/" />
   <meta name="robots" content="noindex, nofollow" />
@@ -124,7 +124,17 @@
     .cat-none { margin: 0; font: italic 0.82rem Arial, Helvetica, sans-serif; color: #888; }
     @media (max-width: 960px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 1.5rem; } }
     @media (max-width: 640px) { .cat-grid { grid-template-columns: 1fr; gap: 1.4rem; } }
+    /* EW-001: Welcome button in the empty space right of the title; below the title on narrow screens. */
+    .welcome-btn { position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); padding: 4px 11px; font: 400 16px Arial, Helvetica, sans-serif; color: #fff; background: #166534; border: 1px solid #166534; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.3); white-space: nowrap; cursor: pointer; }
+    @media (max-width: 760px) { .welcome-btn { position: static; transform: none; } }
+    @media (max-width: 540px) { html header.top { padding-bottom: 40px; } .welcome-btn { position: absolute; top: auto; bottom: 6px; right: 50%; transform: translateX(50%); } }
   </style>
+  <link rel="stylesheet" href="Common%20Code/page.css" />
+  <link rel="stylesheet" href="Common%20Code/popups.css" />
+  <script defer src="Common%20Code/footnotes.js"></script>
+  <script defer src="Common%20Code/bible.js"></script>
+  <script defer src="Common%20Code/popups.js"></script>
+<script type="application/json" id="ew-bible-refs">{"format": {"number": {"size": "12", "color": "#005eb8", "bold": true, "errorColor": "#d00000"}, "reference": {"size": "14", "color": "#005eb8", "bold": false, "italic": false, "underline": true}, "column": {"lineHeight": "1.3", "gap": "10", "borderColor": "#c5d0d4", "borderWidth": "1"}, "popup": {"font": "Arial, Helvetica, sans-serif", "width": "576", "background": "#eaf6e8", "borderColor": "#1b3a4b", "borderWidth": "2", "borderRadius": "6", "padding": "12", "shadow": true, "shadowX": "18", "shadowY": "28", "shadowBlur": "48", "shadowColor": "#14281e8c"}, "title": {"size": "18", "color": "#005eb8", "bold": true, "italic": false}, "verses": {"size": "16", "color": "#1b3a4b", "lineHeight": "1.35", "paraGap": "10"}, "verseNumber": {"color": "#1f6f78", "bold": true}, "annotation": {"color": "#6e6e6e"}, "versionButton": {"size": "13", "color": "#005eb8", "background": "#e8eef6", "borderColor": "#005eb8", "borderWidth": "1", "borderRadius": "4", "bold": true}, "buttons": {"size": "13", "color": "#1b3a4b", "background": "#ffffff", "borderColor": "#c5d0d4", "borderWidth": "1", "borderRadius": "4", "bold": true}, "context": {"width": "60", "height": "80", "background": "#dce8f2"}}, "inText": false}</script>
 </head>
 <body class="home-page">
   <header class="top">
@@ -137,6 +147,7 @@
         <h1 class="site">Eternal Wellspring</h1>
       </div>
     </div>
+    <button type="button" class="welcome-btn" data-ew-popup="welcome">Welcome, start here</button>
   </header>
 
   <main class="ew-find wide">
@@ -174,5 +185,73 @@
       </div>
     </div>
   </main>
+
+  <!-- EW-001: Welcome pop-ups -->
+  <div id="welcome" class="ew-popup" data-ew-swirl hidden>
+    <div class="ew-popup-card">
+      <h2 class="ew-popup-title"><strong>Welcome to Eternal Wellspring</strong></h2>
+      <div class="ew-popup-body">
+        <p>The Bible's story is larger than most of us are aware of. God's purpose has always been to live with His human family here on earth. Once you see that whole story, the Bible reads differently.</p>
+        <p>Whether you've read the Bible all your life or are just curious, you're welcome here.</p>
+        <p>Here are four useful questions (click the blue underlined text for more information).</p>
+        <ul>
+          <li><a href="#welcome-1" data-ew-popup="welcome-1">Why does the whole story of the Bible matter?</a></li>
+          <li><a href="#welcome-2" data-ew-popup="welcome-2">Did you know that God's name is Yahweh?</a></li>
+          <li><a href="#welcome-3" data-ew-popup="welcome-3">How do I get the most from this website?</a></li>
+          <li><a href="#welcome-4" data-ew-popup="welcome-4">How do I navigate the website?</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div id="welcome-1" class="ew-popup" hidden>
+    <div class="ew-popup-card">
+      <h2 class="ew-popup-title">Why does the whole story of the Bible matter?</h2>
+      <div class="ew-popup-body">
+        <img src="images/welcome-paradise.jpg" alt="" width="1280" height="720" />
+        <p>Because it's the greatest rescue story ever told, and you're in it.</p>
+        <p>It begins with Adam and Eve living with God in the paradise of Eden. They disobey Him, and are shut out from His presence.</p>
+        <p>But God doesn't give up on His family. Through Noah, Abraham, Moses, Joshua, King David and Isaiah, He lays the path back to paradise for all mankind. Jesus, the Son of God, dies on the cross and rises again, opening that path to everyone. His disciples and Paul carry the news out to the world.</p>
+        <p>The prophetic books, like Jeremiah, Ezekiel and Daniel, show that God will succeed, and paint a picture of what's to come.</p>
+        <p>And this is where it all leads. The paradise that began in one small garden now fills the whole earth. Countless people from every nation live there together with Yahweh, and the world overflows with His love. Evil is gone for good. Justice reigns, and the land yields in abundance. No one grieves, no one weeps, and no one ever dies. This is eternal life, and it has only just begun.</p>
+        <p>Know that ending, and the whole Bible comes alive.</p>
+      </div>
+    </div>
+  </div>
+  <div id="welcome-2" class="ew-popup" hidden>
+    <div class="ew-popup-card">
+      <h2 class="ew-popup-title">Did you know that God's name is Yahweh?</h2>
+      <div class="ew-popup-body">
+        <p>Most people don't. Yet God's name appears more than six thousand times in the Hebrew scriptures, the first part of the Bible.</p>
+        <p>So why haven't you seen it? Most English Bibles print LORD or GOD in capital letters in its place. Bible translators explain that this follows an ancient Jewish custom of treating God's name as too holy to say aloud, and saying "Lord" instead. The New King James Version keeps that tradition.</p>
+        <p>Names matter to God, because in the Bible a name often reveals something about the one who bears it. He renamed Abram "Abraham", meaning father of many nations (<a class="ref" href="#ref" data-ref="Gen 17:5">Gen 17:5</a>), and Jacob "Israel" (<a class="ref" href="#ref" data-ref="Gen 32:28">Gen 32:28</a>). Jesus renamed Simon "Peter", meaning rock (<a class="ref" href="#ref" data-ref="Jhn 1:42">Jhn 1:42</a>).</p>
+        <p>God's own name reveals who He is. At the burning bush He told Moses, "I AM WHO I AM" (<a class="ref" href="#ref" data-ref="Exo 3:14">Exo 3:14</a>). Yahweh is linked to those words. It speaks of the God who is: there before the beginning, here now, and here forever. He said, "This is My name forever" (<a class="ref" href="#ref" data-ref="Exo 3:15">Exo 3:15</a>).</p>
+        <p>"God" tells you what He is. "Yahweh" tells you who He is. We use His name because He isn't just an idea. He's someone we can have a relationship with.</p>
+      </div>
+    </div>
+  </div>
+  <div id="welcome-3" class="ew-popup" hidden>
+    <div class="ew-popup-card">
+      <h2 class="ew-popup-title">How do I get the most from this website?</h2>
+      <div class="ew-popup-body">
+        <p><strong>Bible Narratives</strong> tell the story of the whole Bible, in short stories and full-length stories.</p>
+        <p><strong>Bible Book Studies</strong> take one book of the Bible and explore it in short studies.</p>
+        <p><strong>Exploring Topics &amp; Scriptures</strong> is a way of exploring different topics and what the Bible has to say about them.</p>
+        <p><strong>Video Teachings</strong> are music videos about the return of Jesus and the world to come.</p>
+      </div>
+    </div>
+  </div>
+  <div id="welcome-4" class="ew-popup" hidden>
+    <div class="ew-popup-card">
+      <h2 class="ew-popup-title">How do I navigate the website?</h2>
+      <div class="ew-popup-body">
+        <p><strong>Contents</strong> shows the pages of a website. Choose one to see that page's own contents and go straight to any part of it.</p>
+        <p><strong>Underlined text</strong> opens a short description.</p>
+        <p><strong>A small number</strong> in the text opens the Bible verses behind what you've just read.</p>
+        <p><strong>A Bible ref</strong> shows where those verses come from. Where Bible refs are listed beside the text, each has the same number as its place in the text.</p>
+        <p><strong>The ⓘ mark</strong> opens extra information.</p>
+        <p><strong>The menu</strong> (the three lines at the top right) has further details, such as About.</p>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
