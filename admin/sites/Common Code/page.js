@@ -266,9 +266,12 @@
     environment: function () {
       // Job 689 (Sir, 16 Dec 2026 18:07): on a Test (or Live) page served under /test/ (or /live/), the Eternal Wellspring
       // heading link goes to that environment's own home (/test/sites/), never back to the builder's Develop view at "/".
-      // Everywhere else (WEB, Develop) it stays "/". window.ewEnvHome() is shared with the page-swap code below.
+      // BIL-082 (Sir, 29 Dec 2026): Develop too, including the editor's /create-preview/ frame. On the web it stays "/".
+      // window.ewEnvHome() is shared with the page-swap code below.
       window.ewEnvHome = function(){
         var p = String(location.pathname || "");
+        try { if (p.indexOf("/create-preview/") === 0) p = String(window.parent.location.pathname || ""); } catch (e) {}
+        if (p.indexOf("/develop/") === 0) return "/develop/sites/";
         if (p.indexOf("/admin/") === 0) return "/admin/";
         if (p.indexOf("/test/") === 0) return "/test/sites/";
         if (p.indexOf("/live/") === 0) return "/live/sites/";

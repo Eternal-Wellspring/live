@@ -1,0 +1,31 @@
+/* Stacked pop-ups (EW-001, BIL-081), opened by page-popups.js. Same look as the Common Code information box. */
+.ew-popup { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(0, 0, 0, 0.45); }
+.ew-popup-card { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: min(720px, calc(100% - 24px)); max-height: 88vh; max-height: 88dvh; overflow: hidden; background: #f6f7eb; border: 2px solid #0058b0; border-radius: 5px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); outline: none; }
+.ew-popup:not(.ew-popup-ready) .ew-popup-card { visibility: hidden; }
+.ew-popup-x { position: absolute; z-index: 1; top: 0.4rem; right: 0.6rem; padding: 0 0.2rem; border: 0; background: #f6f7eb; color: #0058b0; font: 700 2rem/1 Arial, Helvetica, sans-serif; cursor: pointer; }
+.ew-popup-page { display: block; width: 100%; min-height: 0; border: 0; overscroll-behavior: contain; }
+
+/* The website page shown inside a pop-up: only its title and text. */
+html.ew-in-popup, html.ew-in-popup body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; background: #f6f7eb !important; overscroll-behavior: contain; }
+html.ew-in-popup body .page-frame { box-sizing: border-box !important; width: 100% !important; max-width: none !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 1.4rem 1.8rem 1.6rem !important; transform: none !important; left: auto !important; border: 0 !important; box-shadow: none !important; }
+html.ew-in-popup body :is(.ew-mark, .who .site, .page-nav, .ew-burger, .tab-dock, #ew-sec-line, .page-nav-bar, footer.date-updated, .ew-panel-arrow, #ew-cp-dim) { display: none !important; }
+html.ew-popup-one body .ew-sec-heading { display: none !important; }
+html.ew-in-popup body :is(.stick-top, .head-banners, header.top, .brand-row, .who, .page-title-line, main, .tab-panel.active) { position: static !important; display: block !important; width: auto !important; max-width: none !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html.ew-in-popup body .who .page-title-line { margin: 0 2rem 1rem 0 !important; }
+html.ew-in-popup body #page-title { margin: 0 !important; padding: 0 !important; white-space: normal !important; overflow: visible !important; max-width: none !important; width: auto !important; }
+html.ew-in-popup body .page-title-link { pointer-events: none; text-decoration: inherit; color: inherit; white-space: normal !important; }
+html.ew-in-popup body .col-text a[href]:not(.ref) { color: #005eb8; text-decoration: underline; }
+html.ew-in-popup body .col-text a.ref { white-space: nowrap; }
+@media (max-width: 600px) { html.ew-in-popup body .page-frame { padding: 1rem 1rem 1.2rem !important; } }
+
+/* BIL-083: the same pop-ups inside the Builder editor. The editor's page frame is the card. */
+html.ew-popup-editing body .page-title-link { pointer-events: auto; }
+html.ew-popup-editing body .ew-cp { display: none !important; }
+html.ew-popup-editing body .col-text a[href]:not(.ref):not([href^="#"])::after { content: "\203A"; display: inline-block; width: 1.6em; margin-left: 0.3em; border: 1px solid #9aa7ad; border-radius: 4px; color: #44555c; font-weight: 700; line-height: 1.2; text-align: center; cursor: pointer; }
+.ew-editor-home { position: relative; }
+.ew-editor-back { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.ew-editor-home .ew-editor-dim { position: absolute; z-index: 1 !important; }
+.ew-editor-home:not(.ew-editor-open) :is(.ew-editor-dim, .ew-editor-x) { display: none; }
+.ew-editor-home > #view-frame { position: absolute; z-index: 2; inset: 0; margin: auto; box-sizing: border-box; width: min(720px, calc(100% - 24px)) !important; max-height: 92%; transform: none !important; background: #f6f7eb; border: 2px solid #0058b0; border-radius: 5px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.ew-editor-home .ew-editor-x { z-index: 3; right: auto; }
+.ew-editor-home:not(.ew-editor-open) > #view-frame, .ew-editor-home:not(.ew-editor-ready) > :is(#view-frame, .ew-editor-x) { visibility: hidden; }

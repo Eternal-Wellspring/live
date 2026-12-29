@@ -11,6 +11,12 @@
       "href": "/admin/sites/10-Minute-Stories/",
       "stories": [
         {
+          "title": "The Kingdom of God: Fall and Rise",
+          "note": "God's Kingdom: Lost and Restored - What fell down will be raised up.",
+          "href": "/admin/sites/10-Minute-Stories/4-the-kingdom-of-god-fall-and-rise.html",
+          "onLive": true
+        },
+        {
           "title": "All Wickedness is Destroyed!",
           "note": "As prophesied in Genesis, Wickedness is destroyed after Jesus brings 1,000 years of Justice and Peace.",
           "href": "/admin/sites/10-Minute-Stories/5-all-wickedness-is-destroyed.html",
@@ -20,6 +26,24 @@
           "title": "Abraham Inherits the World",
           "note": "Yahweh chooses Abraham to father His nation from which his seed reigns over the world.",
           "href": "/admin/sites/10-Minute-Stories/6-abraham-inherits-the-world.html",
+          "onLive": true
+        },
+        {
+          "title": "God Moves In",
+          "note": "From the garden walk to the city with no temple, will God stay far away, or come back and live with us?",
+          "href": "/admin/sites/10-Minute-Stories/7-god-moves-in.html",
+          "onLive": true
+        },
+        {
+          "title": "Facts, Understanding, and Meaning",
+          "note": "A personal discipleship story tracing the journey from receiving Bible facts through understanding to meaning.",
+          "href": "/admin/sites/10-Minute-Stories/8-facts-understanding-and-meaning.html",
+          "onLive": true
+        },
+        {
+          "title": "The Tale of Two Cities",
+          "note": "Two cities run through the whole Bible. Only one stands forever.",
+          "href": "/admin/sites/10-Minute-Stories/9-the-tale-of-two-cities.html",
           "onLive": true
         },
         {
