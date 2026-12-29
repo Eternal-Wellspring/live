@@ -17,7 +17,7 @@ html.ew-refs-uni .ew-refinl{display:none!important}
 html.ew-refs-fn .para>.ew-refcol{display:flex;flex-direction:column;flex:0 0 var(--ew-refcol-w,auto);width:var(--ew-refcol-w,auto);max-width:none;align-self:stretch;box-sizing:border-box;padding:.15rem .4rem .15rem .6rem;margin-left:.4rem;border-left:1px solid var(--line,#c5d0d4);font-size:.8em;line-height:1.3;text-align:left;user-select:none;-webkit-user-select:none}
 .ew-refcol-head{font-weight:700;margin:0 0 .35rem;white-space:nowrap}
 .ew-refcol-item{display:block;white-space:nowrap;margin:0 0 10px}
-.ew-refcol-n{font-weight:700;color:var(--title,#005eb8);margin-right:.3em}
+.ew-refcol-n{font-weight:700;color:var(--title,#005eb8);margin-right:.3em;cursor:pointer}
 .ew-refcol-ref{color:var(--title,#005eb8);text-decoration:underline;cursor:pointer}
 @media (max-width:700px){html.ew-refs-fn .para:has(>.ew-refcol){flex-wrap:wrap}html.ew-refs-fn .para>.ew-refcol{order:3;flex:1 0 100%;max-width:none;width:100%;margin:.4rem 0 0;padding:.4rem 0 0;border-left:0;border-top:1px solid var(--line,#c5d0d4)}}
 html.ew-refs-fn.ew-phone.ew-portrait .para>.ew-refcol{order:3;flex:1 0 100%;max-width:none;width:100%;margin:.4rem 0 0;padding:.4rem 0 0;border-left:0;border-top:1px solid var(--line,#c5d0d4)}
@@ -25,6 +25,41 @@ html.ew-refs-fn.ew-phone.ew-portrait .para>.ew-refcol{order:3;flex:1 0 100%;max-
 html.ew-refs-fn.ew-phone.ew-portrait .ew-audio-show .para>.ew-refcol{grid-column:1/-1;grid-row:2}
 @media (min-width:701px){html.ew-refs-fn:not(.ew-phone) .para>.ew-refcol{justify-content:center}html.ew-refs-fn:not(.ew-phone) .para>.ew-refcol>.ew-refcol-item:last-child{margin-bottom:0}}  /* Job 637 (Sir, 15 Dec 2026): one shared rule replaces Jobs 629 and 636 - on desktop/wide widths the Bible refs column contents are centred vertically in every row, slides and ordinary pages alike; the last ref's 10 px bottom margin is removed so the refs sit exactly centred. */
 html.ew-refs-fn.ew-phone .ew-audio-show .para>.ew-refcol{justify-content:center}  /* Job 637 (Sir, 15 Dec 2026): phones unchanged - keeps the Job 629 slide centring on phones exactly as before (narrow widths, and ew-phone such as a phone in landscape); it moves nothing at narrow widths, where the column sits under the slide. */
+
+/* New Bible refs (GEN-040): every look comes from the Bible refs format (--br-* variables set by bible.js). */
+html.ew-br .ew-refnum,html.ew-br .ew-refcol-n{font-size:var(--br-number-size);color:var(--br-number-color)!important;font-weight:var(--br-number-bold);line-height:0;vertical-align:super}
+html.ew-br .ew-refcol-ref,html.ew-br .ew-refinl-ref{font-size:var(--br-reference-size);color:var(--br-reference-color);font-weight:var(--br-reference-bold);font-style:var(--br-reference-italic);text-decoration:var(--br-reference-underline)}
+html.ew-br .para>.ew-refcol{font-size:var(--br-reference-size);line-height:var(--br-column-lineHeight);border-color:var(--br-column-borderColor);border-left-width:var(--br-column-borderWidth)}
+html.ew-br .ew-refcol-item{margin-bottom:var(--br-column-gap)}
+html.ew-br .ew-refnum.ew-br-error{color:var(--br-number-errorColor)!important;cursor:default}
+html.ew-br .ew-refinl{display:inline!important;white-space:nowrap;user-select:none;-webkit-user-select:none}
+#ew-br-pop{position:fixed;z-index:100001;display:flex;flex-direction:column;box-sizing:border-box;width:min(var(--br-popup-width),calc(100vw - 16px));max-height:calc(100vh - 16px);padding:var(--br-popup-padding);font-family:var(--br-popup-font);background:var(--br-popup-background);border:var(--br-popup-borderWidth) solid var(--br-popup-borderColor);border-radius:var(--br-popup-borderRadius);box-shadow:var(--br-popup-shadow);text-align:left}
+#ew-br-pop[hidden],#ew-br-pop [hidden]{display:none!important}
+#ew-br-pop .ew-br-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#ew-br-pop .ew-br-title{flex:1;font-size:var(--br-title-size);color:var(--br-title-color);font-weight:var(--br-title-bold);font-style:var(--br-title-italic)}
+#ew-br-pop .ew-br-btn{margin:0;padding:2px 8px;line-height:1.3;cursor:pointer;font-family:inherit;font-size:var(--br-buttons-size);color:var(--br-buttons-color);background:var(--br-buttons-background);border:var(--br-buttons-borderWidth) solid var(--br-buttons-borderColor);border-radius:var(--br-buttons-borderRadius);font-weight:var(--br-buttons-bold)}
+#ew-br-pop .ew-br-body{overflow-y:auto;min-height:0;font-size:var(--br-verses-size);color:var(--br-verses-color);line-height:var(--br-verses-lineHeight)}
+#ew-br-pop .ew-br-body p{margin:0 0 var(--br-verses-paraGap);padding:0;font:inherit;color:inherit;text-align:left}
+#ew-br-pop .ew-br-body p:last-child{margin-bottom:0}
+#ew-br-pop .ew-br-vs{color:var(--br-verseNumber-color);font-weight:var(--br-verseNumber-bold)}
+#ew-br-pop .ew-note,.ew-br .col-text .ew-note{color:var(--br-annotation-color)}
+#ew-br-pop .ew-br-body{outline:none}
+#ew-br-pop .ew-br-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+#ew-br-pop.ew-br-wide{width:min(max(var(--br-context-width),var(--br-popup-width)),calc(100vw - 16px));height:min(var(--br-context-height),calc(100vh - 16px))}
+#ew-br-pop.ew-br-wide .ew-br-body{flex:1;padding:4px 8px 4px 4px}
+#ew-br-pop.ew-br-wide .ew-br-title{flex:none}
+#ew-br-pop.ew-br-wide .ew-br-ver{margin-left:auto}
+#ew-br-pop.ew-br-wide .ew-br-ver[hidden]+.ew-br-x{margin-left:auto}
+#ew-br-pop .ew-br-body p.ew-br-hit{background:var(--br-context-background);box-shadow:0 0 0 4px var(--br-context-background)}
+#ew-br-pop .ew-br-ver{width:auto;max-width:6.5em;margin:0;padding:2px 4px;cursor:pointer;font-family:inherit;font-size:var(--br-versionButton-size);color:var(--br-versionButton-color);background-color:var(--br-versionButton-background);border:var(--br-versionButton-borderWidth) solid var(--br-versionButton-borderColor);border-radius:var(--br-versionButton-borderRadius);font-weight:var(--br-versionButton-bold)}
+#ew-br-pop .ew-br-ver option{background:#fff;color:#222;font-weight:400}
+#ew-br-pop .ew-br-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;padding:8px;font-size:var(--br-buttons-size);color:var(--br-buttons-color);background:var(--br-buttons-background);border:var(--br-buttons-borderWidth) solid var(--br-buttons-borderColor);border-radius:var(--br-buttons-borderRadius);box-shadow:0 2px 8px #0003}
+#ew-br-pop .ew-br-ask span{flex:1}
+#ew-br-pop .ew-br-editable{cursor:text}
+#ew-br-pop .ew-br-title.ew-br-bad{color:var(--br-number-errorColor)}
+#ew-br-pop.ew-br-picking .ew-br-body p{cursor:pointer}
+@media (max-width:700px){html.ew-br .para>.ew-refcol{border-left-width:0;border-top-width:var(--br-column-borderWidth)}}
+html.ew-br.ew-phone.ew-portrait .para>.ew-refcol{border-left-width:0;border-top-width:var(--br-column-borderWidth)}
 
 /* Story contents */
 .ew-story-contents{max-width:46rem;margin:.5rem auto;text-align:left;white-space:normal;overflow-wrap:anywhere;word-wrap:break-word}.ew-story-contents .ew-story-desc{margin:.2rem 0 1rem}.ew-story-contents .ew-toc-link{display:inline-block;vertical-align:top;white-space:normal;max-width:calc(100% - .2rem);text-align:left}/* job2022 (Sir via Bill): no circle markers on Story Contents subsection items; indentation unchanged */.ew-story-contents .ew-page-toc-headings,.ew-story-contents .ew-page-toc-headings>li{list-style:none}

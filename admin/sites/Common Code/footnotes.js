@@ -524,6 +524,7 @@
     var sp = "\u00a0";
     var before = inNotes ? "" : sp;
     var after = keepAfter ? (extra ? sp : "") : (extra ? sp + sp : sp);
+    if (!inNotes && document.getElementById("ew-bible-refs")) after = sp;  // GEN-035
     var paint = before + '<span class="fn-mark">' + n + "</span>" + after;
     var tipEl = fn.querySelector && fn.querySelector(".fn-tip");
     var bare = fn.innerHTML.replace(tipEl ? tipEl.outerHTML : "\u0000", "");
@@ -1441,9 +1442,138 @@
     }
   }
 
+  // ---- GEN-035: the new Bible refs. Pairing and numbering are done by page.js; these change the stored footnotes. ----
+  function brRebuild() { document.dispatchEvent(new Event("ew-br-rebuild")); }
+  function brSave(el) {
+    var host = el && el.closest && el.closest(".col-text[data-field='text']");
+    if (host) host.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function brAddEntry(notes, f, ref) {
+    var host = colTextOf(notes), line = document.createElement("span"), a = newRefLink(ref);
+    line.className = "bit";
+    a.textContent = ref;
+    line.appendChild(newFnSpan(fnId(f)));
+    line.appendChild(a);
+    var row = f.closest(".para"), next = null;
+    row.querySelectorAll(".fn[data-fn]").forEach(function (o) {
+      if (next || inFootnotesCol(o) || !(f.compareDocumentPosition(o) & 4)) return;
+      next = host.querySelector('.fn[data-fn="' + fnId(o) + '"]');
+    });
+    var bit = next && next.closest(".bit");
+    if (bit && bit.querySelectorAll(".fn").length === 1) bit.parentNode.insertBefore(line, bit);
+    else if (next) {
+      var at = next.closest(".fn-keep") || next;
+      at.parentNode.insertBefore(line.firstChild, at);
+      at.parentNode.insertBefore(a, at);
+      at.parentNode.insertBefore(document.createElement("br"), at);
+    } else host.appendChild(line);
+  }
+  // Replace the written reference in range with a footnote, and put the reference in the row's column.
+  function brAdd(range, ref, colId) {
+    var start = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentNode;
+    var row = start.closest(".para"), host = start.closest(".col-text");
+    var notes = notesColOf(row);
+    if (!notes) {
+      notes = document.createElement("div");
+      notes.className = "col col-footnotes col-bibleref";
+      notes.setAttribute("data-col", colId);
+      notes.innerHTML = '<div class="col-text" data-field="text"></div>';
+      notes.firstChild.addEventListener("input", function () {
+        window.parent.postMessage({ type: "edit-col", id: row.getAttribute("data-para"), col: colId, field: "text", text: readBreaks(this), editedAt: Date.now() }, "*");
+      });
+      row.appendChild(notes);
+    }
+    // Old references written in this row's text become ordinary footnotes, so they keep their numbers.
+    row.querySelectorAll(".fn[data-fn]").forEach(function (o) {
+      var link = o._ewOld;
+      if (!/^j[A-Za-z0-9]*n\d+$/.test(fnId(o)) || !link || inFootnotesCol(link)) return;
+      o.setAttribute("data-fn", newFnId());
+      brAddEntry(notes, o, refOf(link));
+      var h = link.closest(".col-text");
+      link.remove();
+      brSave(h);
+    });
+    var f = newFnSpan(newFnId());
+    range.deleteContents();
+    range.insertNode(f);
+    brAddEntry(notes, f, ref);
+    brPaint();
+    brSave(host);
+    brSave(colTextOf(notes));
+  }
+  function brPaint() {
+    document.querySelectorAll(".ew-refnum,.ew-refsp,.ew-refinl").forEach(function (e) { if (!e.closest("#ew-info-modal")) e.remove(); });
+    document.querySelectorAll(".fn").forEach(paintFnHit);
+    brRebuild();
+  }
+  function brDelete(f) {
+    var host = f.closest(".col-text"), id = fnId(f);
+    var note = id && f.closest(".para").querySelector('.col-footnotes .fn[data-fn="' + id + '"]');
+    if (note) {
+      var notes = note.closest(".col-text"), keep = note.closest(".fn-keep") || note;
+      if (keep.nextSibling && keep.nextSibling.nodeName === "BR") keep.nextSibling.remove();
+      removeNote({ fn: note, a: keep.querySelector("a.ref") }, notes);
+      brSave(notes);
+    }
+    document.querySelectorAll(".ew-refnum,.ew-refsp,.ew-refinl").forEach(function (e) { if (e._ewFn === f) e.remove(); });
+    dropMarker(f);
+    brRebuild();
+    brSave(host);
+  }
+  // The footnote shown just before (dir -1) or after (dir 1) the caret.
+  function brBeside(sel, dir) {
+    var n = sel.anchorNode, o = sel.anchorOffset, side = dir < 0 ? "previousSibling" : "nextSibling", x;
+    if (n.nodeType === 3 && (dir < 0 ? o > 0 : o < n.nodeValue.length)) return null;
+    x = n.nodeType === 1 ? n.childNodes[dir < 0 ? o - 1 : o] : null;
+    while (!x && n && !(n.matches && n.matches(".bit,.col-text"))) { x = n[side]; n = n.parentNode; }
+    while (x && ((x.nodeType === 3 && !x.nodeValue) || (x.matches && x.matches(".fn")))) x = x[side];
+    if (x && x.matches && x.matches(".fn-keep")) x = dir < 0 ? x.lastChild : x.firstChild;
+    return (x && x._ewFn) || null;
+  }
+  function brWatch() {
+    if (api.brWatching) return;
+    api.brWatching = true;
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Backspace" && ev.key !== "Delete") return;
+      var sel = window.getSelection();
+      if (!sel || !sel.isCollapsed || !sel.anchorNode || !ev.target.isContentEditable || !ev.target.closest(".para")) return;
+      var f = brBeside(sel, ev.key === "Backspace" ? -1 : 1);
+      if (!f || /^j[A-Za-z0-9]*n\d+$/.test(fnId(f))) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      brDelete(f);
+    }, true);
+    // A selection that took footnotes with it: renumber.
+    document.addEventListener("input", function (ev) {
+      if (!ev.isTrusted || !ev.target.closest || !ev.target.closest(".para")) return;
+      var broken = false;
+      ev.target.querySelectorAll(".fn").forEach(function (f) { if (fnDigits(f) && !(f._ewShown && f._ewShown.isConnected)) broken = true; });
+      ev.target.querySelectorAll(".ew-refsp").forEach(function (s) { if (!(s._ewFn && s._ewFn.isConnected)) broken = true; });
+      var row = ev.target.closest(".para"), col = row && row.querySelector(".ew-refcol");
+      if (col && Array.prototype.some.call(col.querySelectorAll(".ew-refcol-n"), function (s) { return !s._ewFn.isConnected; })) broken = true;
+      if (broken) setTimeout(brPaint, 0);
+    });
+  }
+  // GEN-039: give a stored link its new reference and save the column it is in.
+  function brChange(a, ref, isRef) {
+    liftFnOutOfRef(a);
+    a.setAttribute("data-ref", ref);
+    if (inFootnotesCol(a) || isRef) a.textContent = ref;  // a quoted phrase linked in the text keeps its words
+    brPaint();
+    brSave(a);
+  }
+  api.brAdd = brAdd;
+  api.brChange = brChange;
+  api.brCaret = caretAtPoint;
+
   function paintAll(root) {
     ensureFnStyle();
     root = root || document;
+    if (document.getElementById("ew-bible-refs")) {
+      brWatch();
+      brPaint();
+      return;
+    }
     root.querySelectorAll("a.ref").forEach(liftFnOutOfRef);
     root.querySelectorAll(".fn").forEach(spaceAfterFn);
     dedupeFootnoteRefs(root);

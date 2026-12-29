@@ -520,7 +520,11 @@
   function drawReps(o){
     var box = o.el && o.el.querySelector(".ew-cp-reps");
     if (!box || box.contains(document.activeElement)) return;
-    if (o === WS) { box.innerHTML = ""; box.style.display = "none"; return; }
+    if (o === WS) { // Job 1424 (Sir, 28 Dec 2026): no Expand button; the Website Menu shows a green heading with the Contents button's own label
+      box.innerHTML = ""; box.style.display = "none";
+      var wt = o.el.querySelector(".ew-cp-title"); wt.textContent = ML; wt.classList.remove("ew-cp-sr"); repLook(wt); // Job 1425: a green bar the same size and font as the Contents button
+      return;
+    }
     var order = !cmOn() ? ["menu"] : (o === SC ? ["contents", "menu"] : ["menu", "contents"]);
     var edit = document.documentElement.getAttribute("data-ew-label-edit") === "1";
     box.innerHTML = "";
@@ -633,7 +637,6 @@
     h.addEventListener("input", function(){ clearTimeout(timer); timer = setTimeout(function(){ say(false); }, 250); });
     h.addEventListener("blur", function(){ clearTimeout(timer); say(true); });
   }
-  function head_insert(el, b){ var h = el.querySelector(".ew-cp-head"); h.insertBefore(b, h.querySelector(".ew-cp-close")); }
   function build(o){
     if (o.el) return;
     ensureCol();
@@ -648,22 +651,9 @@
     // 12 Dec 2026 (Sir, addendum 4): the Job 523 Stories/Contents swap buttons are replaced on every site by the replica buttons (drawReps).
     if (o === WS) col.insertBefore(el, col.firstChild); else col.appendChild(el);
     o.el = el; o.filled = null; o.slid = false; o.ovl = false;
+    syncPageBgVar(); // Job 1426: page colour is known before any menu shows (no cream flash)
     containMenuScroll(el);
     drawReps(o);
-    if (o === WS) {
-      var expBtn = document.createElement('button');
-      expBtn.type = 'button';
-      expBtn.className = 'ew-cp-expand';
-      expBtn.setAttribute('aria-expanded', 'false');
-      expBtn.textContent = 'Expand';
-      expBtn.addEventListener('click', function(ev){
-        ev.preventDefault(); ev.stopPropagation();
-        var open = el.classList.toggle('ew-cp-expanded');
-        expBtn.textContent = open ? 'Collapse' : 'Expand';
-        expBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      head_insert(el, expBtn);
-    }
 
     var xCloseBtn = el.querySelector(".ew-cp-close:not(.ew-cp-swap)");
     if (xCloseBtn) xCloseBtn.addEventListener("click", function(ev){ ev.preventDefault(); ev.stopPropagation(); if (o.ovl) closeOverlay(o); else closePop(o); }); // Job 544 + Job 1407
@@ -677,14 +667,6 @@
     var body = o.el.querySelector(".ew-cp-body");
     body.innerHTML = html;
     body.querySelectorAll("[id]").forEach(function(n){ n.removeAttribute("id"); });
-    if (o === WS) {
-      var eb = o.el && o.el.querySelector(".ew-cp-expand");
-      if (eb) {
-        var hasDesc = Array.prototype.some.call(body.querySelectorAll(".describe-note"), function(n){ return (n.textContent || "").trim().length > 0; });
-        var isDevEdit = !!body.querySelector(".describe-note[data-ew-pop-note]");
-        eb.style.display = (hasDesc || isDevEdit) ? "" : "none";
-      }
-    }
     body.querySelectorAll("[contenteditable]").forEach(function(n){ n.removeAttribute("contenteditable"); });
     body.scrollTop = 0;
     o.filled = html;
@@ -900,14 +882,7 @@
         + (parseFloat(pc.borderLeftWidth) || 0) + (parseFloat(pc.borderRightWidth) || 0)
         + (parseFloat(pc.marginLeft) || 0) + (parseFloat(pc.marginRight) || 0);
       controls.forEach(function(n){
-        var nc = getComputedStyle(n);
-        var width = n.getBoundingClientRect().width;
-        if (n.classList.contains("ew-cp-expand")) {
-          width = Math.max(width, popTitleWidth(["Expand", "Collapse"], n, false)
-            + parseFloat(nc.paddingLeft) + parseFloat(nc.paddingRight)
-            + parseFloat(nc.borderLeftWidth) + parseFloat(nc.borderRightWidth));
-        }
-        headerWidth += width;
+        headerWidth += n.getBoundingClientRect().width;
       });
       headerWidth += (parseFloat(hc.columnGap) || 0) * Math.max(0, controls.length - 1);
       w = Math.max(w, Math.ceil(headerWidth));
@@ -1235,7 +1210,7 @@
   function syncPageBgVar(){
     try {
       document.documentElement.style.setProperty("--ew-page-bg", getPageBgColor());
-      var wbg = getComputedStyle(document.body).backgroundColor || "";
+      var wbg = pageLookValue("windowColour") || getComputedStyle(document.body).backgroundColor || "";
       if (!wbg || wbg === "transparent" || wbg === "rgba(0, 0, 0, 0)") wbg = getComputedStyle(document.documentElement).backgroundColor || "";
       if (!wbg || wbg === "transparent" || wbg === "rgba(0, 0, 0, 0)") wbg = "#ffffff";
       document.documentElement.style.setProperty("--ew-window-bg", wbg);
@@ -1280,6 +1255,7 @@
       item.classList.add("ew-pc-selected");
     });
     col.appendChild(pcPop);
+    syncPageBgVar(); // Job 1426
     containMenuScroll(pcPop);
     return pcPop;
   }
@@ -1390,16 +1366,25 @@
   }
   var pcPopupAnchor = null;
   var pcPopupFile = null;
+  // Job 1430: a page whose site has look files carries its decided look in <html data-look>; read it first.
+  function pageLookValue(key){
+    try {
+      var look = JSON.parse(document.documentElement.getAttribute("data-look") || "null");
+      return look && look[key] ? String(look[key]) : "";
+    } catch (e) { return ""; }
+  }
   function getPageBgColor(){
+    var own = pageLookValue("pageColour");
+    if (own) return own;
     try {
       var candidates = [document.querySelector(".page-frame"), document.querySelector(".wrap"), document.querySelector("header.top"), document.querySelector(".page"), document.querySelector("main"), document.body, document.documentElement];
       for (var i = 0; i < candidates.length; i++) {
         if (!candidates[i]) continue;
         var bg = getComputedStyle(candidates[i]).backgroundColor || "";
-        if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(255, 255, 255)") return bg;
+        if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") return bg; // Job 1422 (Sir, 28 Dec 2026): the Page Menu is whatever the page background is, white included
       }
     } catch (e) {}
-    return "#f6f7eb";
+    return "#ffffff";
   }
   var pcHoverBound = false;
   var activeLayer = "ws";
@@ -1908,6 +1893,7 @@
       return;
     }
     if (t.closest(".ew-menu-btn") || t.closest(".ew-burger") || t.closest("a.site")) return;
+    if (t.closest("[data-notes-toggle]") && document.getElementById("ew-bible-refs")) return;  // GEN-042: the Bible Refs button leaves open menus as they are
     var tb = t.closest(".tab");
     if (tb && ((WS && WS.isTab(tb)) || (SC && SC.isTab(tb)))) return;
     if (t.closest(".page-frame")) setBehind(true);

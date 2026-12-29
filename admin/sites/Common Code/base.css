@@ -384,12 +384,12 @@ img.col-pic[src*="-title."] { max-width: min(926px, calc(100% + 6.4px)) !importa
 .col.col-photo { padding: 0; }
 .col.col-photo img.col-pic { width: 100%; max-width: 100%; height: auto; object-fit: contain; }
 html:not(.ew-portrait) .para > .col:has(img.col-pic) { box-sizing: border-box; }
-html.ew-phone.ew-portrait .para { flex-direction: column; align-items: stretch; }
-html.ew-phone.ew-portrait .col:has(img.col-pic) { order: 1; width: 100%; flex: 0 0 auto; }
-html.ew-phone.ew-portrait .col:has(img.col-pic[data-intext]), html.ew-phone.ew-portrait .col:has(.ew-pic-box) { width: 100%; flex: 1 1 auto; order: 0; }
-html.ew-phone.ew-portrait .col:not(.col-footnotes):not(:has(img.col-pic)) { order: 2; width: 100%; }
+html.ew-portrait .para { flex-direction: column; align-items: stretch; }
+html.ew-portrait .col:has(img.col-pic) { order: 1; width: 100%; flex: 0 0 auto; }
+html.ew-portrait .col:has(img.col-pic[data-intext]), html.ew-portrait .col:has(.ew-pic-box) { width: 100%; flex: 1 1 auto; order: 0; }
+html.ew-portrait .col:not(.col-footnotes):not(:has(img.col-pic)) { order: 2; width: 100%; }
 .col-text:has(img.col-pic[data-intext]) { display: flow-root; }
-html.ew-phone.ew-portrait .col-footnotes { order: 3; }
+html.ew-portrait .col-footnotes { order: 3; }
 .row-title { font-weight: 800; margin: 0.4rem 0 0.2rem; }
 .row-title:empty { display: none; margin: 0; }
 .col-title { font-weight: 800; margin: 0 0 0.35rem; outline: none; line-height: normal; }
@@ -1211,15 +1211,14 @@ html:has(.tab-panel.ew-audio-show.ew-audio-playing) .stick-top,
 .tab-panel.ew-audio-show.ew-audio-playing .ew-sec-desc{display:none!important}
 /* 11 Dec 2026 18:5x (Sir, via Bill): in Play the first line at the top is the control line (Play, Print, Download, Slide, Audio transcription, Bible Ref button); the current slide is the only other thing shown (the bottom player bar is hidden too). */
 .tab-panel.ew-audio-show.ew-audio-playing .ew-show-actions{display:flex!important;position:sticky;top:0;z-index:70;background:#f6f7eb;width:100%;box-sizing:border-box;padding:0.25rem 0 0.4rem;flex:0 0 auto;flex-wrap:wrap;justify-content:center;align-items:center;gap:0.3rem}
-.tab-panel.ew-audio-show.ew-audio-playing .ew-show-actions:has(.ew-show-nav){flex-wrap:wrap}
-.tab-panel.ew-audio-show.ew-audio-playing .ew-show-nav{flex-wrap:wrap;justify-content:center;margin:0;max-width:100%}
-.ew-show-nav{display:inline-flex;align-items:center;gap:0.25rem;margin:0 0 0 0.6rem}
+/* Job 1439: the controls wrap onto more lines only when they do not fit on one. */
+.tab-panel.ew-audio-show.ew-audio-playing .ew-show-nav{margin:0}
+.ew-show-nav{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0.25rem;margin:0 0 0 0.6rem;max-width:100%}
 .ew-show-nav-btn{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:2.2rem;margin:0;border:1px solid #006d8f;background:#006d8f;color:#ffffff;font:700 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.65rem;border-radius:5px;cursor:pointer}
 .ew-show-nav-btn:hover:not(:disabled){background:#005673;border-color:#005673}
 .ew-show-nav-btn:disabled{opacity:0.4;cursor:default}
 .ew-show-nav-btn:focus-visible,.ew-show-nav-sel:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .ew-show-nav-sel{box-sizing:border-box;margin:0;border:1px solid #006d8f;background:#ffffff;color:#1b3a4b;font:400 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.3rem;border-radius:5px;cursor:pointer;width:auto;max-width:7.5em}
-.ew-show-actions:has(.ew-show-nav){flex-wrap:nowrap}
 .ew-show-nav .ew-audio-pair{margin-left:0.35rem}
 .ew-show-nav .ew-audio-textlabel{line-height:1.2;font:400 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;color:var(--ink,#1b3a4b)}
 .ew-show-nav .ew-audio-textbtn,.ew-show-nav .ew-audio-fnbtn{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:2.2rem;margin:0;border:1px solid #006d8f;background:#006d8f;color:#ffffff;font:700 calc(16px * var(--ew-font,1))/1.2 Arial,Helvetica,sans-serif;padding:0.25rem 0.65rem;border-radius:5px;cursor:pointer;height:auto}

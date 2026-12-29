@@ -98,7 +98,7 @@
     { id: "ESV", label: "ESV", full: "English Standard Version", year: "2001, 2016" },
     { id: "AV", label: "AV", slug: "KJV", full: "Authorised Version", year: "1769" },
     { id: "KJV", label: "KJV", full: "King James Version", year: "1769" },
-    { id: "NIV", label: "NIV", full: "New International Version", year: "1984" },
+    { id: "NIV", label: "NIV", full: "New International Version", year: "1984", gone: true },  // gone: bolls.life sends a notice, not verses
     { id: "NASB", label: "NASB", full: "New American Standard Bible", year: "1995" },
     { id: "NLT", label: "NLT", full: "New Living Translation", year: "2015" },
     { id: "WEB", label: "WEB", full: "World English Bible" },
@@ -480,6 +480,10 @@
       return /10[- ]minute[- ]stories|ten[- ]minute[- ]stories/i.test(String(location.pathname || "") + " " + String(document.title || ""));
     } catch (e) { return false; }
   }
+  // Job 1435 (GEN-029, Sir 29 Dec 2026): drop the extra "the" before Yahweh ("the LORD" reads "Yahweh").
+  function dropTheBeforeYahweh(s) {
+    return s.replace(/\b(?:the|The|THE)\s+((?:<(?:strong|b|em|i|u|span)[^>]*>\s*)*)(?=Yahweh\b)/g, "$1");
+  }
   function nkjvYahweh(text) {
     if (!text) return text;
     // Strip Strong's tags first; collapse any pre-existing doubled [Yahweh] tags.
@@ -491,6 +495,7 @@
       s = s.replace(/\b(?:LORD|GOD)(?:'S|'s|\u2019s)?(?:\s*\[Yahweh\])?/g, function(m) {
         return /(?:'S|'s|\u2019s)/i.test(m) ? "Yahweh\u2019s" : "Yahweh";
       });
+      s = dropTheBeforeYahweh(s);
     } else {
       s = s.replace(/\b(LORD|GOD)(?:('S|'s|\u2019s))?(?!\s*\[Yahweh\])/g, function(m, word, poss) {
         return word + (poss || "") + ' <span class="ew-note">[Yahweh]</span>';
@@ -593,6 +598,7 @@
     if (chTrList) chTrList.hidden = true;
     if (chTrNow) chTrNow.setAttribute("aria-expanded", "false");
   }
+  function trGone(id) { return !!(trById(id) || {}).gone; }
   function slugOf(id) {
     var hit = trById(id);
     return (hit && hit.slug) || id;
@@ -628,7 +634,7 @@
         .catch(fromRemote);
     }
     var slug = slugOf(tr);
-    return get(slug).then(function (rows) {
+    return (trGone(tr) ? Promise.resolve([]) : get(slug)).then(function (rows) {
       if (rows && rows.length) return rows;
       if (Number(book) <= 66) return rows || [];
       if (slug !== "KJV") {
@@ -1049,7 +1055,7 @@
     });
     s = s.replace(/(?:<span[^>]*class="ew-note"[^>]*>)?\s*\[Yahweh\](?:<\/span>)?/g, "");
     s = s.replace(/Yahweh(?=[A-Za-z])/g, "Yahweh ");
-    return s;
+    return dropTheBeforeYahweh(s);
   }
   function setPopupHtml(html) {
     html = cleanPopupVerseHtml(html);
@@ -2407,6 +2413,11 @@ function ewPicSplitBit(b, range) {
   }
   function showRefMenu(ev, hit) {
     var menu = ensureRefMenu();
+    if (brMenuFor && !menu._br) {  // GEN-035: references are added only from the "Bible reference" item
+      menu._br = true;
+      var gone = menu.querySelector(".ew-rhm-ref-line").previousElementSibling, end = menu.querySelector(".ew-rhm-font");
+      while (gone && gone !== end) { gone.style.display = "none"; gone = gone.nextElementSibling; }
+    }
     paintFnItems(menu, ev);
     picHit(ev);
     paintPicItems(menu);
@@ -3875,6 +3886,7 @@ function ewPicSplitBit(b, range) {
   }
   function nestOpen(link) {
     var doc = link.ownerDocument;
+    if (doc === document && window.ewBibleRefs) { window.ewBibleRefs.open(link); return; }  // GEN-033
     var modal = link.closest("#ew-text-modal");
     var parentCard = link.closest(".ew-text-card");
     if (!modal || !parentCard) return;
@@ -4023,6 +4035,7 @@ function ewPicSplitBit(b, range) {
         }
       }
       host.dispatchEvent(new Event("input", { bubbles: true }));
+      document.dispatchEvent(new Event("ew-br-rebuild"));  // GEN-035
     }
     function closeInfoModal() {
       syncInfoModal();
@@ -4239,7 +4252,7 @@ function ewPicSplitBit(b, range) {
   // 3 Dec 2026 (Sir): in the full-screen slideshow only the full-screen element is drawn, so a verse pop-up or menu left on <body>
   // is invisible. While something is full-screen, keep the pop-ups inside it; put them back on <body> afterwards.
   (function () {
-    var IDS = ["ew-chapter", "ew-ref-menu", "ew-verse", "ew-text-modal", "ew-info-modal", "ew-pick", "ew-fn-tip"];
+    var IDS = ["ew-chapter", "ew-br-pop", "ew-ref-menu", "ew-verse", "ew-text-modal", "ew-info-modal", "ew-pick", "ew-fn-tip"];
     function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
     function home() {
       var host = fsEl() || document.body;
@@ -5068,6 +5081,7 @@ function ewPicSplitBit(b, range) {
     menu.style.left = x + "px";
     menu.style.top = Math.max(8, Math.min(r.top - 4, window.innerHeight - h - 8)) + "px";
   }
+  var brMenuFor = null;  // GEN-035: set on pages with the new Bible refs
   function j707Open(ev, hit) {
     j707Close();
     hideRefMenu();
@@ -5075,7 +5089,7 @@ function ewPicSplitBit(b, range) {
     j707Hit = hit;
     j707Ids = j707IdsAt(j707NodeAt(ev));
     j707Menu = j707Panel(
-      j715Here().concat([
+      (brMenuFor ? brMenuFor(ev) : []).concat(j715Here(), [
         {
           label: "Structure",
           sub: function () {
@@ -5797,6 +5811,1039 @@ function ewPicSplitBit(b, range) {
     }
     document.addEventListener("ew-page-swap", fill);
     fill();
+  })();
+
+  // ---- Bible refs (GEN-040 onwards, Sir 29 Dec 2026) ----
+  // Runs only on pages where publish.py wrote #ew-bible-refs (BIBLE_REFS_SITES).
+  (function () {
+    var confEl = document.getElementById("ew-bible-refs");
+    if (!confEl) return;
+    var conf = JSON.parse(confEl.textContent);
+    var root = document.documentElement;
+    root.classList.add("ew-br");
+
+    // Each format rule becomes a CSS variable --br-<element>-<rule>, used by page.css.
+    function brCss(part, key, val) {
+      var v = String(val == null ? "" : val).trim();
+      if (key === "bold") return val ? "700" : "400";
+      if (key === "italic") return val ? "italic" : "normal";
+      if (key === "underline") return val ? "underline" : "none";
+      if (!v) return "";
+      if (key === "size") return "calc(" + v + "px * var(--ew-font, 1))";
+      if (key === "lineHeight" || key === "font" || /color$/i.test(key) || key === "background") return v;
+      if (part === "context") return v + (key === "width" ? "vw" : "vh");
+      return v + "px";
+    }
+    function brApplyFormat(look) {
+      Object.keys(look || {}).forEach(function (part) {
+        var o = look[part] || {};
+        Object.keys(o).forEach(function (key) {
+          if (key.indexOf("shadow") === 0) return;
+          var name = "--br-" + part + "-" + key, v = brCss(part, key, o[key]);
+          if (v) root.style.setProperty(name, v);
+          else root.style.removeProperty(name);
+        });
+        if ("shadow" in o) {
+          root.style.setProperty("--br-" + part + "-shadow", o.shadow
+            ? (o.shadowX || 0) + "px " + (o.shadowY || 0) + "px " + (o.shadowBlur || 0) + "px " + (o.shadowColor || "#00000040")
+            : "none");
+        }
+      });
+      document.dispatchEvent(new Event("ew-br-format"));
+    }
+    brApplyFormat(conf.format);
+    // ---- GEN-035: the scripture pop-up ----
+    var pop = document.createElement("div");
+    pop.id = "ew-br-pop";
+    pop.hidden = true;
+    pop.setAttribute("role", "dialog");
+    pop.innerHTML = '<div class="ew-br-head"><button type="button" class="ew-br-btn ew-br-prev" aria-label="Previous chapter" hidden>&lt;</button><span class="ew-br-title"></span><button type="button" class="ew-br-btn ew-br-next" aria-label="Next chapter" hidden>&gt;</button><select class="ew-br-ver" aria-label="Bible version"></select><button type="button" class="ew-br-btn ew-br-x" aria-label="Close">&times;</button></div><div class="ew-br-ask" role="alertdialog" hidden><span>Use this translation for all future scriptures?</span><button type="button" class="ew-br-btn" data-ask="yes">Yes</button><button type="button" class="ew-br-btn" data-ask="no">No</button></div><div class="ew-br-ask ew-br-msg" role="status" hidden></div><div class="ew-br-body"></div><div class="ew-br-foot"><button type="button" class="ew-br-btn ew-br-ctx" title="Show full chapter">Context</button><button type="button" class="ew-br-btn ew-br-mod" hidden>Modify</button></div>';
+    document.body.appendChild(pop);
+    var popTitle = pop.querySelector(".ew-br-title"), popBody = pop.querySelector(".ew-br-body");
+    var popVer = pop.querySelector(".ew-br-ver"), popAsk = pop.querySelector(".ew-br-ask");
+    var cur = null;  // { raw, link, anchor, ref, tr, pinned, shown }
+    pop.querySelector(".ew-br-x").onclick = brClose;
+    pop.addEventListener("click", function (ev) { ev.stopPropagation(); });
+
+    // "Jhn 14:16-17,26" or "Gen 1:30-2:2" as a list of { ch, from, to }.
+    function brRanges(ref, raw) {
+      if (raw.indexOf(",") < 0) {
+        var out = [];
+        for (var c = ref.ch1; c <= ref.ch2; c++) out.push({ ch: c, from: c === ref.ch1 ? ref.vs1 || 1 : 1, to: c === ref.ch2 ? ref.vs2 || 999 : 999 });
+        return out;
+      }
+      var ch = ref.ch1, list = [];
+      raw.slice(raw.indexOf(":") + 1).replace(/[–—]/g, "-").split(",").forEach(function (bit) {
+        var m = /^\s*(?:(\d+)\s*:\s*)?(\d+)(?:\s*-\s*(\d+))?/.exec(bit);
+        if (!m) return;
+        if (m[1]) ch = Number(m[1]);
+        list.push({ ch: ch, from: Number(m[2]), to: Number(m[3] || m[2]) });
+      });
+      return list;
+    }
+    var brCache = {};
+    function brChapter(tr, book, ch) {
+      var k = tr + " " + book + " " + ch;
+      if (!brCache[k]) brCache[k] = fetchChapter(tr, book, ch).then(function (rows) { return rows || []; }, function (e) { delete brCache[k]; throw e; });
+      return brCache[k];
+    }
+    // ---- GEN-032: [Yahweh] after the word that stands for the Hebrew name ----
+    // Checked one by one. Each phrase ends with the word that stands for the name. Key: "book chapter:verse".
+    var BR_NAME_MAP = {
+      GNT: {
+        "1 2:9": ["He"],
+        "1 6:6": ["he"],
+        "1 6:7": ["that he"],
+        "1 11:6": ["and he"],
+        "1 11:9": ["there he"],
+        "1 18:19": ["obey me", "do, I"],
+        "2 19:11": ["day I"],
+        "2 19:21": ["at me"],
+        "2 19:22": ["near me", "or I"],
+        "5 7:6": ["earth he"],
+        "5 7:8": ["why he"],
+        "5 28:1": ["today, he"],
+        "5 28:9": ["commands, he"],
+        "5 28:11": ["that he"],
+        "5 28:12": ["He"],
+        "5 28:13": ["all his"],
+        "5 30:3": ["where he"],
+        "23 65:23": ["I"],
+        "23 66:16": ["sword he"],
+        "24 23:7": ["by me"],
+        "24 23:8": ["by me"],
+        "24 31:11": ["I"],
+        "24 31:12": ["my"],
+        "38 13:9": ["that I"]
+      },
+      NLT: {
+        "1 11:6": ["he"],
+        "1 11:9": ["way he"],
+        "1 18:19": ["Then I"],
+        "5 11:12": ["He"],
+        "5 28:11": ["he"],
+        "5 30:3": ["where he"],
+        "23 66:16": ["him"]
+      },
+      NET: {
+        "5 7:6": ["He"],
+        "5 7:8": ["of his"],
+        "5 11:12": ["He"],
+        "5 28:9": ["keep his"],
+        "5 28:11": ["which he"],
+        "5 28:13": ["his"],
+        "5 30:3": ["whom he"],
+        "5 30:5": ["Then he"],
+        "24 31:34": ["know me"]
+      },
+    };
+    var BR_NOTE = "\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\]";  // an [annotation], which may hold another inside it
+    function brName(html, tr, book, ch, vs) {
+      var add = " [Yahweh]";
+      // The possessive is part of the match. RSV writes LORD'S as LORDS or LORD"s; the Builder's proxy splits LORD’S.
+      // Tags and existing annotations are left alone.
+      var s = String(html).replace(new RegExp("(<[^>]*>|" + BR_NOTE + ")|\\b(LORD|GOD|Jehovah|JEHOVAH)(?: \\[Yahweh\\])?((?:S|['’\"][sS])?)\\b", "g"), function (m, tag, name, end, at, all) {
+        if (tag || (end === "S" && tr !== "RSV")) return m;
+        var next = all.slice(at + m.length);
+        if (next.indexOf(" OF LORDS") === 0) return m;
+        return name + end + (/^(?:<[^>]*>|\s)*\[Yahweh\]/.test(next) ? "" : add);
+      });
+      ((BR_NAME_MAP[tr] || {})[book + " " + ch + ":" + vs] || []).forEach(function (w) {
+        var re = new RegExp("\\b" + w + "\\b");
+        if (!new RegExp(re.source + " \\[Yahweh\\]").test(s)) s = s.replace(re, w + add);
+      });
+      return s;
+    }
+    function brPlain(text) {  // the translation's own words, with no stray space before punctuation
+      return String(text || "").replace(/<S>\d+<\/S>/gi, "").replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, "").replace(/\{(?:H|G)?\d+\}/gi, "")
+        .replace(/<br\b[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ")
+        .replace(/(\w) (?=[,;:.!?])(?!\. ?\.)/g, "$1").trim();
+    }
+    function brFresh(ranges, ref, tr) {
+      return Promise.all(ranges.map(function (r) {
+        return brChapter(tr, ref.book, r.ch).then(function (rows) {
+          return rows.filter(function (v) { return v.verse >= r.from && v.verse <= r.to; })
+            .map(function (v) { return { ch: r.ch, vs: Number(v.verse), html: brName(escTxt(brPlain(v.text)), tr, ref.book, r.ch, Number(v.verse)) }; });
+        });
+      })).then(function (parts) { return [].concat.apply([], parts); });
+    }
+    // ---- GEN-036: scripture as a list of verses, each a list of characters { c, f } ----
+    // f holds the formatting ("b", "i", "u"); "\n" is a new line and "\u2029" a new paragraph.
+    var PARA = "\u2029", DOTS = "...", BR_TAGS = { B: "b", STRONG: "b", I: "i", EM: "i", U: "u" };
+    function brChars(html) {
+      var box = document.createElement("div"), out = [];
+      box.innerHTML = String(html || "");
+      (function walk(n, f) {
+        if (n.nodeType === 3) { for (var i = 0; i < n.data.length; i++) out.push({ c: /\s/.test(n.data[i]) ? " " : n.data[i], f: f }); return; }
+        if (n.nodeName === "BR") { out.push({ c: "\n", f: "" }); return; }
+        var t = BR_TAGS[n.nodeName];
+        if (t && f.indexOf(t) < 0) f = (f + t).split("").sort().join("");
+        Array.prototype.forEach.call(n.childNodes, function (k) { walk(k, f); });
+      })(box, "");
+      return brTidy(out);
+    }
+    function brText(cs) { return cs.map(function (x) { return x.c; }).join(""); }
+    // One space between words, none around breaks, two breaks make a paragraph.
+    function brTidy(cs) {
+      var out = [];
+      cs.forEach(function (x) {
+        var last = out[out.length - 1];
+        if (x.c === " " && (!last || /[\s]/.test(last.c))) return;
+        if (x.c === "\n" || x.c === PARA) {
+          if (last && last.c === " ") { out.pop(); last = out[out.length - 1]; }
+          if (!last) return;
+          if (last.c === "\n" || last.c === PARA) { out[out.length - 1] = { c: PARA, f: "" }; return; }
+        }
+        out.push(x);
+      });
+      while (out.length && /\s/.test(out[out.length - 1].c)) out.pop();
+      return out;
+    }
+    function brHtml(cs, notes) {
+      var s = brText(cs), note = [], html = "", open = "", inNote = false, m, re = new RegExp(BR_NOTE, "g");
+      if (notes) while ((m = re.exec(s))) for (var k = m.index; k < m.index + m[0].length; k++) note[k] = true;
+      function set(f, n) {
+        if (f === open && n === inNote) return;
+        html += open.split("").reverse().map(function (t) { return "</" + t + ">"; }).join("") + (inNote ? "</span>" : "");
+        html += (n ? '<span class="ew-note">' : "") + f.split("").map(function (t) { return "<" + t + ">"; }).join("");
+        open = f; inNote = n;
+      }
+      cs.forEach(function (x, i) {
+        if (x.c === "\n") { set("", false); html += "<br>"; return; }
+        set(x.f, !!note[i]);
+        html += escTxt(x.c);
+      });
+      set("", false);
+      return html;
+    }
+    function brVerse(ch, vs, html) { return { ch: ch, vs: vs, cs: brChars(html) }; }
+    function brIsDots(cs) { return /^(?:\.{2,}|…)$/.test(brText(cs).trim()); }
+
+    // Saved scripture, in reading order. A "..." line stands for the verses left out there.
+    function brRead(text, c) {
+      var html = storedHtml(text), ranges = brRanges(c.ref, c.raw), own = c.ref.tr || "NKJV", list = [], head = "";
+      function add(vs, body) {
+        var prev = list.filter(function (v) { return v.vs; }).pop(), ch = prev ? prev.ch : c.ref.ch1;
+        if (prev && vs < prev.vs) { var nx = ranges.filter(function (r) { return r.ch > ch; })[0]; ch = nx ? nx.ch : ch + 1; }
+        list.push(brVerse(ch, vs, brName(body, own, c.ref.book, ch, vs)));
+      }
+      if (/<p\b/i.test(html)) {
+        var map = verseMapFromHtml(html);
+        Object.keys(map).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) { add(k, map[k]); });
+        return { list: list, head: "" };
+      }
+      var lines = html.split("<br>"), vs = 0, buf = [], open = [], nextRef = new RegExp("^\\s*(?:" + REF_RE.source + ")", "i");
+      if (/\d+:\d+/.test(lines[0]) && !/^\s*\d+\s/.test(lines[0])) head = lines.shift();
+      function flush() {
+        if (!vs) return;
+        var body = open.map(function (t) { return "<" + t + ">"; }).join("") + buf.join("<br>");
+        open = [];
+        body.replace(/<(\/?)(strong|b|em|i|u)\b[^>]*>/gi, function (m, end, t) { t = t.toLowerCase(); if (end) open.pop(); else open.push(t); });
+        add(vs, body);
+        buf = []; vs = 0;
+      }
+      lines.forEach(function (line) {
+        var m = /^\s*(?:<(strong|b|em|i|u)>)?\s*(\d{1,3})(?:\s+|(?=[A-Z<…]))([\s\S]*)$/.exec(line);
+        if (/^\s*(?:\.{2,}|…)\s*$/.test(line)) { flush(); list.push({ cut: true, ch: list.length ? list[list.length - 1].ch : c.ref.ch1 }); return; }
+        if (c.borrowed && vs && nextRef.test(line)) { flush(); return; }  // the Builder can carry over the next passage's heading
+        if (m && !list.length && !vs && buf.length) { head += "\n" + buf.join("\n"); buf = []; }
+        if (m) { flush(); vs = Number(m[2]); line = (m[1] ? "<" + m[1] + ">" : "") + m[3]; }
+        if (!vs) { if (line.trim()) buf.push(line); return; }
+        for (;;) {  // the next verse may start on the same line
+          var n = new RegExp("\\s(" + (vs + 1) + ")\\s+(?=\\S)").exec(line);
+          if (!n) break;
+          buf.push(line.slice(0, n.index)); flush(); vs = Number(n[1]); line = line.slice(n.index + n[0].length);
+        }
+        buf.push(line);
+      });
+      if (!list.length && buf.length) { add(c.ref.vs1 || 1, buf.join("<br>")); list[0].whole = true; }
+      else flush();
+      return { list: list, head: head };
+    }
+    function brWrite(c) {
+      var out = [c.head || c.raw];
+      c.list.forEach(function (v, i) {
+        if (v.cut) { if (!(c.list[i - 1] || {}).cut) out.push(DOTS); return; }
+        out.push(v.vs + " " + brParas(v.cs).map(function (p) { return brHtml(p.cs).replace(/<br>/g, "\n"); }).join("\n\n"));
+      });
+      return out.join("\n").replace(/ ?\[\s*\]/g, "");
+    }
+    function brParas(cs) {
+      var out = [], o = 0;
+      cs.forEach(function (x, i) { if (x.c === PARA) { out.push({ o: o, cs: cs.slice(o, i) }); o = i + 1; } });
+      out.push({ o: o, cs: cs.slice(o) });
+      return out;
+    }
+
+    // Carry edits from one translation's verse to another's, where the words can be matched.
+    function brWords(cs) {
+      var s = brText(cs), words = [], notes = [], m, re = new RegExp(BR_NOTE + "|[^\\s\\[]+", "g");
+      while ((m = re.exec(s))) {
+        var w = { t: m[0], n: normWord(m[0]), a: m.index, b: m.index + m[0].length, f: "" };
+        if (m[0][0] === "[") { notes.push({ t: m[0], at: words.length }); continue; }
+        var mid = cs.slice(w.a, w.b).filter(function (x) { return /\w/.test(x.c); })[0];
+        if (mid) w.f = mid.f;
+        var prev = words[words.length - 1];
+        if (prev && s[w.a - 1] === "]" && /^[,;:.!?"'”’)]+$/.test(w.t) && !/[\n\u2029]/.test(s.slice(prev.b, w.a))) { prev.t += w.t; prev.b = w.b; continue; }  // "LORD [note]," is one word
+        if (prev) { var gap = s.slice(prev.b, w.a); w.br = gap.indexOf(PARA) >= 0 ? PARA : gap.indexOf("\n") >= 0 ? "\n" : ""; }
+        words.push(w);
+      }
+      return { words: words, notes: notes };
+    }
+    // Gives every break in a its own place in b, in order, choosing the places with the lowest total cost.
+    // Cost grows with distance from where the words match. best[n][g] is the lowest cost of putting break n before b[g].
+    function brBreaks(a, b, at) {
+      var LENGTH_COST = 0.5;    // per word a line is longer or shorter than expected
+      var ONE_WORD_COST = 3;    // a line squeezed to one word
+      var NO_PAUSE_COST = 3.5;  // a break that wanted a pause but has none
+      var PARA_WEIGHT = 4;      // paragraph breaks matter most
+      var MATCH_WEIGHT = 3;     // a break straight after a matched word stays there
+      var endsPause = function (w) { return /[,;:.!?]\W*$/.test(w.t); };
+      var lineCost = function (was, now) {
+        return Math.abs(was * b.length / a.length - now) * LENGTH_COST + (now === 1 && was > 1 ? ONE_WORD_COST : 0);
+      };
+
+      var list = [];
+      a.forEach(function (w, i) { if (w.br) list.push(i); });
+      while (list.length && list.length > b.length - 1) {  // more breaks than places: drop line breaks first
+        list.splice(Math.max(0, list.map(function (i) { return a[i].br; }).lastIndexOf("\n")), 1);
+      }
+      if (!list.length) return;
+
+      var best = [], from = [];
+      list.concat(a.length).forEach(function (i, n) {
+        var isEnd = n === list.length;  // the last step is the end of the verse
+        var k = isEnd ? b.length : at(i), was = i - (list[n - 1] || 0);
+        var matched = b[k - 1] && sameWord(b[k - 1].n, a[i - 1].n);
+        var wantsPause = !isEnd && (endsPause(a[i - 1]) || !matched);
+        var weight = (!isEnd && a[i].br === PARA ? PARA_WEIGHT : 1) * (wantsPause ? 1 : MATCH_WEIGHT);
+        var top = b.length - (list.length - n);
+        best[n] = []; from[n] = [];
+        for (var g = isEnd ? top : n + 1; g <= top; g++) {
+          var cost = n ? Infinity : lineCost(was, g);
+          for (var p = n; n && p < g && p < top; p++) {
+            var c = best[n - 1][p] + lineCost(was, g - p);
+            if (c <= cost) { cost = c; from[n][g] = p; }
+          }
+          if (!isEnd) cost += weight * (Math.abs(g - k) + (wantsPause && !endsPause(b[g - 1]) ? NO_PAUSE_COST : 0));
+          best[n][g] = cost;
+        }
+      });
+
+      var g = from[list.length][b.length];
+      for (var n = list.length - 1; n >= 0; n--) {
+        b[g].br = a[list[n]].br;
+        g = from[n][g];
+      }
+    }
+    // Pairs up the words two verses share, in order, and returns where in b the gap before a[i] falls.
+    // Where b has extra words in that gap, it falls before them, or after them when `late` is set.
+    function brAlign(a, b) {
+      var n = a.length, m = b.length, L = [], i, j, pairs = [[-1, -1]];
+      var same = function (i, j) { return !!a[i].n && sameWord(a[i].n, b[j].n); };
+      for (i = n; i >= 0; i--) {
+        L[i] = [];
+        for (j = m; j >= 0; j--) L[i][j] = i === n || j === m ? 0 : same(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      }
+      for (i = 0, j = 0; i < n && j < m;) {
+        if (same(i, j)) pairs.push([i++, j++]);
+        else if (L[i + 1][j] >= L[i][j + 1]) i++;
+        else j++;
+      }
+      pairs.push([n, m]);
+      return function (i, late) {
+        var k = 1;
+        while (pairs[k][0] < i) k++;
+        var x = pairs[k - 1][0] + 1, y = pairs[k - 1][1] + 1, X = pairs[k][0], Y = pairs[k][1];
+        if (X === x) return late ? Y : y;
+        return y + Math.round((i - x) / (X - x) * (Y - y));
+      };
+    }
+    function brCarry(from, to, full) {
+      var core = brCore(from), lead = core[0] > 0, tail = core[1] < from.length;
+      var A = brWords(from.slice(core[0], core[1])), B = brWords(to), a = A.words, b = B.words;
+      if (!a.length && lead) return from;  // nothing left of the verse
+      // A last line that is only an added remark, such as "(Read Psa 118 for context)", is left out.
+      var e = a.length - 1;
+      while (e > 0 && !a[e].br) e--;
+      var rest = a.slice(e).map(function (w) { return w.t; }).join(" ");
+      var added = /^\([^()]*\)\W*$/.test(rest) && full && !/\)\W*$/.test(brText(full));
+      if (e > 0 && (added || !/[a-z0-9]/i.test(rest))) {
+        a = a.slice(0, e);
+        A.notes.forEach(function (n) { n.at = Math.min(n.at, e); });
+      }
+      if (!a.length || !b.length) return to;
+      var start = 0, end = b.length;
+      if ((lead || tail) && full) {  // full = the uncut verse in the edited translation
+        var F = brWords(full).words, inF = brAlign(a, F), toB = brAlign(F, b);
+        if (lead) start = Math.min(toB(inF(0, true), true), b.length - 1);
+        if (tail) end = Math.max(start + 1, toB(inF(a.length)));
+      }
+      b = b.slice(start, end).map(function (w) { return { t: w.t, n: w.n, f: "", br: "", pre: "", post: "" }; });
+      var at = brAlign(a, b);
+      for (var i = 0; i < a.length;) {
+        var f = a[i].f, j = i;
+        while (j < a.length && a[j].f === f) j++;
+        if (f) {
+          var part = a.slice(i, j).map(function (w) { return w.t; }), all = b.map(function (w) { return w.t; });
+          var win = i === 0 && j === a.length ? { start: 0, end: b.length } : findPhrase(b.map(function (w) { return w.n; }), part.map(normWord).filter(Boolean)) || markBold(all, part);
+          if (win) for (var k = win.start; k < win.end; k++) b[k].f = f;
+        }
+        i = j;
+      }
+      brBreaks(a, b, at);
+      B.notes.forEach(function (n) { var k = n.at - start - 1; if (k >= 0 && k < b.length) b[k].post += " " + n.t; });
+      A.notes.forEach(function (n) {
+        if (n.t === "[Yahweh]") return;
+        if (!n.at) { b[0].pre += n.t + " "; return; }
+        b[Math.max(0, at(n.at) - 1)].post += " " + n.t;
+      });
+      var out = lead ? DOTS + " " : "";
+      b.forEach(function (w, i) {
+        var mark = w.post && w.n ? /[,;:.!?"'”’)]*$/.exec(w.t)[0] : "";  // punctuation follows the annotation
+        var t = escTxt(w.t.slice(0, w.t.length - mark.length));
+        w.f.split("").forEach(function (g) { t = "<" + g + ">" + t + "</" + g + ">"; });
+        out += (i ? (w.br === PARA ? "<br><br>" : w.br ? "<br>" : " ") : "") + escTxt(w.pre) + t + escTxt(w.post + mark);
+      });
+      ["u", "i", "b"].forEach(function (g) { out = out.split("</" + g + "> <" + g + ">").join(" "); });
+      return brChars(out + (tail ? " " + DOTS : ""));
+    }
+    function brCarryAll(list, fresh, full) {
+      var key = function (v) { return v.ch + ":" + v.vs; }, F = {}, G = {}, out = [];
+      fresh.forEach(function (v) { F[key(v)] = v; });
+      (full || []).forEach(function (v) { G[key(v)] = v; });
+      if (list.length === 1 && list[0].whole && fresh.length > 1) return fresh;
+      list.forEach(function (v) {
+        if (v.cut) { out.push({ cut: true, ch: v.ch }); return; }
+        var w = F[key(v)];
+        if (w) out.push({ ch: v.ch, vs: v.vs, cs: brCarry(v.cs, w.cs, G[key(v)] && G[key(v)].cs) });
+      });
+      return out.some(function (v) { return !v.cut; }) ? out : fresh;
+    }
+
+    // In Develop the site's file is read once, so edits made since the page was built are seen.
+    var brSaved = {};
+    function brSavedLoad() {
+      return fetch("/sites/" + encodeURIComponent(saveFolder()) + "/scriptures.json", { cache: "no-store" }).then(function (r) { return r.json(); })
+        .then(function (d) { (d.verses || []).forEach(function (v) { if (v.text) brSaved[scriptureKey(v.reference)] = v.text; }); }).catch(function () {});
+    }
+    if (hasLocalApi()) brSavedLoad();
+    function brStored(c) {
+      var here = brSaved[scriptureKey(c.raw)] || brSaved[scriptureKey(c.ref.label)] || pageStoredText(c.raw) || pageStoredText(c.ref.label);
+      if (here) return Promise.resolve({ text: here, missing: [] });
+      return fetchStored(c.raw).then(function (s) { return (s && s.text) || c.raw === c.ref.label ? s : fetchStored(c.ref.label); }).then(function (s) {
+        c.borrowed = hasLocalApi() && !!s && !brSaved[scriptureKey(s.reference)];  // verses gathered from overlapping entries
+        return s && s.text ? s : { text: here, missing: [] };
+      }).catch(function () { return { text: here, missing: [] }; });
+    }
+    function brFreshList(ranges, ref, tr) {
+      return brFresh(ranges, ref, tr).then(function (l) { return l.map(function (v) { return brVerse(v.ch, v.vs, v.html); }); });
+    }
+    // The verses of the reference in the translation being shown.
+    function brVerses(c) {
+      var ranges = brRanges(c.ref, c.raw), own = c.ref.tr || "NKJV", tr = c.tr;
+      if (!c.mine) c.mine = brStored(c).then(function (s) {
+        var got = s.text ? brRead(s.text, c) : { list: [] }, miss = s.missing || [];
+        c.head = got.head || "";
+        c.stored = !!got.list.length;
+        if (!got.list.length) return brFreshList(ranges, c.ref, own);
+        if (!miss.length) return got.list;
+        return brFreshList(ranges, c.ref, own).then(function (fresh) {  // verses the store does not have yet
+          return got.list.map(function (v) { return miss.indexOf(v.vs) >= 0 ? fresh.filter(function (w) { return w.vs === v.vs; })[0] || v : v; });
+        });
+      });
+      c.mine.catch(function () { c.mine = null; });
+      return c.mine.then(function (list) {
+        if (tr === own) return list;
+        // The uncut verse is needed to place a cut, or to tell whether a closing (remark) was added.
+        var needFull = list.some(function (v) { return !v.cut && /^(?:\.{2,}|…)|(?:\.{2,}|…|\)\W*)$/.test(brText(v.cs)); });
+        return Promise.all([brFreshList(ranges, c.ref, tr), needFull ? brFreshList(ranges, c.ref, own) : null])
+          .then(function (r) { return brCarryAll(list, r[0], r[1]); });
+      });
+    }
+    function brRow(v, i, list) {
+      if (v.cut) return (list[i - 1] || {}).cut ? "" : '<p class="ew-br-cut" data-i="' + i + '">' + DOTS + "</p>";
+      return brParas(v.cs).map(function (p) {
+        return '<p' + (v.hit ? ' class="ew-br-hit"' : "") + ' data-i="' + i + '" data-o="' + p.o + '" data-ch="' + v.ch + '" data-vs="' + v.vs + '">' + (p.o ? "" : '<span class="ew-br-vs">' + v.vs + "</span> ") + (brHtml(p.cs, true) || "<br>") + "</p>";
+      }).join("");
+    }
+    function brDraw() {
+      var c = cur, turn = c.turn = {};
+      brDrawHead();
+      brDrawVer();
+      popBody.textContent = "Opening…";
+      popBody.contentEditable = "false";
+      c.list = null;
+      (c.ctx ? brContext(c) : brVerses(c)).then(function (list) {
+        if (cur !== c || c.turn !== turn) return;
+        c.list = list;
+        if (list.length) brPaint(); else popBody.textContent = trGone(c.tr) ? c.tr + " is not available at present. Please choose another version." : "Could not open that passage.";
+        brPlace();
+        brCentre();
+      }).catch(function () {
+        if (cur === c && c.turn === turn) popBody.textContent = "Could not open that passage.";
+      });
+    }
+    // Beside the number or reference that opened it, never over it.
+    function brPlace() {
+      if (!cur) return;
+      pop.style.maxHeight = "";
+      var r = cur.anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+      var left = Math.max(8, Math.min(r.left - 20, W - w - 8)), top = r.bottom + 6;
+      if (cur.ctx) { left = (W - w) / 2; top = (H - h) / 2; }
+      else if (top + h > H - 8) {
+        var above = r.top - 14, below = H - r.bottom - 14;
+        if (h <= above) top = r.top - h - 6;
+        else if (r.right + 6 + w <= W - 8 || r.left - 6 - w >= 8) {  // too tall: beside it
+          left = r.right + 6 + w <= W - 8 ? r.right + 6 : r.left - 6 - w;
+          top = Math.max(8, Math.min(r.top - 20, H - h - 8));
+        } else {  // or shortened to fit the larger space
+          pop.style.maxHeight = Math.max(above, below) + "px";
+          if (above > below) top = 8;
+        }
+      }
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+    function brOpen(anchor, pinned) {
+      var link = anchor._ewFor || anchor;  // a copy inside an Information box has only data-br
+      if (cur && cur.link === link && (cur.anchor === anchor || (anchor._ewFn && cur.anchor._ewFn === anchor._ewFn))) {
+        if (pinned) cur.pinned = true;
+        return;
+      }
+      if (cur && cur.typing) brCommit(true);
+      var raw = String(link.getAttribute("data-ref") || link.getAttribute("data-br") || link.textContent).replace(/\s+/g, " ").trim();
+      var ref = brParse(raw);
+      if (!ref) return;
+      if (cur) brSave(cur);
+      cur = { raw: raw, link: link, anchor: anchor, ref: ref, tr: brDefault(ref), pinned: pinned, shown: refShown(ref) };
+      popAsk.hidden = true;
+      pop.hidden = false;
+      brDraw();
+      brPlace();
+    }
+    // ---- GEN-034: choosing a translation. The reader's default is the shared ew.bible setting. ----
+    function brParse(raw) {
+      var ref = parseChapter(raw);
+      if (!ref || raw.indexOf(",") < 0) return ref;
+      var m = /\s+([A-Z]{2,4})$/.exec(raw);
+      if (m && trById(m[1])) ref.tr = m[1];
+      ref.label = raw;
+      return ref;
+    }
+    function brDefault(ref) { return ref.tr || (isExtraBook(ref.book) ? "NKJV" : chosen()); }
+    function brDrawVer() {
+      popVer.hidden = isExtraBook(cur.ref.book);
+      popVer.title = trHover(cur.tr);
+      popVer.innerHTML = '<option hidden selected>' + cur.tr + "</option>" + TRANSLATIONS.filter(function (t) { return t.id !== cur.tr; })
+        .map(function (t) { return '<option value="' + t.id + '">' + t.label + " – " + escTxt(t.full) + "</option>"; }).join("");
+    }
+    popVer.onchange = function () {
+      brSave(cur);
+      cur.tr = popVer.value;
+      popAsk.hidden = !!cur.ref.tr || cur.tr === chosen() || trGone(cur.tr);
+      brDraw();
+      brPlace();
+      if (!popAsk.hidden) popAsk.querySelector('[data-ask="no"]').focus();
+    };
+    popAsk.onclick = function (ev) {
+      var a = ev.target.getAttribute("data-ask");
+      if (!a) return;
+      if (a === "yes") setChosen(cur.tr);
+      popAsk.hidden = true;
+      brPlace();
+    };
+    // ---- GEN-036: editing scripture in Develop ----
+    function brCanEdit() { return !!cur && !cur.ctx && canEditVerses() && cur.tr === (cur.ref.tr || "NKJV"); }
+    function brPaint() {
+      popBody.innerHTML = withExtraWarning(cur.list.map(brRow).join(""), cur.ref);
+      popBody.contentEditable = brCanEdit() ? "true" : "false";
+    }
+    // A point in the text: { i: verse, o: offset, num: true when before the verse number }.
+    function brPoint(node, off) {
+      var el = node.nodeType === 1 ? node : node.parentNode, p = el.closest("p[data-i]");
+      if (!p) {
+        var ps = popBody.querySelectorAll("p[data-i]"), k = node === popBody ? node.childNodes[off] : null;
+        if (k && k.dataset && k.dataset.i) return { i: +k.dataset.i, o: +(k.dataset.o || 0), num: true };
+        var last = ps[ps.length - 1], v = cur.list[+last.dataset.i];
+        return { i: +last.dataset.i, o: v.cut ? DOTS.length : v.cs.length };
+      }
+      var r = document.createRange(); r.selectNodeContents(p); r.setEnd(node, off);
+      var frag = r.cloneContents(), n = frag.textContent.length + frag.querySelectorAll("br").length, vs = p.querySelector(".ew-br-vs");
+      if (vs) { var skip = vs.textContent.length + 1; return { i: +p.dataset.i, o: Math.max(0, n - skip), num: n < skip - 1 }; }
+      return { i: +p.dataset.i, o: +p.dataset.o + n };
+    }
+    function brSel() {
+      var s = getSelection();
+      if (!s.rangeCount || !popBody.contains(s.anchorNode) || !cur.list) return null;
+      var r = s.getRangeAt(0);
+      return { a: brPoint(r.startContainer, r.startOffset), b: brPoint(r.endContainer, r.endOffset), none: r.collapsed };
+    }
+    function brDom(pt) {
+      var ps = popBody.querySelectorAll('p[data-i="' + pt.i + '"]'), p = ps[0];
+      if (!p) return null;
+      Array.prototype.forEach.call(ps, function (x) { if (+x.dataset.o <= pt.o) p = x; });
+      var vs = p.querySelector(".ew-br-vs"), left = pt.o - (+p.dataset.o || 0) + (vs ? vs.textContent.length + 1 : 0);
+      var w = document.createTreeWalker(p, NodeFilter.SHOW_ALL), n;
+      while ((n = w.nextNode())) {
+        if (n.nodeName === "BR") { if (!left) { var q = Array.prototype.indexOf.call(n.parentNode.childNodes, n); return [n.parentNode, q]; } left--; }
+        else if (n.nodeType === 3) { if (left <= n.data.length) return [n, left]; left -= n.data.length; }
+      }
+      return [p, p.childNodes.length];
+    }
+    function brSelect(a, b) {
+      var x = brDom(a), y = brDom(b || a);
+      if (!x || !y) return;
+      var r = document.createRange(); r.setStart(x[0], x[1]); r.setEnd(y[0], y[1]);
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    function brCopy(list) { return list.map(function (v) { return v.cut ? v : { ch: v.ch, vs: v.vs, whole: v.whole, cs: v.cs.map(function (x) { return { c: x.c, f: x.f }; }) }; }); }
+    function brChanged(a, b) {
+      cur.mine = Promise.resolve(cur.list);
+      cur.stored = true;
+      brPaint();
+      if (a) brSelect(a, b);
+      var c = cur;
+      clearTimeout(c.timer); c.dirty = true;
+      c.timer = setTimeout(function () { brSave(c); }, 800);
+    }
+    function brSave(c) {
+      clearTimeout(c.timer);
+      if (!c.dirty) return Promise.resolve();
+      c.dirty = false;
+      var text = brWrite(c), folder = saveFolder();
+      brSaved[scriptureKey(c.raw)] = text;
+      return fetch("/scriptures?folder=" + encodeURIComponent(folder), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference: c.raw, text: text, folder: folder }) })
+        .then(function (r) { if (!r.ok) throw 0; scripturesFile = null; })
+        .catch(function () { c.dirty = true; if (cur === c) popTitle.textContent = c.shown + " (could not save)"; });
+    }
+    function brEdit(fn) {
+      var before = brCopy(cur.list), at = fn();
+      if (!at) { cur.list = before; return; }
+      (cur.undo = cur.undo || []).push(before);
+      brChanged(at[0], at[1]);
+    }
+    // The [annotation] around offset o, as [start, end].
+    function brNoteAt(cs, o) {
+      var s = brText(cs), re = new RegExp(BR_NOTE, "g"), m;
+      while ((m = re.exec(s)) && m.index < o) if (o < re.lastIndex) return [m.index, re.lastIndex];
+      return null;
+    }
+    function brPut(cs, o, n, str, f) { cs.splice.apply(cs, [o, n].concat(str.split("").map(function (c) { return { c: c, f: f || "" }; }))); }
+    function brCore(cs) {  // where the verse's own words start and end, inside any "..."
+      var s = brText(cs), a = /^(?:\.{2,}|…)\s*/.exec(s), b = /\s*(?:\.{2,}|…)$/.exec(s);
+      return [a ? a[0].length : 0, b ? b.index : s.length];
+    }
+    function brDelete(sel, dir) {
+      var L = cur.list, a = sel.a, b = sel.b, v = L[a.i];
+      if (sel.none) {
+        if (v.cut) return null;
+        var k = dir < 0 ? a.o - 1 : a.o, x = v.cs[k];
+        if (!x) return null;
+        if (x.c === "\n" || x.c === PARA) { brPut(v.cs, k, 1, " "); return [{ i: a.i, o: dir < 0 ? k : k + 1 }]; }
+        var nt = brNoteAt(v.cs, dir < 0 ? k : k + 1);
+        if (!nt || x.c === "[" || x.c === "]") {  // Backspace just after "]" or Delete just before "[" removes an empty one
+          nt = brNoteAt(v.cs, dir < 0 ? a.o - 1 : a.o + 1);
+          if (nt && nt[1] - nt[0] === 2) { var sp = (v.cs[nt[0] - 1] || {}).c === " " ? 1 : 0; brPut(v.cs, nt[0] - sp, 2 + sp, ""); return [{ i: a.i, o: nt[0] - sp }]; }
+          return null;
+        }
+        brPut(v.cs, k, 1, ""); return [{ i: a.i, o: k }];
+      }
+      if (a.i === b.i && !v.cut) {
+        var n1 = brNoteAt(v.cs, a.o + 1);
+        if (n1 && a.o === n1[0] && b.o === n1[1]) { var g = (v.cs[a.o - 1] || {}).c === " " ? 1 : 0; brPut(v.cs, a.o - g, b.o - a.o + g, ""); return [{ i: a.i, o: a.o - g }]; }
+        if (n1 && a.o > n1[0] && b.o < n1[1] && !/[\[\]]/.test(brText(v.cs.slice(a.o, b.o)).replace(new RegExp(BR_NOTE, "g"), ""))) { brPut(v.cs, a.o, b.o - a.o, ""); return [{ i: a.i, o: a.o }]; }
+      }
+      var plan = [];
+      for (var i = a.i; i <= b.i; i++) {
+        var w = L[i];
+        if (w.cut) continue;
+        var core = brCore(w.cs), s = brText(w.cs), from = i === a.i ? a.o : 0, to = i === b.i ? b.o : s.length;
+        if (from === to) continue;
+        var head = !s.slice(core[0], Math.max(core[0], from)).trim(), end = !s.slice(Math.min(to, core[1]), core[1]).trim();
+        if (!head && !end) return null;  // not from the middle of a verse
+        plan.push({ i: i, head: head, end: end, from: from, to: to });
+      }
+      if (!plan.length) return null;
+      var left = L.filter(function (w) { return !w.cut; }).length - plan.filter(function (p) { return p.head && p.end; }).length;
+      if (left < 1) return null;
+      var at = null;
+      plan.forEach(function (p) {
+        var w = L[p.i];
+        if (p.head && p.end) { L[p.i] = { cut: true, ch: w.ch }; return; }
+        if (p.head) { w.cs = brTidy(brChars(DOTS + " ").concat([{ c: " ", f: "" }], brTidy(w.cs.slice(p.to)))); at = { i: p.i, o: 4 }; }
+        else { w.cs = brTidy(w.cs.slice(0, p.from)).concat([{ c: " ", f: "" }], brChars(DOTS)); at = { i: p.i, o: w.cs.length }; }
+      });
+      return [at];
+    }
+    function brType(sel, str) {
+      var v = cur.list[sel.a.i], o = sel.a.o;
+      if (v.cut || sel.a.i !== sel.b.i) return null;
+      var nt = brNoteAt(v.cs, o);
+      if (nt && sel.b.o < nt[1]) {
+        if (str === "]") { brSelect({ i: sel.a.i, o: nt[1] }); return null; }
+        str = str.replace(/[\[\]\n]/g, "");
+        if (!str) return null;
+        brPut(v.cs, o, sel.b.o - o, str); return [{ i: sel.a.i, o: o + str.length }];
+      }
+      if (str !== "[" || !sel.none) return null;
+      var pre = o && !/\s/.test(v.cs[o - 1].c) ? " " : "", post = v.cs[o] && /\w/.test(v.cs[o].c) ? " " : "";
+      brPut(v.cs, o, 0, pre + "[]" + post);
+      return [{ i: sel.a.i, o: o + pre.length + 1 }];
+    }
+    function brBreak(sel, ch) {
+      var v = cur.list[sel.a.i], o = sel.a.o;
+      if (v.cut || !sel.none || brNoteAt(v.cs, o)) return null;
+      var a = o, b = o;
+      while (a > 0 && v.cs[a - 1].c === " ") a--;
+      while (b < v.cs.length && v.cs[b].c === " ") b++;
+      if (!a || b === v.cs.length) return null;
+      if (/\s/.test(v.cs[a - 1].c)) a--; else if (/\s/.test(v.cs[b].c)) b++;
+      brPut(v.cs, a, b - a, ch);
+      return [{ i: sel.a.i, o: a + 1 }];
+    }
+    function brStyle(sel, t) {
+      if (sel.none) return null;
+      var all = [];
+      for (var i = sel.a.i; i <= sel.b.i; i++) {
+        var v = cur.list[i];
+        if (!v.cut) all = all.concat(v.cs.slice(i === sel.a.i ? sel.a.o : 0, i === sel.b.i ? sel.b.o : v.cs.length));
+      }
+      all = all.filter(function (x) { return x.c !== "\n" && x.c !== PARA; });
+      if (!all.length) return null;
+      var off = all.every(function (x) { return x.c === " " || x.f.indexOf(t) >= 0; });
+      all.forEach(function (x) { x.f = (x.f.replace(t, "") + (off ? "" : t)).split("").sort().join(""); });
+      return [sel.a, sel.b];
+    }
+    popBody.addEventListener("beforeinput", function (ev) {
+      ev.preventDefault();
+      var sel = brCanEdit() && brSel(), t = ev.inputType;
+      if (!sel) return;
+      if (/^delete/.test(t)) brEdit(function () { return brDelete(sel, /Backward/.test(t) ? -1 : 1); });
+      else if (t === "insertParagraph") brEdit(function () { return brBreak(sel, PARA); });
+      else if (t === "insertLineBreak") brEdit(function () { return brBreak(sel, "\n"); });
+      else if (t === "insertText" || t === "insertFromPaste") brEdit(function () { return brType(sel, ev.data || (ev.dataTransfer ? ev.dataTransfer.getData("text/plain") : "")); });
+    });
+    window.addEventListener("keydown", function (ev) {
+      if (cur && ev.target === popTitle && cur.typing) { ev.stopImmediatePropagation(); brTyped(ev); return; }
+      if (!cur || !popBody.contains(ev.target) || !brCanEdit() || ev.key === "Escape") return;
+      ev.stopPropagation();  // the page's own editing keys stay out of the pop-up
+      var k = ev.key.toLowerCase(), sel = brSel();
+      if (ev.key === "Enter" && sel) { ev.preventDefault(); brEdit(function () { return brBreak(sel, ev.shiftKey ? "\n" : PARA); }); return; }
+      if (!(ev.metaKey || ev.ctrlKey)) return;
+      if (k === "z" && cur.undo && cur.undo.length) { ev.preventDefault(); cur.list = cur.undo.pop(); brChanged(); }
+      else if (/^[biu]$/.test(k) && sel) { ev.preventDefault(); brEdit(function () { return brStyle(sel, k); }); }
+    }, true);
+    // ---- GEN-038: the full chapter around the reference ----
+    var popPrev = pop.querySelector(".ew-br-prev"), popNext = pop.querySelector(".ew-br-next");
+    function brStep(x, dir) {  // the chapter before or after, crossing into the next book
+      var i = bookIndex(x.book), ch = x.ch + dir;
+      if (ch < 1) { if (i <= 0) return null; i--; ch = chCount(BOOKS[i][1]); }
+      else if (ch > chCount(x.book)) { if (i >= BOOKS.length - 1) return null; i++; ch = 1; }
+      return { book: BOOKS[i][1], ch: ch };
+    }
+    function brDrawHead() {
+      var x = cur.ctx;
+      pop.classList.toggle("ew-br-wide", !!x);
+      popTitle.textContent = x ? bookByNum(x.book)[0] + " " + x.ch : cur.shown;
+      popPrev.hidden = !x || !brStep(x, -1);
+      popNext.hidden = !x || !brStep(x, 1);
+      brDrawModify();
+    }
+    function brContext(c) {
+      var x = c.ctx, first = c.pick && c.pick.first;
+      var ranges = first ? (first.book === x.book ? [{ ch: first.ch, from: first.vs, to: first.vs }] : []) : x.book === c.ref.book ? brRanges(c.ref, c.raw) : [];
+      ranges = ranges.filter(function (r) { return r.ch === x.ch; });
+      return brFreshList([{ ch: x.ch, from: 1, to: 999 }], { book: x.book }, c.tr).then(function (list) {
+        list.forEach(function (v) { v.hit = ranges.some(function (r) { return v.vs >= r.from && v.vs <= r.to; }); });
+        return list;
+      });
+    }
+    function brCentre() {
+      var hits = popBody.querySelectorAll(".ew-br-hit");
+      popBody.scrollTop = 0;
+      if (!hits.length) return;
+      var top = hits[0].getBoundingClientRect().top - popBody.getBoundingClientRect().top, h = hits[hits.length - 1].getBoundingClientRect().bottom - hits[0].getBoundingClientRect().top;
+      popBody.scrollTop = top - Math.max(4, (popBody.clientHeight - h) / 2);
+    }
+    function brShow(x) { brSave(cur); cur.ctx = x; if (!x) cur.pick = null; brDraw(); brPlace(); }
+    pop.querySelector(".ew-br-ctx").onclick = function () { brShow(cur.ctx ? null : { book: cur.ref.book, ch: cur.ref.ch1 }); };
+    popPrev.onclick = function () { brShow(brStep(cur.ctx, -1)); };
+    popNext.onclick = function () { brShow(brStep(cur.ctx, 1)); };
+
+    // ---- GEN-039: modifying the reference in Develop, by picking verses or by typing over the title ----
+    var popMod = pop.querySelector(".ew-br-mod"), popMsg = pop.querySelector(".ew-br-msg");
+    // The stored link behind the pop-up, when this page is open in the editor and can save it.
+    function brSource(c) {
+      if (!canEditVerses() || window.parent === window || typeof window.readBreaks !== "function") return null;
+      var a = c.link, box = a.closest("#ew-info-modal");
+      if (box) {  // a copy in an Information box: find its original on the page
+        var host = box._srcHost, f = a.closest(".bit") && a.closest(".bit").querySelector(".fn[data-fn]");
+        var orig = host && f && host.querySelector('.fn[data-fn="' + f.getAttribute("data-fn") + '"]');
+        a = orig && orig._ewShown ? orig._ewShown._ewFor : null;
+      }
+      return a && a.isConnected && a.matches("a.ref") && a.closest(".col-text[data-field='text']") ? a : null;
+    }
+    function brDrawModify() {
+      var can = !!brSource(cur);
+      popMod.hidden = !can;
+      popMod.parentNode.hidden = false;
+      popTitle.classList.toggle("ew-br-editable", can && !cur.ctx);
+      pop.classList.toggle("ew-br-picking", !!cur.pick);
+      popMsg.hidden = !cur.pick;
+      if (cur.pick) popMsg.textContent = cur.pick.first ? "Click on the last verse" : "Click on the first verse";
+    }
+    popMod.onclick = function () {
+      if (cur.pick) { brShow(null); return; }
+      cur.pick = {};
+      brShow(cur.ctx || { book: cur.ref.book, ch: cur.ref.ch1 });
+    };
+    popBody.addEventListener("click", function (ev) {
+      var p = cur && cur.pick && ev.target.closest("p[data-vs]");
+      if (!p) return;
+      var at = { book: cur.ctx.book, ch: +p.dataset.ch, vs: +p.dataset.vs }, first = cur.pick.first;
+      if (!first || first.book !== at.book) {
+        cur.pick.first = at;
+        cur.list.forEach(function (v) { v.hit = v.vs === at.vs; });
+        brPaint(); brDrawModify();
+        return;
+      }
+      var pair = [first, at].sort(function (x, y) { return x.ch - y.ch || x.vs - y.vs; });
+      brModify(refLabel({ name: bookByNum(at.book)[0], ch1: pair[0].ch, vs1: pair[0].vs, ch2: pair[1].ch, vs2: pair[1].vs, tr: cur.ref.tr }));
+    });
+    popTitle.onclick = function () {
+      if (!cur || cur.ctx || cur.typing || cur.busy || !brSource(cur)) return;
+      cur.typing = true; cur.pinned = true;
+      popTitle.textContent = cur.shown;
+      popTitle.contentEditable = "true";
+      popTitle.focus();
+      getSelection().selectAllChildren(popTitle);
+    };
+    function brStopTyping() {
+      if (cur) cur.typing = false;
+      popTitle.contentEditable = "false";
+      popTitle.classList.remove("ew-br-bad");
+      if (cur) brDrawHead();
+    }
+    function brCommit(leaving) {
+      var text = popTitle.textContent.replace(/\s+/g, " ").trim(), label = brLabel(text, cur.ref.tr);
+      if (text === cur.shown || (leaving && !label)) { brStopTyping(); return; }
+      if (!label) { popTitle.classList.add("ew-br-bad"); return; }
+      brStopTyping();
+      brModify(label);
+    }
+    function brTyped(ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); brCommit(false); }
+      else if (ev.key === "Escape") { ev.preventDefault(); brStopTyping(); }
+    }
+    popTitle.addEventListener("blur", function () { if (cur && cur.typing) brCommit(true); });
+    popTitle.addEventListener("paste", function (ev) { ev.preventDefault(); document.execCommand("insertText", false, ev.clipboardData.getData("text/plain")); });
+    // A typed reference in the stored form, or "" when it is not one.
+    function brLabel(text, tr) {
+      var re = new RegExp("^(?:" + BR_FIND.source + ")(?:\\s+([A-Z]{2,4}))?$", "i"), m = re.exec(text);
+      if (!m || (m[6] && !trAfterRef(m[6]))) return "";
+      var body = m[6] ? text.slice(0, -m[6].length).trim() : text, ref = parseRef(body);
+      if (!ref || ref.ch1 < 1 || ref.ch2 < ref.ch1 || ref.ch2 > chCount(ref.book) || (ref.ch1 === ref.ch2 && ref.vs2 < ref.vs1)) return "";
+      return brWrittenLabel(body, m[1], ref, m[6] || tr);
+    }
+    function brWrittenLabel(body, book, ref, tr) {
+      var s = body.indexOf(",") >= 0 ? ref.name + " " + body.slice(book.length).replace(/^\.?\s*/, "").replace(/[–—]/g, "-") : refShown(ref);
+      return s + (tr ? " " + tr : "");
+    }
+    // The new reference's verses, with the earlier edits to any of them kept.
+    function brKeep(old, from, to, fresh) {
+      var key = function (v) { return v.ch * 1000 + v.vs; }, was = {}, now = {}, had = brRanges(old.ref, old.raw);
+      var real = from.filter(function (v) { return !v.cut; });
+      if (!real.length || (real[0].whole && !(had.length === 1 && had[0].from === had[0].to))) return null;
+      real.forEach(function (v) { was[key(v)] = v; });
+      to.forEach(function (v) { if (!v.cut) now[key(v)] = v; });
+      var kept = fresh.filter(function (v) { return was[key(v)]; }).map(key);
+      if (!kept.length) return null;
+      var lo = Math.min.apply(null, kept), hi = Math.max.apply(null, kept);
+      return fresh.map(function (v) {
+        var k = key(v);
+        if (was[k]) return { ch: v.ch, vs: v.vs, cs: was[k].cs };
+        if (k > lo && k < hi && had.some(function (r) { return r.ch === v.ch && v.vs >= r.from && v.vs <= r.to; })) return { cut: true, ch: v.ch };  // left out before
+        return now[k] || v;
+      });
+    }
+    // Both references have edits for the same verses: show both and ask which to use. Closing the pop-up cancels.
+    function brChoose(old, label, lists) {
+      return new Promise(function (done) {
+        if (cur !== old) return;
+        var names = [label, old.shown].map(escTxt);
+        popAsk.hidden = popVer.hidden = popMod.parentNode.hidden = true;
+        popTitle.classList.remove("ew-br-editable");
+        popMsg.hidden = false;
+        popMsg.innerHTML = "<span>" + names[0] + " already has saved edits. Which edits should be used?</span>" +
+          names.map(function (n, i) { return '<button type="button" class="ew-br-btn" data-pick="' + i + '">' + n + "</button>"; }).join("");
+        popBody.innerHTML = lists.map(function (l, i) { return "<p><b>Edits from " + names[i] + "</b></p>" + l.map(brRow).join(""); }).join("<br>");
+        popMsg.onclick = function (ev) {
+          var i = ev.target.getAttribute("data-pick");
+          if (i === null || cur !== old) return;
+          popMsg.onclick = null;
+          done(lists[+i]);
+        };
+        brPlace();
+      });
+    }
+    function brModify(label) {
+      var old = cur, a = brSource(old), ref = brParse(label);
+      if (!a || !ref || old.busy) return;
+      if (label === old.ref.label) { if (old.ctx) brShow(null); return; }
+      var saved = brSave(old);
+      brVerses(old);
+      var own = ref.tr || "NKJV", same = ref.book === old.ref.book && own === (old.ref.tr || "NKJV");
+      var c = { raw: label, link: a, anchor: old.anchor, ref: ref, tr: ref.tr || old.ref.tr || isExtraBook(ref.book) ? brDefault(ref) : old.tr, pinned: true, shown: refShown(ref) };
+      old.ctx = old.pick = null;
+      brDrawHead();
+      popBody.textContent = "Opening…"; popBody.contentEditable = "false";
+      old.turn = {}; old.busy = true;  // the change is saved even if the pop-up is closed meanwhile
+      var mine = saved.then(brSavedLoad).then(function () { brVerses(c); return c.mine; });
+      Promise.all([old.mine, mine, brFreshList(brRanges(ref, label), ref, own)]).then(function (r) {
+        if (!r[2].length) throw 0;
+        var list = same && old.stored ? brKeep(old, r[0], r[1], r[2]) : null;
+        var text = function (l) { return brWrite({ raw: label, list: l }); };
+        // An entry already saved for the new reference may be used elsewhere, so ask before replacing it.
+        if (list && brSaved[scriptureKey(label)]) list = text(list) === text(r[1]) ? null : brChoose(old, label, [r[1], list]);
+        return Promise.resolve(list).then(function (l) { return [r[1], l === r[1] ? null : l]; });
+      }).then(function (r) {
+        var list = r[1];
+        if (list) {
+          var before = brWrite({ raw: label, list: r[0] });
+          c.head = c.head || String(old.head || "").replace(new RegExp("^(?:" + BR_FIND.source + ")", "i"), label);
+          c.list = list; c.mine = Promise.resolve(list); c.stored = true;
+          c.dirty = brWrite({ raw: label, list: list }) !== before;
+        }
+        return brSave(c).then(function () {
+          var cls = old.anchor.className, isRef = !!parseChapter(a.textContent);
+          var bit = old.anchor.closest("#ew-info-modal .bit");
+          if (bit) bit.querySelectorAll("[data-br],a.ref").forEach(function (e) {  // the box copies itself back to the page when it closes
+            var at = e.matches("a.ref") ? "data-ref" : "data-br";
+            if (e.getAttribute(at) !== old.raw) return;
+            e.setAttribute(at, label);
+            if (at === "data-ref" ? isRef : e.matches(".ew-refinl-ref")) e.textContent = label;
+          });
+          window.ewFootnotes.brChange(a, label, isRef);
+          if (!old.anchor.isConnected) {
+            var all = Array.prototype.filter.call(document.querySelectorAll("[data-br]"), function (e) { return e._ewFor === a; });
+            c.anchor = all.filter(function (e) { return e.className === cls; })[0] || all[0] || a;
+          }
+          if (cur !== old) return;
+          cur = c;
+          brDraw(); brPlace();
+        });
+      }).catch(function () {
+        old.busy = false;
+        if (cur !== old) return;
+        brDraw();
+        popTitle.textContent = old.shown + " (could not find " + label + ")";
+      });
+    }
+    function brClose() {
+      if (cur && cur.typing) brCommit(true);
+      if (cur) brSave(cur);
+      cur = null;
+      pop.hidden = true;
+    }
+    function brTarget(t, hover) {
+      if (!t || !t.closest || t.closest("#ew-br-pop")) return null;
+      var s = t.closest(".ew-refnum,.ew-refsp,.ew-refinl-ref,a.ref,.ew-nest-ref" + (hover ? "" : ",.ew-refcol-n,.ew-refcol-ref"));
+      return s && s.matches("[data-br],a.ref,.ew-nest-ref") ? s : null;
+    }
+    // GEN-033: hover is for a mouse; a tap opens and keeps the pop-up through the click below.
+    document.addEventListener("pointerover", function (ev) {
+      if (ev.pointerType !== "mouse" || (cur && cur.pinned) || j707Menu) return;
+      var s = brTarget(ev.target, true);
+      if (s) brOpen(s, false);
+      else if (cur) brClose();
+    });
+    document.documentElement.addEventListener("pointerleave", function () { if (cur && !cur.pinned) brClose(); });
+    document.addEventListener("click", function (ev) {
+      var s = brTarget(ev.target, false);
+      if (s) { ev.preventDefault(); ev.stopImmediatePropagation(); brOpen(s, true); }
+      else if (cur && !pop.contains(ev.target)) brClose();
+    }, true);
+    window.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape" || !cur) return;
+      ev.stopPropagation();  // close only this pop-up, not an Information box under it
+      brClose();
+    }, true);
+    document.addEventListener("contextmenu", function () { if (cur && !cur.pinned) brClose(); }, true);
+    document.addEventListener("ew-page-swap", brClose);
+
+    // ---- GEN-035: right-click a reference written in the text, then "Bible reference" ----
+    var BR_FIND = new RegExp(REF_RE.source + "(?:,\\s*(?:\\d{1,3}\\s*:\\s*)?\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)*", "gi");
+    function brWritten(ev) {
+      var t = ev.target, host = t && t.closest && t.closest(".col-text[contenteditable='true']");
+      if (!host || host.closest(".col-footnotes") || !host.closest(".para[data-para]")) return null;
+      var at = window.ewFootnotes.brCaret(ev), sel = window.getSelection();
+      if (sel && !sel.isCollapsed && host.contains(sel.anchorNode) && parseRef(sel.toString())) at = sel.getRangeAt(0);
+      if (!at || !host.contains(at.startContainer)) return null;
+      var el = at.startContainer.nodeType === 1 ? at.startContainer : at.startContainer.parentNode;
+      var box = el.closest(".bit") || host, nodes = [], text = "", pos = -1, n;
+      var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      while ((n = w.nextNode())) {
+        if (n.parentNode.closest(".fn,.ew-refnum,.ew-refsp,.ew-refinl")) { text += "\n"; continue; }
+        if (n === at.startContainer) pos = text.length + at.startOffset;
+        nodes.push({ n: n, i: text.length });
+        text += n.nodeValue;
+      }
+      if (pos < 0) return null;
+      function point(i, end) {
+        for (var k = 0; k < nodes.length; k++) {
+          var len = nodes[k].n.nodeValue.length, o = i - nodes[k].i;
+          if (o >= 0 && (end ? o <= len && o > 0 : o < len)) return [nodes[k].n, o];
+        }
+      }
+      var m;
+      BR_FIND.lastIndex = 0;
+      while ((m = BR_FIND.exec(text))) {
+        var ref = parseRef(m[0]);
+        if (!ref) continue;
+        var stop = m.index + m[0].length, tr = trAfterRef(text.slice(stop));
+        if (tr) stop = text.indexOf(tr, stop) + tr.length;
+        if (pos < m.index || pos > stop) continue;
+        var label = brWrittenLabel(m[0], m[1], ref, tr);
+        var a = point(m.index), b = point(stop, true), range = document.createRange();
+        range.setStart(a[0], a[1]);
+        range.setEnd(b[0], b[1]);
+        return { range: range, ref: label, row: host.closest(".para") };
+      }
+      return null;
+    }
+    function brMenu(ev) {
+      var found = brWritten(ev);
+      if (!found) return [];
+      return [{ label: "Bible reference", run: function () {
+        var id = "";
+        if (!found.row.querySelector(".col-footnotes")) {
+          id = window.parent.ewBrColumn ? window.parent.ewBrColumn(found.row.getAttribute("data-para")) : "";
+          if (!id) { j707Tell({ type: "j707-status", text: "A Bible reference cannot be added to this row." }); return; }
+        }
+        window.ewFootnotes.brAdd(found.range, found.ref, id);
+      } }];
+    }
+    brMenuFor = brMenu;
+
+    // GEN-037: [annotations] in quotations typed into the page text show like those in the pop-up. Only the plain text is saved.
+    function brPageNotes() {
+      var mark = /\[[^\[\]]+\]/, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), found = [], n;
+      while ((n = walk.nextNode())) if (mark.test(n.data) && n.parentNode.closest(".col-text") && !n.parentNode.closest(".ew-note")) found.push(n);
+      found.forEach(function (n) {
+        for (var m; (m = mark.exec(n.data));) {
+          var mid = n.splitText(m.index), span = document.createElement("span");
+          n = mid.splitText(m[0].length);
+          span.className = "ew-note";
+          mid.parentNode.replaceChild(span, mid);
+          span.appendChild(mid);
+        }
+      });
+    }
+    document.addEventListener("ew-page-swap", brPageNotes);
+    brPageNotes();
+
+    window.ewBibleRefs = { applyFormat: brApplyFormat, open: function (s) { brOpen(s, true); } };
   })();
 })();
 

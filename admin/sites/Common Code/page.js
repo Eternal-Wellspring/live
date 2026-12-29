@@ -380,7 +380,8 @@
       function markPhone(){
         var phone = isPhone();
         document.documentElement.classList.toggle("ew-phone", phone);
-        var portrait = phone && window.matchMedia && window.matchMedia("(orientation: portrait)").matches;
+        // Job 1438: any window as narrow as a phone (500px or less) also stacks columns, so text and footnote numbers fit.
+        var portrait = window.matchMedia && window.matchMedia(phone ? "(orientation: portrait)" : "(max-width: 500px)").matches;
         document.documentElement.classList.toggle("ew-portrait", !!portrait);
         var btn = document.getElementById("ew-full");
         if (btn) {
@@ -532,6 +533,12 @@
           var picCol = growCol;
           var img = picCol.querySelector("img.col-pic");
           if (!img) return;
+          // Job 1437 (Sir, 29 Dec 2026): an auto-sized picture and its text share only the width left beside the Bible Ref column.
+          // Pictures with a set percentage keep it. At 700px and below the column sits under the row, so nothing is taken off.
+          var refCol = row.querySelector(":scope > .ew-refcol");
+          if (refCol && refCol.offsetWidth > 0 && window.matchMedia("(min-width: 701px)").matches) {
+            maxPic = Math.max(1, Math.floor(Math.max(80, rowW - refCol.offsetWidth - 8) / nCols));
+          }
           function setGrow(tw){
             if (tw > maxPic) tw = maxPic;
             setPic(picCol, tw, 100 / nCols);
@@ -772,6 +779,31 @@
           if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ job2020MatchTab(); });
         }
       }
+      function applyNotes() {
+        var fixedNotes = document.documentElement.getAttribute("data-footnotes-fixed");
+        var notesAllowed = document.documentElement.getAttribute("data-show-footnotes") !== "0";
+        if (fixedNotes === "on") document.documentElement.classList.remove("ew-notes-off");
+        else if (fixedNotes === "off") document.documentElement.classList.add("ew-notes-off");
+        else document.documentElement.classList.toggle("ew-notes-off", !notesAllowed || !readNotes());
+        var notesOn = readNotes();
+        document.querySelectorAll(".tab-notes").forEach(function(b){
+          b.classList.toggle("on", notesOn);
+        });
+        document.querySelectorAll(".notes-btn").forEach(function(b){ // Job 2019 notes button
+          b.classList.toggle("on", notesOn);
+          b.setAttribute("aria-pressed", notesOn ? "true" : "false");
+          b.setAttribute("title", "Bible ref — switch Bible references on or off"); // Job 2021 job2021: exact tooltip, never rewritten
+        });
+        job2020MatchTab();
+        document.querySelectorAll(".ew-audio-fnbtn").forEach(function(b){
+          b.textContent = "On/Off";
+          b.setAttribute("title", "On/Off");
+          var nh = document.documentElement.getAttribute("data-notes-heading") || "Scripture References";
+          b.setAttribute("aria-label", nh + " On/Off");
+          b.setAttribute("aria-pressed", notesOn ? "true" : "false");
+        });
+        document.querySelectorAll(".ew-show-refbtn").forEach(function(b){ b.setAttribute("aria-pressed", notesOn ? "true" : "false"); }); // Job 624: slide-row Bible Ref button follows the same On/Off as the header button
+      }
       function apply() {
         var f = document.querySelector(".page-frame");
         var main = document.querySelector("main");
@@ -792,11 +824,6 @@
           }
         }
         document.documentElement.style.setProperty("--ew-font", String(fontZ));
-        var fixedNotes = document.documentElement.getAttribute("data-footnotes-fixed");
-        var notesAllowed = document.documentElement.getAttribute("data-show-footnotes") !== "0";
-        if (fixedNotes === "on") document.documentElement.classList.remove("ew-notes-off");
-        else if (fixedNotes === "off") document.documentElement.classList.add("ew-notes-off");
-        else document.documentElement.classList.toggle("ew-notes-off", !notesAllowed || !readNotes());
         if (main) main.style.zoom = "";
         if (tabs) tabs.style.zoom = "";
         document.querySelectorAll(".who .page-title-line, .who > #page-title, .title-bar h1, .page-end-title").forEach(function(el){ el.style.zoom = ""; });
@@ -807,24 +834,7 @@
         var windowBg = document.documentElement.getAttribute("data-window") || "";
         document.documentElement.style.background = windowBg;
         document.body.style.background = windowBg;
-        var notesOn = readNotes();
-        document.querySelectorAll(".tab-notes").forEach(function(b){
-          b.classList.toggle("on", notesOn);
-        });
-        document.querySelectorAll(".notes-btn").forEach(function(b){ // Job 2019 notes button
-          b.classList.toggle("on", notesOn);
-          b.setAttribute("aria-pressed", notesOn ? "true" : "false");
-          b.setAttribute("title", "Bible ref — switch Bible references on or off"); // Job 2021 job2021: exact tooltip, never rewritten
-        });
-        job2020MatchTab();
-        document.querySelectorAll(".ew-audio-fnbtn").forEach(function(b){
-          b.textContent = "On/Off";
-          b.setAttribute("title", "On/Off");
-          var nh = document.documentElement.getAttribute("data-notes-heading") || "Scripture References";
-          b.setAttribute("aria-label", nh + " On/Off");
-          b.setAttribute("aria-pressed", notesOn ? "true" : "false");
-        });
-        document.querySelectorAll(".ew-show-refbtn").forEach(function(b){ b.setAttribute("aria-pressed", notesOn ? "true" : "false"); }); // Job 624: slide-row Bible Ref button follows the same On/Off as the header button
+        applyNotes();
       }
       function nudge(which, dir) {
         var cur = which === "page" ? pageZ : fontZ;
@@ -839,7 +849,9 @@
       }
       function setNotes(on) {
         try { sessionStorage.setItem(NOTES_KEY, on ? "1" : "0"); } catch (e) {}
-        apply();
+        // GEN-042: the Bible Refs button changes only the refs, never the page's size or position.
+        if (document.getElementById("ew-bible-refs")) applyNotes();
+        else apply();
         tellSettings();
       }
       document.addEventListener("click", function (ev) {
@@ -1174,6 +1186,7 @@
       // Numbers restart in each subsection (.subsec). One column width for the whole page. Display only: preview.js never
       // saves these nodes. The button click is not stopped, so the page's own handler still runs.
       var site = pageScript.getAttribute("data-site"), KEY = "ew.refsfn." + site, NOTES_KEY = "ew.notes." + site, DEF = pageScript.getAttribute("data-refs-default") === "true", CLS = "ew-refs-fn", root = document.documentElement, built = false;
+      var brEl = document.getElementById("ew-bible-refs"), BR = brEl ? JSON.parse(brEl.textContent) : null;  // GEN-035: the new Bible refs
       var PUNCT = "\"'\u2019\u201d,.:";
       var SKIP = ".ew-refnum,.ew-refsp,.ew-refinl,.fn";
       function sp(){
@@ -1313,9 +1326,10 @@
         }
         var it = document.createElement("span");
         it.className = "ew-refcol-item";
-        var nn = document.createElement("span");
-        nn.className = "ew-refcol-n";
+        // Job 1436 (Sir, 29 Dec 2026): the number in the column opens the same pop-up as the same number in the text.
+        var nn = refSpan("ew-refcol-n", refs[0]);
         nn.textContent = String(n);
+        nn.setAttribute("aria-label", "Bible reference " + n + ": " + refs.map(label).join("; "));
         it.appendChild(nn);
         refs.forEach(function(a, k){
           if (k) it.appendChild(document.createTextNode(", "));
@@ -1327,8 +1341,11 @@
         var cols = document.querySelectorAll(".para > .ew-refcol");
         if (!cols.length) return;
         var cs = getComputedStyle(cols[0].parentNode), fs = parseFloat(cs.fontSize) * 0.8, rem = parseFloat(getComputedStyle(root).fontSize) || 16;
+        var br = root.classList.contains("ew-br");  // GEN-040: measure with the Bible refs format
+        if (br) fs = parseFloat(getComputedStyle(cols[0]).fontSize);
         if (!(fs > 0)) return;
         var m = document.createElement("div");
+        if (br) m.className = "ew-refcol";
         m.setAttribute("aria-hidden", "true");
         m.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;display:block;width:max-content;white-space:nowrap;font-family:" + cs.fontFamily + ";font-size:" + fs + "px;line-height:1.3";
         cols.forEach(function(c){
@@ -1339,7 +1356,73 @@
         m.parentNode.removeChild(m);
         if (w > 0) root.style.setProperty("--ew-refcol-w", ((w + rem + 2) / fs).toFixed(3) + "em");
       }
+      document.addEventListener("ew-br-format", fitWidth);
+      // GEN-035: footnotes numbered through each heading and paired with their column entry by hidden id.
+      function brEntries(row){
+        var list = [], cur = null;
+        row.querySelectorAll(".col-footnotes .fn, .col-footnotes a.ref[data-ref]").forEach(function(el){
+          if (el.closest(".para") !== row) return;
+          if (el.classList.contains("fn")) { cur = { fn: el, id: el.getAttribute("data-fn") || "", n: markNum(el), refs: [] }; list.push(cur); }
+          else if (cur && el.getAttribute("data-ref").trim()) cur.refs.push(el);
+        });
+        return list.filter(function(x){ return x.refs.length; });
+      }
+      function brPair(f, row, entries){
+        var id = f.getAttribute("data-fn") || "";
+        if (/^j[A-Za-z0-9]*n\d+$/.test(id)) {  // an old reference written in the text
+          var old = markerRefs(f, row);
+          return old && !old[0].closest(".col-footnotes") ? { refs: old, old: true } : null;
+        }
+        for (var i = 0; i < entries.length; i++) {
+          var x = entries[i];
+          if (!x.used && (id ? x.id === id : !x.id && x.n === markNum(f))) { x.used = true; return x; }
+        }
+        return null;
+      }
+      function brLink(e, a){ if (a) { e._ewFor = a; e.setAttribute("data-br", a.getAttribute("data-ref")); } return e; }  // data-br survives copying into an Information box
+      function brSet(f, n){ var m = f.querySelector(".fn-mark"); if (m && m.textContent !== String(n)) m.textContent = String(n); }
+      function brBuild(){
+        document.querySelectorAll(".ew-refnum,.ew-refsp,.ew-refinl,.ew-refcol").forEach(function(e){ if (!e.closest("#ew-info-modal")) e.remove(); });
+        document.querySelectorAll(".tab-panel .para").forEach(function(r){ r._ewRefCol = null; });
+        document.querySelectorAll(".tab-panel, .subsec").forEach(function(u){ u._ewRefN = 0; });
+        document.querySelectorAll(".tab-panel .para").forEach(function(row){
+          var entries = brEntries(row), unit = row.closest(".subsec") || row.closest(".tab-panel");
+          row.querySelectorAll(".fn").forEach(function(f){
+            if (f.closest(".para") !== row || f.closest(".col-footnotes,a.ref") || !markNum(f)) return;
+            var n = ++unit._ewRefN, x = brPair(f, row, entries), refs = x ? x.refs : [];
+            f.setAttribute("data-ew-fnhide", "1");
+            f._ewShown = f;
+            brSet(f, n);
+            if (x && x.fn) {
+              brSet(x.fn, n);
+              if (!x.id) { var id = "f" + row.getAttribute("data-para") + "_" + n; f.setAttribute("data-fn", id); x.fn.setAttribute("data-fn", id); }
+            }
+            f._ewOld = x && x.old ? refs[0] : null;
+            if (BR.inText && x && x.old) return;
+            var lead = sp(), trail = sp(), frag = document.createDocumentFragment(), s;
+            if (BR.inText && x) {
+              s = document.createElement("span");
+              s.className = "ew-refinl";
+              refs.forEach(function(a, k){ if (k) s.appendChild(document.createTextNode(", ")); s.appendChild(brLink(refSpan("ew-refinl-ref", a), a)); });
+            } else {
+              s = x ? refSpan("ew-refnum", refs[0]) : document.createElement("span");
+              if (x) s.setAttribute("aria-label", "Bible reference " + n + ": " + refs.map(label).join("; "));
+              else { s.className = "ew-refnum ew-br-error"; s.title = "No Bible reference for this footnote"; }
+              s.textContent = String(n);
+            }
+            s.setAttribute("contenteditable", "false");
+            f._ewShown = s;
+            [lead, s, trail].forEach(function(e){ e._ewFn = f; brLink(e, refs[0]); frag.appendChild(e); });
+            f.parentNode.insertBefore(frag, f.nextSibling);
+            trim(f.closest(".bit") || f.parentNode, lead, trail);
+            if (x && !BR.inText) { addItem(row, "", n, refs); var it = row._ewRefCol.lastChild; it.firstChild._ewFn = f; it.querySelectorAll("[role]").forEach(function(e){ brLink(e, e._ewFor); }); }
+          });
+        });
+        fitWidth();
+        refitPics();
+      }
       function build(){
+        if (BR) { brBuild(); return; }
         if (built) return;
         built = true;
         var head = root.getAttribute("data-notes-heading") || "Bible Ref";
@@ -1389,6 +1472,11 @@
           row.appendChild(col);
         });
         fitWidth();
+        refitPics();
+      }
+      function refitPics(){
+        // Job 1437: pictures are sized from the width left beside the Bible Ref column, so refit them when it appears or goes.
+        if (window.ewFitHead) requestAnimationFrame(function(){ window.ewFitHead(); });
       }
       function syncBtn(){
         var shown = root.classList.contains(CLS);
@@ -1399,6 +1487,7 @@
         });
       }
       function setMode(fnOn, save){
+        if (BR && BR.inText) { fnOn = false; save = false; }
         root.classList.add("ew-refs-uni");
         root.classList.toggle(CLS, fnOn);
         root.classList.toggle("ew-notes-off", !fnOn);
@@ -1414,7 +1503,8 @@
       document.addEventListener("click", function(ev){
         var t = ev.target;
         if (!t || !t.closest) return;
-        var s = t.closest(".ew-refnum,.ew-refsp,.ew-refcol-ref,.ew-refinl-ref");
+        var s = t.closest(".ew-refnum,.ew-refsp,.ew-refcol-n,.ew-refcol-ref,.ew-refinl-ref");
+        if (BR && s && s.hasAttribute("data-br")) return;  // bible.js opens these
         if (s) { ev.preventDefault(); ev.stopImmediatePropagation(); open(s, ev); }
       }, true);
       // The Bible Refs button. Never stopped: the page's own notes handler still runs after this. Just before it runs, ew.notes
@@ -1426,12 +1516,14 @@
         try { sessionStorage.setItem(NOTES_KEY, fnOn ? "1" : "0"); } catch (e) {}
         setMode(!fnOn, true);
         setTimeout(syncBtn, 0);
+        refitPics();
       }, true);
       document.addEventListener("keydown", function(ev){
         if (ev.key !== "Enter" && ev.key !== " ") return;
-        var s = ev.target && ev.target.closest && ev.target.closest(".ew-refnum,.ew-refcol-ref,.ew-refinl-ref");
+        var s = ev.target && ev.target.closest && ev.target.closest(".ew-refnum,.ew-refcol-n,.ew-refcol-ref,.ew-refinl-ref");
         if (!s) return;
         ev.preventDefault();
+        if (BR) { if (window.ewBibleRefs) window.ewBibleRefs.open(s); return; }
         var r = s.getBoundingClientRect();
         open(s, { clientX: r.left, clientY: r.bottom });
       });
@@ -1440,6 +1532,10 @@
       else build();
       window.addEventListener("load", fitWidth);
       document.addEventListener("ew-page-swap", function(){ setTimeout(syncBtn, 0); });
+      if (BR) {
+        document.addEventListener("ew-br-rebuild", brBuild);
+        document.addEventListener("ew-page-swap", brBuild);
+      }
       if (window.MutationObserver) {
         document.querySelectorAll(".notes-btn[data-notes-toggle]").forEach(function(b){
           new MutationObserver(syncBtn).observe(b, { attributes: true, attributeFilter: ["class", "aria-pressed"] });
