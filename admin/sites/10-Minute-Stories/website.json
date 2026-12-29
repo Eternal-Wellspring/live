@@ -13,9 +13,9 @@
   "category": "Bible Narratives",
   "showOnTest": true,
   "live": true,
-  "numberContents": false,
+  "numberContents": true,
   "showOnWeb": true,
-  "editedAt": 1798395185307,
+  "editedAt": 1798548570641,
   "homeType": "describe",
   "tabsContentsLeft": true,
   "defaultFont": "Georgia, serif",
@@ -55,5 +55,6 @@
   "menuShowSections": false,
   "menuShowHeadings": false,
   "showBibleRefsButton": true,
-  "showSettingsBox": false
+  "showSettingsBox": false,
+  "menuDescriptionsAsInfo": false
 }

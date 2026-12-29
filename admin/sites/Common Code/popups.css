@@ -1,0 +1,15 @@
+/* Stacked pop-ups (EW-001), opened by popups.js. Same look as the Common Code information box. */
+.ew-popup { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(0, 0, 0, 0.45); }
+.ew-popup[hidden] { display: none; }
+.ew-popup-card { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: min(720px, calc(100% - 24px)); max-height: 88vh; max-height: 88dvh; padding: 1.4rem 1.8rem 1.6rem; background: #f6f7eb; border: 2px solid #0058b0; border-radius: 5px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); color: #333; font: 400 17px/1.5 Arial, Helvetica, sans-serif; text-align: left; outline: none; }
+.ew-popup-x { position: absolute; top: 0.4rem; right: 0.6rem; padding: 0 0.2rem; border: 0; background: transparent; color: #0058b0; font: 700 2rem/1 Arial, Helvetica, sans-serif; cursor: pointer; }
+.ew-popup-title { flex: none; margin: 0 2rem 0.85rem 0; color: var(--title, #005eb8); font-size: 19px; font-weight: 700; line-height: 1.25; }
+.ew-popup-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: break-word; }
+.ew-popup-body p { margin: 0 0 0.8rem; }
+.ew-popup-body > :last-child { margin-bottom: 0; }
+.ew-popup-body ul { margin: 0; padding-left: 1.4rem; }
+.ew-popup-body li { margin: 0.5rem 0; }
+.ew-popup-body a[data-ew-popup] { color: var(--title, #005eb8); text-decoration: underline; cursor: pointer; }
+.ew-popup-body a.ref { white-space: nowrap; }
+.ew-popup-body img { display: block; width: 100%; height: auto; margin: 0 0 1rem; border-radius: 4px; }
+@media (max-width: 600px) { .ew-popup-card { padding: 1rem 1rem 1.2rem; font-size: 16px; } }
