@@ -15,7 +15,7 @@
   "showOnLive": true,
   "showOnWeb": true,
   "numberContents": false,
-  "editedAt": 1798669574386,
+  "editedAt": 1798719544657,
   "formatFonts": {
     "website": {
       "1": {
@@ -874,5 +874,6 @@
   "sectionTicks": true,
   "websiteFormat": "2188",
   "websiteFormatId": "2188",
-  "showBibleRefsButton": true
+  "showBibleRefsButton": true,
+  "showBibleRefsInText": true
 }
