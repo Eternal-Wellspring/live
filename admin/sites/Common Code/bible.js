@@ -94,20 +94,20 @@
 })();
 (function () {
   var TRANSLATIONS = [
-    { id: "NKJV", label: "NKJV", full: "New King James Version", year: "1982" },
-    { id: "ESV", label: "ESV", full: "English Standard Version", year: "2001, 2016" },
+    { id: "NKJV", label: "NKJV", full: "New King James Version", year: "1982", copy: "Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.", by: ["Thomas Nelson", "https://www.thomasnelsonbibles.com"] },
+    { id: "ESV", label: "ESV", full: "English Standard Version", year: "2001, 2016/2025", copy: "Scripture quotations marked (ESV) are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. ESV Text Edition: 2025. The ESV text may not be quoted in any publication made available to the public by a Creative Commons license. The ESV may not be translated in whole or in part into any other language. Used by permission. All rights reserved.", by: ["Crossway", "https://www.crossway.org"] },
     { id: "AV", label: "AV", slug: "KJV", full: "Authorised Version", year: "1769" },
     { id: "KJV", label: "KJV", full: "King James Version", year: "1769" },
-    { id: "NIV", label: "NIV", full: "New International Version", year: "1984", gone: true },  // gone: bolls.life sends a notice, not verses
-    { id: "NASB", label: "NASB", full: "New American Standard Bible", year: "1995" },
-    { id: "NLT", label: "NLT", full: "New Living Translation", year: "2015" },
+    { id: "NIV", label: "NIV", full: "New International Version", year: "2011", gone: true, yv: 111, copy: "New International Version®, Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® All rights reserved.", by: ["Biblica", "https://www.biblica.com"] },  // gone: bolls.life sends a notice, not verses. yv: the new Bible refs show it from YouVersion (BIL-088)
+    { id: "NASB", label: "NASB", full: "New American Standard Bible", year: "1995", copy: "Scripture quotations taken from the (NASB®) New American Standard Bible®, Copyright © 1960, 1971, 1977, 1995, 2020 by The Lockman Foundation. Used by permission. All rights reserved. www.lockman.org", by: ["Lockman", "https://www.lockman.org"] },
+    { id: "NLT", label: "NLT", full: "New Living Translation", year: "2015", copy: "Scripture quotations marked (NLT) are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Ministries. Used by permission. All rights reserved.", by: ["Tyndale", "https://www.tyndale.com"] },
     { id: "WEB", label: "WEB", full: "World English Bible" },
     { id: "ASV", label: "ASV", full: "American Standard Version", year: "1901" },
-    { id: "NET", label: "NET", full: "New English Translation", year: "2007" },
-    { id: "RSV", label: "RSV", full: "Revised Standard Version", year: "1952" },
+    { id: "NET", label: "NET", full: "New English Translation", year: "2007", copy: "Scripture quoted by permission. Quotations designated (NET) are from the NET Bible® copyright ©1996, 2019 by Biblical Studies Press, L.L.C. http://netbible.com All rights reserved.", by: ["NET Bible", "https://netbible.com"] },
+    { id: "RSV", label: "RSV", full: "Revised Standard Version", year: "1952", copy: "Revised Standard Version of the Bible, copyright © 1946, 1952, and 1971 National Council of the Churches of Christ in the United States of America. Used by permission. All rights reserved worldwide.", by: ["National Council of Churches", "https://nationalcouncilofchurches.us"] },
     { id: "YLT", label: "YLT", full: "Young's Literal Translation", year: "1898" },
-    { id: "LSB", label: "LSB", full: "Legacy Standard Bible", year: "2021" },
-    { id: "GNT", label: "GNT", full: "Good News Bible", year: "1976" },
+    { id: "LSB", label: "LSB", full: "Legacy Standard Bible", year: "2021", copy: "Scripture quotations taken from the (LSB®) Legacy Standard Bible®, Copyright © 2021 by The Lockman Foundation. Used by permission. All rights reserved. Managed in partnership with Three Sixteen Publishing Inc. LSBible.org and 316publishing.com.", by: ["Lockman", "https://lsbible.org"] },
+    { id: "GNT", label: "GNT", full: "Good News Bible", year: "1976", copy: "Scriptures and additional materials quoted are from the Good News Bible © 1994 published by the British and Foreign Bible Society. Good News Bible © American Bible Society 1966, 1971, 1976, 1992. Used with permission.", by: ["American Bible Society", "https://www.americanbible.org"] },
   ];
   var STORE = "ew.bible";
   var BOOKS = [
@@ -489,7 +489,7 @@
     // Strip Strong's tags first; collapse any pre-existing doubled [Yahweh] tags.
     var s = String(text).replace(/<S>\d+<\/S>/gi, "");
     s = s.replace(/\[Yahweh\](?:'s|\u2019s)?\s*\[Yahweh\]/g, "[Yahweh]");
-    var hold = "\u0000LORDOFLORDS\u0000";
+    var hold = "\u0000KEEP\u0000";  // BIL-085: the placeholder must not contain LORD
     s = s.replace(/LORD OF LORDS/g, hold);
     if (isTenMinuteStoriesSite()) {
       s = s.replace(/\b(?:LORD|GOD)(?:'S|'s|\u2019s)?(?:\s*\[Yahweh\])?/g, function(m) {
@@ -1050,7 +1050,7 @@
       var closeStrong = !/<strong\b/i.test(m) && /<\/strong>/i.test(m) ? "</strong>" : "";
       return openStrong + "Yahweh" + (poss || "") + closeStrong;
     });
-    s = s.replace(/\b(?:LORD|GOD)(['\u2019]s)?\b/g, function(_m, poss) {
+    s = s.replace(/\b(?:LORD(?! OF LORDS)|GOD)(['\u2019]s)?\b/g, function(_m, poss) {
       return "Yahweh" + (poss || "");
     });
     s = s.replace(/(?:<span[^>]*class="ew-note"[^>]*>)?\s*\[Yahweh\](?:<\/span>)?/g, "");
@@ -5857,9 +5857,9 @@ function ewPicSplitBit(b, range) {
     pop.id = "ew-br-pop";
     pop.hidden = true;
     pop.setAttribute("role", "dialog");
-    pop.innerHTML = '<div class="ew-br-head"><button type="button" class="ew-br-btn ew-br-prev" aria-label="Previous chapter" hidden>&lt;</button><span class="ew-br-title"></span><button type="button" class="ew-br-btn ew-br-next" aria-label="Next chapter" hidden>&gt;</button><select class="ew-br-ver" aria-label="Bible version"></select><button type="button" class="ew-br-btn ew-br-x" aria-label="Close">&times;</button></div><div class="ew-br-ask" role="alertdialog" hidden><span>Use this translation for all future scriptures?</span><button type="button" class="ew-br-btn" data-ask="yes">Yes</button><button type="button" class="ew-br-btn" data-ask="no">No</button></div><div class="ew-br-ask ew-br-msg" role="status" hidden></div><div class="ew-br-body"></div><div class="ew-br-foot"><button type="button" class="ew-br-btn ew-br-ctx" title="Show full chapter">Context</button><button type="button" class="ew-br-btn ew-br-mod" hidden>Modify</button></div>';
+    pop.innerHTML = '<div class="ew-br-head"><button type="button" class="ew-br-btn ew-br-prev" aria-label="Previous chapter" hidden>&lt;</button><span class="ew-br-title"></span><button type="button" class="ew-br-btn ew-br-next" aria-label="Next chapter" hidden>&gt;</button><button type="button" class="ew-br-btn ew-br-ctx" title="Show full chapter">Chapter</button><select class="ew-br-ver" aria-label="Bible version"></select><button type="button" class="ew-br-btn ew-br-x" aria-label="Close">&times;</button></div><div class="ew-br-ask" role="alertdialog" hidden><span>Use this translation for all future scriptures?</span><button type="button" class="ew-br-btn" data-ask="yes">Yes</button><button type="button" class="ew-br-btn" data-ask="no">No</button></div><div class="ew-br-ask ew-br-msg" role="status" hidden></div><div class="ew-br-body"></div><p class="ew-br-copy" hidden></p><div class="ew-br-foot"><button type="button" class="ew-br-btn ew-br-mod" hidden>Modify</button></div>';
     document.body.appendChild(pop);
-    var popTitle = pop.querySelector(".ew-br-title"), popBody = pop.querySelector(".ew-br-body");
+    var popTitle = pop.querySelector(".ew-br-title"), popBody = pop.querySelector(".ew-br-body"), popCopy = pop.querySelector(".ew-br-copy");
     var popVer = pop.querySelector(".ew-br-ver"), popAsk = pop.querySelector(".ew-br-ask");
     var cur = null;  // { raw, link, anchor, ref, tr, pinned, shown }
     pop.querySelector(".ew-br-x").onclick = brClose;
@@ -6267,22 +6267,75 @@ function ewPicSplitBit(b, range) {
         return '<p' + (v.hit ? ' class="ew-br-hit"' : "") + ' data-i="' + i + '" data-o="' + p.o + '" data-ch="' + v.ch + '" data-vs="' + v.vs + '">' + (p.o ? "" : '<span class="ew-br-vs">' + v.vs + "</span> ") + (brHtml(p.cs, true) || "<br>") + "</p>";
       }).join("");
     }
+    // ---- BIL-088 (Sir, 30 Dec 2026): a translation with a YouVersion id (yv) is shown exactly as YouVersion sends it, ----
+    // with its own footnotes, its copyright notice and a link to its publisher. It is never edited, carried over or stored.
+    function brYv(tr) { return conf.yvKey ? (trById(tr) || {}).yv : 0; }
+    function brYvGet(path) {
+      return fetch("https://api.youversion.com/v1/" + path, { headers: { "X-YVP-App-Key": conf.yvKey } })
+        .then(function (r) { if (!r.ok) throw new Error("Could not open that passage."); return r.json(); });
+    }
+    function brYouVersion(c) {
+      var t = trById(c.tr), x = c.ctx, code = bookByNum(x ? x.book : c.ref.book)[0].toUpperCase();
+      var hits = x ? (x.book === c.ref.book ? brRanges(c.ref, c.raw).filter(function (r) { return r.ch === x.ch; }) : []) : [];
+      var ids = x ? [code + "." + x.ch] : brRanges(c.ref, c.raw).map(function (r) {
+        return code + "." + r.ch + (r.from === 1 && r.to >= 999 ? "" : "." + r.from + (r.to === r.from ? "" : "-" + r.to));
+      });
+      return Promise.all([brYvGet("bibles/" + t.yv)].concat(ids.map(function (id) { return brYvGet("bibles/" + t.yv + "/passages/" + id + "?format=html&include_notes=true"); })))
+        .then(function (r) {
+          var ver = r.shift(), box = document.createElement("div"), notes = document.createElement("ol");
+          box.className = "ew-yv";
+          box.innerHTML = r.map(function (p) { return p.content; }).join("");
+          box.querySelectorAll(".yv-n.f").forEach(function (n, i) {  // each footnote: a letter in the text, its note listed below
+            var mark = String.fromCharCode(97 + i % 26), li = document.createElement("li"), sup = document.createElement("sup");
+            sup.className = "ew-yv-fn"; sup.textContent = mark;
+            li.innerHTML = "<sup>" + mark + "</sup> " + n.innerHTML;
+            notes.appendChild(li);
+            n.replaceWith(sup);
+          });
+          box.querySelectorAll(".yv-v[v]").forEach(function (v) {
+            var n = +v.getAttribute("v");
+            if (hits.some(function (h) { return n >= h.from && n <= h.to; })) v.classList.add("ew-br-hit");
+          });
+          notes.className = "ew-yv-notes";
+          if (notes.children.length) box.appendChild(notes);
+          c.copy = String(ver.copyright || "").trim();  // YouVersion's own notice, shown by brDrawCopy
+          return box.outerHTML;
+        });
+    }
     function brDraw() {
-      var c = cur, turn = c.turn = {};
+      var c = cur, turn = c.turn = {}, yv = brYv(c.tr);
       brDrawHead();
       brDrawVer();
       popBody.textContent = "Opening…";
       popBody.contentEditable = "false";
+      popCopy.hidden = true;
+      c.copy = "";
       c.list = null;
-      (c.ctx ? brContext(c) : brVerses(c)).then(function (list) {
+      (yv ? brYouVersion(c) : c.ctx ? brContext(c) : brVerses(c)).then(function (list) {
         if (cur !== c || c.turn !== turn) return;
-        c.list = list;
-        if (list.length) brPaint(); else popBody.textContent = trGone(c.tr) ? c.tr + " is not available at present. Please choose another version." : "Could not open that passage.";
+        if (yv) popBody.innerHTML = list;
+        else if ((c.list = list).length) brPaint();
+        else popBody.textContent = trGone(c.tr) ? c.tr + " is not available at present. Please choose another version." : "Could not open that passage.";
+        if (yv || c.list.length) brDrawCopy(c);
         brPlace();
         brCentre();
       }).catch(function () {
         if (cur === c && c.turn === turn) popBody.textContent = "Could not open that passage.";
       });
+    }
+    // Sir, 30 Dec 2026: the copyright notice at the bottom of the pop-up for every copyrighted version, none for public domain ones.
+    function brDrawCopy(c) {
+      var t = trById(c.tr);
+      if (!t || !t.by) return;
+      var a = document.createElement("a");
+      a.href = t.by[1]; a.target = "_blank"; a.rel = "noopener"; a.textContent = t.by[0];
+      // GEN-044: the notice links to the Copyrights page, using the burger menu's own link.
+      var page = document.querySelector('a[href$="copyrights.html"]'), note = document.createElement(page ? "a" : "span");
+      if (page) note.href = page.href;
+      note.textContent = c.copy || t.copy;
+      popCopy.textContent = "";
+      popCopy.append(note, " ", a);
+      popCopy.hidden = false;
     }
     // Beside the number or reference that opened it, never over it.
     function brPlace() {
@@ -6335,13 +6388,14 @@ function ewPicSplitBit(b, range) {
     function brDrawVer() {
       popVer.hidden = isExtraBook(cur.ref.book);
       popVer.title = trHover(cur.tr);
-      popVer.innerHTML = '<option hidden selected>' + cur.tr + "</option>" + TRANSLATIONS.filter(function (t) { return t.id !== cur.tr; })
-        .map(function (t) { return '<option value="' + t.id + '">' + t.label + " – " + escTxt(t.full) + "</option>"; }).join("");
+      // BIL-096 (Sir, 30 Dec 2026 16:34): alphabetical by acronym, the acronym first; full title and year after it (BIL-093). The version in use is listed but cannot be re-picked.
+      popVer.innerHTML = '<option hidden selected>' + cur.tr + "</option>" + TRANSLATIONS.slice().sort(function (a, b) { return a.label.localeCompare(b.label); })
+        .map(function (t) { return '<option value="' + t.id + '"' + (t.id === cur.tr ? " disabled" : "") + ">" + t.label + " – " + escTxt(t.full) + (trYear(t.id) ? " " + trYear(t.id) : "") + "</option>"; }).join("");
     }
     popVer.onchange = function () {
       brSave(cur);
       cur.tr = popVer.value;
-      popAsk.hidden = !!cur.ref.tr || cur.tr === chosen() || trGone(cur.tr);
+      popAsk.hidden = !!cur.ref.tr || cur.tr === chosen() || (trGone(cur.tr) && !brYv(cur.tr));
       brDraw();
       brPlace();
       if (!popAsk.hidden) popAsk.querySelector('[data-ask="no"]').focus();
@@ -6585,7 +6639,7 @@ function ewPicSplitBit(b, range) {
       return a && a.isConnected && a.matches("a.ref") && a.closest(".col-text[data-field='text']") ? a : null;
     }
     function brDrawModify() {
-      var can = !!brSource(cur);
+      var can = !!brSource(cur) && !brYv(cur.tr);  // BIL-088: verses are picked from the editable list, which a YouVersion text has not
       popMod.hidden = !can;
       popMod.parentNode.hidden = false;
       popTitle.classList.toggle("ew-br-editable", can && !cur.ctx);

@@ -36,22 +36,24 @@ html.ew-br .ew-refinl{display:inline!important;white-space:nowrap;user-select:no
 #ew-br-pop{position:fixed;z-index:100001;display:flex;flex-direction:column;box-sizing:border-box;width:min(var(--br-popup-width),calc(100vw - 16px));max-height:calc(100vh - 16px);padding:var(--br-popup-padding);font-family:var(--br-popup-font);background:var(--br-popup-background);border:var(--br-popup-borderWidth) solid var(--br-popup-borderColor);border-radius:var(--br-popup-borderRadius);box-shadow:var(--br-popup-shadow);text-align:left}
 #ew-br-pop[hidden],#ew-br-pop [hidden]{display:none!important}
 #ew-br-pop .ew-br-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-#ew-br-pop .ew-br-title{flex:1;font-size:var(--br-title-size);color:var(--br-title-color);font-weight:var(--br-title-bold);font-style:var(--br-title-italic)}
+#ew-br-pop .ew-br-title{flex:none;font-size:var(--br-title-size);color:var(--br-title-color);font-weight:var(--br-title-bold);font-style:var(--br-title-italic)}
 #ew-br-pop .ew-br-btn{margin:0;padding:2px 8px;line-height:1.3;cursor:pointer;font-family:inherit;font-size:var(--br-buttons-size);color:var(--br-buttons-color);background:var(--br-buttons-background);border:var(--br-buttons-borderWidth) solid var(--br-buttons-borderColor);border-radius:var(--br-buttons-borderRadius);font-weight:var(--br-buttons-bold)}
 #ew-br-pop .ew-br-body{overflow-y:auto;min-height:0;font-size:var(--br-verses-size);color:var(--br-verses-color);line-height:var(--br-verses-lineHeight)}
 #ew-br-pop .ew-br-body p{margin:0 0 var(--br-verses-paraGap);padding:0;font:inherit;color:inherit;text-align:left}
 #ew-br-pop .ew-br-body p:last-child{margin-bottom:0}
+#ew-br-pop .ew-br-copy{margin:8px 0 0;font-size:.75em;line-height:1.3;color:var(--br-verses-color);opacity:.75;text-align:left}
+#ew-br-pop .ew-br-copy a{color:inherit;text-decoration:underline}
 #ew-br-pop .ew-br-vs{color:var(--br-verseNumber-color);font-weight:var(--br-verseNumber-bold)}
 #ew-br-pop .ew-note,.ew-br .col-text .ew-note{color:var(--br-annotation-color)}
 #ew-br-pop .ew-br-body{outline:none}
 #ew-br-pop .ew-br-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+#ew-br-pop .ew-br-foot:not(:has(> :not([hidden]))){display:none}
 #ew-br-pop.ew-br-wide{width:min(max(var(--br-context-width),var(--br-popup-width)),calc(100vw - 16px));height:min(var(--br-context-height),calc(100vh - 16px))}
 #ew-br-pop.ew-br-wide .ew-br-body{flex:1;padding:4px 8px 4px 4px}
-#ew-br-pop.ew-br-wide .ew-br-title{flex:none}
-#ew-br-pop.ew-br-wide .ew-br-ver{margin-left:auto}
-#ew-br-pop.ew-br-wide .ew-br-ver[hidden]+.ew-br-x{margin-left:auto}
+#ew-br-pop .ew-br-ver[hidden]+.ew-br-x{margin-left:auto}
 #ew-br-pop .ew-br-body p.ew-br-hit{background:var(--br-context-background);box-shadow:0 0 0 4px var(--br-context-background)}
-#ew-br-pop .ew-br-ver{width:auto;max-width:6.5em;margin:0;padding:2px 4px;cursor:pointer;font-family:inherit;font-size:var(--br-versionButton-size);color:var(--br-versionButton-color);background-color:var(--br-versionButton-background);border:var(--br-versionButton-borderWidth) solid var(--br-versionButton-borderColor);border-radius:var(--br-versionButton-borderRadius);font-weight:var(--br-versionButton-bold)}
+#ew-br-pop .ew-br-ver{width:auto;max-width:6.5em;margin:0 0 0 auto;padding:2px 4px;cursor:pointer;font-family:inherit;font-size:var(--br-versionButton-size);color:var(--br-versionButton-color);background-color:var(--br-versionButton-background);border:var(--br-versionButton-borderWidth) solid var(--br-versionButton-borderColor);border-radius:var(--br-versionButton-borderRadius);font-weight:var(--br-versionButton-bold)}
+#ew-br-pop .ew-br-ctx{font-size:var(--br-versionButton-size);color:var(--br-versionButton-color);background:var(--br-versionButton-background);border:var(--br-versionButton-borderWidth) solid var(--br-versionButton-borderColor);border-radius:var(--br-versionButton-borderRadius);font-weight:var(--br-versionButton-bold)}
 #ew-br-pop .ew-br-ver option{background:#fff;color:#222;font-weight:400}
 #ew-br-pop .ew-br-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;padding:8px;font-size:var(--br-buttons-size);color:var(--br-buttons-color);background:var(--br-buttons-background);border:var(--br-buttons-borderWidth) solid var(--br-buttons-borderColor);border-radius:var(--br-buttons-borderRadius);box-shadow:0 2px 8px #0003}
 #ew-br-pop .ew-br-ask span{flex:1}

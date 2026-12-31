@@ -75,6 +75,14 @@
     about.textContent = "About";
     menu.appendChild(about);
   }
+  if (!menu.querySelector('a[href$="copyrights.html"]')) {  // GEN-044: Copyrights at the bottom, identical on every site
+    var rights = document.createElement("a");
+    rights.className = "ew-burger-item";
+    rights.setAttribute("role", "menuitem");
+    rights.href = siteLink("copyrights.html");
+    rights.textContent = "Copyrights";
+    menu.appendChild(rights);
+  }
 
   var tpl = document.getElementById("ew-contents-tpl");
   if (!tpl) {
